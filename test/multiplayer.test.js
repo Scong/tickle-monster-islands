@@ -80,6 +80,13 @@ async function main() {
     );
     await sleep(250);
     assert.equal(await host.run('return world.shield'), false, 'a friend can pop the bubble');
+    // Finding the last word finishes a word hunt, with nothing else to do.
+    await host.run('setWorld(newWorld(5)); sync()');
+    await sleep(250);
+    await ann.run(
+      `${WALK} const st = stage(); for (const g of st.good) { await go(st.cells[g]); answerQuest(g); await new Promise(r => setTimeout(r, 200)); }`,
+    );
+    assert.deepEqual(await Promise.all(pages.map(p => p.run('return bossAwake()'))), [true, true, true], 'the word hunt wakes the monster');
     // Everyone sees what a friend holds, and using a tool puts it in the hand.
     await ann.run("me.look = { ...me.look, hand: 0 }; $('hand').click(); $('emotes').querySelector('[aria-label=\"Send 🎉\"]').click()");
     await bo.run('tools[3] = 1; if (!q || q.done) ask(); useTool(3)');

@@ -35,12 +35,12 @@ function tryAnswer(arg) {
   else if (st.type === 'jobs' && st.cells[arg] != null) {
     setWorld({ ...world, done: [...world.done, arg] });
     if (world.done.length === st.cells.length) nextStage();
-  } else if ((st.type === 'sort' && st.good.includes(arg)) || (st.type === 'mystery' && arg < 5))
+  } else if (st.type === 'sort' && st.good.includes(arg)) {
     setWorld({ ...world, done: [...world.done, arg] });
+    if (world.done.length === st.good.length) nextStage();
+  } else if (st.type === 'mystery' && arg < 5) setWorld({ ...world, done: [...world.done, arg] });
 }
 const nextStage = () => setWorld({ ...world, stage: world.stage + 1, done: [] });
-// How many friends must stand on gold plates together. Two is enough, so one sleepy tablet can't hold everyone up.
-const together = here => (here.length > 1 ? 2 : 0);
 function checkQuest(here) {
   // host only: puzzles solved by where people stand
   const st = stage();
@@ -51,16 +51,13 @@ function checkQuest(here) {
     if (i < 0) return;
     setWorld({ ...world, done: [...world.done, i] });
     if (world.done.length === st.word.length) nextStage();
-  } else if (st?.type === 'sort' && world.done.length === st.good.length) {
-    if (st.good.filter(g => here.some(p => p.cell === st.cells[g])).length >= together(here)) nextStage();
   }
 }
 function questGoal() {
   const st = stage(),
     d = world.done;
   if (st.type === 'spell') return `Spell ${st.pic} ${[...st.word].map((c, i) => (i < d.length ? c : '_')).join(' ')}`;
-  if (st.type === 'sort')
-    return d.length < st.good.length ? `${st.ask} (${d.length} of ${st.good.length})` : 'Two friends: stand on gold words!';
+  if (st.type === 'sort') return `${st.ask} (${d.length} of ${st.good.length})`;
   if (st.type === 'jobs') return `⭐ Star jobs (${d.length} of ${st.cells.length})`;
   if (st.type === 'code') return '🔐 Read the 3 signs, then open the lock';
   return `🔎 Who took the ${st.thing}? Read the clues!`;
