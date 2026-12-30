@@ -169,7 +169,7 @@ function drawLevels() {
   });
 }
 chooseAdventure('read');
-$('emotes').append(...EMOTES.slice(0, -1).map((e, i) => button(e, () => emote(i), 'Send ' + e)));
+$('emotes').append(...EMOTES.slice(0, -1).map((e, i) => button(e, () => emote(i), i === ROAR ? 'Roar' : 'Send ' + e)));
 $('hand').onclick = () => {
   const next = (me.look.hand + 1) % PARTS.hand.length;
   emote(1, canWear('hand', next) ? next : 0); // hold the new thing up high

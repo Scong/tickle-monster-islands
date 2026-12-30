@@ -8,7 +8,8 @@ const button = (text, onclick, label) => {
   if (label) b.setAttribute('aria-label', label);
   return b;
 };
-const EMOTES = ['👋', '❤️', '😂', '🎉', '✨']; // the last one shows when a tool is used
+const EMOTES = ['👋', '❤️', '😂', '🎉', '🦖', '✨']; // the last one shows when a tool is used
+const ROAR = EMOTES.indexOf('🦖');
 const HAND_ICONS = ['✋', '🪓', '🧲', '🪶', '💡', '📖', '🏆']; // matches PARTS.hand
 const MAX_PLAYERS = 6;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -176,6 +177,26 @@ function beep(...notes) {
       o.start(t);
       o.stop(t + 0.2);
     });
+  } catch {}
+}
+function roar() {
+  try {
+    audio = audio || new (window.AudioContext || webkitAudioContext)();
+    const t = audio.currentTime,
+      g = audio.createGain();
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(0.09, t + 0.12);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+    g.connect(audio.destination);
+    for (const hz of [150, 163, 231]) {
+      const o = audio.createOscillator(); // three rough notes sliding down make a growl
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(hz, t);
+      o.frequency.exponentialRampToValueAtTime(hz * 0.45, t + 0.9);
+      o.connect(g);
+      o.start(t);
+      o.stop(t + 0.9);
+    }
   } catch {}
 }
 function speak(text) {

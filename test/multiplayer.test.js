@@ -108,6 +108,9 @@ async function main() {
       ['Ann', 'axe', '🎉'],
       ['Bo', 'light', '✨'],
     ]);
+    await ann.run("$('emotes').querySelector('[aria-label=\"Roar\"]').click()");
+    await sleep(400);
+    assert.equal(await bo.run("return EMOTES[Object.values(players).find(p => p.name === 'Ann').emote]"), '🦖', 'friends see a roar');
     // Befriending the last monster gives everyone the golden axe, once, and it never runs out.
     await host.run('setWorld(newWorld(11)); sync()');
     await sleep(250);

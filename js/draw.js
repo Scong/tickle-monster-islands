@@ -501,6 +501,11 @@ function addPlayers(list, t, dt, small) {
       }); // on fire!
     if (p.emotes !== a.emotes) {
       a.emotes = p.emotes;
+      if (p.emote === ROAR && t > a.until - 1.5) {
+        roar(); // at most one a second from each player
+        shake = 0.4;
+        burst(a.x, a.y - 14, 16, ['#ff8a5c', '#ffe14d', '#fff']);
+      }
       a.until = t + 2.5;
       a.jump = 0.5;
     }
@@ -549,7 +554,9 @@ function addPlayers(list, t, dt, small) {
             small * (1 + Math.min(p.streak, 10) * 0.04) + a.jump * 4,
             p.streak >= 8 ? '#ffd1ec' : '#ffd98a',
           );
-        if (t < a.until) label(EMOTES[p.emote], x + (a.flip ? 14 : -14), a.y - 16, small * 1.6);
+        if (t < a.until && p.emote === ROAR)
+          label('ROAR!', x, ny - small * 3.4, small * (calm ? 2 : 2 + Math.sin(t * 25) * 0.25), '#ff8a5c');
+        else if (t < a.until) label(EMOTES[p.emote], x + (a.flip ? 14 : -14), a.y - 16, small * 1.6);
       },
     ]);
   }
@@ -564,6 +571,7 @@ function drawHeld(p, x, y, flip, left) {
             [11, 0],
             [5, Math.sin(k * 40) * 0.25],
             [8, k * 9],
+            [9, Math.sin(k * 30) * 0.4],
             [5, Math.abs(Math.sin(k * 8)) * 1.6],
           ][p.emote]
         : [0, 0.2];
