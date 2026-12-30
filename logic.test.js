@@ -1,14 +1,31 @@
 // Run: node logic.test.js
 const assert = require('assert');
-const { SUBJECTS, bossSize, makeMap, flood, path, makeQuestion, nextLevel, stepsFor, tickles, parseCode } = require('./logic.js');
+const { practice, readQuestion, SUBJECTS, bossSize, makeMap, flood, path, makeQuestion, nextLevel, stepsFor, tickles, parseCode, tricks, tickled, LAYOUTS, ADVENTURES, STAGES, SORTS, makeQuest, makeJob, JOBS, WALL } = require('./logic.js');
 
-for (let seed = 1; seed <= 2000; seed++) {
-  const m = makeMap(seed, 15), reach = flood(m.blocked, m.start);
+for (const style of Object.keys(LAYOUTS)) for (let seed = 1; seed <= 400; seed++) {
+  const m = makeMap(seed, 15, style), reach = flood(m.blocked, m.start);
   assert.equal(m.items.length, 16);
   const cells = [m.start, m.portal, ...m.items.map(i => i.cell)];
   assert.equal(new Set(cells).size, cells.length, 'nothing overlaps');
   assert(cells.every(c => reach.has(c)), 'everything can be reached');
   assert.equal(path(m.blocked, m.start, m.portal).at(-1), m.portal);
+  if (style === 'castle') assert.equal(m.doors.length, 2);
+}
+SORTS.flat().forEach(s => assert(s.good.length === 4 && s.bad.length === 4 && new Set([...s.good, ...s.bad]).size === 8, s.ask));
+for (const { layout, stages } of ADVENTURES) for (let seed = 1; seed <= 120; seed++) {
+  const m = makeMap(seed, stages.length ? 0 : 6, layout), level = 1 + seed % 11, n = 1 + seed % 6, quest = makeQuest(stages, m, level, n);
+  quest.forEach((q, i) => {
+    const locked = new Map([...m.blocked, ...m.doors.slice(i).map(d => [d, WALL])]), reach = flood(locked, m.start);
+    const want = { spell: q.letters?.length, sort: 8, code: 4, mystery: 8, jobs: n }[q.type];
+    assert.equal(new Set(q.cells).size, want, `${layout} ${q.type} has room`);
+    assert(q.cells.every(c => reach.has(c)), `${layout} ${q.type} can be solved before its door opens`);
+    if (q.type === 'mystery') { // check the clues really point to one suspect
+      const L = q.suspects.map(x => x.look), COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'black'], KINDS = ['kid', 'cat', 'bunny', 'frog', 'bear', 'dino', 'robot'];
+      const fits = l => q.texts.every(t => { const c = COLORS.findIndex(x => t.includes(x + ' ')), k = KINDS.findIndex(x => t.includes('not a ' + x));
+        return k >= 0 ? l.kind !== k : c >= 0 ? l.top === c : /no hat|Nothing/.test(t) ? !l.hat : !!l.hat; });
+      assert.deepEqual(L.flatMap((l, n) => fits(l) ? [n] : []), [q.who], q.texts.join(' '));
+    }
+  });
 }
 assert.deepEqual(makeMap(42, 7), makeMap(42, 7), 'all players see the same island');
 
@@ -21,7 +38,7 @@ for (const [name, S] of Object.entries(SUBJECTS)) S.levels.forEach((L, i) => {
     assert(q.prompt && q.ask && q.say && q.answer, q.key);
     if (q.opts) {
       assert.equal(new Set(q.opts.map(o => o.label || o.word)).size, q.opts.length, q.key);
-      assert(q.opts.length === 3 || q.opts[1].label, q.key);
+      assert((q.opts.length >= 3 && q.opts.length <= 4) || q.opts[1].label || q.story, q.key);
       assert.equal(q.opts.filter(o => o.word === q.answer).length, 1, q.key);
     } else if (q.tiles) assert.equal([...q.tiles].sort().join(), [...q.answer].sort().join());
     else assert(q.input);
@@ -45,4 +62,34 @@ assert.equal(nextLevel(1, F(6)), 1);
 assert(stepsFor(false, 0) > 0 && tickles(false, 0) > 0, 'a retry always counts');
 assert.equal(parseCode(' Fox  mooon, dinosor '), 'fox-moon-dinosaur');
 assert.equal(parseCode(''), '');
+for (const island of [1, 4, 6]) { // every monster can be befriended, with the right number of bubbles
+  let w = { island, max: 20, hp: 20, pops: 0, shield: false }, pops = 0;
+  for (let i = 0; i < 100 && w.hp; i++) { w = tickled(w, 9); if (w.shield) { assert.equal(tickled(w, 9), w); pops++; w = { ...w, shield: false, pops: w.pops + 1 }; } }
+  assert.equal(w.hp, 0); assert.equal(pops, tricks(island).bubbles);
+}
+for (const kind of Object.keys(JOBS)) for (let level = 1; level <= 11; level++) for (let ease = 0; ease <= 6; ease++) for (let n = 0; n < 15; n++) {
+  const j = makeJob(kind, level, ease), at = `${kind} ${level} ${ease}`;
+  assert(j.title, at);
+  if (j.mode === 'choose') { assert(j.opts.includes(j.answer) && j.opts.length > 1 && new Set(j.opts).size === j.opts.length, at); assert(!ease || level - 2 * ease > 0 || j.opts.length === 2, at + ' gets easier'); }
+  else assert.deepEqual([...j.tiles].sort(), [...j.answer].sort(), at);
+}
+// Extra reading: well formed, no made-up word is real, and every rhyme is a true rhyme by spelling.
+const real = new Set(SUBJECTS.read.levels.flatMap(L => [...(L.words || []), ...(L.more || [])].map(x => x.word)));
+SUBJECTS.read.levels.slice(0, 7).forEach((L, i) => {
+  const n = L.words.length + L.more.length + L.fill.length + L.silly.length + L.riddles.length + L.stories.length;
+  assert(n > (i < 4 ? 130 : 65), `${L.name} has ${n}`);
+  for (const x of [...L.fill, ...L.riddles]) assert(x.opts.length === 3 && new Set(x.opts).size === 3 && x.opts.every(o => /^[A-Za-z]+$/.test(o)), x.text);
+  for (const x of L.fill) assert(x.text.includes('___'), x.text);
+  for (const s of L.stories) assert(s.qs.length === 2 && s.qs.every(q => q.opts.length >= 2 && new Set(q.opts).size === q.opts.length), s.text);
+  for (const x of L.fake) assert(!real.has(x), x);
+  for (const [k, list] of [['fill', L.fill], ['silly', L.silly], ['riddles', L.riddles], ['word', [...L.words, ...L.more]]]) for (const x of list) assert.equal(readQuestion(i + 1, null, x.text || x.word).key, x.text || x.word, k);
+});
+{ // a missed word comes back after 1, 3, 7 and 16 days, then it is learned
+  const q = { key: 'ship', level: 2 }; let t = {}, learned, day = 100;
+  [t] = practice(t, q, 1, false, day); assert.equal(t.ship.due, 101);
+  assert.equal(practice(t, q, 0, true, day)[0].ship.box, 0, 'same day does not count');
+  for (const wait of [1, 3, 7]) { day = t.ship.due; [t, learned] = practice(t, q, 0, true, day); assert(!learned); }
+  [t, learned] = practice(t, q, 0, true, t.ship.due); assert(learned && !t.ship);
+  assert(makeQuestion('read', 5, null, [], [{ key: 'ship', level: 2 }]));
+}
 console.log('ok');

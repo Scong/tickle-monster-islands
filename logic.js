@@ -61,7 +61,7 @@ const LEVELS = [
     fill: f(`The goat will ___ the leaf. | eat oat east
              We ___ for the train. | wait wheat want
              I can see the moon ___ night. | each reach coach
-             The queen has a green ___. | coat cheat coach
+             The queen put on a green ___. | coat cheat coach
              The boat can ___ on the sea. | float flat fleet
              The snail left a ___ on the road. | trail trial tail
              Clean your ___ with soap. | feet feed feel
@@ -124,6 +124,22 @@ const LEVELS = [
   { name: 'Spelling boss', mode: 'type', words: w('rhythm necessary separate definitely embarrass mischievous privilege occurrence bureaucracy conscience maintenance pronunciation millennium harass vacuum queue lieutenant restaurant guarantee parallel') },
   { name: 'Impossible', mode: 'flash', words: w('chrysanthemum onomatopoeia idiosyncrasy paraphernalia entrepreneur connoisseur surveillance hemorrhage kaleidoscope reconnaissance Mediterranean fluorescent acquiesce phlegm ptarmigan camaraderie rendezvous sacrilegious') },
 ];
+
+// Join in the extra reading from words.js.
+const EXTRA = typeof MORE === 'undefined' ? require('./words.js').MORE : MORE;
+EXTRA.forEach((m, i) => {
+  const L = LEVELS[i];
+  L.more = m.more.split(' ').map(word => ({ word })).filter(x => !L.words.some(y => y.word === x.word));
+  L.fake = m.fake ? m.fake.split(' ') : [];
+  L.riddles = f(m.riddles); L.fill.push(...f(m.fill)); L.silly.push(...silly(m.silly));
+  L.stories = m.stories.trim().split('\n').map(line => {
+    const [text, ...qs] = line.split('#').map(x => x.trim());
+    return { text, qs: qs.map(q => { const [ask, o] = q.split(' = '); return { ask, opts: o.split('|') }; }) };
+  });
+});
+// The part of a word that rhymes: from its first vowel on. Odd ones out are left alone.
+const rime = word => word.slice(word.search(/[aeiou]/));
+const canRhyme = word => !/qu|^swan$|^egg$/.test(word);
 
 // ---------- other subjects ----------
 const facts = s => s.trim().split('\n').map(l => { const [text, o] = l.split('='); const opts = o.split('|').map(x => x.trim()); return { text: text.trim(), word: opts[0], opts }; });
@@ -297,23 +313,194 @@ function path(blocked, from, to) {
   return out;
 }
 
-function makeMap(seed, gems) {
-  const rnd = rng(seed);
+// Map kinds: 0 to 2 are the theme's trees and rocks, WATER and WALL can't be chopped.
+const WATER = 3, WALL = 4;
+const xy = c => [c % W, Math.floor(c / W)];
+const apart = (a, b) => Math.abs(a % W - b % W) + Math.abs(Math.floor(a / W) - Math.floor(b / W));
+const LAYOUTS = {
+  meadow: { start: 5 * W + 7, min: 95, at: (x, y, rnd) => rnd() < 0.2 },
+  lake: { start: 5 * W, min: 80, at: (x, y, rnd, s) => ((x - 7) / 4.6) ** 2 + ((y - 4.5) / 2.7) ** 2 < 0.9 + Math.sin(x * 2 + s) * 0.2 ? WATER + 1 : rnd() < 0.13 },
+  river: { start: 5 * W + 1, min: 90, at: (x, y, rnd, s) => Math.abs(x - 7 - Math.round(Math.sin(y * 0.8 + s) * 1.4)) < 1 ? (y === 1 + s % 3 || y === 6 + s % 3 ? 0 : WATER + 1) : rnd() < 0.15 },
+  maze: { start: 4 * W + 6, min: 65, at: (x, y, rnd) => x % 2 && y % 2 },
+  castle: { start: 5 * W + 1, min: 95, at: (x, y, rnd, s) => x === 4 || x === 10 ? (y === (x === 4 ? 2 + s % 6 : 2 + (s >> 3) % 6) ? 0 : WALL + 1) : rnd() < 0.08 },
+};
+// 'at' answers false/0 for open ground, true for a random tree or rock, or a kind + 1.
+function makeMap(seed, gems, style = 'meadow') {
+  const rnd = rng(seed), L = LAYOUTS[style] || LAYOUTS.meadow, s = seed % 1000;
   for (;;) {
-    const blocked = new Map();
-    for (let c = 0; c < W * H; c++) if (rnd() < 0.2) blocked.set(c, Math.floor(rnd() * 3));
-    const start = Math.floor(H / 2) * W + Math.floor(W / 2);
+    const blocked = new Map(), doors = [], bridges = [];
+    for (let c = 0; c < W * H; c++) {
+      const [x, y] = xy(c), k = L.at(x, y, rnd, s), kind = Math.floor(rnd() * 3);
+      if (k) blocked.set(c, k === true || k === 1 ? kind : k - 1);
+      if (style === 'maze' && x % 2 && y % 2 && rnd() < 0.8) { // each hedge post grows one arm
+        const arm = [c - 1, x < W - 1 ? c + 1 : c, c - W, y < H - 1 ? c + W : c][Math.floor(rnd() * 4)];
+        blocked.set(arm, kind);
+      }
+    }
+    if (style === 'castle') for (const x of [4, 10]) for (let y = 0; y < H; y++) if (!blocked.has(y * W + x)) doors.push(y * W + x);
+    if (style === 'river') for (let c = 0; c < W * H; c++) if (blocked.get(c - 1) !== WATER && !blocked.has(c) && blocked.get(c - W) === WATER && blocked.get(c + W) === WATER) bridges.push(c);
+    const start = L.start;
     blocked.delete(start);
     const reach = [...flood(blocked, start).keys()];
-    if (reach.length < 95) continue;
+    if (reach.length < L.min) continue;
     const portal = reach[reach.length - 1];
+    if (style === 'castle' && portal % W < 11) continue;
     // Nothing hides behind the big monster that sits on the portal.
-    const hidden = c => Math.abs(c % W - portal % W) <= 2 && Math.floor(portal / W) - Math.floor(c / W) <= 3 && Math.floor(c / W) - Math.floor(portal / W) <= 1;
-    const spots = shuffle(reach.slice(4, -1).filter(c => !hidden(c)), rnd);
-    const items = spots.slice(0, Math.min(Math.max(gems, 1), 15)).map(cell => ({ cell, kind: 'gem' }));
+    const [px, py] = xy(portal), hidden = c => { const [x, y] = xy(c); return Math.abs(x - px) <= 2 && py - y <= 3 && y - py <= 1; };
+    const spots = shuffle(reach.slice(4, -1).filter(c => !hidden(c) && !doors.includes(c)), rnd);
+    const count = Math.min(Math.max(gems, 0), 15), items = spots.slice(0, count).map(cell => ({ cell, kind: 'gem' }));
     items.push({ cell: spots[spots.length - 1], kind: 'chest' });
-    return { blocked, start, portal, items };
+    return { blocked, start, portal, items, doors, bridges, free: spots.slice(count, -1) };
   }
+}
+
+// ---------- quests: puzzles that are solved by reading ----------
+// A quest is a list of stages. In a castle, solving a stage opens the next door.
+const sorts = s => s.trim().split('\n').map(l => { const [ask, good, bad] = l.split('|').map(x => x.trim()); return { ask, good: good.split(' '), bad: bad.split(' ') }; });
+const SORTS = [
+  sorts(`Find words that rhyme with cat | hat bat rat mat | hot bed sun pig
+    Find words that rhyme with bug | rug hug mug jug | bag big leg rat
+    Find the animals | pig hen fox dog | cup bed hat jet`),
+  sorts(`Find words that start with sh | ship shell shop shed | chip shy? thin sock
+    Find words that end with ck | duck sock kick back | dish bath much ring
+    Find words that rhyme with ring | king sing wing thing | song rich pink rash`.replace('shy?', 'chat')),
+  sorts(`Find words that start with st | stop step stamp stick | slip spot snack trip
+    Find words that end with nd | hand pond sand wind | tent milk jump nest
+    Find the animals | frog crab skunk swan | drum flag tent plug`),
+  sorts(`Find words that rhyme with cake | lake snake bake shake | bike rock cape luck
+    Find words with a long i sound | bike time slide five | bit rose lid fish
+    Find words that rhyme with bone | cone stone phone zone | bun nose ton bus`),
+  sorts(`Find words that rhyme with rain | train plane chain brain | run ran rail moon
+    Find words that rhyme with bee | tree key sea three | bed boat they pie
+    Find words that rhyme with boat | goat coat note float | boot out bat road`),
+  sorts(`Find words with the ar sound in car | star farm shark garden | bird corn water fork
+    Find the animals | tiger zebra monkey turtle | pencil rocket hammer guitar
+    Find words that rhyme with sir | her fur stir blur | star for hair fire`),
+  sorts(`Find words with three beats | banana dinosaur umbrella volcano | rabbit elephant's? helicopter rocket
+    Find the foods | pineapple broccoli hamburger spaghetti | saxophone telescope ambulance calendar
+    Find words that mean very big | enormous gigantic massive colossal | miniature invisible delicate narrow`.replace("elephant's?", 'pencil')),
+];
+const NUM = 'zero one two three four five six seven eight nine ten'.split(' ');
+const PLACE = ['first', 'second', 'last'];
+const RIDDLE = { 1: 'how many noses you have', 2: 'how many wings a bird has', 3: 'how many sides a triangle has', 4: 'how many legs a horse has', 5: 'how many fingers are on one hand', 6: 'how many legs an insect has', 7: 'how many days are in a week', 8: 'how many legs a spider has', 9: 'one less than ten' };
+const SUSPECT = { // words for the parts of a character, matching PARTS in art.js
+  kind: ['kid', 'cat', 'bunny', 'frog', 'bear', 'dino', 'robot'],
+  top: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'black'],
+  hat: ['no hat', 'cap', 'bow', 'party hat', 'crown'],
+};
+const LOOT = [['cake', '🎂'], ['gem', '💎'], ['drum', '🥁'], ['map', '🗺️'], ['bell', '🔔'], ['ring', '💍']];
+const NAMES = ['Max', 'Kim', 'Peg', 'Ben', 'Dot', 'Gus', 'Jen', 'Zed'];
+
+function spread(cells, n, gap) { // n cells that are not too close together
+  for (; ; gap--) {
+    const out = [];
+    for (const c of shuffle(cells)) if (out.length < n && out.every(o => apart(o, c) >= gap)) out.push(c);
+    if (out.length === n || gap < 1) return out;
+  }
+}
+const STAGES = {
+  jobs(cells, level, n) { return { type: 'jobs', cells: spread(cells, n, 3) }; }, // one spot for each player
+  spell(cells, level) {
+    const { word, pic } = shuffle(LEVELS[Math.min(level, 7) - 1].words.filter(x => x.pic && x.word.length >= 3 && x.word.length <= 8))[0];
+    const extra = shuffle([...'aeioustmprln'].filter(c => !word.includes(c))).slice(0, 2);
+    const letters = shuffle([...word, ...extra]);
+    return { type: 'spell', word, pic, letters, cells: spread(cells, letters.length, 2) };
+  },
+  sort(cells, level) {
+    const { ask, good, bad } = shuffle(SORTS[Math.min(level, 7) - 1])[0], words = shuffle([...good, ...bad]);
+    return { type: 'sort', ask, words, good: good.map(g => words.indexOf(g)), cells: spread(cells, 8, 3) };
+  },
+  code(cells, level) {
+    const digits = [0, 0, 0].map(() => roll(1, 9));
+    const say = d => level <= 2 ? NUM[d] : level <= 4 ? `one ${d > 4 ? 'less' : 'more'} than ${NUM[d > 4 ? d + 1 : d - 1]}` : RIDDLE[d];
+    return { type: 'code', code: Number(digits.join('')), texts: digits.map((d, i) => `The ${PLACE[i]} number is ${say(d)}.`), cells: spread(cells, 4, 3) };
+  },
+  mystery(cells, level) {
+    for (;;) {
+      const kinds = shuffle([...SUSPECT.kind.keys()]), names = shuffle(NAMES);
+      const suspects = [0, 1, 2, 3, 4].map(i => ({ name: names[i], look: { kind: kinds[i % 4], skin: roll(1, 9), hair: roll(0, 5), hairColor: roll(0, 7), top: roll(0, 2) * 3 + 1 - (roll(0, 1)), hat: [0, 0, 1, 2, 4][roll(0, 4)] } }));
+      const who = roll(0, 4), me = suspects[who].look, tricky = level >= 5;
+      const facts = [
+        [`The thief has a ${SUSPECT.top[me.top]} top.`, `Someone saw the thief in a ${SUSPECT.top[me.top]} shirt.`, l => l.top === me.top],
+        me.hat ? ['The thief has a hat on.', 'The thief was wearing something on their head.', l => l.hat > 0] : ['The thief has no hat.', 'Nothing was on top of the thief\'s head.', l => l.hat === 0],
+        ...shuffle(SUSPECT.kind.keys ? [...SUSPECT.kind.keys()].filter(k => k !== me.kind) : []).map(k => [`The thief is not a ${SUSPECT.kind[k]}.`, `We are sure the thief is not a ${SUSPECT.kind[k]}.`, l => l.kind !== k]),
+      ];
+      let left = suspects.map(x => x.look); const texts = [];
+      for (const [easy, hard, fits] of shuffle(facts)) {
+        const next = left.filter(fits);
+        if (next.length < left.length) { left = next; texts.push(tricky ? hard : easy); }
+        if (left.length === 1) break;
+      }
+      if (left.length !== 1 || texts.length !== 3) continue; // every clue must matter
+      const [thing, pic] = shuffle(LOOT)[0];
+      return { type: 'mystery', thing, pic, who, suspects, texts, cells: spread(cells, 8, 3) }; // 3 clues, then 5 suspects
+    }
+  },
+};
+// ---------- character jobs ----------
+// Each kind of character solves its own kind of puzzle, at that player's own level. 'ease' counts requests for an easier one.
+// mode 'choose': pick the answer from opts. mode 'order': tap the tiles in the order of answer.
+const COLORS = [['red', '🔴'], ['blue', '🔵'], ['green', '🟢'], ['yellow', '🟡'], ['purple', '🟣'], ['orange', '🟠']];
+const JOBS = {
+  frog(L, lvl, few) { // hop along a sentence
+    const lines = (L.silly || []).filter(x => x.word === 'true').map(x => x.text).concat(L.fill.map(x => x.text.replace('___', x.word)));
+    const short = lines.sort((a, b) => a.split(' ').length - b.split(' ').length), text = shuffle(few ? short.slice(0, 3) : short)[0];
+    return { mode: 'order', title: '🐸 Hop on the words to make a sentence!', answer: text.split(' '), joiner: ' ' };
+  },
+  cat(L, lvl, few) { // sniff out the odd one
+    const { ask, good, bad } = shuffle(SORTS[Math.min(lvl, 7) - 1])[0], odd = shuffle(bad)[0];
+    return { mode: 'choose', title: '🐱 Sniff out the word that does not belong!', text: ask.replace('Find the', 'Look for').replace('Find', 'Look for') + '. Which one is wrong?', answer: odd, opts: [odd, ...shuffle(good).slice(0, few ? 1 : 3)] };
+  },
+  bunny(L, lvl, few) { // dig up letters
+    const words = LEVELS[Math.min(lvl, 7) - 1].words.filter(x => x.pic && x.word.length >= 3 && x.word.length <= 9).sort((a, b) => a.word.length - b.word.length);
+    const { word, pic } = shuffle(few ? words.slice(0, 5) : words)[0];
+    return { mode: 'order', title: '🐰 Dig up the letters in order!', text: pic, answer: [...word], joiner: '' };
+  },
+  bear(L, lvl, few) { // push the right rock
+    const x = shuffle(L.fill)[0];
+    return { mode: 'choose', title: '🐻 Push the rock with the right word!', text: x.text, answer: x.word, opts: few ? x.opts.slice(0, 2) : x.opts };
+  },
+  dino(L, lvl, few) { // smash the silly wall
+    const S = LEVELS[Math.min(lvl, 7) - 1].silly, bad = shuffle(S.filter(x => x.word === 'silly'))[0].text;
+    return { mode: 'choose', long: true, title: '🦕 Smash the silly one!', answer: bad, opts: [bad, ...shuffle(S.filter(x => x.word === 'true')).slice(0, few ? 1 : 2).map(x => x.text)] };
+  },
+  robot(L, lvl, few) { // follow the orders
+    const c = shuffle(COLORS).slice(0, few ? 2 : lvl <= 2 ? 3 : 4), n = c.map(x => x[0]);
+    const text = few || lvl <= 2 ? `Press ${n.join(', then ')}.`
+      : lvl <= 4 ? `First press ${n[0]}. Next press ${n[1]}. After that, press ${n[2]}. Press ${n[3]} last.`
+      : `Finish with ${n[3]}. Start with ${n[0]}. Press ${n[2]} just before the end. Press ${n[1]} right after ${n[0]}.`;
+    return { mode: 'order', title: '🤖 Beep! Follow the orders!', text, answer: c.map(x => x[1]), joiner: ' ' };
+  },
+  kid(L, lvl, few) { // listen to the islanders
+    const [a, b, c] = shuffle(NAMES), [x, y, z] = shuffle(['a hat', 'a map', 'a cup', 'a net', 'a bag', 'a drum']);
+    if (few || lvl <= 2) { const two = few; return { mode: 'choose', title: '🧒 Read what they say!', text: `${a} has ${x}. ${b} has ${y}.${two ? '' : ` ${c} has ${z}.`} Who has ${y}?`, answer: b, opts: two ? [a, b] : [a, b, c] }; }
+    if (lvl <= 4) return { mode: 'choose', title: '🧒 Read what they say!', text: `${a} gave ${x} to ${b}. Then ${b} gave it to ${c}. Who has it now?`, answer: c, opts: [a, b, c] };
+    const top = roll(0, 1);
+    return { mode: 'choose', title: '🧒 Read what they say!', text: `${b} is older than ${c}. ${a} is older than ${b}. Who is the ${top ? 'oldest' : 'youngest'}?`, answer: top ? a : c, opts: [a, b, c] };
+  },
+};
+function makeJob(kind, level, ease = 0) {
+  const lvl = Math.max(1, Math.min(level, 8) - 2 * ease); // two levels easier each time, then fewer pieces
+  const job = JOBS[kind](LEVELS[lvl - 1], lvl, ease > 0 && Math.min(level, 8) - 2 * ease < 1);
+  return { ...job, opts: job.opts && shuffle(job.opts), tiles: job.mode === 'order' ? shuffle(job.answer) : undefined };
+}
+
+const ADVENTURES = [ // one per island, then round again with a new mix of maps
+  { layout: 'meadow', stages: [] }, { layout: 'lake', stages: ['spell'] }, { layout: 'meadow', stages: ['mystery'] },
+  { layout: 'castle', stages: ['jobs', 'code'] }, { layout: 'river', stages: ['sort'] }, { layout: 'maze', stages: [] },
+  { layout: 'river', stages: ['mystery'] }, { layout: 'castle', stages: ['sort', 'code'] }, { layout: 'lake', stages: ['jobs'] },
+  { layout: 'maze', stages: ['spell'] }, { layout: 'castle', stages: ['spell', 'mystery'] },
+];
+const adventure = island => ADVENTURES[(island - 1) % ADVENTURES.length];
+// Build each stage in the part of the map players can reach by then.
+function makeQuest(names, map, level, players = 1) {
+  const seen = new Set();
+  return names.map((name, i) => {
+    const open = flood(new Map([...map.blocked, ...map.doors.slice(i).map(d => [d, WALL])]), map.start);
+    const cells = map.free.filter(c => open.has(c) && !seen.has(c));
+    for (const c of open.keys()) seen.add(c);
+    return STAGES[name](cells, level, players);
+  });
 }
 
 const looksLike = (a, b) =>
@@ -321,35 +508,55 @@ const looksLike = (a, b) =>
 
 // A question: { key, ask, prompt, style, answer, opts: [{ word, label }], say, after, free, hard, input, tiles, flash }
 // free: hearing it costs nothing. hard: earns extra. input: type it. tiles: letters to put in order.
-function readQuestion(level, last) {
+// want: the key of a word or sentence to ask again.
+function readQuestion(level, last, want, boss) {
   const L = LEVELS[level - 1], fresh = a => shuffle(a.filter(i => (i.text || i.word) !== last?.key))[0];
-  if (L.fill && Math.random() < (L.fillRate || 0.25)) {
-    const i = fresh(L.fill);
+  const find = a => want ? a?.find(i => (i.text || i.word) === want) : a && fresh(a), dice = want ? 0 : Math.random();
+  const kind = want ? ['fill', 'silly', 'riddles'].find(k => find(L[k])) || 'word'
+    : !L.stories ? (dice < (L.fillRate || 0) ? 'fill' : 'word')
+    : dice < (boss ? 0.3 : 0.12) ? 'stories' : dice < 0.45 ? shuffle(['fill', 'silly', 'riddles'])[0] : 'word';
+  if (kind === 'stories') { // each story has two questions, one after the other
+    const st = fresh(L.stories);
+    return st.qs.reduceRight((next, x, n) => ({ key: n ? st.text + n : st.text, ask: '📖 Read the story.', prompt: st.text, question: x.ask, style: 'story', answer: x.opts[0], opts: shuffle(x.opts.map(word => ({ word }))),
+      say: `${st.text} ${x.ask}`, after: x.opts[0], hard: true, story: true, next }), undefined);
+  }
+  if (kind === 'fill') {
+    const i = find(L.fill);
     return { key: i.text, ask: 'Tap the missing word.', prompt: i.text, style: 'sentence', answer: i.word, opts: i.opts.map(word => ({ word })),
       say: i.text.replace('___', ', something, '), after: i.text.replace('___', i.word) };
   }
-  if (L.silly && Math.random() < 0.2) {
-    const i = fresh(L.silly);
+  if (kind === 'riddles') {
+    const i = find(L.riddles);
+    return { key: i.text, ask: 'Read the riddle. What is it?', prompt: i.text, style: 'sentence', answer: i.word, opts: i.opts.map(word => ({ word })), say: i.text, after: i.word };
+  }
+  if (kind === 'silly') {
+    const i = find(L.silly);
     return { key: i.text, ask: 'Read it. Is it true or silly?', prompt: i.text, style: 'sentence', answer: i.word, opts: [{ word: 'true', label: '👍 true' }, { word: 'silly', label: '🤪 silly' }], say: i.text, after: i.text };
   }
-  const i = fresh(L.words), base = { key: i.word, answer: i.word, say: i.word, after: i.word };
+  const all = [...L.words, ...(L.more || [])], i = (want && find(all)) || fresh(Math.random() < 0.6 ? L.words : all), base = { key: i.word, answer: i.word, say: i.word, after: i.word };
   if (L.mode === 'type') return { ...base, ask: 'Listen. Type the word.', prompt: '👂', style: 'big', input: true, free: true, hard: true, talk: true };
   if (L.mode === 'flash') return { ...base, ask: 'Look fast! Then type it.', prompt: i.word, input: true, flash: true, hard: true };
-  const near = shuffle(L.words.filter(x => x !== i)).sort((a, b) => looksLike(b.word, i.word) - looksLike(a.word, i.word));
-  const three = [i, ...shuffle(near.slice(0, 4)).slice(0, 2)];
+  const near = shuffle((i.pic || L.mode ? L.words : all).filter(x => x !== i)).sort((a, b) => looksLike(b.word, i.word) - looksLike(a.word, i.word));
+  const three = [i, ...shuffle(near.slice(0, 5)).slice(0, level >= 3 && level <= 7 ? 3 : 2)]; // four choices from level 3, so guessing pays less
   if (L.mode === 'def') return { ...base, ask: 'What does it mean?', prompt: i.word, style: 'long', free: true, opts: three.map(o => ({ word: o.word, label: o.def })) };
   const hear = { ...base, ask: 'Listen. Tap the word.', prompt: '👂', style: 'big', free: true, talk: true, opts: three.map(o => ({ word: o.word })) };
-  if (!i.pic) return hear;
+  const pals = level <= 4 && canRhyme(i.word) ? all.filter(x => x !== i && canRhyme(x.word) && rime(x.word) === rime(i.word)) : [];
+  const games = [];
+  if (pals.length) { const p = shuffle(pals)[0]; games.push({ ...base, ask: 'Which word rhymes?', prompt: i.word, answer: p.word, after: `${i.word}, ${p.word}`, opts: [p, ...shuffle(near.filter(x => rime(x.word) !== rime(i.word) && canRhyme(x.word)).slice(0, 8)).slice(0, 2)].map(o => ({ word: o.word })) }); }
+  if (L.fake?.length) games.push({ ...base, ask: 'Tap the real word. The rest are made up!', prompt: '🕵️', style: 'big', opts: [i.word, ...shuffle(L.fake).slice(0, 2)].map(word => ({ word })) });
+  const spell = { ...base, ask: i.pic ? 'Spell it! Tap the letters.' : 'Listen. Spell it! Tap the letters.', prompt: i.pic || '👂', style: 'big', free: true, hard: true, talk: true, tiles: shuffle([...i.word]) };
+  const canSpell = i.word.length <= 6 ? [spell] : [];
+  if (!i.pic) return shuffle([hear, ...canSpell, ...games])[0];
+  if (games.length && Math.random() < 0.2) return shuffle(games)[0];
   const vowels = [...i.word].map((c, n) => 'aeiou'.includes(c) ? n : -1).filter(n => n >= 0), n = shuffle(vowels)[0];
   // Only about 1 in 7 of these speaks a word out loud that is also on a button.
   const see = { ...base, ask: 'Read it. Tap the picture.', prompt: i.word, style: 'pics', opts: three.map(o => ({ word: o.word, label: o.pic })) };
   const match = { ...base, ask: 'Tap the word that matches.', prompt: i.pic, style: 'big', opts: three.map(o => ({ word: o.word })) };
   return shuffle([
     hear, see, see, match, match,
-    i.word.length <= 6 && level > 1
-      ? { ...base, ask: 'Spell it! Tap the letters.', prompt: i.pic, style: 'big', free: true, hard: true, talk: true, tiles: shuffle([...i.word]) }
-      : { ...base, answer: i.word[n], ask: 'Tap the missing letter.', prompt: `${i.pic} ${i.word.slice(0, n)}_${i.word.slice(n + 1)}`, free: true, talk: true,
-        opts: [i.word[n], ...shuffle([...'aeiou'].filter(c => c !== i.word[n])).slice(0, 2)].map(word => ({ word })) },
+    ...canSpell,
+    ...(level <= 2 ? [{ ...base, answer: i.word[n], ask: 'Tap the missing letter.', prompt: `${i.pic} ${i.word.slice(0, n)}_${i.word.slice(n + 1)}`, free: true, talk: true,
+      opts: [i.word[n], ...shuffle([...'aeiou'].filter(c => c !== i.word[n])).slice(0, 2)].map(word => ({ word })) }] : []),
   ])[0];
 }
 function mathQuestion(level, last) {
@@ -363,11 +570,15 @@ function factQuestion(levels, level, last) {
   const i = shuffle(levels[level - 1].facts.filter(x => x.text !== last?.key))[0];
   return { key: i.text, ask: 'Tap the answer.', prompt: i.text, style: 'sentence', answer: i.word, opts: i.opts.map(word => ({ word })), say: i.text, after: i.word, free: true };
 }
-function makeQuestion(subject, level, last, review = []) {
+// due: words this reader missed on another day, as { key, level }. boss: a monster is awake, so stories come up more.
+function makeQuestion(subject, level, last, review = [], due = [], boss = false) {
+  if (last?.next && last.subject === subject && last.level === level) return { ...last.next, subject, level };
+  const again = subject === 'read' && Math.random() < 0.4 ? shuffle(due.filter(d => d.key !== last?.key))[0] : null;
+  if (again) { const q = readQuestion(again.level, last, again.key); return { ...q, subject, level: again.level, comeback: true, opts: q.opts && shuffle(q.opts) }; }
   const old = review.filter(q => q.subject === subject && q.key !== last?.key);
   const q = old.length && Math.random() < 0.35 ? shuffle(old)[0]
-    : subject === 'read' ? readQuestion(level, last) : subject === 'math' ? mathQuestion(level, last) : factQuestion(SUBJECTS[subject].levels, level, last);
-  return { ...q, subject, opts: q.opts && shuffle(q.opts) };
+    : subject === 'read' ? readQuestion(level, last, null, boss) : subject === 'math' ? mathQuestion(level, last) : factQuestion(SUBJECTS[subject].levels, level, last);
+  return { level, ...q, subject, opts: q.opts && shuffle(q.opts) };
 }
 
 // hist: true = right first time with no help.
@@ -378,8 +589,22 @@ function nextLevel(level, hist, auto = 7) {
   return level;
 }
 
+// Missed words come back on later days, with longer gaps each time they go well. After the last gap they are learned.
+const GAPS = [1, 3, 7, 16];
+function practice(tricky, q, misses, clean, today) { // returns [new list, learned?]
+  const old = tricky[q.key], next = { ...tricky };
+  if (misses) next[q.key] = { level: q.level, box: 0, due: today + GAPS[0] };
+  else if (old && clean && old.due <= today) {
+    if (old.box + 1 >= GAPS.length) { delete next[q.key]; return [next, true]; }
+    next[q.key] = { ...old, box: old.box + 1, due: today + GAPS[old.box + 1] };
+  }
+  const keys = Object.keys(next);
+  if (keys.length > 60) delete next[keys[0]]; // enough to work on
+  return [next, false];
+}
+
 // Steps earned by one answer. A retry still moves you: nobody gets stuck.
-const stepsFor = (clean, streak) => !clean ? 3 : streak >= 3 ? 8 : 5;
+const stepsFor = (clean, streak, misses = 0) => !clean ? [3, 2, 1][Math.min(misses, 2)] : streak >= 3 ? 8 : 5;
 // The island monster needs this many tickles. An answer gives 1 to 3.
 const tickles = (clean, streak) => !clean ? 1 : streak >= 3 ? 3 : 2;
 const bossSize = (players, island) => players * (10 + 2 * Math.min(island, 20));
@@ -398,4 +623,14 @@ function typos(a, b) { // edit distance
 const fixWord = t => CODE_WORDS.includes(t) ? t : CODE_WORDS.reduce((best, c) => typos(t, c) < typos(t, best) ? c : best);
 const parseCode = s => s.toLowerCase().trim().split(/[^a-z]+/).filter(Boolean).map(fixWord).join('-');
 
-if (typeof module !== 'undefined') module.exports = { LEVELS, SUBJECTS, bossSize, W, H, flood, path, makeMap, makeQuestion, nextLevel, stepsFor, tickles, parseCode };
+// What each island's monster can do. Tricks build up, and none of them ever takes anything away.
+const tricks = island => ({ splats: island >= 2, dash: island >= 3, bubbles: island < 4 ? 0 : island % 6 === 0 ? 2 : 1 });
+// Tickling stops at the next bubble point until someone pops the bubble.
+function tickled(w, n) {
+  if (w.shield) return w;
+  const all = tricks(w.island).bubbles, stop = w.pops < all ? Math.ceil(w.max * (all - w.pops) / (all + 1)) : 0;
+  const hp = Math.max(stop, w.hp - n);
+  return { ...w, hp, shield: hp === stop && stop > 0 };
+}
+
+if (typeof module !== 'undefined') module.exports = { practice, readQuestion, rime, LEVELS, SUBJECTS, bossSize, W, H, flood, path, makeMap, makeQuestion, nextLevel, stepsFor, tickles, parseCode, tricks, tickled, LAYOUTS, ADVENTURES, STAGES, SORTS, makeQuest, makeJob, JOBS, WALL };

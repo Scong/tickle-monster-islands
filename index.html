@@ -61,10 +61,21 @@
   #opts button:disabled:not(.right) { opacity: .4; }
   #lvl { display: flex; gap: 10px; align-items: center; justify-content: center; font-size: .85rem; }
   #lvl button { min-height: 44px; width: 44px; padding: 0; font-weight: bold; }
-  #toast { position: absolute; inset: auto 12px 12px; margin: auto; width: fit-content; padding: 6px 14px; font-weight: bold; text-align: center; pointer-events: none; }
+  #over { position: absolute; inset: auto 10px 10px; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+  #note { pointer-events: auto; padding: 8px 14px; text-align: center; max-width: 100%; background: #fff3cf; }
+  #note p { margin: 0 0 6px; font-weight: bold; } #note p.clue { font-weight: normal; }
+  #note button { min-height: 44px; padding: 2px 14px; margin: 2px; }
+  #note .line { display: flex; flex-wrap: wrap; justify-content: center; min-height: 40px; font-weight: bold; font-size: 1.2rem; }
+  #note .long { display: grid; } #note button.easier { background: #d9f3dc; }
+  #note .dial { display: inline-grid; margin: 0 6px; } #note .dial b { font-size: 1.8rem; line-height: 1.3; }
+  #goal { background: #fff3cf; color: var(--ink); text-shadow: none; padding: 2px 12px; border: 3px solid var(--ink); }
+  #toast { padding: 6px 14px; font-weight: bold; text-align: center; pointer-events: none; }
 
   #opts.long { display: grid; } #opts.long button { font-size: 1.05rem; letter-spacing: .05em; }
+  #prompt.story { font-size: 1.1rem; line-height: 1.8; letter-spacing: .05em; font-weight: normal; text-align: left; } #prompt.story b { display: block; margin-top: 8px; }
+  #opts.story button { font-size: 1.05rem; letter-spacing: .05em; }
   #prompt.word { font-size: 2rem; }
+  #prompt.tiny { font-size: 1.4rem; letter-spacing: .04em; }
   #slots { display: flex; gap: 6px; justify-content: center; }
   #slots span { width: 44px; height: 54px; border-bottom: 5px solid var(--ink); font-size: 2rem; font-weight: bold; letter-spacing: 0; }
   #opts.tiles button { min-width: 58px; font-size: 1.8rem; padding: 4px 12px; letter-spacing: 0; }
@@ -81,7 +92,10 @@
   #tools button { min-height: 48px; padding: 2px 10px; font-size: .85rem; letter-spacing: .02em; }
   #tools button b { font-size: 1.3rem; }
   #tools button:disabled { opacity: .35; }
-  #subject { min-height: 44px; width: auto; padding: 2px 8px; }
+  #adventures { display: flex; flex-wrap: wrap; gap: 8px; }
+  #adventures button { flex: 1 1 90px; font-size: .85rem; padding: 6px; }
+  #adventures button:first-child { flex-basis: 100%; font-size: 1.25rem; font-weight: bold; min-height: 68px; }
+  #adventures button[aria-pressed=true] { background: var(--pop); }
 
   @media (min-width: 860px) and (orientation: landscape) {
     #game { grid-template-columns: minmax(0, 1fr) minmax(320px, 390px); }
@@ -89,7 +103,7 @@
     #screen { max-width: calc((100vh - 90px) * 17 / 12); max-width: calc((100dvh - 90px) * 17 / 12); }
   }
   @media (orientation: portrait) { #screen { max-width: calc(48vh * 17 / 12); max-width: calc(48dvh * 17 / 12); } #card { gap: 6px; } #prompt.big { font-size: 3.2rem; } }
-  @media (max-width: 500px) { #tools span { display: none; } #speak { min-height: 44px; padding: 2px 14px; } body { font-size: 16px; } #opts button { min-width: 88px; font-size: 1.3rem; padding: 6px 8px; } #prompt { font-size: 2rem; } #prompt.sentence { font-size: 1.2rem; line-height: 1.7; } header { font-size: .85rem; } .panel { padding: 10px; } }
+  @media (max-width: 500px) { #tools span { display: none; } #speak { min-height: 44px; padding: 2px 14px; } body { font-size: 16px; } #opts button { min-width: 88px; font-size: 1.3rem; padding: 6px 8px; } #prompt { font-size: 2rem; } #prompt.tiny { font-size: 1.4rem; } #prompt.sentence { font-size: 1.2rem; line-height: 1.7; } header { font-size: .85rem; } .panel { padding: 10px; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
 </head>
@@ -107,9 +121,10 @@
     <div class="panel">
       <label>Your name <input id="name" maxlength="12" autocomplete="off" list="names"></label>
       <datalist id="names"></datalist>
-      <label>What to practice? <select id="start"></select></label>
+      <div id="adventures" role="group" aria-label="Pick your adventure"></div>
       <label>How hard? <select id="level"></select></label>
       <label>Voice help <select id="voice"><option value="try">When stuck</option><option value="any">Any time</option></select></label>
+      <details id="practice" hidden><summary></summary><p></p></details>
       <button id="host" class="main">Start a new game</button>
       <label>Or join a game. Type its 3 secret words
         <input id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="fox moon cake"></label>
@@ -123,7 +138,7 @@
   <header><span id="island"></span><span id="goal" role="status"></span><div id="emotes" role="group" aria-label="Say something"></div><span id="invite"></span></header>
   <div id="screen">
     <canvas id="map" width="1088" height="768" aria-label="Island map. Move with the arrow keys or tap a place."></canvas>
-    <div id="toast" class="panel" role="status" hidden></div>
+    <div id="over"><div id="toast" class="panel" role="status" hidden></div><div id="note" class="panel" hidden></div></div>
   </div>
   <section id="card" class="panel">
     <div id="top"><div id="steps" role="status"></div><div id="fire"></div></div>
@@ -133,11 +148,12 @@
     <div id="opts"></div>
     <p id="say" role="status"></p>
     <div id="tools" role="group" aria-label="Tools"></div>
-    <div id="lvl"><button id="easier" aria-label="Easier words">−</button><span id="lvlname"></span><button id="harder" aria-label="Harder words">+</button><select id="subject" aria-label="Subject"></select></div>
+    <div id="lvl"><button id="easier" aria-label="Easier words">−</button><span id="lvlname"></span><button id="harder" aria-label="Harder words">+</button></div>
   </section>
 </main>
 
 <script src="peerjs.min.js"></script>
+<script src="words.js"></script>
 <script src="logic.js"></script>
 <script src="art.js"></script>
 <script>
@@ -153,25 +169,29 @@ const int = (v, max) => Number.isInteger(v) && v >= 0 && v <= max ? v : 0;
 let saves = {};
 try { saves = JSON.parse(localStorage.wordhop) || {}; } catch {}
 function save() {
-  saves[me.name] = { levels, subject, voice, look: me.look, owned, island: world?.island || saves[me.name]?.island || 1 };
+  saves[me.name] = { levels, subject, voice, tricky, look: me.look, owned, island: world?.island || saves[me.name]?.island || 1 };
   try { localStorage.wordhop = JSON.stringify(saves); } catch {}
 }
 
 // ---------- state ----------
 const cleanLook = l => Object.fromEntries(Object.entries(PARTS).map(([k, v]) => [k, int(l?.[k], v.length - 1)]));
-let me = { name: '', look: cleanLook(), cell: 0, seed: 0, tickles: 0, emote: 0, emotes: 0, streak: 0, act: 0, acts: 0 };
+let me = { name: '', look: cleanLook(), cell: 0, seed: 0, tickles: 0, emote: 0, emotes: 0, streak: 0, act: 0, acts: 0, arg: 0, lvl: 1 };
 let owned = [];      // treasure this reader has found, such as 'hat:4' or 'pet:2'
 let world = null;    // { seed, island, gems, taken: [item index], hp, max }, owned by the host
 let players = {};    // everyone else, by connection id
 let map = null, isHost = false, peer = null, hostConn = null, guests = new Map();
-// Each subject keeps its own level. subject can also be 'mix'.
+// Each subject keeps its own level.
 const SUBS = Object.keys(SUBJECTS), cleanLevels = l => Object.fromEntries(SUBS.map(k => [k, Math.max(1, int(l?.[k], SUBJECTS[k].levels.length))]));
-let levels = cleanLevels(), subject = 'read', hist = {}, tools = [], voice = 'try';
+let levels = cleanLevels(), subject = 'read', hist = {}, tools = [], voice = 'try', tricky = {}, misses = 0;
+const today = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 60000) / 864e5); };
+const dueNow = () => Object.entries(tricky).filter(([, t]) => t.due <= today()).map(([key, t]) => ({ key, level: t.level }));
 let steps = 0, streak = 0, review = [], q = null, gold = false, clean = true, walking = 0;
 const theme = () => THEMES[(world.island - 1) % THEMES.length];
 const gemsLeft = () => map.items.filter((t, i) => t.kind === 'gem' && !world.taken.includes(i)).length;
-const bossAwake = () => gemsLeft() === 0 && world.hp > 0;
-const portalOpen = () => gemsLeft() === 0 && world.hp === 0;
+const stage = () => world.quest[world.stage]; // the puzzle to solve now, if any
+const solved = () => gemsLeft() === 0 && !stage();
+const bossAwake = () => solved() && world.hp > 0;
+const portalOpen = () => solved() && world.hp === 0;
 
 // ---------- sound ----------
 let audio;
@@ -200,16 +220,17 @@ function toast(text) {
 }
 
 // ---------- questions ----------
-const isMix = () => subject === 'mix';
 function ask() {
-  const sub = isMix() ? pick(SUBS) : subject;
-  q = makeQuestion(sub, levels[sub], q, review);
-  clean = true; gold = Math.random() < 0.12;
+  const sub = subject;
+  q = makeQuestion(sub, levels[sub], q, review, dueNow(), bossAwake());
+  clean = true; misses = 0; gold = Math.random() < 0.12;
   $('card').classList.toggle('gold', gold);
-  $('ask').textContent = (gold ? '✨ Gold question! ' : '') + q.ask;
+  $('ask').textContent = (gold ? '✨ Gold question! ' : q.comeback ? '💪 You can get this one now! ' : '') + q.ask;
   $('prompt').textContent = q.prompt;
-  $('prompt').className = { big: 'big', sentence: 'sentence', long: 'word' }[q.style] || '';
-  $('opts').className = q.tiles ? 'tiles' : q.style === 'pics' || q.style === 'long' ? q.style : '';
+  $('prompt').className = { big: 'big', sentence: 'sentence', long: 'word', story: 'story' }[q.style] || '';
+  if (q.question) $('prompt').append(Object.assign(document.createElement('b'), { textContent: q.question }));
+  if (!q.prompt.includes(' ') && q.prompt.length > 9) $('prompt').className = 'tiny'; // long words stay on one line
+  $('opts').className = q.tiles ? 'tiles' : ['pics', 'long', 'story'].includes(q.style) ? q.style : '';
   $('say').textContent = '';
   if (q.opts) $('opts').replaceChildren(...q.opts.map(o => { const b = button(o.label || o.word, () => choose(o, b)); return b; }));
   if (q.tiles) {
@@ -239,21 +260,19 @@ function lockVoice() {
   $('speak').style.visibility = locked ? 'hidden' : ''; // keeps its space, so nothing jumps
   if (locked) stuckTimer = setTimeout(() => $('speak').style.visibility = '', STUCK);
 }
+function showWord() { $('prompt').textContent = q.answer; $('prompt').className = q.answer.length > 9 ? 'tiny' : ''; }
 function flash() {
-  const now = q; $('prompt').textContent = q.answer;
+  const now = q; showWord();
   setTimeout(() => { if (q === now && !now.done) $('prompt').textContent = '• • •'; }, 1500);
 }
 function showLevel() {
   const L = SUBJECTS[q.subject].levels, n = levels[q.subject];
   $('lvlname').textContent = `Level ${n}: ${L[n - 1].name}`;
   $('easier').disabled = n === 1; $('harder').disabled = n === L.length;
-  $('subject').value = subject;
 }
-function setLevel(sub, n) { levels[sub] = n; hist[sub] = []; review = review.filter(r => r.subject !== sub); save(); }
-$('easier').onclick = () => { if (!q.done) { setLevel(q.subject, levels[q.subject] - 1); again(); } };
-$('harder').onclick = () => { if (!q.done) { setLevel(q.subject, levels[q.subject] + 1); again(); } };
-$('subject').onchange = () => { subject = $('subject').value; save(); if (!q.done) ask(); };
-function again() { const mix = subject; subject = q.subject; ask(); subject = mix; showLevel(); }
+function setLevel(sub, n) { levels[sub] = n; me = { ...me, lvl: levels.read }; hist[sub] = []; review = review.filter(r => r.subject !== sub); save(); }
+$('easier').onclick = () => { if (!q.done) { setLevel(q.subject, levels[q.subject] - 1); ask(); } };
+$('harder').onclick = () => { if (!q.done) { setLevel(q.subject, levels[q.subject] + 1); ask(); } };
 $('speak').onclick = () => {
   if (!q) return;
   if (!q.free) clean = false; // hearing a word you were meant to read is fine, it just earns fewer steps
@@ -261,15 +280,18 @@ $('speak').onclick = () => {
   speak(q.say);
 };
 function miss(text, e) {
-  clean = false; lockVoice(); beep(220); $('say').textContent = text;
+  clean = false; misses++; lockVoice(); beep(220); $('say').textContent = text;
   if (e) { e.classList.remove('oops'); void e.offsetWidth; e.classList.add('oops'); }
 }
 function choose(o, b) {
   if (q.done) return;
   if (o.word === q.answer) { b.classList.add('right'); return correct(); }
-  b.disabled = true;
-  miss('Good try! Have another look.');
-  speak(o.label || q.subject !== 'read' || o.word.length === 1 ? 'Good try' : `That says ${o.word}`);
+  b.disabled = b.wrong = true;
+  miss('Good try! Read it again.');
+  const now = q; // a short pause, so tapping fast doesn't beat reading
+  for (const x of $('opts').children) x.disabled = true;
+  setTimeout(() => { if (q === now && !q.done) for (const x of $('opts').children) x.disabled = !!x.wrong; }, 1200);
+  speak(o.label || q.story || q.subject !== 'read' || o.word.length === 1 || q.ask.includes('made up') ? 'Good try' : `That says ${o.word}`);
 }
 function tile(c, b) {
   if (q.done) return;
@@ -279,7 +301,7 @@ function tile(c, b) {
 }
 function typed(box) {
   if (q.done || !box.value.trim()) return;
-  if (box.value.trim().toLowerCase() === q.answer.toLowerCase()) { box.disabled = true; $('prompt').textContent = q.answer; return correct(); }
+  if (box.value.trim().toLowerCase() === q.answer.toLowerCase()) { box.disabled = true; showWord(); return correct(); }
   miss('So close! Look at it, then try again.', box); box.select(); flash();
 }
 function pop(e) { e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
@@ -289,8 +311,12 @@ function correct() {
   hist[sub] = [...(hist[sub] || []), clean];
   streak = clean ? streak + 1 : 0;
   review = review.filter(r => r.key !== q.key);
-  if (!clean) { const { done: _, got, ...keep } = q; review = [...review, keep].slice(-6); }
-  const won = (stepsFor(clean, streak) + (q.hard ? 3 : 0)) * (gold ? 2 : 1);
+  if (sub === 'read' && !q.story) {
+    const [list, learned] = practice(tricky, q, misses, clean, today()); tricky = list;
+    if (learned) toast(`💪 You learned it! No more practice for "${q.key}"`);
+  }
+  if (!clean && !q.story) { const { done: _, got, ...keep } = q; review = [...review, keep].slice(-6); }
+  const won = (stepsFor(clean, streak, misses) + (q.hard && misses < 2 ? 3 : 0)) * (gold ? 2 : 1);
   steps += won;
   const base = Math.min(streak, 10) * 30; // the tune climbs with the streak
   beep(523 + base, 659 + base, 784 + base);
@@ -304,7 +330,7 @@ function correct() {
   if (next > levels[sub]) { toast(`🎉 Level up! ${SUBJECTS[sub].levels[next - 1].name}`); beep(523, 659, 784, 1047); }
   if (next !== levels[sub]) setLevel(sub, next);
   save(); hud(); drawTools(); pop($('steps')); if (streak) pop($('fire'));
-  setTimeout(() => { if (world && q === done) ask(); }, q.style === 'sentence' ? 2400 : 1200);
+  setTimeout(() => { if (world && q === done) ask(); }, q.style === 'sentence' && q.ask !== 'Read the riddle. What is it?' ? 2400 : 1200);
 }
 function giveTickles(n) {
   me = { ...me, tickles: me.tickles + n }; zap('me');
@@ -315,9 +341,9 @@ function giveTickles(n) {
 // ---------- tools ----------
 const TOOL_EVERY = 4; // answers in a row that earn a tool
 const TOOLS = [
-  { icon: '🪓', name: 'axe', can: () => near4(me.cell).some(c => map.blocked.has(c)), why: 'Stand next to a tree or rock first.' },
-  { icon: '🧲', name: 'magnet', can: () => pulled(me.cell).length > 0, why: 'Get closer to a gem first.' },
-  { icon: '🪶', name: 'feather', can: () => bossAwake(), why: 'Save it for when the monster wakes up!' },
+  { icon: '🪓', name: 'axe', can: () => near4(me.cell).some(c => map.blocked.get(c) < WATER), why: 'Stand next to a tree or rock first.' },
+  { icon: '🧲', name: 'magnet', can: () => pulled(me.cell).length > 0, why: 'Use it near a gem.' },
+  { icon: '🪶', name: 'feather', can: () => bossAwake() && !world.shield, why: 'Save it for an awake monster with no bubble!' },
   { icon: '💡', name: 'light', can: () => q && !q.done, why: 'Wait for the next question.' },
 ];
 const near4 = c => [c % W > 0 && c - 1, c % W < W - 1 && c + 1, c >= W && c - W, c < W * (H - 1) && c + W].filter(n => n !== false);
@@ -339,11 +365,12 @@ function useTool(i) {
 }
 function act(p) {
   if (p.seed !== world.seed) return;
-  if (p.act === 0) setWorld({ ...world, cut: [...new Set([...world.cut, ...near4(p.cell).filter(c => map.blocked.has(c))])] });
+  if (p.act === 2) return tryAnswer(p.arg);
+  if (p.act === 0) setWorld({ ...world, cut: [...new Set([...world.cut, ...near4(p.cell).filter(c => map.blocked.get(c) < WATER)])] });
   else setWorld({ ...world, taken: [...world.taken, ...pulled(p.cell)] });
 }
 function hint() {
-  if (q.opts) { const i = q.opts.findIndex((o, n) => o.word !== q.answer && !$('opts').children[n].disabled); if (i >= 0) $('opts').children[i].disabled = true; }
+  if (q.opts) { const i = q.opts.findIndex((o, n) => o.word !== q.answer && !$('opts').children[n].disabled); if (i >= 0) $('opts').children[i].disabled = $('opts').children[i].wrong = true; }
   else if (q.tiles) [...$('opts').children].find(b => !b.disabled && b.textContent === q.answer[q.got]).click();
   else if (q.flash) flash();
   else $('prompt').textContent = q.answer.slice(0, Math.ceil(q.answer.length / 2)) + '…';
@@ -362,8 +389,111 @@ function treasure(from) { // returns the news to show
   return `${from} You got a ${PARTS[k][i]}${k === 'hat' && !['crown', 'headphones'].includes(PARTS.hat[i]) ? ' hat' : ''}!`;
 }
 
+// ---------- quests ----------
+const QUEST_NEWS = { jobs: () => '⭐ Star jobs! Everyone take a star spot!', spell: () => '🔤 Walk on the letters to spell the picture!', sort: () => '🧺 Word hunt! Split up and find the right words!', code: () => '🔐 Locked in! Read the signs to find the code!', mystery: st => `🔎 Mystery! Someone took the ${st.thing} ${st.pic}!` };
+const answerQuest = arg => { me = { ...me, act: 2, arg, acts: me.acts + 1 }; if (isHost) act(me); sync(); };
+function tryAnswer(arg) { // host only
+  const st = stage();
+  if (!st || world.done.includes(arg)) return;
+  if (st.type === 'code' && arg === st.code || st.type === 'mystery' && arg === st.who) nextStage();
+  else if (st.type === 'jobs' && st.cells[arg] != null) { setWorld({ ...world, done: [...world.done, arg] }); if (world.done.length === st.cells.length) nextStage(); }
+  else if (st.type === 'sort' && st.good.includes(arg) || st.type === 'mystery' && arg < 5) setWorld({ ...world, done: [...world.done, arg] });
+}
+const nextStage = () => setWorld({ ...world, stage: world.stage + 1, done: [] });
+// How many friends must stand on gold plates together. Two is enough, so one sleepy tablet can't hold everyone up.
+const together = here => here.length > 1 ? 2 : 0;
+function checkQuest(here) { // host only: puzzles solved by where people stand
+  const st = stage();
+  if (st?.type === 'spell') {
+    const i = st.cells.findIndex((c, n) => !world.done.includes(n) && st.letters[n] === st.word[world.done.length] && here.some(p => p.cell === c));
+    if (i < 0) return;
+    setWorld({ ...world, done: [...world.done, i] });
+    if (world.done.length === st.word.length) nextStage();
+  } else if (st?.type === 'sort' && world.done.length === st.good.length) {
+    if (st.good.filter(g => here.some(p => p.cell === st.cells[g])).length >= together(here)) nextStage();
+  }
+}
+function questGoal() {
+  const st = stage(), d = world.done;
+  if (st.type === 'spell') return `Spell ${st.pic} ${[...st.word].map((c, i) => i < d.length ? c : '_').join(' ')}`;
+  if (st.type === 'sort') return d.length < st.good.length ? `${st.ask} (${d.length} of ${st.good.length})` : 'Two friends: stand on gold words!';
+  if (st.type === 'jobs') return `⭐ Star jobs (${d.length} of ${st.cells.length})`;
+  if (st.type === 'code') return '🔐 Read the 3 signs, then open the lock';
+  return `🔎 Who took the ${st.thing}? Read the clues!`;
+}
+// The note shows what you are standing on: a sign, a lock, a word or a suspect.
+let noteKey = '', found = new Set(), dial = [1, 1, 1], noteTimer;
+function drawNote() {
+  const st = stage(), i = st ? st.cells.indexOf(me.cell) : -1, box = $('note');
+  const show = i >= 0 && st.type !== 'spell' && !world.done.includes(st.type === 'mystery' ? i - 3 : i);
+  const key = show ? `${world.seed}/${world.stage}/${i}` : '';
+  if (key === noteKey) return;
+  noteKey = key; box.hidden = !show; clearTimeout(noteTimer);
+  if (!show) return;
+  const p = (t, c = '') => Object.assign(document.createElement('p'), { textContent: t, className: c });
+  const hear = t => { // same voice rule as the questions
+    const b = button('🔊', () => speak(t), 'Hear it'); b.hidden = voice === 'try';
+    if (b.hidden) noteTimer = setTimeout(() => b.hidden = false, STUCK);
+    return b;
+  };
+  const tell = Object.keys(players).length ? ' Tell your friends!' : '';
+  if (st.type === 'jobs') drawJob(i, p, hear);
+  else if (st.type === 'sort') box.replaceChildren(p(st.words[i]), button('This one!', () => {
+    if (st.good.includes(i)) return answerQuest(i);
+    beep(220); toast('Not that one. Read the hunt again!');
+  }));
+  else if (i < 3) { // a sign or a clue
+    found.add(i); beep(494, 587);
+    box.replaceChildren(p(st.texts[i]), p((st.type === 'code' ? 'Remember it!' : `Clue ${found.size} of 3.`) + tell, 'clue'), hear(st.texts[i]));
+  } else if (st.type === 'code') {
+    const row = document.createElement('div');
+    row.append(...dial.map((n, k) => {
+      const col = document.createElement('span'), num = document.createElement('b'), turn = d => { dial[k] = (dial[k] + d + 10) % 10; num.textContent = dial[k]; beep(392); };
+      col.className = 'dial'; num.textContent = n;
+      col.append(button('▲', () => turn(1), 'Up'), num, button('▼', () => turn(-1), 'Down'));
+      return col;
+    }));
+    box.replaceChildren(p('What is the code?'), row, button('Open!', () => {
+      if (Number(dial.join('')) === st.code) return answerQuest(st.code);
+      beep(220); toast('Click… still locked. Check the signs again!');
+    }));
+  } else {
+    const s = st.suspects[i - 3];
+    box.replaceChildren(p(`I am ${s.name}.`), ...[...found].sort().map(n => p('📓 ' + st.texts[n], 'clue')), button(`${s.name} did it!`, () => {
+      if (found.size < 2 && !Object.keys(players).length) return toast('Find more clues first!');
+      answerQuest(i - 3);
+    }));
+  }
+  box.append(later());
+}
+// Puts the note away, so it never blocks the map. Step off and back on to see it again.
+const later = () => button('Later', () => { $('note').hidden = true; clearTimeout(noteTimer); });
+
+// Your character's own puzzle. It's made here, at your level, so nobody else sees how hard yours is.
+let job = null;
+function drawJob(spot, p, hear, ease = 0) {
+  job = makeJob(PARTS.kind[me.look.kind], levels.read, ease);
+  const box = $('note'), row = document.createElement('div'), done = () => { beep(523, 659, 784); answerQuest(spot); };
+  const easier = button('🙂 Easier, please', () => { clearTimeout(noteTimer); beep(392, 440); drawJob(spot, p, hear, ease + 1); box.append(later()); });
+  easier.className = 'easier'; easier.hidden = ease > 5;
+  const oops = b => { beep(220); b.classList.remove('oops'); void b.offsetWidth; b.classList.add('oops'); };
+  if (job.mode === 'choose') {
+    if (job.long) row.className = 'long';
+    row.append(...job.opts.map(o => { const b = button(o, () => { if (o === job.answer) return done(); oops(b); b.disabled = true; }); return b; }));
+    box.replaceChildren(p(job.title), ...(job.text ? [p(job.text, 'clue')] : []), row, hear(job.text || job.opts.join(' ')), easier);
+  } else {
+    const line = document.createElement('div'); line.className = 'line'; let got = 0;
+    row.append(...job.tiles.map(c => { const b = button(c, () => {
+      if (c !== job.answer[got]) return oops(b);
+      b.disabled = true; beep(440 + ++got * 50); line.textContent = job.answer.slice(0, got).join(job.joiner);
+      if (got === job.answer.length) done();
+    }); return b; }));
+    box.replaceChildren(p(job.title), ...(job.text ? [p(job.text, 'clue')] : []), line, row, hear(job.text && job.joiner ? job.text : job.answer.join(job.joiner)), easier);
+  }
+}
+
 // ---------- moving ----------
-const solid = () => portalOpen() ? map.blocked : new Map([...map.blocked, [map.portal, 0]]); // the monster sits on the rainbow
+const solid = () => new Map([...map.blocked, ...map.doors.slice(world.stage).map(d => [d, WALL]), ...(portalOpen() ? [] : [[map.portal, 0]])]); // the monster sits on the rainbow
 function step(cell) {
   if (steps < 1) { nudge(); return false; }
   steps--; me.cell = cell;
@@ -372,7 +502,7 @@ function step(cell) {
     beep(784, 988);
     if (map.items[i].kind === 'chest') toast(treasure('🎁'));
   }
-  sync(); hud();
+  sync(); hud(); drawNote();
   return true;
 }
 function nudge() {
@@ -427,6 +557,11 @@ function paintGround() {
     for (let i = 0; i < 2; i++) { const dx = px + 2 + Math.floor(rnd() * 11), dy = py + 2 + Math.floor(rnd() * 11); r(dx, dy, 1, 2, t.dot[0]); r(dx + 2, dy + 1, 1, 1, t.dot[0]); }
     if (rnd() < 0.14) { const dx = px + 4 + Math.floor(rnd() * 7), dy = py + 4 + Math.floor(rnd() * 7), col = t.dot[1 + Math.floor(rnd() * 2)]; r(dx - 1, dy, 3, 1, col); r(dx, dy - 1, 1, 3, col); r(dx, dy, 1, 1, '#fff'); }
   }
+  // Water, with a shore, and wooden bridges.
+  for (const [cell, k] of map.blocked) if (k === WATER) { const [x, y] = xy(cell); r((x + 1) * T - 2, (y + 1) * T - 2, T + 4, T + 4, t.sand); }
+  for (const [cell, k] of map.blocked) if (k === WATER) { const [x, y] = xy(cell); r((x + 1) * T - 1, (y + 1) * T - 1, T + 2, T + 2, shade(t.water, 0.3)); }
+  for (const [cell, k] of map.blocked) if (k === WATER) { const [x, y] = xy(cell); r((x + 1) * T, (y + 1) * T, T, T, t.water); r((x + 1) * T + 3, (y + 1) * T + 5, 5, 1, shade(t.water, 0.4)); }
+  for (const cell of map.bridges) { const [x, y] = xy(cell), px = (x + 1) * T, py = (y + 1) * T; r(px - 3, py + 1, T + 6, T - 2, '#8a5a34'); for (let i = 0; i < 5; i++) r(px - 2 + i * 4, py + 2, 3, T - 4, '#c98f55'); }
   ground = c;
 }
 function burst(x, y, n, colors, speed = 60) {
@@ -470,15 +605,38 @@ function frame(now) {
     ctx.fillRect(Math.round(x), Math.round(y), 5, 1);
   }
 
+  if (bossAwake()) for (const c of world.splats) { // splats lie flat on the ground
+    const x = X(c), y = Y(c) - 6, col = th.bossColor;
+    for (const [dx, dy, w, h] of [[-6, -3, 12, 6], [-4, -5, 8, 10], [6, -5, 2, 2], [-8, 3, 2, 2], [5, 4, 2, 2]]) { ctx.fillStyle = INK; ctx.fillRect(x + dx - 1, y + dy - 1, w + 2, h + 2); }
+    for (const [dx, dy, w, h] of [[-6, -3, 12, 6], [-4, -5, 8, 10], [6, -5, 2, 2], [-8, 3, 2, 2], [5, 4, 2, 2]]) { ctx.fillStyle = col; ctx.fillRect(x + dx, y + dy, w, h); }
+    ctx.fillStyle = shade(col, 0.5); ctx.fillRect(x - 3, y - 3, 3, 1);
+  }
   const list = []; // everything with feet, drawn back to front
-  for (const [c, k] of map.blocked) list.push([Y(c), () => { shadow(X(c), Y(c) - 1, 16); put(block(th.blocks[k]), X(c), Y(c)); }]);
+  for (const [c, k] of map.blocked) if (k === WALL) list.push([Y(c), () => put(wall(), X(c), Y(c) + 1)]); else if (k !== WATER) list.push([Y(c), () => { shadow(X(c), Y(c) - 1, 16); put(block(th.blocks[k]), X(c), Y(c)); }]);
+  for (const c of map.doors.slice(world.stage)) list.push([Y(c), () => put(door(), X(c), Y(c) + 1)]);
+  const st = stage();
+  if (st) st.cells.forEach((c, i) => {
+    const x = X(c), y = Y(c), used = world.done.includes(i), hop = calm ? 0 : Math.round(Math.sin(t * 2 + i) * 0.8);
+    if (st.type === 'spell') { // flat letter stones
+      ctx.fillStyle = INK; ctx.fillRect(x - 8, y - 15, 16, 16); ctx.fillStyle = used ? '#9be3a5' : '#fff6da'; ctx.fillRect(x - 7, y - 14, 14, 13); ctx.fillStyle = used ? '#5fb06c' : '#d8bf86'; ctx.fillRect(x - 7, y - 2, 14, 2);
+      ctx.fillStyle = INK; ctx.font = 'bold 11px Verdana, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(st.letters[i], x, y - 8);
+    } else if (st.type === 'sort') {
+      ctx.fillStyle = INK; ctx.fillRect(x - 8, y - 9, 16, 9); ctx.fillStyle = used ? '#ffc93c' : '#cfd3e2'; ctx.fillRect(x - 7, y - 8, 14, 6);
+      list.push([999, () => label(st.words[i], x, y - 14 + hop, small * 1.15, used ? '#ffd86b' : '#ffffff')]);
+    } else if (st.type === 'jobs') list.push([y - 2, () => { shadow(x, y - 1, 14); put(station(used), x, y - 1); if (!used) label('!', x, y - 22 + hop, small, '#ffe14d'); }]);
+    else if (st.type === 'mystery' && i >= 3) {
+      const s = st.suspects[i - 3], out = world.done.includes(i - 3);
+      list.push([y - 2, () => { ctx.globalAlpha = out ? 0.3 : 1; shadow(x, y - 1, 12); put(hero(s.look), x, y - 1 + (out ? 0 : hop)); ctx.globalAlpha = 1; }]);
+      if (!out) list.push([998, () => label(s.name, x, y - 29, small, '#d9ecff')]);
+    } else list.push([y - 2, () => { shadow(x, y - 1, 12); put(st.type === 'code' && i === 3 ? vault() : sign(), x, y - 1); if (i < 3 && !found.has(i)) label('?', x, y - 25 + hop, small, '#ffe14d'); }]);
+  });
   map.items.forEach((it, i) => {
     if (world.taken.includes(i)) return;
     const hop = Math.sin(t * 3 + i) * 1.5;
     list.push([Y(it.cell), () => { shadow(X(it.cell), Y(it.cell) - 2, 10); put(it.kind === 'gem' ? gem(th.gem) : chest(), X(it.cell), Y(it.cell) - 3 + (it.kind === 'gem' ? hop : 0));
       if ((t * 1.5 + i * 0.7) % 3 < 0.3) { ctx.fillStyle = '#fff'; const sx = X(it.cell) + 4, sy = Y(it.cell) - 14 + hop; ctx.fillRect(sx - 2, sy, 5, 1); ctx.fillRect(sx, sy - 2, 1, 5); } }]);
   });
-  const goal = bossSpot(), B = bossAt = bossAt || goal, bd = Math.hypot(goal.x - B.x, goal.y - B.y), bs = Math.min(bd, 26 * dt);
+  const goal = bossSpot(), B = bossAt = bossAt || goal, bd = Math.hypot(goal.x - B.x, goal.y - B.y), bs = Math.min(bd, Math.max(26, bd * 2) * dt);
   if (bd > 0.1) { B.x += (goal.x - B.x) / bd * bs; B.y += (goal.y - B.y) / bd * bs; }
   const big = 0.9 + Math.min(world.island, 15) * 0.03, mood = world.hp === 0 ? 'happy' : bossAwake() ? 'awake' : 'sleep', bi = (world.island - 1) % THEMES.length;
   list.push([Y(map.portal) - 1, () => { put(rainbow(), X(map.portal), Y(map.portal) + (portalOpen() ? Math.sin(t * 4) * 1.5 : 0)); }]);
@@ -488,11 +646,15 @@ function frame(now) {
     const wob = mood === 'awake' ? Math.abs(Math.sin(t * 4)) * 3 : 0, squash = 1 + Math.sin(t * (mood === 'sleep' ? 1.5 : 6)) * 0.03 + bossHit * 0.4;
     shadow(B.x, B.y, 32);
     ctx.save(); ctx.translate(B.x, B.y - wob); ctx.scale(squash * big, (2 - squash) * big); put(boss(bi, bossHit ? 'happy' : mood), bossHit ? Math.sin(t * 60) : 0, 0); if (royal()) put(crown(), 0, -36); ctx.restore();
+    if (world.shield) { // a wobbly bubble
+      ctx.beginPath(); ctx.ellipse(B.x, B.y - 19 * big - wob, 27 * big + Math.sin(t * 3), 25 * big - Math.sin(t * 3), 0, 0, 7);
+      ctx.fillStyle = '#d5f6ff66'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillRect(B.x - 14, B.y - 34 * big, 5, 3);
+    }
     if (mood === 'sleep') label('z'.repeat(1 + Math.floor(t) % 3), B.x + 14, B.y - 42, small);
     else {
       ctx.fillStyle = INK; ctx.fillRect(B.x - 21, B.y + 2, 42, 6); ctx.fillStyle = '#fff'; ctx.fillRect(B.x - 20, B.y + 3, 40, 4);
       ctx.fillStyle = '#ff5d8f'; ctx.fillRect(B.x - 20, B.y + 3, 40 * (1 - world.hp / world.max), 4);
-      label(bossHit ? 'Hee hee!' : th.boss, B.x, B.y - 42 * big - (royal() ? 10 : 2), small);
+      label(world.shield ? 'Pop me!' : bossHit ? 'Hee hee!' : th.boss, B.x, B.y - 42 * big - (royal() ? 10 : 2), small);
     }
   }]);
   const everyone = { ...players, me };
@@ -550,43 +712,75 @@ function hud() {
   $('fire').setAttribute('aria-label', `${streak} in a row`); $('card').classList.toggle('hot', streak >= 3);
   $('steps').textContent = `👣 ${steps} ${steps === 1 ? 'step' : 'steps'}`;
   $('island').textContent = `Island ${world.island}: ${theme().name}`;
-  $('goal').textContent = left ? `💎 ${total - left} of ${total}` : world.hp ? `Tickle ${theme().boss}!` : '🌈 Go to the rainbow!';
+  $('goal').textContent = left || !stage() ? left ? `💎 ${total - left} of ${total}` : world.shield ? `Pop ${theme().boss}'s bubble!` : world.hp ? `Tickle ${theme().boss}!` : '🌈 Go to the rainbow!' : questGoal();
 }
 
 // ---------- shared world ----------
 // The host's browser owns the world. Guests send where they are; the host sends everything back.
 function setWorld(next) {
   const fresh = next.seed !== world?.seed, first = !world;
-  const before = fresh ? null : { taken: world.taken, awake: bossAwake(), open: portalOpen() };
+  const before = fresh ? null : { taken: world.taken, stage: world.stage, done: world.done, awake: bossAwake(), open: portalOpen(), splats: world.splats, shield: world.shield };
   world = next;
-  if (fresh) map = makeMap(world.seed, world.gems);
+  if (fresh) map = makeMap(world.seed, world.gems, world.layout);
   for (const c of world.cut) if (map.blocked.delete(c) && !fresh) burst(X(c), Y(c) - 8, 16, ['#8a5a34', '#4d9e3f', '#a3a7b5']);
   if (fresh) {
     me = { ...me, cell: map.start, seed: world.seed, tickles: 0 };
     walking++; zaps = []; bits = []; bossAt = null;
-    paintGround(); save();
-    if (!first) { toast(`🏝️ Welcome to ${theme().name}!`); beep(523, 659, 784, 1047); }
+    paintGround(); save(); found = new Set(); dial = [1, 1, 1];
+    if (stage()) toast(QUEST_NEWS[stage().type](stage())); else if (!first) { toast(`🏝️ Welcome to ${theme().name}!`); beep(523, 659, 784, 1047); }
   } else {
     for (const i of world.taken) if (!before.taken.includes(i) && map.items[i]) burst(X(map.items[i].cell), Y(map.items[i].cell) - 8, 14, [theme().gem, '#fff', '#ffe14d']);
-    if (!before.awake && bossAwake()) { toast(`😈 ${theme().boss} woke up! Answer to tickle it!`); beep(196, 165, 131, 196); shake = 0.6; }
+    const was = world.quest[before.stage];
+    if (world.stage > before.stage) {
+      found = new Set(); dial = [1, 1, 1]; steps += 5; beep(523, 659, 784, 1047);
+      for (const c of [me.cell, map.doors[before.stage] ?? me.cell]) burst(X(c), Y(c) - 10, 40, PARTY, 100);
+      if (stage()) toast(`🔓 The door is open! ${QUEST_NEWS[stage().type](stage())}`);
+    } else if (was && world.done.length > before.done.length) {
+      const n = world.done[world.done.length - 1];
+      if (was.type === 'mystery') { toast(`${was.suspects[n]?.name}: It was not me!`); beep(262, 220); }
+      else { const c = was.cells[n]; if (c) burst(X(c), Y(c) - 6, 18, ['#ffe14d', '#fff', '#5fd070']); beep(587, 784); }
+    }
+    if (!before.awake && bossAwake()) { toast(`${was ? was.type === 'mystery' ? `✅ Yes! ${was.suspects[was.who]?.name} took the ${was.thing}! ` : '✅ You did it! ' : ''}😈 ${theme().boss} woke up! Answer to tickle it!`); beep(196, 165, 131, 196); shake = 0.6; }
+    for (const c of before.splats) if (!world.splats.includes(c)) { burst(X(c), Y(c) - 4, 14, [theme().bossColor, '#fff']); beep(330, 262); }
+    if (!before.splats.length && world.splats.length && !toldSplats) { toldSplats = true; toast('💦 Stomp the splats to tickle it!'); }
+    if (!before.shield && world.shield) { toast(`🫧 ${theme().boss} made a bubble! Walk over and pop it!`); beep(262, 330, 392); }
+    if (before.shield && !world.shield) { const b = bossAt || bossSpot(); burst(b.x, b.y - 20, 40, ['#d5f6ff', '#fff', '#9fe3ff'], 100); toast('💥 Pop! Tickle it again!'); beep(988, 1319); }
     if (!before.open && portalOpen()) {
       const b = bossAt || bossSpot(); burst(b.x, b.y - 20, 70, PARTY, 110); beep(523, 659, 784, 1047, 1319);
       const news = treasure(`💖 ${theme().boss} is your friend!`);
       toast(royal() ? treasure(news) : news); // a crowned monster gives two
     }
   }
-  hud();
+  hud(); drawNote();
 }
 function newWorld(island) {
   const n = guests.size + 1, max = bossSize(n, island);
-  return { island, seed: 1 + Math.floor(Math.random() * 2 ** 31), gems: 3 + 3 * n, taken: [], cut: [], boss: -1, hp: max, max };
+  const { layout, stages } = adventure(island), seed = 1 + Math.floor(Math.random() * 2 ** 31), gems = stages.length ? 0 : 3 + 3 * n;
+  // Shared puzzles use the lowest reading level here, so everyone can join in.
+  const level = Math.min(levels.read, ...Object.values(players).map(p => p.lvl));
+  return { island, seed, gems, layout, quest: makeQuest(stages, makeMap(seed, gems, layout), level, n), stage: 0, done: [], taken: [], cut: [], boss: -1, splats: [], shield: false, pops: 0, hp: max, max };
 }
-function tickle(n) { if (n > 0 && bossAwake()) setWorld({ ...world, hp: Math.max(0, world.hp - n) }); }
+function tickle(n) {
+  if (n <= 0 || !bossAwake()) return;
+  const next = tickled(world, n);
+  setWorld(next.shield && !world.shield ? { ...next, boss: farCell() } : next); // it dashes off inside its bubble
+}
+const bossCell = () => world.boss < 0 ? map.portal : world.boss;
+function farCell() { // somewhere players can walk to, away from all of them
+  const here = [me, ...Object.values(players)].filter(p => p.seed === world.seed).map(p => p.cell);
+  const cells = [...flood(map.blocked, map.start).keys()].filter(c => c && c !== map.portal);
+  const gap = c => Math.min(...here.map(h => apart(h, c)));
+  return cells.sort((a, b) => gap(b) - gap(a))[Math.floor(Math.random() * 8)];
+}
 function sync() {
   if (!isHost) { if (hostConn?.open) hostConn.send(me); return; }
   const here = [me, ...Object.values(players)].filter(p => p.seed === world.seed);
   const found = map.items.flatMap((t, i) => !world.taken.includes(i) && here.some(p => p.cell === t.cell) ? [i] : []);
   if (found.length) setWorld({ ...world, taken: [...world.taken, ...found] });
+  checkQuest(here);
+  const stomped = world.splats.filter(c => here.some(p => p.cell === c));
+  if (stomped.length) { setWorld({ ...world, splats: world.splats.filter(c => !stomped.includes(c)) }); tickle(stomped.length); }
+  if (world.shield && here.some(p => apart(p.cell, bossCell()) <= 2)) setWorld({ ...world, shield: false, pops: world.pops + 1 });
   if (portalOpen() && here.some(p => p.cell === map.portal)) setWorld(newWorld(world.island + 1));
   for (const [id, c] of guests) if (c.open) {
     const { [id]: _, ...others } = players;
@@ -597,13 +791,22 @@ function sync() {
 const cleanPlayer = p => ({
   name: String(p?.name ?? '').slice(0, 12) || 'Friend', look: cleanLook(p?.look), cell: int(p?.cell, W * H - 1),
   seed: Number(p?.seed) || 0, tickles: int(p?.tickles, 1e6), emote: int(p?.emote, EMOTES.length - 1), emotes: int(p?.emotes, 1e6),
-  streak: int(p?.streak, 1e6), act: int(p?.act, 1), acts: int(p?.acts, 1e6),
+  streak: int(p?.streak, 1e6), act: int(p?.act, 2), arg: int(p?.arg, 999), lvl: Math.max(1, int(p?.lvl, LEVELS.length)), acts: int(p?.acts, 1e6),
 });
+function cleanStage(q) {
+  const text = (v, n = 80) => String(v ?? '').slice(0, n), list = (v, f) => Array.isArray(v) ? v.slice(0, 12).map(f) : [];
+  return { type: Object.keys(STAGES).includes(q?.type) ? q.type : 'spell', cells: list(q?.cells, c => int(c, W * H - 1)), word: text(q?.word, 12), pic: text(q?.pic, 8), thing: text(q?.thing, 12), ask: text(q?.ask),
+    letters: list(q?.letters, l => text(l, 1)), words: list(q?.words, l => text(l, 14)), texts: list(q?.texts, l => text(l)), good: list(q?.good, n => int(n, 20)), code: int(q?.code, 999), who: int(q?.who, 4),
+    suspects: list(q?.suspects, x => ({ name: text(x?.name, 12), look: cleanLook(x?.look) })) };
+}
 function cleanWorld(w) {
   const max = Math.max(1, int(w.max, 1000));
   return { seed: Number(w.seed) || 1, island: Math.max(1, int(w.island, 1e6)), gems: int(w.gems, 50) || 5,
     taken: Array.isArray(w.taken) ? w.taken.filter(Number.isInteger).slice(0, 50) : [], hp: Math.min(int(w.hp, 1000), max), max,
-    cut: Array.isArray(w.cut) ? w.cut.filter(c => int(c, W * H - 1) === c).slice(0, W * H) : [], boss: int(w.boss, W * H - 1) || -1 };
+    cut: Array.isArray(w.cut) ? w.cut.filter(c => int(c, W * H - 1) === c).slice(0, W * H) : [], boss: int(w.boss, W * H - 1) || -1,
+    splats: Array.isArray(w.splats) ? w.splats.filter(c => int(c, W * H - 1) === c).slice(0, 9) : [], shield: w.shield === true, pops: int(w.pops, 9),
+    layout: Object.keys(LAYOUTS).includes(w.layout) ? w.layout : 'meadow', stage: int(w.stage, 9),
+    done: Array.isArray(w.done) ? w.done.filter(n => int(n, 20) === n).slice(0, 20) : [], quest: Array.isArray(w.quest) ? w.quest.slice(0, 3).map(cleanStage) : [] };
 }
 // How many new tickles this player has made since we last heard from them.
 const newTickles = (old, p) => !old || p.seed !== world.seed ? 0 : Math.max(0, p.tickles - (old.seed === p.seed ? old.tickles : 0));
@@ -611,16 +814,19 @@ const newTickles = (old, p) => !old || p.seed !== world.seed ? 0 : Math.max(0, p
 // Tell everyone about a friend's big streak.
 function cheer(old, p) { if (old && p.streak > old.streak && p.streak % 5 === 0) { toast(`🔥 ${p.name} got ${p.streak} in a row!`); beep(659, 880, 1047); } }
 // An awake monster wanders around the island. Bigger islands' monsters are quicker.
-let nextMove = 0;
+let nextMove = 0, toldSplats = false;
 setInterval(() => {
   if (!isHost || !world || !bossAwake() || Date.now() < nextMove) return;
   nextMove = Date.now() + Math.max(900, 2600 - world.island * 150);
-  const at = world.boss < 0 ? map.portal : world.boss;
-  setWorld({ ...world, boss: pick(near4(at).filter(c => c && !map.blocked.has(c))) ?? at }); sync();
+  const at = bossCell(), can = tricks(world.island);
+  if (world.shield && Math.random() < 0.6) return; // easier to catch in its bubble
+  const boss = can.dash && !world.shield && Math.random() < 0.15 ? farCell() : pick(near4(at).filter(c => c && !map.blocked.has(c))) ?? at;
+  const drop = can.splats && at !== map.portal && world.splats.length < 5 && !world.splats.includes(at) && Math.random() < 0.5;
+  setWorld({ ...world, boss, splats: drop ? [...world.splats, at] : world.splats }); sync();
 }, 300);
 
 // ---------- connecting ----------
-const PREFIX = 'wordhop-v3-';
+const PREFIX = 'wordhop-v6-';
 const newCode = () => [0, 0, 0].map(() => pick(CODE_WORDS)).join('-');
 // PeerJS's own relay servers are gone, so give it working address finders.
 // ponytail: direct links only. Add a TURN relay here if a strict network ever blocks a player.
@@ -724,9 +930,10 @@ function startGame() { $('lobby').hidden = true; $('game').hidden = false; $('ms
 function ready() {
   const name = $('name').value.trim();
   if (!name) { $('msg').textContent = 'Type your name first.'; $('name').focus(); return false; }
-  me = { ...me, name, streak: 0 }; streak = 0; steps = 6; tools = TOOLS.map(() => 1); hist = {}; review = [];
-  subject = $('start').value; voice = $('voice').value;
-  if (!isMix()) levels[subject] = Number($('level').value);
+  me = { ...me, name, streak: 0, lvl: 1 }; streak = 0; steps = 6; tools = TOOLS.map(() => 1); hist = {}; review = [];
+  subject = chosen; voice = $('voice').value;
+  levels[subject] = Number($('level').value);
+  me.lvl = levels.read;
   save();
   return true;
 }
@@ -751,22 +958,27 @@ function surprise() {
   drawParts();
 }
 $('dice').onclick = surprise;
-for (const id of ['start', 'subject']) $(id).append(...SUBS.map(k => new Option(`${SUBJECTS[k].icon} ${SUBJECTS[k].name}`, k)), new Option('🎲 Mix', 'mix'));
+let chosen = 'read';
+$('adventures').append(...SUBS.map(k => { const b = button(`${SUBJECTS[k].icon} ${SUBJECTS[k].name}${k === 'read' ? ' Adventure' : ''}`, () => chooseAdventure(k)); b.dataset.k = k; return b; }));
+function chooseAdventure(k) { chosen = k; for (const b of $('adventures').children) b.setAttribute('aria-pressed', b.dataset.k === k); drawLevels(); }
 function drawLevels() {
-  const k = $('start').value, mix = k === 'mix';
-  $('level').parentElement.hidden = mix; // a mix uses your own level in each subject
-  if (!mix) $('level').replaceChildren(...SUBJECTS[k].levels.map((l, i) => new Option(`${i + 1}. ${l.name}` + (l.words ? ` (${l.words.slice(0, 2).map(x => x.word).join(', ')})` : ''), i + 1, false, i + 1 === levels[k])));
+  const k = chosen;
+  $('level').replaceChildren(...SUBJECTS[k].levels.map((l, i) => new Option(`${i + 1}. ${l.name}` + (l.words ? ` (${l.words.slice(0, 2).map(x => x.word).join(', ')})` : ''), i + 1, false, i + 1 === levels[k])));
 }
-$('start').onchange = drawLevels;
-drawLevels();
+chooseAdventure('read');
 $('emotes').append(...EMOTES.map((e, i) => button(e, () => { me = { ...me, emote: i, emotes: me.emotes + 1 }; sync(); }, 'Send ' + e)));
 $('names').append(...Object.keys(saves).map(n => new Option(n)));
 $('name').oninput = () => {
   const s = Object.keys(saves).includes($('name').value.trim()) ? saves[$('name').value.trim()] : null;
   owned = Array.isArray(s?.owned) ? s.owned : [];
   levels = cleanLevels(s?.levels || { read: s?.level }); // older saves had one level
-  if (s) { me.look = cleanLook(s.look); $('voice').value = s.voice === 'any' ? 'any' : 'try'; $('start').value = SUBS.concat('mix').includes(s.subject) ? s.subject : 'read'; drawLevels(); }
+  if (s) { me.look = cleanLook(s.look); $('voice').value = s.voice === 'any' ? 'any' : 'try'; chooseAdventure(SUBS.includes(s.subject) ? s.subject : 'read'); }
   else for (const k of ['hat', 'pet']) if (!canWear(k, me.look[k])) me.look = { ...me.look, [k]: 0 };
+  tricky = s?.tricky && typeof s.tricky === 'object' ? s.tricky : {};
+  const list = Object.keys(tricky); // for grown-ups: what this reader is working on
+  $('practice').hidden = !list.length;
+  $('practice').children[0].textContent = `📓 Practicing ${list.length} (for grown-ups)`;
+  $('practice').children[1].textContent = list.map(k => k.includes(' ') ? `“${k}”` : k).join(' · ');
   drawParts();
 };
 $('host').onclick = () => { if (ready()) host(); };

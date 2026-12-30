@@ -128,6 +128,11 @@ const BLOCKS = {
 };
 const block = name => sprite('block' + name, 22, 25, BLOCKS[name]);
 const gem = col => sprite('gem' + col, 14, 14, r => { r(4, 2, 6, 1, shade(col, 0.5)); r(3, 3, 8, 2, shade(col, 0.25)); r(2, 5, 10, 2, col); for (let i = 0; i < 4; i++) r(3 + i, 7 + i, 8 - 2 * i, 1, shade(col, -0.15)); r(4, 4, 2, 2, '#fff'); });
+const sign = () => sprite('sign', 18, 20, r => { r(8, 11, 2, 8, '#8a5a34'); r(1, 2, 16, 10, '#d9a05b'); r(1, 10, 16, 2, '#b57a3a'); r(4, 4, 10, 1, '#6b3c18'); r(4, 6, 8, 1, '#6b3c18'); r(4, 8, 9, 1, '#6b3c18'); });
+const vault = () => sprite('vault', 20, 22, r => { r(2, 6, 16, 15, '#8d97a8'); r(2, 6, 16, 2, '#c3cbd8'); r(5, 1, 2, 6, '#c3cbd8'); r(13, 1, 2, 6, '#c3cbd8'); r(5, 1, 10, 2, '#c3cbd8'); r(6, 10, 8, 7, '#29324a'); r(7, 11, 2, 2, '#6ff0e6'); r(11, 11, 2, 2, '#6ff0e6'); r(7, 14, 2, 2, '#ffc93c'); r(11, 14, 2, 2, '#ff5d73'); });
+const station = done => sprite('station' + done, 18, 18, r => { r(2, 11, 14, 6, '#8b8399'); r(2, 11, 14, 2, '#b3abc2'); r(4, 7, 10, 4, '#b3abc2'); const c = done ? '#5fd070' : '#ffc93c'; r(8, 1, 2, 7, c); r(6, 3, 6, 3, c); r(8, 3, 1, 1, '#fff'); });
+const wall = () => sprite('wall', 18, 24, r => { r(1, 1, 16, 22, '#8b8399'); r(1, 1, 16, 6, '#b3abc2'); for (let y = 0; y < 4; y++) { r(1, 7 + y * 4, 16, 1, '#645c74'); r(y % 2 ? 5 : 11, 8 + y * 4, 1, 3, '#645c74'); } });
+const door = () => sprite('door', 18, 24, r => { r(1, 1, 16, 22, '#645c74'); r(3, 3, 12, 20, '#a8642d'); r(6, 3, 1, 20, '#7d4519'); r(11, 3, 1, 20, '#7d4519'); r(3, 8, 12, 2, '#c3cbd8'); r(3, 17, 12, 2, '#c3cbd8'); r(7, 12, 4, 4, '#ffc93c'); r(8, 13, 2, 2, INK); });
 const crown = () => sprite('crown', 20, 12, r => { r(3, 6, 14, 5, '#ffc93c'); for (const x of [3, 9, 15]) r(x, 2, 2, 5, '#ffe27a'); r(9, 8, 2, 2, '#e8483f'); r(5, 8, 1, 1, '#4aa8f0'); r(14, 8, 1, 1, '#4aa8f0'); });
 const chest = () => sprite('chest', 18, 16, r => { r(2, 4, 14, 10, '#a8642d'); r(2, 3, 14, 4, '#c47f3c'); r(3, 2, 12, 1, '#dd9b55'); r(2, 7, 14, 1, '#6b3c18'); r(4, 3, 2, 11, '#ffc93c'); r(12, 3, 2, 11, '#ffc93c'); r(8, 6, 2, 4, '#ffe27a'); });
 const rainbow = () => sprite('rainbow', 30, 20, (r, d) => { ['#ff5d6c', '#ffa53d', '#ffe14d', '#5fd070', '#4aa8f0', '#a070e8'].forEach((c, i) => d(14.5, 16, 13 - i * 1.6, c)); d(14.5, 16, 4, '#fff'); });
