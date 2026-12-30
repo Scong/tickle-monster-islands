@@ -19,6 +19,8 @@ const {
   tickled,
   LAYOUTS,
   ADVENTURES,
+  adventure,
+  rested,
   SORTS,
   makeQuest,
   makeJob,
@@ -41,8 +43,9 @@ for (const style of Object.keys(LAYOUTS))
     if (style === 'castle') assert.equal(m.doors.length, 2);
   }
 SORTS.flat().forEach(s => assert(s.good.length === 4 && s.bad.length === 4 && new Set([...s.good, ...s.bad]).size === 8, s.ask));
-for (const { layout, stages } of ADVENTURES)
-  for (let seed = 1; seed <= 120; seed++) {
+const surprises = Array.from({ length: 150 }, () => adventure(12)); // after the game is beaten
+for (const { layout, stages } of [...ADVENTURES, ...surprises])
+  for (let seed = 1; seed <= 40; seed++) {
     const m = makeMap(seed, stages.length ? 0 : 6, layout),
       level = 1 + (seed % 11),
       n = 1 + (seed % 6),
@@ -67,6 +70,14 @@ for (const { layout, stages } of ADVENTURES)
               k = KINDS.findIndex(x => t.includes('not a ' + x));
             return k >= 0 ? l.kind !== k : c >= 0 ? l.top === c : /no hat|Nothing/.test(t) ? !l.hat : !!l.hat;
           });
+        // the clue that clears each suspect really does
+        q.suspects.forEach((s, n) => {
+          const t = q.texts[s.alibi],
+            c = COLORS.findIndex(x => t.includes(x + ' ')),
+            k = KINDS.findIndex(x => t.includes('not a ' + x));
+          if (n !== q.who)
+            assert(k >= 0 ? s.look.kind === k : c >= 0 ? s.look.top !== c : /no hat|Nothing/.test(t) ? s.look.hat : !s.look.hat, t);
+        });
         assert.deepEqual(
           L.flatMap((l, n) => (fits(l) ? [n] : [])),
           [q.who],
@@ -96,17 +107,24 @@ for (const [name, S] of Object.entries(SUBJECTS))
       if (name === 'math') {
         // check the sums with real arithmetic
         const e = q.key
-          .replace('___', q.answer)
+          .replace('___', q.sum)
           .replace('−', '-')
           .replace('×', '*')
           .replace('÷', '/')
           .replace('²', '**2')
           .replace('% of ', '/100*')
           .split(' = ');
-        assert(Math.abs(eval(e[0]) - (e[1] ?? q.answer)) < 1e-9, q.key);
+        assert(Math.abs(eval(e[0]) - (e[1] ?? q.sum)) < 1e-9, q.key);
+      }
+      if (q.ask === 'Is this right?' && name === 'math') {
+        const [a, b] = q.prompt
+          .split(' = ')
+          .map(x => eval(x.replace('−', '-').replace('×', '*').replace('÷', '/').replace('²', '**2').replace('% of ', '/100*')));
+        assert.equal(Math.abs(a - b) < 1e-9 ? 'yes' : 'no', q.answer, q.prompt);
       }
       last = q;
     }
+    if (L.facts) assert.equal(new Set(L.facts.map(x => x.text)).size, L.facts.length, L.name);
   });
 
 const T = n => Array(n).fill(true),
@@ -184,6 +202,12 @@ SUBJECTS.read.levels.slice(0, 7).forEach((L, i) => {
   [t, learned] = practice(t, q, 0, true, t.ship.due);
   assert(learned && !t.ship);
   assert(makeQuestion('read', 5, null, [], [{ key: 'ship', level: 2 }]));
+}
+{
+  // nothing comes back until most of the list has had a turn
+  const list = [...Array(30).keys()].map(n => 'rest' + n),
+    got = list.map(() => rested(list));
+  got.forEach((x, n) => assert(!got.slice(Math.max(0, n - 18), n).includes(x)));
 }
 assert.equal(firstOpen('read'), 8);
 assert(opens('read', 8, 8, T(10)) && opens('read', 10, 10, T(10)));

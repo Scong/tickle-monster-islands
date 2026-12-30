@@ -22,3 +22,17 @@ const shuffle = (a, rnd = Math.random) => {
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const int = (v, max) => (Number.isInteger(v) && v >= 0 && v <= max ? v : 0);
+
+// Pick one that has not come up for a while, so nothing repeats until most of the list has had a turn.
+const lastUsed = new Map();
+let turn = 0;
+function rested(list, id = x => x) {
+  const age = x => lastUsed.get(id(x)) || 0;
+  const one = pick(
+    shuffle(list)
+      .sort((a, b) => age(a) - age(b))
+      .slice(0, Math.ceil(list.length / 3)),
+  );
+  if (one) lastUsed.set(id(one), ++turn);
+  return one;
+}

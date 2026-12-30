@@ -8,7 +8,8 @@ const button = (text, onclick, label) => {
   if (label) b.setAttribute('aria-label', label);
   return b;
 };
-const EMOTES = ['👋', '❤️', '😂', '🎉'];
+const EMOTES = ['👋', '❤️', '😂', '🎉', '✨']; // the last one shows when a tool is used
+const HAND_ICONS = ['✋', '🪓', '🧲', '🪶', '💡', '📖', '🏆']; // matches PARTS.hand
 const MAX_PLAYERS = 6;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

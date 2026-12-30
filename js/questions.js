@@ -40,12 +40,12 @@ const LEVELS = [
              The pig is in the ___. | mud mad map
              I sat on the ___. | bed bad big
              The sun is ___. | hot hat hop
-             A bug is on the ___. | rug rag run
-             The fox hid in a ___. | box bus bat
+             A bug is on the ___. | rug run big
+             The fox hid in a ___. | box bad big
              I had a nap in ___. | bed bad bid
-             The cat ran at the ___. | rat rot rut
-             Dad has a big red ___. | van vet web
-             The hen sat on an ___. | egg add ant`),
+             The cat ran at the ___. | rat ran rip
+             Dad has a big red ___. | van wet had
+             The hen sat on an ___. | egg add if`),
     silly: silly(
       '+A cat can run.|-A dog has ten legs.|+The sun is hot.|-A hen is a red bus.|+A pig can get in the mud.|-You can sip a rug.|+A van can go.|-A fox can fit in a cup.|+You can get wet in the tub.|-A bug is as big as a bus.',
     ),
@@ -55,16 +55,16 @@ const LEVELS = [
     words: w(
       'ship:🚢 fish:🐟 duck:🦆 sock:🧦 shell:🐚 chick:🐥 bath:🛁 lock:🔒 ring:💍 cash:💵 dish:🍽️ kiss:💋 sick:🤒 thumb:👍 bell:🔔 shop:🏪 luck:🍀 song:🎵 hug:🤗 back:🔙',
     ),
-    fill: f(`The duck is on a ___. | ship chip shin
+    fill: f(`The duck is on a ___. | ship shut such
              I can ___ the ball. | kick thick king
              The fish is in the ___. | shop shot chop
-             The chick sat on a ___. | rock rush ring
+             The chick sat on a ___. | rock rich rush
              Shut the ___. | shed then chat
-             I wish I had a big ___. | dish wish rich
+             I wish I had a big ___. | dish rich which
              The shell is in the ___. | sack such shock
-             He has a rash on his ___. | chin thin ship
+             He has a rash on his ___. | chin thin chop
              I ___ I am sick. | think thick thing
-             The king had a gold ___. | ring rang rung`),
+             The king had a gold ___. | ring rang rich`),
     silly: silly(
       '+A fish can swim.|-A sock can sing a song.|+A duck can quack.|-You can lock a door with a fish.|+You can sit in a bath.|-A ship is as thin as a pin.|+A chick is a baby hen.|-A rock is soft.|+A bell can ring.|-You wash a dish with mud.',
     ),
@@ -75,11 +75,11 @@ const LEVELS = [
       'frog:🐸 crab:🦀 drum:🥁 flag:🚩 truck:🚚 tent:⛺ dress:👗 clock:⏰ sled:🛷 swim:🏊 brick:🧱 skunk:🦨 hand:✋ milk:🥛 gift:🎁 plug:🔌 mask:😷 golf:⛳ squid:🦑 swan:🦢 sloth:🦥 clap:👏',
     ),
     fill: f(`The frog can ___ up. | jump just junk
-             I ___ in the tent. | slept slip stamp
+             I ___ in the tent. | slept sled slim
              The crab is in the ___. | sand send stand
-             We ___ on the grass. | stand stamp stink
+             We ___ on the grass. | stand sand stem
              The truck is ___. | stuck stick snack
-             The skunk has a strong ___. | smell small spell
+             The skunk has a strong ___. | smell small still
              We went on a ___ to the pond. | trip trap drip
              Hold my ___! | hand hard hint
              The clock went tick ___. | tock tick tack
@@ -93,15 +93,15 @@ const LEVELS = [
     words: w(
       'cake:🎂 bike:🚲 snake:🐍 bone:🦴 rose:🌹 whale:🐋 plane:✈️ grapes:🍇 globe:🌍 smile:😄 game:🎮 phone:📱 five:5️⃣ nine:9️⃣ fire:🔥 dice:🎲 nose:👃 vase:🏺',
     ),
-    fill: f(`I ___ my bike to the lake. | rode ride rod
+    fill: f(`I ___ my bike to the lake. | rode rod rude
              The snake can ___ in the hole. | hide hid hose
              We ___ a cake at home. | made mad mode
              The kite is up in the ___ sky. | wide wade wine
              I ___ you can come! | hope hop hole
-             The whale ___ in the waves. | dives dive dove
+             The whale ___ in the waves. | dives dive dime
              Please ___ the gate. | close clothes chose
-             We ran a race and I came in ___. | fifth five fine
-             She ___ her name on the page. | wrote rope wove
+             We ran a race and I came in ___. | fifth five fin
+             She ___ her name on the page. | wrote rope vote
              The stone was the same ___ as a plate. | size side slide`),
     silly: silly(
       '+You can ride a bike.|-A snake has five noses.|+A cake can have plates next to it.|-A bone is made of lace.|+Fire is hot.|-A whale can hide in a vase.|+You smell with your nose.|-Mice drive planes.|+A rose is a plant.|-You bake a cake in a lake.',
@@ -134,13 +134,13 @@ const LEVELS = [
     fill: f(`The rabbit ran across the ___. | garden garlic carton
              The spider is ___ the bed. | under ever other
              The shark swam in the ___ water. | dark dirt dart
-             The dragon ate my ___! | dinner diner finger
+             The dragon ate my ___! | dinner thinner sooner
              It is ___ to pet a horse. | better butter batter
              The parrot sat on my ___. | shoulder solder colder
-             I put a ___ on my letter. | sticker stick sicker
+             I put a ___ on my letter. | sticker sicker stuck
              The zebra ran ___ than the camel. | faster fester feaster
              Turn the ___ to open the jar. | cover clover corner
-             The robot is in the ___. | corner corn coroner`),
+             The robot is in the ___. | corner born torn`),
     silly: silly(
       '+A tiger has fur.|-A turtle can win a car race.|+A lemon is sour.|-A pencil is a kind of lizard.|+You can climb a ladder.|-A carrot barks at spiders.|+A cactus has sharp parts.|-A hammer is good for brushing hair.|+A rocket can go into space.|-A rabbit has seven ears.',
     ),
@@ -150,7 +150,7 @@ const LEVELS = [
     words: w(
       'octopus:🐙 dinosaur:🦕 elephant:🐘 umbrella:☂️ banana:🍌 volcano:🌋 butterfly:🦋 crocodile:🐊 strawberry:🍓 pineapple:🍍 unicorn:🦄 kangaroo:🦘 telescope:🔭 avocado:🥑 helicopter:🚁 broccoli:🥦 microscope:🔬 astronaut:👩‍🚀 flamingo:🦩 hamburger:🍔 saxophone:🎷 ambulance:🚑 motorcycle:🏍️ calendar:📅 sunflower:🌻 watermelon:🍉 basketball:🏀',
     ),
-    fill: f(`The dinosaur was absolutely ___! | enormous generous nervous
+    fill: f(`The dinosaur was as big as a house. It was ___! | enormous generous nervous
              The astronaut began an ___ into space. | adventure advantage advertise
              We ___ a secret cave behind the waterfall. | discovered delivered disappeared
              The volcano might ___ tomorrow. | erupt interrupt erase
@@ -190,7 +190,21 @@ const LEVELS = [
              Everyone came ___ Tom. | except accept expect
              The medicine had a strange ___ on him. | effect affect defect
              Lack of sleep can ___ your mood. | affect effect infect
-             I would rather walk ___ drive. | than then that`),
+             I would rather walk ___ drive. | than then that
+             ___ going to be late. | They're Their There
+             The dog wagged ___ tail. | its it's it
+             ___ time to go home. | It's Its Is
+             Is this ___ coat? | your you're you
+             ___ very kind. | You're Your Yours
+             The ___ of the school spoke first. | principal principle principled
+             I wrote the letter on nice ___. | stationery stationary station
+             The car was ___ at the red light. | stationary stationery station
+             May I have a ___ of cheese? | piece peace peas
+             The queen's ___ lasted ten years. | reign rain rein
+             He ran ___ the shop. | past passed paste
+             An hour ___ by. | passed past paste
+             I need some good ___. | advice advise advised
+             What do you ___ me to do? | advise advice adverse`),
   },
   // Levels 9 to 11 are for grown-ups. Nobody is moved up into them.
   {
@@ -199,20 +213,24 @@ const LEVELS = [
     words: pairs(`ephemeral=lasting a very short time|ubiquitous=found everywhere|gregarious=fond of company|laconic=using very few words
     candid=honest and direct|frugal=careful with money|obsolete=out of date|benevolent=kind and generous|arduous=very hard work|lucid=clear and easy to follow
     tenacious=not giving up|ambiguous=having more than one meaning|meticulous=very careful about details|nostalgia=longing for the past
-    placid=calm and peaceful|verbose=using too many words|novice=a beginner|pragmatic=practical|zealous=full of passion|cacophony=a harsh mix of sounds`),
+    placid=calm and peaceful|verbose=using too many words|novice=a beginner|pragmatic=practical|zealous=full of passion|cacophony=a harsh mix of sounds
+    altruistic=putting others first|resilient=quick to recover|superfluous=more than is needed|enigma=a puzzle or mystery|inevitable=sure to happen
+    mundane=ordinary and dull|opulent=rich and luxurious|reluctant=not willing|skeptical=full of doubt|spontaneous=done without planning
+    volatile=likely to change suddenly|ominous=hinting at something bad|trivial=not important|elated=very happy|futile=with no chance of success
+    impartial=fair to both sides|plausible=likely to be true|scarce=hard to find|wary=on guard against danger|hinder=to get in the way|mitigate=to make less bad`),
   },
   {
     name: 'Spelling boss',
     mode: 'type',
     words: w(
-      'rhythm necessary separate definitely embarrass mischievous privilege occurrence bureaucracy conscience maintenance pronunciation millennium harass vacuum queue lieutenant restaurant guarantee parallel',
+      'rhythm necessary separate definitely embarrass mischievous privilege occurrence bureaucracy conscience maintenance pronunciation millennium harass vacuum queue lieutenant restaurant guarantee parallel accommodate acquaintance conscientious disappear exaggerate fascinate government hierarchy immediately independent knowledgeable leisure miniature noticeable perseverance questionnaire recommend schedule twelfth weird',
     ),
   },
   {
     name: 'Impossible',
     mode: 'flash',
     words: w(
-      'chrysanthemum onomatopoeia idiosyncrasy paraphernalia entrepreneur connoisseur surveillance hemorrhage kaleidoscope reconnaissance Mediterranean fluorescent acquiesce phlegm ptarmigan camaraderie rendezvous sacrilegious',
+      'chrysanthemum onomatopoeia idiosyncrasy paraphernalia entrepreneur connoisseur surveillance hemorrhage kaleidoscope reconnaissance Mediterranean fluorescent acquiesce phlegm ptarmigan camaraderie rendezvous sacrilegious silhouette pneumonia Fahrenheit choreographer soliloquy rheumatism archaeology hypocrisy labyrinth pharaoh psychiatrist ventriloquist mnemonic liaison tyrannosaurus ricochet medieval bourgeois',
     ),
   },
 ];
@@ -272,7 +290,15 @@ const SCIENCE = [
     Where does a bird keep its eggs? = nest|sock|cup
     Which one is hot? = fire|ice|snow
     Which one is a fruit? = apple|carrot|bread
-    What do you use to see? = eyes|ears|toes`),
+    What do you use to see? = eyes|ears|toes
+    Where do fish live? = water|trees|nests
+    What do cows give us? = milk|eggs|honey
+    Which one is an insect? = ant|spider|worm
+    What is a baby cat called? = kitten|puppy|calf
+    When can you see the most stars? = night|noon|morning
+    What falls from clouds? = rain|sand|leaves
+    What do you use to hear? = ears|eyes|knees
+    Which one grows on a tree? = apple|carrot|potato`),
   },
   {
     name: 'Earth and space',
@@ -289,7 +315,15 @@ const SCIENCE = [
     What do we call frozen water? = ice|steam|fog
     What lights up the Moon? = the Sun|fire|the sea
     Which one will a magnet pull? = iron nail|wood stick|plastic cup
-    What is a baby frog called? = tadpole|kitten|cub`),
+    What is a baby frog called? = tadpole|kitten|cub
+    What is a baby sheep called? = lamb|calf|foal
+    What do bees carry from flower to flower? = pollen|honey|seeds
+    Which animal sleeps hanging upside down? = bat|owl|fox
+    What covers a fish? = scales|fur|feathers
+    Which season comes after winter? = spring|fall|summer
+    What shows how hot or cold it is? = thermometer|ruler|clock
+    Which one is a reptile? = lizard|frog|mouse
+    How long does Earth take to spin around once? = one day|one week|one year`),
   },
   {
     name: 'Young scientist',
@@ -306,7 +340,15 @@ const SCIENCE = [
     What do we call an animal with no backbone? = invertebrate|mammal|reptile
     What is melted rock on the ground called? = lava|granite|fossil
     What do your lungs take in? = air|food|blood cells only
-    What are clouds made of? = tiny drops of water|cotton|smoke`),
+    What are clouds made of? = tiny drops of water|cotton|smoke
+    What are animals that eat only meat? = carnivores|herbivores|omnivores
+    What is the middle of an atom called? = nucleus|electron|shell
+    Which organ do you think with? = brain|liver|heart
+    What is the path of a planet around the Sun? = orbit|axis|crater
+    What do we call water turning into a gas? = evaporation|freezing|melting
+    Which planet has the brightest rings? = Saturn|Mars|Venus
+    Who studies rocks? = geologist|biologist|chemist
+    What carries messages around your body? = nerves|bones|muscles`),
   },
   {
     name: 'Professor',
@@ -323,7 +365,15 @@ const SCIENCE = [
     Which organ makes insulin? = pancreas|liver|kidney
     What is the unit of electrical resistance? = ohm|volt|watt
     Which planet spins on its side? = Uranus|Mars|Mercury
-    What is the bending of light called? = refraction|reflection|radiation`),
+    What is the bending of light called? = refraction|reflection|radiation
+    What is the symbol for iron? = Fe|Ir|I
+    What is the pH of pure water? = 7|1|14
+    What is the unit of force? = newton|joule|watt
+    What is the largest organ of the human body? = skin|liver|brain
+    Which planet has a day longer than its year? = Venus|Mars|Neptune
+    What kind of bond is made by sharing electrons? = covalent|ionic|magnetic
+    Which cells fight infection? = white blood cells|red blood cells|nerve cells
+    What does a light-year measure? = distance|time|brightness`),
   },
 ];
 const WORLD = [
@@ -342,7 +392,15 @@ const WORLD = [
     Which one can cross the ocean? = ship|bike|bus
     Which season is the coldest? = winter|summer|spring
     What is land with water all around it? = island|hill|street
-    What do we call a very big town? = city|farm|room`),
+    What do we call a very big town? = city|farm|room
+    What covers most of Earth? = water|sand|trees
+    Where does the sun go down? = west|east|north
+    What flows from the hills to the sea? = river|road|fence
+    Which season is the hottest? = summer|winter|fall
+    Which day comes after Monday? = Tuesday|Sunday|Friday
+    What is the low land between two hills? = valley|island|beach
+    Which month comes first? = January|June|May
+    What do we call land right next to the sea? = coast|valley|street`),
   },
   {
     name: 'Explorer',
@@ -359,7 +417,15 @@ const WORLD = [
     Which country is just south of the USA? = Mexico|Canada|Peru
     What line goes around the middle of Earth? = equator|border|coast
     Where is the Eiffel Tower? = France|Germany|Kenya
-    Which continent has lions and elephants in the wild? = Africa|Europe|Antarctica`),
+    Which continent has lions and elephants in the wild? = Africa|Europe|Antarctica
+    What is the capital of England? = London|Paris|Dublin
+    Where do polar bears live? = the Arctic|Antarctica|Africa
+    Which continent is Brazil in? = South America|Africa|Asia
+    Which country is the city of Rome in? = Italy|Spain|Greece
+    How many states are in the USA? = 50|48|52
+    What is the longest river in South America? = Amazon|Nile|Danube
+    Where do giant pandas live in the wild? = China|Japan|Brazil
+    Which continent is the biggest? = Asia|Africa|Europe`),
   },
   {
     name: 'Globe trotter',
@@ -376,7 +442,15 @@ const WORLD = [
     Which ocean is between Africa and Australia? = Indian|Atlantic|Arctic
     What is the capital of Egypt? = Cairo|Luxor|Tunis
     Which country is the Taj Mahal in? = India|Iran|Turkey
-    What is the smallest continent? = Australia|Europe|Antarctica`),
+    What is the smallest continent? = Australia|Europe|Antarctica
+    What is the capital of Germany? = Berlin|Munich|Hamburg
+    What is the capital of Greece? = Athens|Rome|Sparta
+    What is the capital of China? = Beijing|Shanghai|Hong Kong
+    What is the capital of India? = New Delhi|Mumbai|Kolkata
+    What is the capital of Mexico? = Mexico City|Cancún|Guadalajara
+    Which ocean is the smallest? = Arctic|Indian|Atlantic
+    Which sea is between Europe and Africa? = Mediterranean|Caribbean|Baltic
+    Which country has the most people? = India|USA|Russia`),
   },
   {
     name: 'Map master',
@@ -393,7 +467,15 @@ const WORLD = [
     Which country has the city of Timbuktu? = Mali|Chad|Niger
     What is the capital of Vietnam? = Hanoi|Ho Chi Minh City|Bangkok
     Which sea has no coast? = Sargasso|Baltic|Coral
-    What is the capital of Morocco? = Rabat|Casablanca|Marrakesh`),
+    What is the capital of Morocco? = Rabat|Casablanca|Marrakesh
+    What is the capital of Kazakhstan? = Astana|Almaty|Tashkent
+    What is the capital of Nigeria? = Abuja|Lagos|Accra
+    What is the capital of Pakistan? = Islamabad|Karachi|Lahore
+    What is the capital of Slovenia? = Ljubljana|Bratislava|Zagreb
+    What is the capital of Myanmar? = Naypyidaw|Yangon|Mandalay
+    Which country is completely surrounded by South Africa? = Lesotho|Botswana|Namibia
+    What is the driest hot or cold desert outside the poles? = Atacama|Sahara|Gobi
+    Which canal joins the Red Sea and the Mediterranean? = Suez|Panama|Kiel`),
   },
 ];
 const MATH = [
@@ -498,12 +580,19 @@ const looksLike = (a, b) =>
   2 * (a.slice(-1) === b.slice(-1)) -
   Math.abs(a.length - b.length);
 
+// Egg sounds too much like leg and beg to put side by side.
+const eggy = (a, b) => (a === 'egg' || b === 'egg') && /egg?$/.test(a) && /egg?$/.test(b);
+
 // A question: { key, ask, prompt, style, answer, opts: [{ word, label }], say, after, free, hard, input, tiles, flash }
 // free: hearing it costs nothing. hard: earns extra. input: type it. tiles: letters to put in order.
 // want: the key of a word or sentence to ask again.
 function readQuestion(level, last, want, boss) {
   const L = LEVELS[level - 1],
-    fresh = a => shuffle(a.filter(i => (i.text || i.word) !== last?.key))[0];
+    fresh = a =>
+      rested(
+        a.filter(i => (i.text || i.word) !== last?.key),
+        i => i.text || i.word,
+      );
   const find = a => (want ? a?.find(i => (i.text || i.word) === want) : a && fresh(a)),
     dice = want ? 0 : Math.random();
   const kind = want
@@ -583,13 +672,35 @@ function readQuestion(level, last, want, boss) {
   const all = [...L.words, ...(L.more || [])],
     i = (want && find(all)) || fresh(Math.random() < 0.6 ? L.words : all),
     base = { key: i.word, answer: i.word, say: i.word, after: i.word };
-  if (L.mode === 'type')
+  const typing = Math.random();
+  // The first letter and the consonants stay.
+  if ((L.mode === 'type' && typing < 0.4) || (L.mode === 'flash' && typing < 0.25))
+    return {
+      ...base,
+      ask: 'Fill the gaps. Type the whole word.',
+      prompt: i.word[0] + i.word.slice(1).replace(/[aeiou]/g, '_'),
+      input: true,
+      free: true,
+      hard: true,
+      talk: true,
+    };
+  if (L.mode === 'type' || (L.mode === 'flash' && typing < 0.5))
     return { ...base, ask: 'Listen. Type the word.', prompt: '👂', style: 'big', input: true, free: true, hard: true, talk: true };
   if (L.mode === 'flash') return { ...base, ask: 'Look fast! Then type it.', prompt: i.word, input: true, flash: true, hard: true };
-  const near = shuffle((i.pic || L.mode ? L.words : all).filter(x => x !== i)).sort(
+  const near = shuffle((i.pic || L.mode ? L.words : all).filter(x => x !== i && !eggy(x.word, i.word))).sort(
     (a, b) => looksLike(b.word, i.word) - looksLike(a.word, i.word),
   );
   const three = [i, ...shuffle(near.slice(0, 5)).slice(0, level >= 3 && level <= 7 ? 3 : 2)]; // four choices from level 3, so guessing pays less
+  if (L.mode === 'def' && Math.random() < 0.5)
+    return {
+      ...base,
+      ask: 'Which word means this?',
+      prompt: i.def,
+      style: 'sentence',
+      say: i.def,
+      free: true,
+      opts: three.map(o => ({ word: o.word })),
+    };
   if (L.mode === 'def')
     return {
       ...base,
@@ -677,31 +788,67 @@ function readQuestion(level, last, want, boss) {
       : []),
   ])[0];
 }
-function mathQuestion(level, last) {
-  let text, n;
-  do [text, n] = MATH[level - 1].make();
-  while (text === last?.key);
-  const wrong = shuffle([n + 1, n - 1, n + 2, n + 10, n - 10, n - 2].filter(x => x > 0)).slice(0, 2);
-  const say = text
-    .replace('___', 'what')
-    .replace('−', 'minus')
-    .replace('×', 'times')
-    .replace('÷', 'divided by')
-    .replace('²', ' squared')
-    .replace('%', ' percent');
+// Turns a question into: is this right? The true one is q.prompt, the false one is lie.
+function yesNo(q, lie) {
+  const yes = Math.random() < 0.5;
   return {
-    key: text,
+    ...q,
+    ask: 'Is this right?',
+    prompt: yes ? q.prompt : lie,
+    style: 'sentence',
+    answer: yes ? 'yes' : 'no',
+    opts: [
+      { word: 'yes', label: '👍 yes' },
+      { word: 'no', label: '👎 no' },
+    ],
+  };
+}
+function mathQuestion(level, last) {
+  const make = () => MATH[level - 1].make(),
+    sums = [...new Map(Array.from({ length: 12 }, make))].filter(x => x[0] !== last?.key); // each sum once
+  while (!sums.length) sums.push(...[make()].filter(x => x[0] !== last?.key));
+  const [text, n] = rested(sums, x => x[0]);
+  const wrong = shuffle([n + 1, n - 1, n + 2, n + 10, n - 10, n - 2].filter(x => x > 0)).slice(0, 2);
+  const out = (t, x) => (t.includes('___') ? t.replace('___', x) : `${t} = ${x}`);
+  const aloud = t =>
+    t
+      .replace('___', 'what')
+      .replace('−', 'minus')
+      .replace('×', 'times')
+      .replace('÷', 'divided by')
+      .replace('²', ' squared')
+      .replace('%', ' percent');
+  const base = { key: text, sum: String(n), say: aloud(text), free: true },
+    others = sums.filter(x => x[1] !== n && !x[0].includes('=')).slice(0, 2);
+  const kind = Math.random();
+  if (kind < 0.2) return yesNo({ ...base, prompt: out(text, n), after: aloud(out(text, n)) }, out(text, wrong[0]));
+  if (kind < 0.45 && others.length === 2 && !text.includes('='))
+    return {
+      ...base,
+      ask: `Which one makes ${n}?`,
+      prompt: String(n),
+      say: `Which one makes ${n}?`,
+      answer: text,
+      after: aloud(out(text, n)),
+      opts: [text, ...others.map(x => x[0])].map(word => ({ word })),
+    };
+  return {
+    ...base,
     ask: 'Work it out.',
     prompt: text.includes('=') ? text : `${text} = ?`,
     answer: String(n),
     opts: [n, ...wrong].map(x => ({ word: String(x) })),
-    say,
     after: String(n),
-    free: true,
   };
 }
 function factQuestion(levels, level, last) {
-  const i = shuffle(levels[level - 1].facts.filter(x => x.text !== last?.key))[0];
+  const i = rested(
+    levels[level - 1].facts.filter(x => x.text !== last?.key),
+    x => x.text,
+  );
+  const claim = x => `${i.text} Is it ${x}?`;
+  if (Math.random() < 0.3)
+    return yesNo({ key: i.text, prompt: claim(i.word), say: i.text, after: i.word, free: true }, claim(pick(i.opts.slice(1))));
   return {
     key: i.text,
     ask: 'Tap the answer.',
@@ -722,15 +869,15 @@ function makeQuestion(subject, level, last, review = [], due = [], boss = false)
     const q = readQuestion(again.level, last, again.key);
     return { ...q, subject, level: again.level, comeback: true, opts: q.opts && shuffle(q.opts) };
   }
+  const next = () =>
+    subject === 'read'
+      ? readQuestion(level, last, null, boss)
+      : subject === 'math'
+        ? mathQuestion(level, last)
+        : factQuestion(SUBJECTS[subject].levels, level, last);
   const old = review.filter(q => q.subject === subject && q.key !== last?.key);
-  const q =
-    old.length && Math.random() < 0.35
-      ? shuffle(old)[0]
-      : subject === 'read'
-        ? readQuestion(level, last, null, boss)
-        : subject === 'math'
-          ? mathQuestion(level, last)
-          : factQuestion(SUBJECTS[subject].levels, level, last);
+  let q = old.length && Math.random() < 0.35 ? shuffle(old)[0] : next();
+  if (q.ask === last?.ask) q = next(); // one more try for a different kind of question
   return { level, ...q, subject, opts: q.opts && shuffle(q.opts) };
 }
 

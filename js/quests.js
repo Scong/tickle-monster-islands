@@ -8,6 +8,20 @@ const QUEST_NEWS = {
   code: () => '🔐 Locked in! Read the signs to find the code!',
   mystery: st => `🔎 Mystery! Someone took the ${st.thing} ${st.pic}!`,
 };
+const solvedNews = st =>
+  st.type === 'mystery'
+    ? `✅ Yes! ${st.suspects[st.who]?.name} took the ${st.thing}! `
+    : st.type === 'spell'
+      ? `✅ ${st.pic} ${st.word}! `
+      : '✅ You did it! ';
+// Stopped on a letter that does not come next.
+function wrongLetter() {
+  const st = stage(),
+    i = st?.type === 'spell' ? st.cells.indexOf(me.cell) : -1;
+  if (i < 0 || world.done.includes(i) || st.letters[i] === st.word[world.done.length]) return;
+  beep(220);
+  toast(`Not "${st.letters[i]}" yet. What comes next in ${st.pic}?`);
+}
 const answerQuest = arg => {
   me = { ...me, act: 2, arg, acts: me.acts + 1 };
   if (isHost) act(me);
@@ -75,6 +89,7 @@ function drawNote() {
     if (b.hidden) noteTimer = setTimeout(() => (b.hidden = false), STUCK);
     return b;
   };
+  const notebook = st => [...found].sort().map(n => p('📓 ' + st.texts[n], 'clue')); // what I have read so far
   const tell = Object.keys(players).length ? ' Tell your friends!' : '';
   if (st.type === 'jobs') drawJob(i, p, hear);
   else if (st.type === 'sort')
@@ -83,7 +98,7 @@ function drawNote() {
       button('This one!', () => {
         if (st.good.includes(i)) return answerQuest(i);
         beep(220);
-        toast('Not that one. Read the hunt again!');
+        toast(`Not "${st.words[i]}". ${st.ask}!`);
       }),
     );
   else if (i < 3) {
@@ -96,7 +111,8 @@ function drawNote() {
       hear(st.texts[i]),
     );
   } else if (st.type === 'code') {
-    const row = document.createElement('div');
+    const row = document.createElement('div'),
+      title = p('What is the code?');
     row.append(
       ...dial.map((n, k) => {
         const col = document.createElement('span'),
@@ -117,19 +133,21 @@ function drawNote() {
       }),
     );
     box.replaceChildren(
-      p('What is the code?'),
+      title,
+      ...(found.size ? notebook(st) : [p('Read the 3 signs to find out.', 'clue')]),
       row,
       button('Open!', () => {
         if (Number(dial.join('')) === st.code) return answerQuest(st.code);
         beep(220);
-        toast('Click… still locked. Check the signs again!');
+        const good = [...String(st.code)].filter((n, k) => Number(n) === dial[k]).length;
+        title.textContent = `Click… still locked. ${good} of 3 numbers ${good === 1 ? 'is' : 'are'} right!`;
       }),
     );
   } else {
     const s = st.suspects[i - 3];
     box.replaceChildren(
       p(`I am ${s.name}.`),
-      ...[...found].sort().map(n => p('📓 ' + st.texts[n], 'clue')),
+      ...notebook(st),
       button(`${s.name} did it!`, () => {
         if (found.size < 2 && !Object.keys(players).length) return toast('Find more clues first!');
         answerQuest(i - 3);

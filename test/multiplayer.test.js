@@ -61,6 +61,27 @@ async function main() {
       [true, true],
       'the host sees what Ann picked up',
     );
+    // Everyone sees what a friend holds, and using a tool puts it in the hand.
+    await ann.run("me.look = { ...me.look, hand: 0 }; $('hand').click(); $('emotes').querySelector('[aria-label=\"Send 🎉\"]').click()");
+    await bo.run('tools[3] = 1; if (!q || q.done) ask(); useTool(3)');
+    await sleep(400);
+    const hands = await host.run('return Object.values(players).map(p => [p.name, PARTS.hand[p.look.hand], EMOTES[p.emote]]).sort()');
+    assert.deepEqual(hands, [
+      ['Ann', 'axe', '🎉'],
+      ['Bo', 'light', '✨'],
+    ]);
+    // Befriending the last monster gives everyone the golden axe, once, and it never runs out.
+    await host.run('setWorld(newWorld(11)); sync()');
+    await sleep(250);
+    await host.run('setWorld({ ...world, stage: world.quest.length, done: [], hp: 0 }); sync()');
+    await sleep(500);
+    for (const p of pages)
+      assert.deepEqual(
+        await p.run(
+          "tools[0] = 0; drawTools(); return [owned.filter(x => x === 'hand:6').length, PARTS.hand[me.look.hand], $('tools').children[0].disabled]",
+        ),
+        [1, 'golden axe', false],
+      );
     // Friends solve a mystery and befriend the monster.
     await host.run('setWorld(newWorld(3)); sync()');
     await sleep(250);

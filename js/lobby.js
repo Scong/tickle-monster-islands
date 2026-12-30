@@ -26,12 +26,22 @@ function ready() {
   voice = $('voice').value;
   levels[subject] = Number($('level').value);
   me.lvl = levels.read;
+  drawHand();
   save();
   return true;
 }
-const PART_NAMES = { kind: 'Kind', skin: 'Color', hair: 'Hair', hairColor: 'Hair color', top: 'Shirt', hat: 'Hat', pet: 'Pet' };
+const PART_NAMES = {
+  kind: 'Kind',
+  skin: 'Color',
+  hair: 'Hair',
+  hairColor: 'Hair color',
+  top: 'Shirt',
+  hat: 'Hat',
+  pet: 'Pet',
+  hand: 'Holding',
+};
 const canWear = (k, i) =>
-  k === 'hat' ? i < FREE_HATS || owned.includes('hat:' + i) : k === 'pet' ? i === 0 || owned.includes('pet:' + i) : true;
+  owned.includes(`${k}:${i}`) || (k === 'hat' ? i < FREE_HATS : k === 'pet' ? i === 0 : k === 'hand' ? i !== GOLD_AXE : true);
 function drawParts() {
   $('parts').replaceChildren(
     ...Object.entries(PART_NAMES)
@@ -114,18 +124,12 @@ function drawLevels() {
   });
 }
 chooseAdventure('read');
-$('emotes').append(
-  ...EMOTES.map((e, i) =>
-    button(
-      e,
-      () => {
-        me = { ...me, emote: i, emotes: me.emotes + 1 };
-        sync();
-      },
-      'Send ' + e,
-    ),
-  ),
-);
+$('emotes').append(...EMOTES.slice(0, -1).map((e, i) => button(e, () => emote(i), 'Send ' + e)));
+$('hand').onclick = () => {
+  const next = (me.look.hand + 1) % PARTS.hand.length;
+  emote(1, canWear('hand', next) ? next : 0); // hold the new thing up high
+  save();
+};
 $('names').append(...Object.keys(saves).map(n => new Option(n)));
 $('name').oninput = () => {
   const s = Object.keys(saves).includes($('name').value.trim()) ? saves[$('name').value.trim()] : null;

@@ -3,6 +3,7 @@
 A co-op pixel-art learning game for 1 to 6 players, made with dyslexic readers in mind. Answer questions to earn steps, solve the island's puzzle (gems, giant spelling, word hunts, mysteries and escape castles), then tickle the monster together. Everyone plays the same island at their own level.
 
 - **Subjects:** reading and spelling (11 levels), math (10), science (4), world (4) as separate adventures.
+- **Goal:** befriend the monsters on 11 islands to win the golden axe. After that, every island is a surprise.
 - **Play:** one player starts a game. The others type its 3 secret words. Keep the starter's page open, because that browser runs the world.
 - **Voice help:** the reader stays hidden until a miss or 15 seconds of being stuck. Choose "Any time" for a child who needs more.
 

@@ -61,6 +61,7 @@ const PARTS = {
   top: ['#e8483f', '#f59a23', '#f7d038', '#4caf50', '#2f9fd8', '#5a55c9', '#e46db0', '#3b3f58'],
   hat: ['none', 'cap', 'bow', 'party', 'crown', 'wizard', 'pirate', 'viking', 'headphones', 'chef'],
   pet: ['none', 'chick', 'slime', 'ghost', 'kitten', 'dragon', 'bee', 'penguin', 'unicorn'],
+  hand: ['none', 'axe', 'magnet', 'feather', 'light', 'book', 'golden axe'],
 };
 const FREE_HATS = 4; // the first four hats are free, the rest are treasure
 const HATS = {
@@ -538,6 +539,42 @@ const BLOCKS = {
   },
 };
 const block = name => sprite('block' + name, 22, 25, BLOCKS[name]);
+// Things to hold. The bottom middle is where the hand grips.
+const held = name =>
+  sprite('held' + name, 13, 16, (r, d) => {
+    const axe = (handle, head, edge) => {
+      r(5, 2, 2, 13, handle);
+      r(7, 2, 3, 5, head);
+      r(10, 1, 1, 7, edge);
+    };
+    ({
+      axe: () => axe('#a8622c', '#cfd3e2', '#ffffff'),
+      'golden axe': () => axe('#5a55c9', '#ffc93c', '#fff3a8'),
+      magnet() {
+        r(2, 5, 3, 7, '#e8483f');
+        r(8, 5, 3, 7, '#e8483f');
+        r(3, 11, 7, 3, '#e8483f');
+        r(2, 2, 3, 3, '#f2f2f2');
+        r(8, 2, 3, 3, '#f2f2f2');
+      },
+      feather() {
+        r(5, 2, 4, 8, '#7cc4f0');
+        r(4, 4, 4, 7, '#7cc4f0');
+        r(6, 3, 1, 12, '#ffffff');
+      },
+      light() {
+        d(6, 6, 4, '#ffe14d');
+        r(4, 4, 2, 2, '#ffffff');
+        r(5, 11, 3, 3, '#8d97a8');
+      },
+      book() {
+        r(1, 4, 11, 9, '#5a55c9');
+        r(2, 4, 4, 8, '#fff6da');
+        r(7, 4, 4, 8, '#fff6da');
+        for (const x of [3, 8]) for (const y of [6, 8, 10]) r(x, y, 2, 1, '#8d97a8');
+      },
+    })[name]();
+  });
 const gem = col =>
   sprite('gem' + col, 14, 14, r => {
     r(4, 2, 6, 1, shade(col, 0.5));

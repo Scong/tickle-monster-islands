@@ -405,6 +405,7 @@ function addPlayers(list, t, dt, small) {
     if (p.emotes !== a.emotes) {
       a.emotes = p.emotes;
       a.until = t + 2.5;
+      a.jump = 0.5;
     }
     // Friends on one tile stand a little apart.
     const pals = Object.keys(everyone)
@@ -430,14 +431,12 @@ function addPlayers(list, t, dt, small) {
           ctx.lineWidth = 1;
           ctx.strokeRect(Math.round(x) - 8.5, Math.round(a.y) - 4.5, 17, 6);
         }
-        put(
-          hero(p.look, moving ? 1 + (Math.floor(t * 8) % 2) : 0),
-          x,
+        const y =
           a.y -
-            (moving ? Math.abs(Math.sin(t * 14)) * 2 : Math.sin(t * 2.5) > 0.6 ? 1 : 0) -
-            (calm ? 0 : Math.sin(a.jump * 2 * Math.PI) * 12),
-          a.flip,
-        );
+          (moving ? Math.abs(Math.sin(t * 14)) * 2 : Math.sin(t * 2.5) > 0.6 ? 1 : 0) -
+          (calm ? 0 : Math.sin(a.jump * 2 * Math.PI) * 12);
+        put(hero(p.look, moving ? 1 + (Math.floor(t * 8) % 2) : 0), x, y, a.flip);
+        if (p.look.hand) drawHeld(p, x, y, a.flip, a.until - t);
       },
     ]);
     const ny = a.y - 29 - (pals.length > 1 ? pals.indexOf(p.name + p.look.kind) * small * 1.6 : 0);
@@ -453,10 +452,30 @@ function addPlayers(list, t, dt, small) {
             small * (1 + Math.min(p.streak, 10) * 0.04) + a.jump * 4,
             p.streak >= 8 ? '#ffd1ec' : '#ffd98a',
           );
-        if (t < a.until) label(EMOTES[p.emote], x + 14, a.y - 16, small * 1.6);
+        if (t < a.until) label(EMOTES[p.emote], x + (a.flip ? 14 : -14), a.y - 16, small * 1.6);
       },
     ]);
   }
+}
+// left: seconds until the emote ends. Each emote moves the thing in the hand its own way.
+function drawHeld(p, x, y, flip, left) {
+  const k = 2.5 - left,
+    [up, turn] =
+      left > 0
+        ? [
+            [6, Math.sin(k * 10) * 0.7],
+            [11, 0],
+            [5, Math.sin(k * 40) * 0.25],
+            [8, k * 9],
+            [5, Math.abs(Math.sin(k * 8)) * 1.6],
+          ][p.emote]
+        : [0, 0.2];
+  ctx.save();
+  ctx.translate(Math.round(x) + (flip ? -7 : 7), Math.round(y) - 6 - up);
+  if (flip) ctx.scale(-1, 1);
+  ctx.rotate(calm ? 0 : turn);
+  put(held(PARTS.hand[p.look.hand]), 0, 1);
+  ctx.restore();
 }
 function drawStars(dt) {
   for (const z of zaps) {
@@ -497,6 +516,7 @@ function drawPreview(t) {
   g.clearRect(0, 0, c.width, c.height);
   g.drawImage(hero(me.look, calm ? 0 : [0, 1, 0, 2][Math.floor(t * 4) % 4]), 11, 9);
   if (me.look.pet) g.drawImage(pet(me.look.pet), 31, 19 - (Math.floor(t * 3) % 2));
+  if (me.look.hand) g.drawImage(held(PARTS.hand[me.look.hand]), 21, 14);
 }
 requestAnimationFrame(frame);
 
@@ -515,7 +535,7 @@ function hud() {
   $('fire').setAttribute('aria-label', `${streak} in a row`);
   $('card').classList.toggle('hot', streak >= 3);
   $('steps').textContent = `👣 ${steps} ${steps === 1 ? 'step' : 'steps'}`;
-  $('island').textContent = `Island ${world.island}: ${theme().name}`;
+  $('island').textContent = `Island ${world.island}${world.island <= ADVENTURES.length ? ` of ${ADVENTURES.length}` : ''}: ${theme().name}`;
   $('goal').textContent =
     left || !stage()
       ? left

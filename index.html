@@ -53,7 +53,7 @@
     <main id="game" hidden>
       <header>
         <span id="island"></span><span id="goal" role="status"></span>
-        <div id="emotes" role="group" aria-label="Say something"></div>
+        <div id="emotes" role="group" aria-label="Say something"><button id="hand"></button></div>
         <span id="invite"></span>
       </header>
       <div id="screen">
@@ -83,7 +83,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 8;
+      const VERSION = 9;
       for (const file of [
         'lib/peerjs.min',
         'js/util',

@@ -111,31 +111,49 @@ const sorts = s =>
 const SORTS = [
   sorts(`Find words that rhyme with cat | hat bat rat mat | hot bed sun pig
     Find words that rhyme with bug | rug hug mug jug | bag big leg rat
-    Find the animals | pig hen fox dog | cup bed hat jet`),
+    Find the animals | pig hen fox dog | cup bed hat jet
+    Find words that rhyme with pin | fin win bin tin | pan sun net bug
+    Find words that rhyme with hop | mop top pop cop | map cup hip tap
+    Find things you can wear | hat cap wig bib | mud cup van log`),
   sorts(
     `Find words that start with sh | ship shell shop shed | chip shy? thin sock
     Find words that end with ck | duck sock kick back | dish bath much ring
-    Find words that rhyme with ring | king sing wing thing | song rich pink rash`.replace('shy?', 'chat'),
+    Find words that rhyme with ring | king sing wing thing | song rich pink rash
+    Find words that start with ch | chip chin chat chop | ship thin shed sock
+    Find words that end with sh | fish dish wish rash | fill duck bath sick
+    Find words that rhyme with sock | rock lock dock shock | sack luck sick shop`.replace('shy?', 'chat'),
   ),
   sorts(`Find words that start with st | stop step stamp stick | slip spot snack trip
     Find words that end with nd | hand pond sand wind | tent milk jump nest
-    Find the animals | frog crab skunk swan | drum flag tent plug`),
+    Find the animals | frog crab skunk swan | drum flag tent plug
+    Find words that start with cr | crab crash crust crisp | clap drum grab club
+    Find words that end with mp | jump lamp stamp camp | hand sink desk lift
+    Find words that rhyme with best | nest test west chest | fast lost dust sent`),
   sorts(`Find words that rhyme with cake | lake snake bake shake | bike rock cape luck
     Find words with a long i sound | bike time slide five | bit rose lid fish
-    Find words that rhyme with bone | cone stone phone zone | bun nose ton bus`),
+    Find words that rhyme with bone | cone stone phone zone | bun nose ton bus
+    Find words with a long o sound | home rope nose joke | hop pot hot fox
+    Find words that rhyme with bike | like hike strike spike | bake lake kite big
+    Find the animals | snake whale mole mice | kite cube plate stone`),
   sorts(`Find words that rhyme with rain | train plane chain brain | run ran rail moon
     Find words that rhyme with bee | tree key sea three | bed boat they pie
-    Find words that rhyme with boat | goat coat note float | boot out bat road`),
+    Find words that rhyme with boat | goat coat note float | boot out bat road
+    Find words that rhyme with feet | meat sheet street heat | feed boat bait fit
+    Find words with the ow sound in cow | house cloud brown mouse | snow boat coat rope
+    Find things you can eat | toast meat peach cream | road train cloud coat`),
   sorts(`Find words with the ar sound in car | star farm shark garden | bird corn water fork
     Find the animals | tiger zebra monkey turtle | pencil rocket hammer guitar
-    Find words that rhyme with sir | her fur stir blur | star for hair fire`),
+    Find words that rhyme with sir | her fur stir blur | star for hair fire
+    Find words with the or sound in corn | fork storm horse short | farm bird shark turn
+    Find the people | farmer doctor teacher driver | carrot rocket garden winter
+    Find words with two beats | tiger pencil rabbit button | shark fork dinosaur banana`),
   sorts(
     `Find words with three beats | banana dinosaur umbrella volcano | rabbit elephant's? helicopter rocket
     Find the foods | pineapple broccoli hamburger spaghetti | saxophone telescope ambulance calendar
-    Find words that mean very big | enormous gigantic massive colossal | miniature invisible delicate narrow`.replace(
-      "elephant's?",
-      'pencil',
-    ),
+    Find words that mean very big | enormous gigantic massive colossal | miniature invisible delicate narrow
+    Find words with four beats | caterpillar helicopter alligator motorcycle | banana umbrella elephant octopus
+    Find the animals | crocodile kangaroo butterfly chimpanzee | microscope hamburger umbrella tornado
+    Find words that mean happy | joyful delighted cheerful merry | miserable furious exhausted nervous`.replace("elephant's?", 'pencil'),
   ),
 ];
 const NUM = 'zero one two three four five six seven eight nine ten'.split(' ');
@@ -180,13 +198,16 @@ const STAGES = {
     return { type: 'jobs', cells: spread(cells, n, 3) };
   }, // one spot for each player
   spell(cells, level) {
-    const { word, pic } = shuffle(LEVELS[Math.min(level, 7) - 1].words.filter(x => x.pic && x.word.length >= 3 && x.word.length <= 8))[0];
+    const { word, pic } = rested(
+      LEVELS[Math.min(level, 7) - 1].words.filter(x => x.pic && x.word.length >= 3 && x.word.length <= 8),
+      x => x.word,
+    );
     const extra = shuffle([...'aeioustmprln'].filter(c => !word.includes(c))).slice(0, 2);
     const letters = shuffle([...word, ...extra]);
     return { type: 'spell', word, pic, letters, cells: spread(cells, letters.length, 2) };
   },
   sort(cells, level) {
-    const { ask, good, bad } = shuffle(SORTS[Math.min(level, 7) - 1])[0],
+    const { ask, good, bad } = rested(SORTS[Math.min(level, 7) - 1], x => x.ask),
       words = shuffle([...good, ...bad]);
     return { type: 'sort', ask, words, good: good.map(g => words.indexOf(g)), cells: spread(cells, 8, 3) };
   },
@@ -230,17 +251,24 @@ const STAGES = {
         ]),
       ];
       let left = suspects.map(x => x.look);
-      const texts = [];
+      const texts = [],
+        checks = [];
       for (const [easy, hard, fits] of shuffle(facts)) {
         const next = left.filter(fits);
         if (next.length < left.length) {
           left = next;
           texts.push(tricky ? hard : easy);
+          checks.push(fits);
         }
         if (left.length === 1) break;
       }
       if (left.length !== 1 || texts.length !== 3) continue; // every clue must matter
-      const [thing, pic] = shuffle(LOOT)[0];
+      for (const x of suspects)
+        x.alibi = Math.max(
+          0,
+          checks.findIndex(fits => !fits(x.look)),
+        ); // the clue that clears them
+      const [thing, pic] = rested(LOOT, x => x[0]);
       return { type: 'mystery', thing, pic, who, suspects, texts, cells: spread(cells, 8, 3) }; // 3 clues, then 5 suspects
     }
   },
@@ -269,7 +297,7 @@ const JOBS = {
   },
   cat(L, lvl, few) {
     // sniff out the odd one
-    const { ask, good, bad } = shuffle(SORTS[Math.min(lvl, 7) - 1])[0],
+    const { ask, good, bad } = rested(SORTS[Math.min(lvl, 7) - 1], x => x.ask),
       odd = shuffle(bad)[0];
     return {
       mode: 'choose',
@@ -289,7 +317,7 @@ const JOBS = {
   },
   bear(L, lvl, few) {
     // push the right rock
-    const x = shuffle(L.fill)[0];
+    const x = rested(L.fill, x => x.text);
     return {
       mode: 'choose',
       title: '🐻 Push the rock with the right word!',
@@ -379,7 +407,12 @@ const ADVENTURES = [
   { layout: 'maze', stages: ['spell'] },
   { layout: 'castle', stages: ['spell', 'mystery'] },
 ];
-const adventure = island => ADVENTURES[(island - 1) % ADVENTURES.length];
+// After the last one the game is beaten, and every island is a surprise.
+function adventure(island) {
+  if (island <= ADVENTURES.length) return ADVENTURES[island - 1];
+  const layout = pick(Object.keys(LAYOUTS));
+  return { layout, stages: shuffle(Object.keys(STAGES)).slice(0, layout === 'castle' ? 2 : roll(0, 4) ? 1 : 0) };
+}
 // Build each stage in the part of the map players can reach by then.
 function makeQuest(names, map, level, players = 1) {
   const seen = new Set();

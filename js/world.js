@@ -25,6 +25,7 @@ function enterIsland(first) {
   found = new Set();
   dial = [1, 1, 1];
   if (stage()) toast(QUEST_NEWS[stage().type](stage()));
+  else if (first && !hasGoldAxe()) toast(`🏆 Befriend all ${ADVENTURES.length} monsters to win the golden axe!`);
   else if (!first) {
     toast(`🏝️ Welcome to ${theme().name}!`);
     beep(523, 659, 784, 1047);
@@ -41,9 +42,7 @@ function celebrate(before) {
   announceQuest(before);
   if (!before.awake && bossAwake()) {
     const was = world.quest[before.stage];
-    toast(
-      `${was ? (was.type === 'mystery' ? `✅ Yes! ${was.suspects[was.who]?.name} took the ${was.thing}! ` : '✅ You did it! ') : ''}😈 ${theme().boss} woke up! Answer to tickle it!`,
-    );
+    toast(`${was ? solvedNews(was) : ''}😈 ${theme().boss} woke up! Answer to tickle it!`);
     beep(196, 165, 131, 196);
     shake = 0.6;
   }
@@ -72,6 +71,7 @@ function celebrate(before) {
     beep(523, 659, 784, 1047, 1319);
     const news = treasure(`💖 ${theme().boss} is your friend!`);
     toast(royal() ? treasure(news) : news); // a crowned monster gives two
+    if (world.island >= ADVENTURES.length && !hasGoldAxe()) winGoldAxe();
   }
 }
 function announceQuest(before) {
@@ -82,16 +82,18 @@ function announceQuest(before) {
     steps += 5;
     beep(523, 659, 784, 1047);
     for (const c of [me.cell, map.doors[before.stage] ?? me.cell]) burst(X(c), Y(c) - 10, 40, PARTY, 100);
-    if (stage()) toast(`🔓 The door is open! ${QUEST_NEWS[stage().type](stage())}`);
+    if (stage()) toast(`${solvedNews(was)}🔓 The door is open! ${QUEST_NEWS[stage().type](stage())}`);
   } else if (was && world.done.length > before.done.length) {
     const n = world.done[world.done.length - 1];
     if (was.type === 'mystery') {
-      toast(`${was.suspects[n]?.name}: It was not me!`);
+      const s = was.suspects[n];
+      toast(`${s?.name}: Not me! ${found.has(s?.alibi) ? `Read it again: "${was.texts[s.alibi]}"` : 'Find more clues!'}`);
       beep(262, 220);
     } else {
       const c = was.cells[n];
       if (c) burst(X(c), Y(c) - 6, 18, ['#ffe14d', '#fff', '#5fd070']);
       beep(587, 784);
+      if (was.type === 'jobs') toast(`⭐ Star job done! ${was.cells.length - world.done.length} to go.`);
     }
   }
 }
@@ -187,7 +189,7 @@ function cleanStage(q) {
     good: list(q?.good, n => int(n, 20)),
     code: int(q?.code, 999),
     who: int(q?.who, 4),
-    suspects: list(q?.suspects, x => ({ name: text(x?.name, 12), look: cleanLook(x?.look) })),
+    suspects: list(q?.suspects, x => ({ name: text(x?.name, 12), look: cleanLook(x?.look), alibi: int(x?.alibi, 2) })),
   };
 }
 function cleanWorld(w) {

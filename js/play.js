@@ -192,7 +192,7 @@ function correct() {
   if (at) burst(at.x, at.y - 10, 10 + Math.min(streak, 10) * 3, streak >= 8 ? PARTY : ['#ffe14d', '#fff', '#ffa53d']);
   me = { ...me, streak };
   if (streak && streak % TOOL_EVERY === 0) {
-    const t = pick([...TOOLS.keys()]);
+    const t = pick([...TOOLS.keys()].filter(i => !endless(i)));
     tools[t] = Math.min(9, tools[t] + 1);
     toast(`🔥 ${streak} in a row! You got a ${TOOLS[t].name}!`);
     beep(659, 880, 1047, 1319);
@@ -250,21 +250,48 @@ const pulled = c =>
 function drawTools() {
   $('tools').replaceChildren(
     ...TOOLS.map((t, i) => {
-      const b = button('', () => useTool(i), `Use ${t.name}, you have ${tools[i]}`),
+      const b = button('', () => useTool(i), `Use ${t.name}, you have ${endless(i) ? 'plenty' : tools[i]}`),
         e = document.createElement('b');
       e.textContent = t.icon;
       const n = document.createElement('span');
       n.textContent = ` ${t.name}`;
-      b.append(e, n, ` ${tools[i]}`);
-      b.disabled = !tools[i];
+      b.append(e, n, ` ${endless(i) ? '∞' : tools[i]}`);
+      b.disabled = !tools[i] && !endless(i);
       return b;
     }),
   );
 }
+// Everyone sees the emote, and whatever is in my hand moves with it.
+function emote(i, hand = me.look.hand) {
+  me = { ...me, look: { ...me.look, hand }, emote: i, emotes: me.emotes + 1 };
+  drawHand();
+  sync();
+}
+function drawHand() {
+  $('hand').textContent = HAND_ICONS[me.look.hand];
+  $('hand').setAttribute('aria-label', `Holding: ${PARTS.hand[me.look.hand]}. Tap to change.`);
+}
+// The prize for befriending every monster: an axe that never runs out.
+const GOLD_AXE = PARTS.hand.indexOf('golden axe');
+const hasGoldAxe = () => owned.includes('hand:' + GOLD_AXE);
+function winGoldAxe() {
+  owned.push('hand:' + GOLD_AXE);
+  toast('🏆 You beat Word Hop! You win the GOLDEN AXE. It never runs out!');
+  for (const [c, n] of [
+    [me.cell, 90],
+    [map.portal, 90],
+  ])
+    burst(X(c), Y(c) - 12, n, PARTY, 130);
+  drawTools();
+  setTimeout(() => world && emote(EMOTES.length - 1, GOLD_AXE)); // after this update has finished
+  save();
+}
+const endless = i => i === 0 && hasGoldAxe();
 function useTool(i) {
-  if (!tools[i]) return;
+  if (!tools[i] && !endless(i)) return;
   if (!TOOLS[i].can()) return toast(TOOLS[i].why);
-  tools[i]--;
+  if (!endless(i)) tools[i]--;
+  emote(EMOTES.length - 1, endless(i) ? GOLD_AXE : PARTS.hand.indexOf(TOOLS[i].name)); // hold it up and swing it
   beep(330, 494, 659);
   if (i === 0 || i === 1) {
     // these change the shared island, so the host does it
@@ -339,7 +366,9 @@ function nudge() {
 function walk(cells) {
   const mine = ++walking; // a newer walk, or a new island, stops this one
   const go = () => {
-    if (mine === walking && cells.length && step(cells.shift())) setTimeout(go, 170);
+    if (mine !== walking || !cells.length || !step(cells.shift())) return;
+    if (cells.length) setTimeout(go, 170);
+    else wrongLetter();
   };
   go();
 }
