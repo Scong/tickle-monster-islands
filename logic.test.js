@@ -1,6 +1,6 @@
 // Run: node logic.test.js
 const assert = require('assert');
-const { practice, readQuestion, SUBJECTS, bossSize, makeMap, flood, path, makeQuestion, nextLevel, stepsFor, tickles, parseCode, tricks, tickled, LAYOUTS, ADVENTURES, STAGES, SORTS, makeQuest, makeJob, JOBS, WALL } = require('./logic.js');
+const { firstOpen, opens, practice, readQuestion, SUBJECTS, bossSize, makeMap, flood, path, makeQuestion, nextLevel, stepsFor, tickles, parseCode, tricks, tickled, LAYOUTS, ADVENTURES, STAGES, SORTS, makeQuest, makeJob, JOBS, WALL } = require('./logic.js');
 
 for (const style of Object.keys(LAYOUTS)) for (let seed = 1; seed <= 400; seed++) {
   const m = makeMap(seed, 15, style), reach = flood(m.blocked, m.start);
@@ -92,4 +92,7 @@ SUBJECTS.read.levels.slice(0, 7).forEach((L, i) => {
   [t, learned] = practice(t, q, 0, true, t.ship.due); assert(learned && !t.ship);
   assert(makeQuestion('read', 5, null, [], [{ key: 'ship', level: 2 }]));
 }
+assert.equal(firstOpen('read'), 8);
+assert(opens('read', 8, 8, T(10)) && opens('read', 10, 10, T(10)));
+assert(!opens('read', 8, 8, T(9)) && !opens('read', 7, 8, T(10)) && !opens('read', 8, 9, T(10)) && !opens('read', 11, 11, T(10)));
 console.log('ok');

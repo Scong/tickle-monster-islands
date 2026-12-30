@@ -169,7 +169,7 @@ const int = (v, max) => Number.isInteger(v) && v >= 0 && v <= max ? v : 0;
 let saves = {};
 try { saves = JSON.parse(localStorage.wordhop) || {}; } catch {}
 function save() {
-  saves[me.name] = { levels, subject, voice, tricky, look: me.look, owned, island: world?.island || saves[me.name]?.island || 1 };
+  saves[me.name] = { levels, open, subject, voice, tricky, look: me.look, owned, island: world?.island || saves[me.name]?.island || 1 };
   try { localStorage.wordhop = JSON.stringify(saves); } catch {}
 }
 
@@ -182,7 +182,9 @@ let players = {};    // everyone else, by connection id
 let map = null, isHost = false, peer = null, hostConn = null, guests = new Map();
 // Each subject keeps its own level.
 const SUBS = Object.keys(SUBJECTS), cleanLevels = l => Object.fromEntries(SUBS.map(k => [k, Math.max(1, int(l?.[k], SUBJECTS[k].levels.length))]));
-let levels = cleanLevels(), subject = 'read', hist = {}, tools = [], voice = 'try', tricky = {}, misses = 0;
+// open: the highest level unlocked in each subject. Someone already past a lock keeps their level.
+const cleanOpen = o => Object.fromEntries(SUBS.map(k => [k, Math.max(firstOpen(k), levels[k], int(o?.[k], SUBJECTS[k].levels.length))]));
+let levels = cleanLevels(), open = cleanOpen(), subject = 'read', hist = {}, tools = [], voice = 'try', tricky = {}, misses = 0;
 const today = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 60000) / 864e5); };
 const dueNow = () => Object.entries(tricky).filter(([, t]) => t.due <= today()).map(([key, t]) => ({ key, level: t.level }));
 let steps = 0, streak = 0, review = [], q = null, gold = false, clean = true, walking = 0;
@@ -268,11 +270,13 @@ function flash() {
 function showLevel() {
   const L = SUBJECTS[q.subject].levels, n = levels[q.subject];
   $('lvlname').textContent = `Level ${n}: ${L[n - 1].name}`;
-  $('easier').disabled = n === 1; $('harder').disabled = n === L.length;
+  $('easier').disabled = n === 1; $('harder').disabled = n === L.length; $('harder').textContent = n < L.length && n >= open[q.subject] ? '🔒' : '+';
 }
 function setLevel(sub, n) { levels[sub] = n; me = { ...me, lvl: levels.read }; hist[sub] = []; review = review.filter(r => r.subject !== sub); save(); }
 $('easier').onclick = () => { if (!q.done) { setLevel(q.subject, levels[q.subject] - 1); ask(); } };
-$('harder').onclick = () => { if (!q.done) { setLevel(q.subject, levels[q.subject] + 1); ask(); } };
+$('harder').onclick = () => {
+  if (levels[q.subject] >= open[q.subject]) return toast(`🔒 To open Level ${open[q.subject] + 1}, get 8 of 10 right first time here.`);
+  if (!q.done) { setLevel(q.subject, levels[q.subject] + 1); ask(); } };
 $('speak').onclick = () => {
   if (!q) return;
   if (!q.free) clean = false; // hearing a word you were meant to read is fine, it just earns fewer steps
@@ -326,6 +330,10 @@ function correct() {
   me = { ...me, streak };
   if (streak && streak % TOOL_EVERY === 0) { const t = pick([...TOOLS.keys()]); tools[t] = Math.min(9, tools[t] + 1); toast(`🔥 ${streak} in a row! You got a ${TOOLS[t].name}!`); beep(659, 880, 1047, 1319); }
   if (bossAwake()) giveTickles(tickles(clean, streak) + (q.hard ? 1 : 0)); else sync();
+  if (opens(sub, levels[sub], open[sub], hist[sub])) {
+    open[sub]++; hist[sub] = []; beep(523, 659, 784, 1047, 1319);
+    toast(`🔓 You opened Level ${open[sub]}: ${SUBJECTS[sub].levels[open[sub] - 1].name}! Tap + to try it.`);
+  }
   const next = nextLevel(levels[sub], hist[sub], SUBJECTS[sub].auto);
   if (next > levels[sub]) { toast(`🎉 Level up! ${SUBJECTS[sub].levels[next - 1].name}`); beep(523, 659, 784, 1047); }
   if (next !== levels[sub]) setLevel(sub, next);
@@ -500,7 +508,7 @@ function step(cell) {
   const i = map.items.findIndex(t => t.cell === cell);
   if (i >= 0 && !world.taken.includes(i)) {
     beep(784, 988);
-    if (map.items[i].kind === 'chest') toast(treasure('🎁'));
+    if (map.items[i].kind === 'chest') openedChest = world.seed; // the treasure comes once the host agrees
   }
   sync(); hud(); drawNote();
   return true;
@@ -540,6 +548,7 @@ addEventListener('keydown', e => {
 // ---------- drawing ----------
 const T = 16, SCALE = 4, ctx = $('map').getContext('2d');
 const X = cell => (cell % W + 1.5) * T, Y = cell => (Math.floor(cell / W) + 2) * T; // feet position
+let openedChest = 0; // the island whose chest I stepped on
 let ground = null, actors = {}, bits = [], zaps = [], shake = 0, bossHit = 0;
 function paintGround() {
   const t = theme(), c = document.createElement('canvas'), g = c.getContext('2d'), rnd = rng(world.seed + 1);
@@ -729,6 +738,8 @@ function setWorld(next) {
     paintGround(); save(); found = new Set(); dial = [1, 1, 1];
     if (stage()) toast(QUEST_NEWS[stage().type](stage())); else if (!first) { toast(`🏝️ Welcome to ${theme().name}!`); beep(523, 659, 784, 1047); }
   } else {
+    const chest = map.items.findIndex(t => t.kind === 'chest');
+    if (openedChest === world.seed && world.taken.includes(chest) && !before.taken.includes(chest)) toast(treasure('🎁'));
     for (const i of world.taken) if (!before.taken.includes(i) && map.items[i]) burst(X(map.items[i].cell), Y(map.items[i].cell) - 8, 14, [theme().gem, '#fff', '#ffe14d']);
     const was = world.quest[before.stage];
     if (world.stage > before.stage) {
@@ -801,7 +812,7 @@ function cleanStage(q) {
 }
 function cleanWorld(w) {
   const max = Math.max(1, int(w.max, 1000));
-  return { seed: Number(w.seed) || 1, island: Math.max(1, int(w.island, 1e6)), gems: int(w.gems, 50) || 5,
+  return { seed: Number(w.seed) || 1, island: Math.max(1, int(w.island, 1e6)), gems: int(w.gems, 50),
     taken: Array.isArray(w.taken) ? w.taken.filter(Number.isInteger).slice(0, 50) : [], hp: Math.min(int(w.hp, 1000), max), max,
     cut: Array.isArray(w.cut) ? w.cut.filter(c => int(c, W * H - 1) === c).slice(0, W * H) : [], boss: int(w.boss, W * H - 1) || -1,
     splats: Array.isArray(w.splats) ? w.splats.filter(c => int(c, W * H - 1) === c).slice(0, 9) : [], shield: w.shield === true, pops: int(w.pops, 9),
@@ -826,7 +837,7 @@ setInterval(() => {
 }, 300);
 
 // ---------- connecting ----------
-const PREFIX = 'wordhop-v6-';
+const PREFIX = 'wordhop-v7-';
 const newCode = () => [0, 0, 0].map(() => pick(CODE_WORDS)).join('-');
 // PeerJS's own relay servers are gone, so give it working address finders.
 // ponytail: direct links only. Add a TURN relay here if a strict network ever blocks a player.
@@ -964,6 +975,7 @@ function chooseAdventure(k) { chosen = k; for (const b of $('adventures').childr
 function drawLevels() {
   const k = chosen;
   $('level').replaceChildren(...SUBJECTS[k].levels.map((l, i) => new Option(`${i + 1}. ${l.name}` + (l.words ? ` (${l.words.slice(0, 2).map(x => x.word).join(', ')})` : ''), i + 1, false, i + 1 === levels[k])));
+  [...$('level').options].forEach((o, i) => { if (i >= open[k]) { o.disabled = true; o.text = `🔒 ${i + 1}. ${SUBJECTS[k].levels[i].name}`; } });
 }
 chooseAdventure('read');
 $('emotes').append(...EMOTES.map((e, i) => button(e, () => { me = { ...me, emote: i, emotes: me.emotes + 1 }; sync(); }, 'Send ' + e)));
@@ -972,6 +984,7 @@ $('name').oninput = () => {
   const s = Object.keys(saves).includes($('name').value.trim()) ? saves[$('name').value.trim()] : null;
   owned = Array.isArray(s?.owned) ? s.owned : [];
   levels = cleanLevels(s?.levels || { read: s?.level }); // older saves had one level
+  open = cleanOpen(s?.open);
   if (s) { me.look = cleanLook(s.look); $('voice').value = s.voice === 'any' ? 'any' : 'try'; chooseAdventure(SUBS.includes(s.subject) ? s.subject : 'read'); }
   else for (const k of ['hat', 'pet']) if (!canWear(k, me.look[k])) me.look = { ...me.look, [k]: 0 };
   tricky = s?.tricky && typeof s.tricky === 'object' ? s.tricky : {};

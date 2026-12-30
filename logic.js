@@ -581,10 +581,14 @@ function makeQuestion(subject, level, last, review = [], due = [], boss = false)
   return { level, ...q, subject, opts: q.opts && shuffle(q.opts) };
 }
 
+const passed = hist => hist.length >= 10 && hist.slice(-10).filter(Boolean).length >= 8;
+// The hardest levels are locked, even for grown-ups. Passing the highest open level opens the next one.
+const firstOpen = subject => Math.min(SUBJECTS[subject].auto + 1, SUBJECTS[subject].levels.length);
+const opens = (subject, level, open, hist) => level === open && open >= firstOpen(subject) && open < SUBJECTS[subject].levels.length && passed(hist);
 // hist: true = right first time with no help.
 function nextLevel(level, hist, auto = 7) {
   const good = a => a.filter(Boolean).length;
-  if (hist.length >= 10 && good(hist.slice(-10)) >= 8 && level < auto) return level + 1;
+  if (passed(hist) && level < auto) return level + 1;
   if (hist.length >= 6 && good(hist.slice(-6)) <= 2 && level > 1) return level - 1;
   return level;
 }
@@ -633,4 +637,4 @@ function tickled(w, n) {
   return { ...w, hp, shield: hp === stop && stop > 0 };
 }
 
-if (typeof module !== 'undefined') module.exports = { practice, readQuestion, rime, LEVELS, SUBJECTS, bossSize, W, H, flood, path, makeMap, makeQuestion, nextLevel, stepsFor, tickles, parseCode, tricks, tickled, LAYOUTS, ADVENTURES, STAGES, SORTS, makeQuest, makeJob, JOBS, WALL };
+if (typeof module !== 'undefined') module.exports = { firstOpen, opens, practice, readQuestion, rime, LEVELS, SUBJECTS, bossSize, W, H, flood, path, makeMap, makeQuestion, nextLevel, stepsFor, tickles, parseCode, tricks, tickled, LAYOUTS, ADVENTURES, STAGES, SORTS, makeQuest, makeJob, JOBS, WALL };
