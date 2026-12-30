@@ -76,7 +76,7 @@ function invite() {
         beep(659, 880);
       }
       if (n) {
-        zap(c.peer);
+        if (!world.shield) zap(c.peer);
         tickle(Math.min(n, 9));
       }
       if (old && p.acts > old.acts) act(p);
@@ -127,7 +127,7 @@ function join(code) {
       for (const id in next) cheer(players[id], next[id]);
       players = next;
       setWorld(cleanWorld(d.world));
-      zappers.forEach(zap);
+      if (!world.shield) zappers.forEach(zap);
       if (!started) {
         started = true;
         startGame();

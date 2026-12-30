@@ -187,6 +187,7 @@ function correct() {
   const base = Math.min(streak, 10) * 30; // the tune climbs with the streak
   beep(523 + base, 659 + base, 784 + base);
   $('say').textContent = `${streak >= 3 ? '🔥 On a roll! ' : 'Yes! '}+${won} steps`;
+  if (bossAwake() && world.shield) $('say').textContent += '. Now walk to the bubble and pop it!';
   speak(q.after);
   const at = actors.me;
   if (at) burst(at.x, at.y - 10, 10 + Math.min(streak, 10) * 3, streak >= 8 ? PARTY : ['#ffe14d', '#fff', '#ffa53d']);
@@ -194,7 +195,7 @@ function correct() {
   if (streak && streak % TOOL_EVERY === 0) {
     const t = pick([...TOOLS.keys()].filter(i => !endless(i)));
     tools[t] = Math.min(9, tools[t] + 1);
-    toast(`🔥 ${streak} in a row! You got a ${TOOLS[t].name}!`);
+    toast(`🔥 ${streak} in a row! You got ${t ? 'a' : 'an'} ${TOOLS[t].name}!`);
     beep(659, 880, 1047, 1319);
   }
   if (bossAwake()) giveTickles(tickles(clean, streak) + (q.hard ? 1 : 0));
@@ -225,7 +226,7 @@ function correct() {
 }
 function giveTickles(n) {
   me = { ...me, tickles: me.tickles + n };
-  zap('me');
+  if (!world.shield) zap('me'); // stars bounce off a bubble, so don't pretend they land
   if (isHost) tickle(n);
   sync();
 }
@@ -372,6 +373,13 @@ function walk(cells) {
   };
   go();
 }
+// Tapping the monster says what to do about it.
+const monsterTip = () =>
+  world.shield
+    ? `🫧 Walk close to pop the bubble!`
+    : bossAwake()
+      ? `😈 Answer questions to tickle ${theme().boss}!`
+      : `💤 ${theme().boss} is asleep. ${stage() ? 'Solve the puzzle' : 'Get all the gems'} to wake it up!`;
 $('map').onclick = e => {
   if (!map) return;
   const r = $('map').getBoundingClientRect(); // includes the 4px border
@@ -379,6 +387,7 @@ $('map').onclick = e => {
     y = Math.floor(((e.clientY - r.top - 4) / (r.height - 8)) * (H + 2)) - 1;
   if (x < 0 || y < 0 || x >= W || y >= H) return;
   let to = y * W + x;
+  if (apart(to, bossCell()) <= 1 && !portalOpen()) toast(monsterTip());
   if (solid().has(to)) {
     // tapped a tree or the monster: go beside it
     const reach = flood(solid(), me.cell);

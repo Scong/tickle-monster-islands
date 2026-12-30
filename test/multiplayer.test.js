@@ -61,6 +61,25 @@ async function main() {
       [true, true],
       'the host sees what Ann picked up',
     );
+    // A friend's answers tickle an awake monster, and a bubble stops them until a friend walks over and pops it.
+    await host.run('setWorld(newWorld(4)); setWorld({ ...world, stage: world.quest.length, done: [] }); sync()');
+    await sleep(250);
+    const answer = 'q = null; ask(); correct(); await new Promise(r => setTimeout(r, 250))',
+      hp = () => host.run('return world.hp');
+    const full = await hp();
+    await ann.run(answer);
+    const less = await hp();
+    assert(less < full, 'a friend can tickle the monster');
+    await host.run('setWorld({ ...world, shield: true }); sync()');
+    await sleep(250);
+    await ann.run(answer);
+    assert.equal(await hp(), less, 'the bubble keeps tickles out');
+    assert.match(await ann.run("return $('say').textContent"), /bubble/);
+    await ann.run(
+      `${WALK} for (let i = 0; i < 6 && world.shield; i++) await go(near4(bossCell()).find(c => !solid().has(c) && path(solid(), me.cell, c).length) ?? me.cell)`,
+    );
+    await sleep(250);
+    assert.equal(await host.run('return world.shield'), false, 'a friend can pop the bubble');
     // Everyone sees what a friend holds, and using a tool puts it in the hand.
     await ann.run("me.look = { ...me.look, hand: 0 }; $('hand').click(); $('emotes').querySelector('[aria-label=\"Send 🎉\"]').click()");
     await bo.run('tools[3] = 1; if (!q || q.done) ask(); useTool(3)');
