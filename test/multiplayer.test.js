@@ -48,6 +48,10 @@ async function main() {
       assert.equal(b, a, `island ${island} looks the same to Ann`);
       assert.equal(c, a, `island ${island} looks the same to Bo`);
     }
+    // The sea map opens for everyone on the way to a new island, then closes by itself.
+    assert.deepEqual(await Promise.all(pages.map(p => p.run('return !!atlas'))), [true, true, true]);
+    await sleep(3200);
+    assert.deepEqual(await Promise.all(pages.map(p => p.run('return !!atlas'))), [false, false, false]);
     // A friend picks up a gem and opens the chest once, and the host sees both.
     await host.run('setWorld(newWorld(1)); sync()');
     await sleep(250);

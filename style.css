@@ -180,7 +180,7 @@ header button {
   display: flex;
   gap: 4px;
 }
-#zoom[aria-pressed='true'] {
+#emotes [aria-pressed='true'] {
   background: #ffe14d;
 }
 #emotes button {

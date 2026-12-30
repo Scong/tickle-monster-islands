@@ -385,6 +385,7 @@ const monsterTip = () =>
       : `💤 ${theme().boss} is asleep. ${stage() ? 'Solve the puzzle' : 'Get all the gems'} to wake it up!`;
 $('map').onclick = e => {
   if (!map) return;
+  if (atlas) return closeMap();
   const r = $('map').getBoundingClientRect(); // includes the 4px border
   const x = Math.floor((((e.clientX - r.left - 4) / (r.width - 8)) * VIEW_W + cam.x) / T) - 1,
     y = Math.floor((((e.clientY - r.top - 4) / (r.height - 8)) * VIEW_H + cam.y) / T) - 1;

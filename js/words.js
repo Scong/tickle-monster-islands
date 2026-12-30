@@ -4,20 +4,20 @@ const MORE = [
   {
     more: 'mat rat sat fat map nap tap lap bag tag rag wag man fan ran pan bad sad mad dad jam ham red wet pet get men ten peg beg fed bit sit fit hit big dig wig fin win pin lid kid hid six mix hot pot dot got hop mop top log fog jog job rob mom rug mug jug run fun gum mud cut hut cub tub',
     fake: 'vop zib mep jat nup wid teg kib fup zan bim zot yub',
-    riddles: `It can bark. | dog hen cup
-      You sleep in it. | bed bus box
-      It is hot and up in the sky. | sun mud rug
+    riddles: `It is a pet. It can dig and beg. | dog hen cup
+      You nap in it. | bed cup hat
+      It is hot. It is up, up, up! | sun mud rug
       You can sip from it. | cup hat bat
       It has a web. | bug pig fox
-      It can get you to a big city. | bus rug pen
+      You can sit in it and go. | bus rug pen
       You put it on top of you. | hat leg jam
-      It is pink and likes mud. | pig cat jet
+      It is fat and likes mud. | pig cat jet
       You can jot with it. | pen net egg
       It is red and a bit like a dog. | fox hen ant
       A hen sits on it. | egg van can
       You can run and hop on it. | leg box cup`,
     fill: `I can ___ up the hill. | run rug rub
-      Mom has a hot ___ of tea. | cup cut cub
+      Mom has a hot ___. | cup cut cub
       Ten men dug a big ___. | pit pin pig
       My pet can sit and ___. | beg bag bug
       Get the ___ and mop it up. | mop map mob
@@ -25,33 +25,33 @@ const MORE = [
       The bat is in the ___. | hut hug hum
       Is it a yes or a ___? | no nap net
       The jam is in the ___. | jug jog jab
-      Pat the dog and it will ___ its tail. | wag wig web`,
+      The dog can ___ and beg. | wag wig web`,
     silly:
       '+A bed can be big.|-A cup can run up a hill.|+You can sit on a rug.|-A pig can fix a van.|+Jam can be red.|-Ten is less than six.|+A kid can hop.|-The sun is in my bag.|+A dog can be a pet.|-A map can get mad.|+An ant is not big.|-A cat has six legs.',
-    stories: `Max had a hat. It was red. The hat fell in the mud. Max was sad. # What fell in the mud? = the hat|the bed|the cup # How did Max feel? = sad|big|hot
-      A fox ran to a hen. The hen hid in a box. The fox did not get the hen. # Who hid? = the hen|the fox|the dog # Where did it hide? = in a box|in a bus|in a tub
-      Kim and Dad got in the van. The van got stuck in mud. A big man dug it out. # What got stuck? = the van|the cat|the pig # Who dug it out? = a man|a hen|Kim
+    stories: `Max had a hat. It was red. The hat fell in the mud. Max was sad. # What fell in the mud? = the hat|the bed|the cup # Was Max sad? = yes, he was sad|no, he had fun
+      A fox ran to a hen. The hen hid in a box. The fox did not get the hen. # Who hid? = the hen|the fox|the dog # Where is the hen? = in a box|in a bus|in a tub
+      Kim and Dad got in the van. The van sat in the mud. A big man dug it out. # What sat in the mud? = the van|the cat|the pig # Who dug it out? = a man|a hen|Kim
       Gus is a pet pig. Gus can nap on a rug. Gus can not fit in the bed. # What is Gus? = a pig|a dog|a bug # Where can Gus nap? = on a rug|in the bed|on a bus
       Peg has ten figs. Peg fed six figs to a pig. The pig got fat. # What did the pig get? = six figs|a hat|ten eggs # Who fed the pig? = Peg|Max|Dad
-      It is wet. Ben can not run in the sun. Ben and the cat sit on the mat. # Is it hot and dry? = no, it is wet|yes, it is hot # Who sits with Ben? = the cat|the fox|Mom`,
+      It is wet. Ben can not run in the sun. Ben and the cat sit on the mat. # Is it hot? = no, it is wet|yes, it is hot # Who sits with Ben? = the cat|the fox|Mom`,
   },
   {
     more: 'shop shed shut wish rush cash dash mash hush shin shock chop chat chin chip chill rich much such lunch thin thick thing think moth cloth with path math neck back pack sack rack deck peck kick lick pick stick rock dock lock luck tuck wing sing long hang bang rung fell tell well hill will miss mess fuss toss buzz fizz',
     fake: 'shup chob thig dack thop wesh chuv sheg muth rosh jeck lish bick wuth',
-    riddles: `It swims and has fins. | fish chick sock
-      You put it on your foot. | sock ship bell
-      It says quack. | duck moth fish
-      It can sail on the sea. | ship shed dish
-      A king has it on his hand. | ring bath lock
+    riddles: `It has fins and it is wet. | fish chick sock
+      You tug it on your leg. | sock ship bell
+      It can quack. | duck moth fish
+      You can get on it and go fishing. | ship shed dish
+      A king has it on, but it is not a hat. | ring bath lock
       You get in it to wash. | bath chip bell
       It shuts a box so no one can get in. | lock sock luck
       It is a baby hen. | chick ship rash
-      You find it on the sand by the sea. | shell sack neck
+      An egg has it. A nut has it. | shell sack neck
       It rings. Ding dong! | bell rock wing
-      You eat it in the middle of the day. | lunch cloth shed
-      A bird flaps it to go up. | wing chin path`,
+      You had eggs. Then you get this. | lunch cloth shed
+      A duck has it to get up, up, up. | wing chin path`,
     fill: `The moth has a thin ___. | wing wish wick
-      Pack a snack for ___. | lunch lock much
+      Pack a bag for ___. | lunch lock much
       Dad will ___ the logs. | chop shop chin
       The hen had six ___. | chicks chill thick
       She fell and hit her ___. | chin chill much
@@ -59,79 +59,79 @@ const MORE = [
       ___ hat is red? | Which With Whip
       The cat will ___ its leg. | lick luck sock
       Put the shells in a ___. | sack sick such
-      Hush! The baby is in ___. | bed bad bid`,
+      Hush! The kid is in ___. | bed bad bid`,
     silly:
-      '+You can kick a ball.|-A fish has long legs.|+A shop can sell socks.|-You eat lunch with a rock.|+A moth has wings.|-A ship can sing and chat.|+You can pick up a shell.|-A duck can shut its shop.|+Rocks are not soft.|-A king lives in a sock.|+You can wish for luck.|-You chop a log with a dish.',
-    stories: `Chip is a chick. He fell in the bath. Splash! A duck got him out. Chip and the duck are pals. # Where did Chip fall? = in the bath|in the shed|off a ship # Who got him out? = a duck|a king|a fish
+      '+You can kick a ball.|-A fish has long legs.|+A shop can sell socks.|-You chop a ship with a sock.|+A moth has wings.|-A ship can sing and chat.|+You can pick up a shell.|-A duck can shut its shop.|+You can sit on a rock.|-A king lives in a sock.|+You can wish for luck.|-You chop a log with a dish.',
+    stories: `Chip is a chick. He fell in the bath. He got wet! A duck got him out. Chip and the duck are pals. # Where did Chip fall? = in the bath|in the shed|off a ship # Who got him out? = a duck|a king|a fish
       Beth has a shop. She sells shells and socks. A man got ten shells. He put them in a sack. # What did the man get? = ten shells|ten socks|a sack of chips # What does Beth have? = a shop|a ship|a shed
-      The king lost his ring. He looked in the bath. He looked in bed. It was on his hand! # What did the king lose? = his ring|his sock|his lunch # Where was it? = on his hand|in the bath|in bed
-      Josh and Liz went up a hill. They had a long rest on a rock. Then a duck ran off with the lunch! # Where did they rest? = on a rock|in a shed|on a ship # What did the duck take? = the lunch|the rock|a sock
-      A moth sat on a bell. Dad rang the bell. Bang! The moth went up, up, up. It is on the clock. # Where did the moth sit first? = on a bell|on a sack|on a dish # What did Dad do? = rang the bell|sat on a moth|fed a chick`,
+      The king had a ring. Is it in the bath? No. Is it in the bed? No. It is on his thumb! # What did the king wish to get? = his ring|his sock|his lunch # Where was it? = on his thumb|in the bath|in bed
+      Josh and Liz ran up a hill. They sat on a rock. Then a duck ran off with the lunch! # Where did they sit? = on a rock|in a shed|on a ship # What did the duck get? = the lunch|the rock|a sock
+      A moth sat on a bell. Dad rang the bell. Bang! The moth got up, up, up! # What did the moth sit on? = a bell|a sack|a dish # What did Dad do? = rang the bell|sat on a moth|fed a chick`,
   },
   {
     more: 'stop step stem spin spot spill skip skin snap snack snug smell small sled slip slam flat flip flap float black block blink clap clip club plan plus plum glad glass grab grin grass drop drip dress trip trap trick truck brick bring crash crisp crust jump lamp camp stamp bump sand land wind pond bend send sent went tent best nest rest test just must dust lost cost fast last cast gift left soft milk silk help belt melt felt',
     fake: 'frop drasp clest snupt grond plind trusk spamp stroft grib flist crund brop',
-    riddles: `It is green and can jump. | frog drum lamp
-      You sleep in it when you camp. | tent truck belt
+    riddles: `It can jump, and it is wet. | frog drum lamp
+      You rest in it when you camp. | tent truck belt
       You bang it with a stick. | drum dress milk
       It is black and white and it smells! | skunk swan crab
       It tells you when to get up. | clock flag brick
-      It is white and you drink it. | milk sand dust
-      You slip and slide down a hill on it. | sled stamp nest
-      It pinches you at the beach. | crab plum lamp
-      A bird rests its eggs in it. | nest gift truck
-      It helps you see when it is dark. | lamp drum belt
-      You open it when it is your big day. | gift pond brick
+      You can drink it from a cup. | milk sand dust
+      You sit on it and go fast on a hill. | sled stamp nest
+      It is in the sand and can pinch you. | crab plum lamp
+      Eggs rest in it. | nest gift truck
+      It helps you see when the sun is not up. | lamp drum belt
+      You get it when you are six! | gift pond brick
       It has a long neck and can swim. | swan skunk frog`,
     fill: `Do not ___ on the wet step! | slip slap clip
       The ant went up the plant ___. | stem stand stamp
       Put the plums in the ___. | basket blast brisk
-      The wind blew the ___ down. | tent test text
-      She had a big ___ on her face. | grin grip grab
+      The wind hit the ___. | tent went sent
+      Glen has a big ___. | grin grand glad
       Can you ___ me lift this? | help held hemp
-      A drum is ___ than a truck. | smaller faster longer
+      The truck went ___. | fast fist felt
       We had to ___ at the red light. | stop stem spot
       I lost my ___ in the sand. | belt bent best
       The glass fell and went ___. | crash crisp crust`,
     silly:
-      '+Grass is green.|-A truck can blink and grin.|+Ice will melt in the sun.|-A nest is a kind of drum.|+You can skip and clap.|-Milk is made of bricks.|+A lamp can help you see.|-A frog must dress for camp.|+Glass can crack.|-You can spill a clock.|+Dust can make you sneeze.|-A pond is dry and flat like sand.',
-    stories: `Fran went to camp. At last it was dark. She felt a bump on the tent. Was it a skunk? No! It was just a frog. # What bumped the tent? = a frog|a skunk|a truck # Where was Fran? = at camp|at the pond|in a truck
-      Brad had a black drum. He hit it so fast that the stick snapped. His pal Glen lent him a spoon. Clang! It was the best band. # What snapped? = the stick|the drum|the spoon # Who lent him a spoon? = Glen|Fran|a swan
-      A crab sat on the sand. A swan swam up. "Can I have a snack?" said the swan. The crab went snap! The swan left fast. # What did the swan want? = a snack|a nap|a drum # Why did the swan leave? = the crab went snap|the sand was hot|it was dark
-      The truck was stuck in soft sand. Gran got planks. Jim put them flat. The truck went up on the planks and drove off. # What was stuck? = the truck|the sled|Gran # What helped? = planks|a lamp|a belt
-      Stan planted a plum stone. He gave it a drink. He slept. He sat. He slept. Then up went a small green stem! # What did Stan plant? = a plum stone|a brick|an egg # What came up? = a green stem|a frog|a red flag`,
+      '+Grass can get wet.|-A truck can blink and grin.|+A gift can be in a box.|-A nest is a kind of drum.|+You can skip and clap.|-You get milk from a brick.|+A lamp can help you see.|-A frog must dress for camp.|+Glass can crack.|-You can spill a clock.|+Dust can get on a lamp.|-You can swim in a lamp.',
+    stories: `Fran went to camp. She was in bed. She felt a bump on the tent. Was it a skunk? No! It was just a frog. # What bumped the tent? = a frog|a skunk|a truck # Where was Fran? = at camp|at the pond|in a truck
+      Brad had a black drum. He hit it so fast that the stick snapped. His pal Glen lent him a flag. Bang! It was the best band. # What snapped? = the stick|the drum|the flag # Who lent him a flag? = Glen|Fran|a swan
+      A crab sat on the sand. A swan swam up. "Can I have a snack?" said the swan. The crab went snap! The swan left fast. # What did the swan want? = a snack|a nap|a drum # What did the crab do? = It went snap.|It sat and slept.|It had a snack.
+      The truck was stuck in soft sand. Gran got planks. Jim put them flat. The truck went up on the planks. It was not stuck! # What was stuck? = the truck|the sled|Gran # What helped? = planks|a lamp|a belt
+      Stan planted a plum pit. He let it drink. He slept. He sat. He slept. Then up went a small stem! # What did Stan plant? = a plum pit|a brick|an egg # What went up? = a stem|a frog|a red flag`,
   },
   {
     more: 'make take lake wake shake name same game tame came gate late plate skate face race place space page stage cave wave brave grape shape tape like hike spike time dime lime line mine fine shine ride side hide slide wide ice mice rice slice kite bite white size prize fire wire hope rope slope home dome bone cone stone hole mole pole smoke joke broke woke note vote cube tube cute mute flute tune June rule',
     fake: 'vake drobe frune glabe shoke plice slole bripe trafe jope drine smabe kude',
-    riddles: `It has two wheels and you ride it. | bike bone plate
+    riddles: `It has a bell and you ride it. | bike bone plate
       It slides and has no legs. | snake mole whale
-      You blow out the candles on it. | cake cave cube
+      You bake it, then you slice it. | cake cave cube
       A dog likes to hide it in a hole. | bone nose kite
-      It flies on a string. | kite plane smile
+      It can rise in the wind on a string. | kite plane smile
       It smells nice but it can poke you. | rose vase cone
-      It is the biggest animal in the sea. | whale mole snake
+      It is huge and swims in the waves. | whale mole snake
       You use it to smell. | nose rope face
-      It keeps you warm, but do not touch it. | fire ice slide
+      It is hot and can make smoke. | fire ice slide
       It is cold and it can melt. | ice stone wire
       You put your lunch on it. | plate slope tune
-      You roll them when you play a game. | dice mice grapes`,
+      You roll them in a game. | dice mice grapes`,
     fill: `The mice ate the ___. | rice race rise
       I ___ my name on the page. | wrote white rope
       Jake can ___ on the ice. | skate state scale
-      The bird sat on a ___. | pole pale poke
+      The cat sat on a ___. | pole pale poke
       It is ___ to go home. | time tame tide
-      The sun will ___ all day. | shine shin shone
+      The sun will ___ on the lake. | shine shin shone
       She ___ up at five. | woke wake wide
-      The cave is dark and ___. | wide wade wipe
-      Tie the boat with a ___. | rope ripe role
+      The ___ is full of bats. | cave cane came
+      Jake can hang on to the ___. | rope ripe rob
       The joke made me ___. | smile smell small`,
     silly:
-      '+Ice is cold.|-Mice ride bikes to space.|+You can skate on ice.|-A stone can tell a joke.|+A cake can have five candles.|-A snake wears a nice pair of shoes.|+Grapes can grow on a vine.|-You brush a rose with a plate.|+A slide can be fun.|-A whale can hide in a tube.|+Smoke can come from a fire.|-You eat rice with your nose.',
-    stories: `Kate made a cake. She left it by the gate to cool. When she came back, it was gone! Five mice sat on the grass. They had cake on their faces. # What did Kate make? = a cake|a kite|a game # Who ate it? = the mice|a snake|Kate
-      Mike rode his bike to the lake. The path was wide, then it was not. Splash! Mike and his bike were wet. He smiled and rode home. # Where did Mike ride? = to the lake|to a cave|to a game # How did he feel at the end? = fine, he smiled|mad, he yelled|he did not wake up
-      A brave mole went into a dark cave. He saw two white lights. Were they eyes? He came close. They were just shiny stones. # What were the lights? = shiny stones|two eyes|a fire # What was the cave like? = dark|hot|full of cake
-      Jane flew her kite. The wind broke the line. The kite rose up and up. At five, it came down in a pine tree by her home. # What broke? = the line|the gate|the bike # Where did the kite land? = in a pine tree|in the lake|on a plane
+      '+Ice is cold.|-Mice ride bikes to space.|+You can skate on ice.|-A stone can tell a joke.|+A cake can have five candles.|-A snake can ride a bike.|+Grapes hang on a vine.|-You brush a rose with a plate.|+A slide can be fun.|-A whale can hide in a tube.|+Smoke can come from a fire.|-You take a bite of rice with your nose.',
+    stories: `Kate made a cake. She left it by the gate. When she came back, it was gone! Five mice sat on the grass. They had cake on their faces. # What did Kate make? = a cake|a kite|a game # Who ate it? = the mice|a snake|Kate
+      Mike rode his bike to the lake. The path was wide, then it was not. Splash! Mike and his bike were wet. He smiled and rode home. # Where did Mike ride? = to the lake|to a cave|to a game # Was Mike mad? = no, he smiled|yes, he yelled|yes, he broke his bike
+      A brave mole went in a cave. He came close to two white shapes. Will they bite? No! They were just stones. # What were the white shapes? = stones|mice|snakes # What was the mole like? = brave|late|mad
+      Jane had a kite. The wind broke the line. The kite rose up and up. At five, it came to rest in a pine by her home. # What broke? = the line|the gate|the bike # Where did the kite land? = in a pine|in the lake|on a plane
       Pete the snake was sad. He could not ride a bike or skate. Then the mice fell in a hole. Pete made himself into a rope! The mice climbed up his side. # Why was Pete sad? = he could not ride or skate|he fell in a hole|he lost a bone # How did he help? = he was like a rope|he made a fire|he rode home`,
   },
   {

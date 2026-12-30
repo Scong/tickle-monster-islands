@@ -58,7 +58,8 @@
       <header>
         <span id="island"></span><span id="goal" role="status"></span>
         <div id="emotes" role="group" aria-label="Say something">
-          <button id="zoom" aria-label="Look closer" aria-pressed="false">🔍</button><button id="hand"></button>
+          <button id="atlas" aria-label="Sea map" aria-pressed="false">🗺️</button
+          ><button id="zoom" aria-label="Look closer" aria-pressed="false">🔍</button><button id="hand"></button>
         </div>
         <span id="invite"></span>
       </header>
@@ -91,7 +92,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 14;
+      const VERSION = 15;
       for (const file of [
         'lib/peerjs.min',
         'js/util',
@@ -104,6 +105,7 @@
         'js/play',
         'js/quests',
         'js/draw',
+        'js/atlas',
         'js/world',
         'js/net',
         'js/lobby',

@@ -3,16 +3,17 @@
 // ---------- shared world ----------
 // The host's browser owns the world. Guests send where they are; the host sends everything back.
 function setWorld(next) {
-  const first = !world,
+  const from = world?.island,
     fresh = next.seed !== world?.seed;
   const before = fresh ? null : { ...world, awake: bossAwake(), portal: portalOpen() };
   world = next;
-  if (fresh) enterIsland(first);
+  if (fresh) enterIsland(from);
   else celebrate(before);
   hud();
   drawNote();
 }
-function enterIsland(first) {
+function enterIsland(from) {
+  // from: the island we just left, if any
   map = makeMap(world.seed, world.gems, world.layout);
   for (const c of world.cut) map.blocked.delete(c);
   me = { ...me, cell: map.start, seed: world.seed, tickles: 0 };
@@ -25,12 +26,16 @@ function enterIsland(first) {
   save();
   found = new Set();
   dial = [1, 1, 1];
-  if (stage()) toast((LAYOUTS[world.layout].hello || '') + QUEST_NEWS[stage().type](stage()));
-  else if (first && !hasGoldAxe()) toast(`🏆 Befriend all ${ADVENTURES.length} monsters to win the golden axe!`);
-  else if (!first) {
-    toast(`🏝️ Welcome to ${theme().name}!`);
-    beep(523, 659, 784, 1047);
-  }
+  const news = stage()
+    ? (LAYOUTS[world.layout].hello || '') + QUEST_NEWS[stage().type](stage())
+    : from || hasGoldAxe()
+      ? `🏝️ Welcome to ${theme().name}!`
+      : `🏆 Befriend all ${ADVENTURES.length} monsters to win the golden axe!`;
+  if (!from) return toast(news);
+  beep(523, 659, 784, 1047);
+  openMap(from, TRIP);
+  const { seed } = world;
+  setTimeout(() => world?.seed === seed && toast(news), TRIP * 1000); // once the map is out of the way
 }
 // Compare with a moment ago, and show everyone what just happened.
 function celebrate(before) {

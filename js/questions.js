@@ -64,9 +64,9 @@ const LEVELS = [
              The shell is in the ___. | sack such shock
              He has a rash on his ___. | chin thin chop
              I ___ I am sick. | think thick thing
-             The king had a gold ___. | ring rang rich`),
+             The king had a big ___. | ring rang rich`),
     silly: silly(
-      '+A fish can swim.|-A sock can sing a song.|+A duck can quack.|-You can lock a door with a fish.|+You can sit in a bath.|-A ship is as thin as a pin.|+A chick is a baby hen.|-A rock is soft.|+A bell can ring.|-You wash a dish with mud.',
+      '+A fish can get wet.|-A sock can sing a song.|+A duck can quack.|-You can lock a shed with a fish.|+You can sit in a bath.|-A ship is as thin as a pin.|+A chick is a baby hen.|-A rock can kiss a duck.|+A bell can ring.|-You wash a dish with mud.',
     ),
   },
   {
@@ -96,7 +96,7 @@ const LEVELS = [
     fill: f(`I ___ my bike to the lake. | rode rod rude
              The snake can ___ in the hole. | hide hid hose
              We ___ a cake at home. | made mad mode
-             The kite is up in the ___ sky. | wide wade wine
+             The lake is ___ and long. | wide wade wine
              I ___ you can come! | hope hop hole
              The whale ___ in the waves. | dives dive dime
              Please ___ the gate. | close clothes chose

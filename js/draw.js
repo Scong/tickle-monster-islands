@@ -9,11 +9,15 @@ const X = cell => ((cell % W) + 1.5) * T,
 let zoom = 1, // 2 with the magnifying glass
   VIEW_W = 17 * T, // how much of the island fits on the screen
   VIEW_H = 12 * T;
-$('zoom').onclick = () => {
-  zoom = 3 - zoom;
+function setZoom(z) {
+  zoom = z;
   VIEW_W = (17 * T) / zoom;
   VIEW_H = (12 * T) / zoom;
   $('zoom').setAttribute('aria-pressed', zoom > 1);
+}
+$('zoom').onclick = () => {
+  if (atlas) closeMap();
+  setZoom(3 - zoom);
 };
 const cam = { x: 0, y: 0 }; // the top left of what we see. Big islands scroll to follow me.
 function moveCamera() {
@@ -215,6 +219,7 @@ function frame(now) {
     small = Math.max(5 / zoom, (11 * VIEW_W) / $('map').clientWidth); // names stay readable on phones
   ctx.setTransform(SCALE * zoom, 0, 0, SCALE * zoom, 0, 0);
   ctx.imageSmoothingEnabled = false;
+  if (atlas) return drawAtlas(t);
   if (shake > 0) {
     shake -= dt;
     if (!calm) ctx.translate(Math.round(Math.sin(t * 90) * 2), 0);
