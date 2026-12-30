@@ -94,6 +94,7 @@ function paintGround() {
       r((x + 1) * T, (y + 1) * T, T, T, t.water);
       r((x + 1) * T + 3, (y + 1) * T + 5, 5, 1, shade(t.water, 0.4));
     }
+  if (world.layout === 'ship') paintShip(r, t.water);
   for (const cell of map.bridges) {
     const [x, y] = xy(cell),
       px = (x + 1) * T,
@@ -108,6 +109,25 @@ function paintGround() {
     for (let i = 0; i < 5; i++) r(px - 2 + i * 4, py + 2, 3, T - 4, '#c98f55');
   }
   ground = c;
+}
+function paintShip(r, water) {
+  const at = c => (c + 1) * T;
+  r(at(5) + 3, 0, at(W) + T, at(H) + T, water); // open sea, past the beach
+  for (let i = 0; i < 60; i++) r(at(6) + ((i * 97) % ((W - 6) * T)), (i * 41) % ((H + 2) * T), 6, 1, shade(water, 0.35));
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (onShip(x, y)) {
+        r(at(x) - 1, at(y) + 6, T + 2, T + 6, '#5d3a22'); // the side of the ship
+        r(at(x) - 1, at(y) + 14, T + 2, 2, '#ffc93c');
+      }
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (onShip(x, y)) {
+        r(at(x), at(y), T, T, y % 2 ? '#d9a566' : '#cf9a5b');
+        r(at(x), at(y) + 7, T, 1, '#a8713d');
+        r(at(x), at(y) + 15, T, 1, '#a8713d');
+        r(at(x) + ((x * 5 + y * 7) % 14), at(y) + 8, 1, 7, '#a8713d');
+      }
 }
 function paintCastleFloor(r) {
   const { left, right, top, bottom, gate } = CASTLE;
@@ -262,7 +282,10 @@ function drawSplats(th) {
 }
 function addScenery(list, th) {
   for (const [c, k] of map.blocked)
-    if (k === TOWER) list.push([Y(c), () => put(tower(), X(c), Y(c) + 2)]);
+    if (k === RAIL) list.push([Y(c), () => put(rail(), X(c), Y(c) + 1)]);
+    else if (k === MAST) list.push([Y(c), () => put(mast(), X(c), Y(c))]);
+    else if (k === CANNON) list.push([Y(c), () => put(cannon(), X(c), Y(c))]);
+    else if (k === TOWER) list.push([Y(c), () => put(tower(), X(c), Y(c) + 2)]);
     else if (k === WALL)
       list.push([
         Y(c),
@@ -579,18 +602,49 @@ function drawBits(dt) {
   }
   bits = bits.filter(b => b.life > 0);
 }
-function drawPreview(t) {
-  const c = $('preview'),
-    g = c.getContext('2d');
+function portrait(c, look, frame, bob) {
+  const g = c.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.clearRect(0, 0, c.width, c.height);
-  g.drawImage(hero(me.look, calm ? 0 : [0, 1, 0, 2][Math.floor(t * 4) % 4]), 11, 9);
-  if (me.look.pet) g.drawImage(pet(me.look.pet), 43, 19 - (Math.floor(t * 3) % 2));
-  if (me.look.hand) g.drawImage(held(PARTS.hand[me.look.hand]), 24, 7, 20, 24);
+  g.drawImage(hero(look, frame), 11, 9);
+  if (look.pet) g.drawImage(pet(look.pet), 43, 19 - bob);
+  if (look.hand) g.drawImage(held(PARTS.hand[look.hand]), 24, 7, 20, 24);
+}
+const drawPreview = t => portrait($('preview'), me.look, calm ? 0 : [0, 1, 0, 2][Math.floor(t * 4) % 4], Math.floor(t * 3) % 2);
+// Tap a player to see how they are doing. It only shows good news: misses are nobody else's business.
+let inspecting = null;
+const playerAt = (x, y) => {
+  const near = Object.entries({ ...players, me }).filter(
+    ([id, p]) =>
+      p.seed === world.seed && actors[id] && Math.abs(actors[id].x - x - T / 2) < 12 && actors[id].y - y > -2 && actors[id].y - y < 30,
+  );
+  return (near.find(([id]) => id !== 'me') || near[0])?.[0];
+};
+function showScore(id) {
+  inspecting = id;
+  const p = id === 'me' ? me : players[id];
+  $('score').hidden = !p;
+  if (p) $('toast').hidden = true; // make room
+  if (!p) return;
+  const c = Object.assign(document.createElement('canvas'), { width: 60, height: 39 }),
+    text = document.createElement('div'),
+    line = (t, tag = 'p') => text.append(Object.assign(document.createElement(tag), { textContent: t }));
+  portrait(c, p.look, 0, 0);
+  line(p.name, 'b');
+  line(`⭐ ${p.right} right`);
+  line(`🔥 Best: ${p.top} in a row`);
+  line(`🎁 ${p.loot} ${p.loot === 1 ? 'treasure' : 'treasures'}`);
+  line(`📖 Level ${p.lvl}`);
+  $('score').replaceChildren(
+    c,
+    text,
+    button('OK', () => showScore(null)),
+  );
 }
 requestAnimationFrame(frame);
 
 function hud() {
+  if (inspecting) showScore(inspecting);
   const total = map.items.filter(t => t.kind === 'gem').length,
     left = gemsLeft();
   $('fire').replaceChildren(

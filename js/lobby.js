@@ -16,15 +16,17 @@ function ready() {
     $('name').focus();
     return false;
   }
-  me = { ...me, name, streak: 0, lvl: 1 };
+  me = { ...me, name, streak: 0, lvl: 1, right: 0, top: 0, loot: owned.length };
   streak = 0;
   steps = 6;
   tools = TOOLS.map(() => 1);
-  hist = {};
+  hist = Object.fromEntries(SUBS.map(k => [k, Array.isArray(saves[name]?.hist?.[k]) ? saves[name].hist[k].slice(-10).map(Boolean) : []]));
   review = [];
   subject = chosen;
   voice = $('voice').value;
-  levels[subject] = Number($('level').value);
+  const level = Number($('level').value);
+  if (level !== levels[subject]) hist[subject] = []; // a new level starts fresh
+  levels[subject] = level;
   me.lvl = levels.read;
   drawHand();
   save();
@@ -137,8 +139,12 @@ function drawIslands() {
     now = Math.min(int(saves[name]?.island, 1e6) || 1, best);
   $('where').replaceChildren(
     ...[...Array(best).keys()].map(i => {
-      const castle = ADVENTURES[i]?.layout === 'castle' ? ' 🏰' : '';
-      return new Option(`${i + 1}. ${THEMES[i % THEMES.length].name}${castle}`, i + 1, false, i + 1 === now);
+      return new Option(
+        `${i + 1}. ${THEMES[i % THEMES.length].name}${LAYOUTS[ADVENTURES[i]?.layout]?.icon || ''}`,
+        i + 1,
+        false,
+        i + 1 === now,
+      );
     }),
   );
   $('wherebox').hidden = best < 2;

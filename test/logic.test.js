@@ -40,12 +40,12 @@ for (const style of Object.keys(LAYOUTS))
       'everything can be reached',
     );
     assert.equal(path(m.blocked, m.start, m.portal).at(-1), m.portal);
-    if (style === 'castle') {
+    if (LAYOUTS[style].doors) {
       // each door really keeps the next part closed
       const shut = n => flood(new Map([...m.blocked, ...m.doors.slice(n).map(d => [d, WALL])]), m.start).size;
       assert.equal(m.doors.length, 2);
       assert(shut(0) < shut(1) && shut(1) < shut(2));
-      assert(!flood(new Map([...m.blocked, [m.doors[1], WALL]]), m.start).has(m.portal), 'the monster is in the throne room');
+      assert(!flood(new Map([...m.blocked, [m.doors[1], WALL]]), m.start).has(m.portal), 'the monster is behind the last door');
     }
   }
 SORTS.flat().forEach(s => assert(s.good.length === 4 && s.bad.length === 4 && new Set([...s.good, ...s.bad]).size === 8, s.ask));
@@ -139,6 +139,10 @@ assert.equal(nextLevel(1, T(9)), 1);
 assert.equal(nextLevel(1, T(10)), 2);
 assert.equal(nextLevel(7, T(10)), 7);
 assert.equal(nextLevel(3, T(10), 3), 3);
+assert.equal(nextLevel(7, T(10), 7, 11), 8, 'a perfect 10 always moves up');
+assert.equal(nextLevel(7, [false, ...T(9)], 7, 11), 7);
+assert.equal(nextLevel(6, [false, false, ...T(8)], 7, 11), 7);
+assert.equal(nextLevel(11, T(10), 7, 11), 11);
 assert(bossSize(3, 6) > bossSize(3, 1));
 assert.equal(nextLevel(3, F(6)), 2);
 assert.equal(nextLevel(1, F(6)), 1);
@@ -173,6 +177,11 @@ for (const kind of Object.keys(JOBS))
         } else assert.deepEqual([...j.tiles].sort(), [...j.answer].sort(), at);
       }
 // Extra reading: well formed, no made-up word is real, and every rhyme is a true rhyme by spelling.
+SUBJECTS.read.levels.forEach(L =>
+  L.stories.forEach(s =>
+    assert(s.qs.length === 2 && s.qs.every(q => q.ask && q.opts.length >= 2 && new Set(q.opts).size === q.opts.length), s.text),
+  ),
+);
 const real = new Set(SUBJECTS.read.levels.flatMap(L => [...(L.words || []), ...(L.more || [])].map(x => x.word)));
 SUBJECTS.read.levels.slice(0, 7).forEach((L, i) => {
   const n = L.words.length + L.more.length + L.fill.length + L.silly.length + L.riddles.length + L.stories.length;

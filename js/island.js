@@ -26,7 +26,10 @@ function path(blocked, from, to) {
 // Map kinds: 0 to 2 are the theme's trees and rocks, WATER and WALL can't be chopped.
 const WATER = 3,
   WALL = 4,
-  TOWER = 5;
+  TOWER = 5,
+  RAIL = 6,
+  MAST = 7,
+  CANNON = 8;
 const xy = c => [c % W, Math.floor(c / W)];
 const apart = (a, b) => Math.abs((a % W) - (b % W)) + Math.abs(Math.floor(a / W) - Math.floor(b / W));
 // The castle: grass, a moat, walls with a tower on each corner, a courtyard, then the throne room.
@@ -38,6 +41,19 @@ function castleAt(x, y, rnd) {
   if (x < left || x > right || y < top || y > bottom) return WATER + 1;
   if ((x === left || x === right) && (y === top || y === bottom)) return TOWER + 1;
   return x === left || x === right || y === top || y === bottom || y === inner ? WALL + 1 : 0;
+}
+// The pirate ship: a beach, a plank to the deck, then the captain's end. The front narrows to a point.
+const SHIP = { left: 7, mid: 6, inner: 17 };
+const onShip = (x, y) => x >= SHIP.left && Math.abs(y - SHIP.mid) <= Math.min(4, 4 - (x - 21) * 0.7);
+function shipAt(x, y, rnd) {
+  const { left, mid, inner } = SHIP;
+  if (x < 5) return y !== mid && rnd() < 0.12;
+  if (y === mid && x <= left) return 0; // the plank
+  if (!onShip(x, y)) return WATER + 1;
+  if (y === mid && x === inner) return 0;
+  if (x === inner || !onShip(x - 1, y) || !onShip(x + 1, y) || !onShip(x, y - 1) || !onShip(x, y + 1)) return RAIL + 1;
+  if (y === mid - 3 && (x === 10 || x === 14)) return MAST + 1;
+  return y === mid + 3 && (x === 9 || x === 12 || x === 15) ? CANNON + 1 : 0;
 }
 const LAYOUTS = {
   meadow: { start: 5 * W + 7, min: 95, at: (x, y, rnd) => rnd() < 0.2 },
@@ -63,6 +79,21 @@ const LAYOUTS = {
     portal: 3 * 25 + 12,
     min: 200,
     at: castleAt,
+    doors: [11 * 25 + 12, 5 * 25 + 12],
+    bridges: [12 * 25 + 12],
+    icon: ' 🏰',
+    hello: '🏰 A castle! ',
+  },
+  ship: {
+    size: [28, 13],
+    start: 6 * 28 + 2,
+    portal: 6 * 28 + 21,
+    min: 130,
+    at: shipAt,
+    doors: [6 * 28 + 7, 6 * 28 + 17],
+    bridges: [6 * 28 + 5, 6 * 28 + 6],
+    icon: ' 🏴‍☠️',
+    hello: '🏴‍☠️ Ahoy! A pirate ship! ',
   },
 };
 // 'at' answers false/0 for open ground, true for a random tree or rock, or a kind + 1.
@@ -73,8 +104,8 @@ function makeMap(seed, gems, style = 'meadow') {
   [W, H] = L.size || [15, 10];
   for (;;) {
     const blocked = new Map(),
-      doors = [],
-      bridges = [];
+      doors = L.doors || [],
+      bridges = [...(L.bridges || [])];
     for (let c = 0; c < W * H; c++) {
       const [x, y] = xy(c),
         k = L.at(x, y, rnd, s),
@@ -85,10 +116,6 @@ function makeMap(seed, gems, style = 'meadow') {
         const arm = [c - 1, x < W - 1 ? c + 1 : c, c - W, y < H - 1 ? c + W : c][Math.floor(rnd() * 4)];
         blocked.set(arm, kind);
       }
-    }
-    if (style === 'castle') {
-      doors.push(CASTLE.bottom * W + CASTLE.gate, CASTLE.inner * W + CASTLE.gate);
-      bridges.push((CASTLE.bottom + 1) * W + CASTLE.gate);
     }
     if (style === 'river')
       for (let c = 0; c < W * H; c++)
@@ -117,7 +144,7 @@ function makeMap(seed, gems, style = 'meadow') {
 }
 
 // ---------- quests: puzzles that are solved by reading ----------
-// A quest is a list of stages. In a castle, solving a stage opens the next door.
+// A quest is a list of stages. In a castle or a ship, solving a stage opens the next door.
 const sorts = s =>
   s
     .trim()
@@ -419,7 +446,7 @@ const ADVENTURES = [
   { layout: 'castle', stages: ['jobs', 'code'] },
   { layout: 'river', stages: ['sort'] },
   { layout: 'maze', stages: [] },
-  { layout: 'river', stages: ['mystery'] },
+  { layout: 'ship', stages: ['sort', 'mystery'] },
   { layout: 'castle', stages: ['sort', 'code'] },
   { layout: 'lake', stages: ['jobs'] },
   { layout: 'maze', stages: ['spell'] },
@@ -429,7 +456,7 @@ const ADVENTURES = [
 function adventure(island) {
   if (island <= ADVENTURES.length) return ADVENTURES[island - 1];
   const layout = pick(Object.keys(LAYOUTS));
-  return { layout, stages: shuffle(Object.keys(STAGES)).slice(0, layout === 'castle' ? 2 : roll(0, 4) ? 1 : 0) };
+  return { layout, stages: shuffle(Object.keys(STAGES)).slice(0, LAYOUTS[layout].doors ? 2 : roll(0, 4) ? 1 : 0) };
 }
 // Build each stage in the part of the map players can reach by then.
 function makeQuest(names, map, level, players = 1) {

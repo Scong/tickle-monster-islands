@@ -25,7 +25,7 @@ function enterIsland(first) {
   save();
   found = new Set();
   dial = [1, 1, 1];
-  if (stage()) toast((world.layout === 'castle' ? '🏰 A castle! ' : '') + QUEST_NEWS[stage().type](stage()));
+  if (stage()) toast((LAYOUTS[world.layout].hello || '') + QUEST_NEWS[stage().type](stage()));
   else if (first && !hasGoldAxe()) toast(`🏆 Befriend all ${ADVENTURES.length} monsters to win the golden axe!`);
   else if (!first) {
     toast(`🏝️ Welcome to ${theme().name}!`);
@@ -173,6 +173,9 @@ const cleanPlayer = p => ({
   arg: int(p?.arg, 999),
   lvl: Math.max(1, int(p?.lvl, LEVELS.length)),
   acts: int(p?.acts, 1e6),
+  right: int(p?.right, 1e6),
+  top: int(p?.top, 1e6),
+  loot: int(p?.loot, 99),
 });
 function cleanStage(q) {
   const text = (v, n = 80) => String(v ?? '').slice(0, n),

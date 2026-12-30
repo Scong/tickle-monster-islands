@@ -65,6 +65,7 @@
       <div id="screen">
         <canvas id="map" width="1088" height="768" aria-label="Island map. Move with the arrow keys or tap a place."></canvas>
         <div id="over">
+          <div id="score" class="panel" hidden></div>
           <div id="toast" class="panel" role="status" hidden></div>
           <div id="note" class="panel" hidden></div>
         </div>
@@ -84,12 +85,13 @@
           <button id="easier" aria-label="Easier words">−</button><span id="lvlname"></span
           ><button id="harder" aria-label="Harder words">+</button>
         </div>
+        <div id="climb" role="img"></div>
       </section>
     </main>
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 12;
+      const VERSION = 13;
       for (const file of [
         'lib/peerjs.min',
         'js/util',

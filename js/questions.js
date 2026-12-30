@@ -206,7 +206,7 @@ const LEVELS = [
              I need some good ___. | advice advise advised
              What do you ___ me to do? | advise advice adverse`),
   },
-  // Levels 9 to 11 are for grown-ups. Nobody is moved up into them.
+  // Levels 9 to 11 are for grown-ups. They have to be earned.
   {
     name: 'Word wizard',
     mode: 'def',
@@ -235,18 +235,8 @@ const LEVELS = [
   },
 ];
 
-// Join in the extra reading from words.js.
-MORE.forEach((m, i) => {
-  const L = LEVELS[i];
-  L.more = m.more
-    .split(' ')
-    .map(word => ({ word }))
-    .filter(x => !L.words.some(y => y.word === x.word));
-  L.fake = m.fake ? m.fake.split(' ') : [];
-  L.riddles = f(m.riddles);
-  L.fill.push(...f(m.fill));
-  L.silly.push(...silly(m.silly));
-  L.stories = m.stories
+const stories = s =>
+  s
     .trim()
     .split('\n')
     .map(line => {
@@ -259,7 +249,24 @@ MORE.forEach((m, i) => {
         }),
       };
     });
+// Join in the extra reading from words.js.
+MORE.forEach((m, i) => {
+  const L = LEVELS[i];
+  L.more = m.more
+    .split(' ')
+    .map(word => ({ word }))
+    .filter(x => !L.words.some(y => y.word === x.word));
+  L.fake = m.fake ? m.fake.split(' ') : [];
+  L.riddles = f(m.riddles);
+  L.fill.push(...f(m.fill));
+  L.silly.push(...silly(m.silly));
+  L.stories = stories(m.stories);
 });
+for (const [n, m] of Object.entries(HARD)) {
+  const L = LEVELS[n - 1];
+  L.stories = stories(m.stories);
+  if (m.fill) L.fill = f(m.fill);
+}
 // The part of a word that rhymes: from its first vowel on. Odd ones out are left alone.
 const rime = word => word.slice(word.search(/[aeiou]/));
 const canRhyme = word => !/qu|^swan$|^egg$/.test(word);
@@ -597,15 +604,11 @@ function readQuestion(level, last, want, boss) {
     dice = want ? 0 : Math.random();
   const kind = want
     ? ['fill', 'silly', 'riddles'].find(k => find(L[k])) || 'word'
-    : !L.stories
-      ? dice < (L.fillRate || 0)
-        ? 'fill'
-        : 'word'
-      : dice < (boss ? 0.3 : 0.12)
-        ? 'stories'
-        : dice < 0.45
-          ? shuffle(['fill', 'silly', 'riddles'])[0]
-          : 'word';
+    : dice < (boss ? 0.3 : 0.12)
+      ? 'stories'
+      : dice < (L.fillRate || 0.45)
+        ? shuffle(['fill', 'silly', 'riddles'].filter(k => L[k]))[0]
+        : 'word';
   if (kind === 'stories') {
     // each story has two questions, one after the other
     const st = fresh(L.stories);
@@ -887,9 +890,11 @@ const firstOpen = subject => Math.min(SUBJECTS[subject].auto + 1, SUBJECTS[subje
 const opens = (subject, level, open, hist) =>
   level === open && open >= firstOpen(subject) && open < SUBJECTS[subject].levels.length && passed(hist);
 // hist: true = right first time with no help.
-function nextLevel(level, hist, auto = 7) {
+// 8 of 10 moves up to the highest open level (auto). A perfect 10 moves up from anywhere, even past a lock.
+function nextLevel(level, hist, auto = 7, max = auto) {
   const good = a => a.filter(Boolean).length;
-  if (passed(hist) && level < auto) return level + 1;
+  const perfect = hist.length >= 10 && good(hist.slice(-10)) === 10;
+  if ((passed(hist) && level < auto) || (perfect && level < max)) return level + 1;
   if (hist.length >= 6 && good(hist.slice(-6)) <= 2 && level > 1) return level - 1;
   return level;
 }

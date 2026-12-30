@@ -81,6 +81,12 @@ function showLevel() {
   const L = SUBJECTS[q.subject].levels,
     n = levels[q.subject];
   $('lvlname').textContent = `Level ${n}: ${L[n - 1].name}`;
+  // The last 10 answers here. 8 green ones move you up.
+  const last = (hist[q.subject] || []).slice(-10);
+  $('climb').replaceChildren(
+    ...[...Array(10).keys()].map(i => Object.assign(document.createElement('i'), { className: last[i] ? 'yes' : i in last ? 'try' : '' })),
+  );
+  $('climb').setAttribute('aria-label', `${last.filter(Boolean).length} right first time. 8 of 10 moves you up.`);
   $('easier').disabled = n === 1;
   $('harder').disabled = n === L.length;
   $('harder').textContent = n < L.length && n >= unlocked[q.subject] ? '🔒' : '+';
@@ -191,7 +197,7 @@ function correct() {
   speak(q.after);
   const at = actors.me;
   if (at) burst(at.x, at.y - 10, 10 + Math.min(streak, 10) * 3, streak >= 8 ? PARTY : ['#ffe14d', '#fff', '#ffa53d']);
-  me = { ...me, streak };
+  me = { ...me, streak, right: me.right + 1, top: Math.max(me.top, streak), loot: owned.length };
   if (streak && streak % TOOL_EVERY === 0) {
     const t = pick([...TOOLS.keys()].filter(i => !endless(i)));
     tools[t] = Math.min(9, tools[t] + 1);
@@ -200,20 +206,22 @@ function correct() {
   }
   if (bossAwake()) giveTickles(tickles(clean, streak) + (q.hard ? 1 : 0));
   else sync();
-  if (opens(sub, levels[sub], unlocked[sub], hist[sub])) {
+  const L = SUBJECTS[sub].levels,
+    next = nextLevel(levels[sub], hist[sub], SUBJECTS[sub].auto, L.length);
+  if (next > levels[sub]) {
+    unlocked[sub] = Math.max(unlocked[sub], next);
+    toast(`🎉 Level up! Level ${next}: ${L[next - 1].name}`);
+    beep(523, 659, 784, 1047);
+  } else if (opens(sub, levels[sub], unlocked[sub], hist[sub])) {
     unlocked[sub]++;
     hist[sub] = [];
     beep(523, 659, 784, 1047, 1319);
-    toast(`🔓 You opened Level ${unlocked[sub]}: ${SUBJECTS[sub].levels[unlocked[sub] - 1].name}! Tap + to try it.`);
-  }
-  const next = nextLevel(levels[sub], hist[sub], SUBJECTS[sub].auto);
-  if (next > levels[sub]) {
-    toast(`🎉 Level up! ${SUBJECTS[sub].levels[next - 1].name}`);
-    beep(523, 659, 784, 1047);
+    toast(`🔓 You opened Level ${unlocked[sub]}: ${L[unlocked[sub] - 1].name}! Tap + to try it.`);
   }
   if (next !== levels[sub]) setLevel(sub, next);
   save();
   hud();
+  showLevel();
   drawTools();
   pop($('steps'));
   if (streak) pop($('fire'));
@@ -387,6 +395,9 @@ $('map').onclick = e => {
     y = Math.floor((((e.clientY - r.top - 4) / (r.height - 8)) * VIEW_H + cam.y) / T) - 1;
   if (x < 0 || y < 0 || x >= W || y >= H) return;
   let to = y * W + x;
+  const friend = playerAt((x + 1) * T, (y + 1) * T);
+  if (friend) return showScore(friend);
+  showScore(null);
   if (apart(to, bossCell()) <= 1 && !portalOpen()) toast(monsterTip());
   if (solid().has(to)) {
     // tapped a tree or the monster: go beside it

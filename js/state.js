@@ -26,6 +26,7 @@ function save() {
     subject,
     voice,
     tricky,
+    hist,
     look: me.look,
     owned,
     island: world?.island || saves[me.name]?.island || 1,
@@ -38,7 +39,23 @@ function save() {
 
 // ---------- state ----------
 const cleanLook = l => Object.fromEntries(Object.entries(PARTS).map(([k, v]) => [k, int(l?.[k], v.length - 1)]));
-let me = { name: '', look: cleanLook(), cell: 0, seed: 0, tickles: 0, emote: 0, emotes: 0, streak: 0, act: 0, acts: 0, arg: 0, lvl: 1 };
+let me = {
+  name: '',
+  look: cleanLook(),
+  cell: 0,
+  seed: 0,
+  tickles: 0,
+  emote: 0,
+  emotes: 0,
+  streak: 0,
+  act: 0,
+  acts: 0,
+  arg: 0,
+  lvl: 1,
+  right: 0,
+  top: 0,
+  loot: 0,
+};
 let owned = []; // treasure this reader has found, such as 'hat:4' or 'pet:2'
 let world = null; // { seed, island, gems, taken: [item index], hp, max }, owned by the host
 let players = {}; // everyone else, by connection id

@@ -87,6 +87,14 @@ async function main() {
       `${WALK} const st = stage(); for (const g of st.good) { await go(st.cells[g]); answerQuest(g); await new Promise(r => setTimeout(r, 200)); }`,
     );
     assert.deepEqual(await Promise.all(pages.map(p => p.run('return bossAwake()'))), [true, true, true], 'the word hunt wakes the monster');
+    // Tapping a friend shows their score card, and progress to the next level survives a new game.
+    const card = await host.run("showScore(Object.keys(players).find(id => players[id].name === 'Ann')); return $('score').innerText");
+    assert.match(card, /Ann[^]*[1-9]\d* right/);
+    await host.run('showScore(null)');
+    const kept = await ann.run(
+      "$('level').value = levels.read; const before = hist.read.join(); save(); ready(); return [before, hist.read.join()]",
+    );
+    assert(kept[0].length && kept[0] === kept[1], 'progress is kept');
     // Everyone sees what a friend holds, and using a tool puts it in the hand.
     await ann.run("me.look = { ...me.look, hand: 0 }; $('hand').click(); $('emotes').querySelector('[aria-label=\"Send 🎉\"]').click()");
     await bo.run('tools[3] = 1; if (!q || q.done) ask(); useTool(3)');

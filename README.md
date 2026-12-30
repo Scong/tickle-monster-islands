@@ -1,6 +1,6 @@
 # Word Hop
 
-A co-op pixel-art learning game for 1 to 6 players, made with dyslexic readers in mind. Answer questions to earn steps, solve the island's puzzle (gems, giant spelling, word hunts, mysteries and big castles), then tickle the monster together. Everyone plays the same island at their own level.
+A co-op pixel-art learning game for 1 to 6 players, made with dyslexic readers in mind. Answer questions to earn steps, solve the island's puzzle (gems, giant spelling, word hunts, mysteries, big castles and a pirate ship), then tickle the monster together. Everyone plays the same island at their own level.
 
 - **Subjects:** reading and spelling (11 levels), math (10), science (4), world (4) as separate adventures.
 - **Goal:** befriend the monsters on 11 islands to win the golden axe. After that, every island is a surprise.

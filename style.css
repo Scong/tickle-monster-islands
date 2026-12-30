@@ -279,6 +279,46 @@ header button {
   padding: 0;
   font-weight: bold;
 }
+#climb {
+  display: flex;
+  gap: 4px;
+}
+#climb i {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  background: #fff;
+}
+#climb i.yes {
+  background: #5fd070;
+}
+#climb i.try {
+  background: #ffd98a;
+}
+#score {
+  pointer-events: auto;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 14px;
+}
+#score[hidden] {
+  display: none;
+}
+#score canvas {
+  width: 120px;
+  height: 111px;
+  flex: none;
+  background: linear-gradient(#a9dcf5 70%, #82c656 70%);
+  border: 3px solid var(--ink);
+}
+#score p {
+  margin: 0;
+}
+#score button {
+  min-height: 44px;
+  padding: 2px 14px;
+}
 #over {
   position: absolute;
   inset: auto 10px 10px;
@@ -502,6 +542,15 @@ header button {
   }
 }
 @media (max-width: 500px) {
+  #score {
+    gap: 8px;
+    padding: 6px 8px;
+    font-size: 0.85rem;
+  }
+  #score canvas {
+    width: 90px;
+    height: 60px;
+  }
   #tools span {
     display: none;
   }

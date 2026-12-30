@@ -208,3 +208,70 @@ const MORE = [
       The museum was completely silent. Then a dinosaur skeleton sneezed! The guard dropped his sandwich. A small voice inside the bones whispered that it was dusty in there. # What did the guard drop? = his sandwich|a bone|his umbrella # Who was inside the bones? = someone hiding|the guard|nobody`,
   },
 ];
+
+// Levels 8 to 11: sentences where the meaning decides, and stories where you work out what is not said.
+const HARD = {
+  8: {
+    stories: `The sign by the pond said the ice was thin. Ravi read it twice. His brother read it once, from the middle of the pond, very wet. # What happened to the brother? = He fell through the ice.|He was washing the sign.|He was painting. # Who was more careful? = Ravi|his brother|neither one
+      Nora was sure the noise came from the house next door, but it was empty. Then a light went on. A cat looked out, with the light string in its teeth. # What turned on the light? = a cat|Nora|a thief # Why was Nora surprised? = The house was empty.|She was asleep.|It was daytime.
+      Dad said the recipe was easy. Two hours later there was flour on the ceiling, and we were eating toast. Dad said toast was the plan all along. # What really happened? = The cooking went wrong.|Dad made a cake.|We went out to eat. # Was toast really the plan? = No, Dad was joking.|Yes, from the start.|Yes, it was in the recipe.`,
+  },
+  9: {
+    fill: `His fame was ___. By spring, nobody knew his name. | ephemeral ubiquitous tenacious
+      Phones are ___ now. You see them everywhere. | ubiquitous obsolete placid
+      Fax machines are mostly ___ today. | obsolete ubiquitous lucid
+      Her ___ reply was a single word. | laconic verbose gregarious
+      The speech was so ___ that the crowd fell asleep. | verbose laconic candid
+      The climb was ___, but the view was worth it. | arduous trivial placid
+      His note was ___, so we argued about what it meant. | ambiguous lucid candid
+      She is ___ and never wastes a cent. | frugal opulent zealous
+      The lake was ___, without a single wave. | placid volatile zealous
+      The dark clouds looked ___. | ominous trivial elated
+      I was ___ to jump, so I stayed on the edge. | reluctant elated zealous
+      It was ___ to argue. Her mind was made up. | futile scarce lucid
+      Water is ___ in the desert. | scarce opulent ubiquitous
+      A judge must be ___. | impartial reluctant futile`,
+    stories: `The shop sign said it would open again in five minutes. A spider had built a web across the door, and three weeks of newspapers lay on the step. # What can you work out? = The owner has been gone for weeks.|The owner is at lunch.|The shop just opened. # What shows it best? = the pile of newspapers|the door|the five minutes
+      Marta praised the soup warmly, then quietly fed the rest to the plant. The next morning, the plant had lost its leaves. # What did Marta really think? = The soup was awful.|The soup was perfect.|The soup was cold. # What is the joke? = Even the plant could not stand it.|The plant could cook.|Marta owned a farm.
+      Every expert agreed the bridge would stand for a century. Only the engineer was reluctant to sign. The river, she noted, had not been asked. # What did the engineer mean? = The river could prove them wrong.|The river could talk.|The bridge was finished. # How did she feel? = doubtful|elated|bored
+      The novice lost nine chess games in a row to the champion. In the tenth, he offered a draw. The champion stared at the board for an hour, then accepted. # What does the ending suggest? = The novice had improved.|The champion was asleep.|The novice gave up. # Which word fits the novice? = tenacious|verbose|opulent`,
+  },
+  10: {
+    fill: `Neither of the boys ___ ready. | is are were
+      She sings very ___. | well good nice
+      There were ___ people here than last year. | fewer less lesser
+      I should ___ called first. | have of off
+      Yesterday we ___ the book on the table. | laid lay lain
+      He gave the books to Sam and ___. | me I my
+      He tried to ___ an answer from her. | elicit illicit explicit
+      The police found ___ goods in the van. | illicit elicit solicit
+      Her speech made an ___ to a famous poem. | allusion illusion delusion
+      The lake in the desert was only an ___. | illusion allusion infusion
+      Black clouds rolled in. The storm was ___. | imminent eminent immanent
+      The two colors ___ each other well. | complement compliment supplement
+      The coach tried to ___ us before the game. | reassure ensure insure
+      She is the person ___ dog ran away. | whose who's whom`,
+    stories: `Dear Neighbor, how generous of your dog to dig up my roses. Now I never need to water them. Please thank him, and think about a fence. # What is the tone? = sarcastic|grateful|frightened # What does the writer want? = a fence|more roses|a dog
+      A study found that towns with more storks had more babies. Big towns have more chimneys for storks to nest on. They have more families too. # What explains the link? = the size of the town|storks bring babies|babies attract storks # What is the lesson? = A link is not always a cause.|Storks are dangerous.|Small towns are best.
+      My grandfather kept his watch ten minutes fast so he would never be late. He always remembered it was fast, so he always was. # Was he on time? = No, he was late.|Yes, always.|He had no watch. # Why did the trick fail? = He allowed for the extra minutes.|The watch was broken.|He could not tell time.
+      Either side could cancel the deal with thirty days of notice, in writing. On May 1, Lena phoned to cancel. On May 2, she stopped paying. # What did Lena do wrong? = She did not write or wait.|She paid too much.|She wrote too early. # If she had written on May 1, when could she stop? = at the end of May|on May 2|in July`,
+  },
+  11: {
+    fill: `He was a ___ of fine cheese. | connoisseur chauffeur saboteur
+      The friends had a secret ___ at the old bridge. | rendezvous renaissance resonance
+      Buzz and hiss are examples of ___. | onomatopoeia paraphernalia hypochondria
+      Always sleeping in his hat was a harmless ___. | idiosyncrasy hypocrisy aristocracy
+      Alone on the stage, the actor gave a long ___. | soliloquy colloquialism colonnade
+      Wasting water while telling others to save it is ___. | hypocrisy hierarchy hydraulics
+      She would never ___ to their demands. | acquiesce acquit convalesce
+      The scouts went ahead on ___. | reconnaissance renaissance resonance
+      A ___ is a trick that helps you remember things. | mnemonic pneumatic demographic
+      The ___ made the puppet talk. | ventriloquist philanthropist optometrist
+      After months at sea, there was great ___ among the crew. | camaraderie menagerie cavalry
+      The ball will ___ off the wall. | ricochet crochet reciprocate`,
+    stories: `Every guard at the museum is a retired sailor. No retired sailor is afraid of heights. Otto works at the museum, and he is afraid of heights. # What must be true? = Otto is not a guard.|Otto is a guard.|Otto was a sailor. # What could still be true? = Otto sells tickets there.|Otto is a retired sailor.|Otto guards the door.
+      The critic called the novel impossible to put down. She had, she explained, spilled glue on the cover. # What did readers think she meant at first? = The book was gripping.|The book was heavy.|The book was short. # What did she really mean? = She was stuck to it.|She loved the plot.|She never opened it.
+      Historians long blamed the fire on a careless baker. A letter found years later says the baker was at sea that month. The letter was written by the baker's brother. # Why might we doubt the letter? = The writer may be protecting him.|It was too short.|Bakers cannot sail. # What does the letter claim? = The baker was away.|The baker was careless.|The brother did it.
+      The prize went to a photograph nobody had entered. It showed all the judges asleep at their table, under a banner that said to watch closely. # What is ironic? = The judges were not watching.|The photo was blurry.|The banner was missing. # Who could not have taken it? = one of the judges|a guest|a waiter`,
+  },
+};
