@@ -383,8 +383,8 @@ const monsterTip = () =>
 $('map').onclick = e => {
   if (!map) return;
   const r = $('map').getBoundingClientRect(); // includes the 4px border
-  const x = Math.floor(((e.clientX - r.left - 4) / (r.width - 8)) * (W + 2)) - 1,
-    y = Math.floor(((e.clientY - r.top - 4) / (r.height - 8)) * (H + 2)) - 1;
+  const x = Math.floor((((e.clientX - r.left - 4) / (r.width - 8)) * VIEW_W + cam.x) / T) - 1,
+    y = Math.floor((((e.clientY - r.top - 4) / (r.height - 8)) * VIEW_H + cam.y) / T) - 1;
   if (x < 0 || y < 0 || x >= W || y >= H) return;
   let to = y * W + x;
   if (apart(to, bossCell()) <= 1 && !portalOpen()) toast(monsterTip());

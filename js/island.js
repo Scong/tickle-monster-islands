@@ -1,7 +1,9 @@
 // What an island is: maps, puzzles, character jobs and monster rules. No drawing and no network.
 
-const W = 15,
+// The size of the island everyone is on. makeMap sets it.
+let W = 15,
   H = 10;
+const MAX_CELLS = 25 * 17;
 
 // Cells are numbers: y * W + x. Returns Map(cell -> previous cell) in nearest-first order.
 function flood(blocked, from) {
@@ -23,9 +25,20 @@ function path(blocked, from, to) {
 
 // Map kinds: 0 to 2 are the theme's trees and rocks, WATER and WALL can't be chopped.
 const WATER = 3,
-  WALL = 4;
+  WALL = 4,
+  TOWER = 5;
 const xy = c => [c % W, Math.floor(c / W)];
 const apart = (a, b) => Math.abs((a % W) - (b % W)) + Math.abs(Math.floor(a / W) - Math.floor(b / W));
+// The castle: grass, a moat, walls with a tower on each corner, a courtyard, then the throne room.
+const CASTLE = { left: 4, right: 20, top: 1, bottom: 11, inner: 5, gate: 12 };
+function castleAt(x, y, rnd) {
+  const { left, right, top, bottom, inner, gate } = CASTLE;
+  if (x < left - 1 || x > right + 1 || y > bottom + 1) return Math.abs(x - gate) > 1 && rnd() < 0.14; // trees, but never in front of the bridge
+  if (x === gate && y >= inner) return 0; // bridge, gate and inner door
+  if (x < left || x > right || y < top || y > bottom) return WATER + 1;
+  if ((x === left || x === right) && (y === top || y === bottom)) return TOWER + 1;
+  return x === left || x === right || y === top || y === bottom || y === inner ? WALL + 1 : 0;
+}
 const LAYOUTS = {
   meadow: { start: 5 * W + 7, min: 95, at: (x, y, rnd) => rnd() < 0.2 },
   lake: {
@@ -45,9 +58,11 @@ const LAYOUTS = {
   },
   maze: { start: 4 * W + 6, min: 65, at: (x, y, rnd) => x % 2 && y % 2 },
   castle: {
-    start: 5 * W + 1,
-    min: 95,
-    at: (x, y, rnd, s) => (x === 4 || x === 10 ? (y === (x === 4 ? 2 + (s % 6) : 2 + ((s >> 3) % 6)) ? 0 : WALL + 1) : rnd() < 0.08),
+    size: [25, 17],
+    start: 15 * 25 + 12,
+    portal: 3 * 25 + 12,
+    min: 200,
+    at: castleAt,
   },
 };
 // 'at' answers false/0 for open ground, true for a random tree or rock, or a kind + 1.
@@ -55,6 +70,7 @@ function makeMap(seed, gems, style = 'meadow') {
   const rnd = rng(seed),
     L = LAYOUTS[style] || LAYOUTS.meadow,
     s = seed % 1000;
+  [W, H] = L.size || [15, 10];
   for (;;) {
     const blocked = new Map(),
       doors = [],
@@ -70,7 +86,10 @@ function makeMap(seed, gems, style = 'meadow') {
         blocked.set(arm, kind);
       }
     }
-    if (style === 'castle') for (const x of [4, 10]) for (let y = 0; y < H; y++) if (!blocked.has(y * W + x)) doors.push(y * W + x);
+    if (style === 'castle') {
+      doors.push(CASTLE.bottom * W + CASTLE.gate, CASTLE.inner * W + CASTLE.gate);
+      bridges.push((CASTLE.bottom + 1) * W + CASTLE.gate);
+    }
     if (style === 'river')
       for (let c = 0; c < W * H; c++)
         if (blocked.get(c - 1) !== WATER && !blocked.has(c) && blocked.get(c - W) === WATER && blocked.get(c + W) === WATER)
@@ -79,8 +98,7 @@ function makeMap(seed, gems, style = 'meadow') {
     blocked.delete(start);
     const reach = [...flood(blocked, start).keys()];
     if (reach.length < L.min) continue;
-    const portal = reach[reach.length - 1];
-    if (style === 'castle' && portal % W < 11) continue;
+    const portal = L.portal ?? reach[reach.length - 1];
     // Nothing hides behind the big monster that sits on the portal.
     const [px, py] = xy(portal),
       hidden = c => {
@@ -88,7 +106,7 @@ function makeMap(seed, gems, style = 'meadow') {
         return Math.abs(x - px) <= 2 && py - y <= 3 && y - py <= 1;
       };
     const spots = shuffle(
-      reach.slice(4, -1).filter(c => !hidden(c) && !doors.includes(c)),
+      reach.slice(4).filter(c => c !== portal && !hidden(c) && !doors.includes(c)),
       rnd,
     );
     const count = Math.min(Math.max(gems, 0), 15),

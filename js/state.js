@@ -18,6 +18,7 @@ let saves = {};
 try {
   saves = JSON.parse(localStorage.wordhop) || {};
 } catch {}
+const reached = name => Math.max(1, int(saves[name]?.best, 1e6), int(saves[name]?.island, 1e6)); // the furthest island so far
 function save() {
   saves[me.name] = {
     levels,
@@ -28,6 +29,7 @@ function save() {
     look: me.look,
     owned,
     island: world?.island || saves[me.name]?.island || 1,
+    best: Math.max(world?.island || 1, reached(me.name)),
   };
   try {
     localStorage.wordhop = JSON.stringify(saves);

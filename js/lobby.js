@@ -130,8 +130,22 @@ $('hand').onclick = () => {
   emote(1, canWear('hand', next) ? next : 0); // hold the new thing up high
   save();
 };
+// Go back to any island you have reached. New players start at the first one.
+function drawIslands() {
+  const name = $('name').value.trim(),
+    best = Math.min(reached(name), 60),
+    now = Math.min(int(saves[name]?.island, 1e6) || 1, best);
+  $('where').replaceChildren(
+    ...[...Array(best).keys()].map(i => {
+      const castle = ADVENTURES[i]?.layout === 'castle' ? ' 🏰' : '';
+      return new Option(`${i + 1}. ${THEMES[i % THEMES.length].name}${castle}`, i + 1, false, i + 1 === now);
+    }),
+  );
+  $('wherebox').hidden = best < 2;
+}
 $('names').append(...Object.keys(saves).map(n => new Option(n)));
 $('name').oninput = () => {
+  drawIslands();
   const s = Object.keys(saves).includes($('name').value.trim()) ? saves[$('name').value.trim()] : null;
   owned = Array.isArray(s?.owned) ? s.owned : [];
   levels = cleanLevels(s?.levels || { read: s?.level }); // older saves had one level

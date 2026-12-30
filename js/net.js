@@ -19,7 +19,7 @@ function openPeer(id) {
 }
 function host() {
   isHost = true;
-  setWorld(newWorld(Math.max(1, int(saves[me.name]?.island, 1e6))));
+  setWorld(newWorld(Math.min(Number($('where').value) || 1, reached(me.name))));
   startGame();
   invite();
 }

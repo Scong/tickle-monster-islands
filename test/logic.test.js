@@ -40,7 +40,13 @@ for (const style of Object.keys(LAYOUTS))
       'everything can be reached',
     );
     assert.equal(path(m.blocked, m.start, m.portal).at(-1), m.portal);
-    if (style === 'castle') assert.equal(m.doors.length, 2);
+    if (style === 'castle') {
+      // each door really keeps the next part closed
+      const shut = n => flood(new Map([...m.blocked, ...m.doors.slice(n).map(d => [d, WALL])]), m.start).size;
+      assert.equal(m.doors.length, 2);
+      assert(shut(0) < shut(1) && shut(1) < shut(2));
+      assert(!flood(new Map([...m.blocked, [m.doors[1], WALL]]), m.start).has(m.portal), 'the monster is in the throne room');
+    }
   }
 SORTS.flat().forEach(s => assert(s.good.length === 4 && s.bad.length === 4 && new Set([...s.good, ...s.bad]).size === 8, s.ask));
 const surprises = Array.from({ length: 150 }, () => adventure(12)); // after the game is beaten

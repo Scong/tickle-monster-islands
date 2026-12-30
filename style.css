@@ -115,7 +115,7 @@ select {
   border: 4px solid var(--ink);
 }
 #preview {
-  width: 200px;
+  width: 240px;
   height: 156px;
 }
 .cycle {
@@ -179,6 +179,9 @@ header button {
   margin-left: auto;
   display: flex;
   gap: 4px;
+}
+#zoom[aria-pressed='true'] {
+  background: #ffe14d;
 }
 #emotes button {
   min-height: 44px;

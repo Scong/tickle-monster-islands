@@ -16,7 +16,7 @@
       <p>Answer. Get steps. Tickle monsters!</p>
       <div id="cols">
         <div class="panel">
-          <div id="stage"><canvas id="preview" width="50" height="39"></canvas></div>
+          <div id="stage"><canvas id="preview" width="60" height="39"></canvas></div>
           <div id="parts"></div>
           <button id="dice">🎲 Surprise me</button>
         </div>
@@ -39,6 +39,10 @@
             <summary></summary>
             <p></p>
           </details>
+          <label id="wherebox" hidden
+            >Start on island
+            <select id="where"></select
+          ></label>
           <button id="host" class="main">Start a new game</button>
           <label
             >Or join a game. Type its 3 secret words
@@ -53,7 +57,9 @@
     <main id="game" hidden>
       <header>
         <span id="island"></span><span id="goal" role="status"></span>
-        <div id="emotes" role="group" aria-label="Say something"><button id="hand"></button></div>
+        <div id="emotes" role="group" aria-label="Say something">
+          <button id="zoom" aria-label="Look closer" aria-pressed="false">🔍</button><button id="hand"></button>
+        </div>
         <span id="invite"></span>
       </header>
       <div id="screen">
@@ -83,7 +89,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 11;
+      const VERSION = 12;
       for (const file of [
         'lib/peerjs.min',
         'js/util',

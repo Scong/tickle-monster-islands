@@ -16,6 +16,7 @@ function enterIsland(first) {
   map = makeMap(world.seed, world.gems, world.layout);
   for (const c of world.cut) map.blocked.delete(c);
   me = { ...me, cell: map.start, seed: world.seed, tickles: 0 };
+  steps += Math.round((W * H - 150) / 20); // big islands need more walking
   walking++;
   zaps = [];
   bits = [];
@@ -24,7 +25,7 @@ function enterIsland(first) {
   save();
   found = new Set();
   dial = [1, 1, 1];
-  if (stage()) toast(QUEST_NEWS[stage().type](stage()));
+  if (stage()) toast((world.layout === 'castle' ? '🏰 A castle! ' : '') + QUEST_NEWS[stage().type](stage()));
   else if (first && !hasGoldAxe()) toast(`🏆 Befriend all ${ADVENTURES.length} monsters to win the golden axe!`);
   else if (!first) {
     toast(`🏝️ Welcome to ${theme().name}!`);
@@ -162,7 +163,7 @@ function sync() {
 const cleanPlayer = p => ({
   name: String(p?.name ?? '').slice(0, 12) || 'Friend',
   look: cleanLook(p?.look),
-  cell: int(p?.cell, W * H - 1),
+  cell: int(p?.cell, MAX_CELLS - 1),
   seed: Number(p?.seed) || 0,
   tickles: int(p?.tickles, 1e6),
   emote: int(p?.emote, EMOTES.length - 1),
@@ -178,7 +179,7 @@ function cleanStage(q) {
     list = (v, f) => (Array.isArray(v) ? v.slice(0, 12).map(f) : []);
   return {
     type: Object.keys(STAGES).includes(q?.type) ? q.type : 'spell',
-    cells: list(q?.cells, c => int(c, W * H - 1)),
+    cells: list(q?.cells, c => int(c, MAX_CELLS - 1)),
     word: text(q?.word, 12),
     pic: text(q?.pic, 8),
     thing: text(q?.thing, 12),
@@ -201,9 +202,9 @@ function cleanWorld(w) {
     taken: Array.isArray(w.taken) ? w.taken.filter(Number.isInteger).slice(0, 50) : [],
     hp: Math.min(int(w.hp, 1000), max),
     max,
-    cut: Array.isArray(w.cut) ? w.cut.filter(c => int(c, W * H - 1) === c).slice(0, W * H) : [],
-    boss: int(w.boss, W * H - 1) || -1,
-    splats: Array.isArray(w.splats) ? w.splats.filter(c => int(c, W * H - 1) === c).slice(0, 9) : [],
+    cut: Array.isArray(w.cut) ? w.cut.filter(c => int(c, MAX_CELLS - 1) === c).slice(0, MAX_CELLS) : [],
+    boss: int(w.boss, MAX_CELLS - 1) || -1,
+    splats: Array.isArray(w.splats) ? w.splats.filter(c => int(c, MAX_CELLS - 1) === c).slice(0, 9) : [],
     shield: w.shield === true,
     pops: int(w.pops, 9),
     layout: Object.keys(LAYOUTS).includes(w.layout) ? w.layout : 'meadow',

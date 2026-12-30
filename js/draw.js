@@ -6,6 +6,22 @@ const T = 16,
   ctx = $('map').getContext('2d');
 const X = cell => ((cell % W) + 1.5) * T,
   Y = cell => (Math.floor(cell / W) + 2) * T; // feet position
+let zoom = 1, // 2 with the magnifying glass
+  VIEW_W = 17 * T, // how much of the island fits on the screen
+  VIEW_H = 12 * T;
+$('zoom').onclick = () => {
+  zoom = 3 - zoom;
+  VIEW_W = (17 * T) / zoom;
+  VIEW_H = (12 * T) / zoom;
+  $('zoom').setAttribute('aria-pressed', zoom > 1);
+};
+const cam = { x: 0, y: 0 }; // the top left of what we see. Big islands scroll to follow me.
+function moveCamera() {
+  const a = actors.me?.seed === world.seed ? actors.me : { x: X(me.cell), y: Y(me.cell) },
+    fit = (v, max) => Math.round(Math.min(Math.max(v, 0), max) * SCALE * zoom) / (SCALE * zoom);
+  cam.x = fit(a.x - VIEW_W / 2, (W + 2) * T - VIEW_W);
+  cam.y = fit(a.y - 12 - VIEW_H / 2, (H + 2) * T - VIEW_H);
+}
 let ground = null,
   actors = {},
   bits = [],
@@ -60,6 +76,7 @@ function paintGround() {
         r(dx, dy, 1, 1, '#fff');
       }
     }
+  if (world.layout === 'castle') paintCastleFloor(r);
   // Water, with a shore, and wooden bridges.
   for (const [cell, k] of map.blocked)
     if (k === WATER) {
@@ -81,10 +98,31 @@ function paintGround() {
     const [x, y] = xy(cell),
       px = (x + 1) * T,
       py = (y + 1) * T;
+    if (world.layout === 'castle') {
+      // a drawbridge, crossed from top to bottom
+      r(px - 1, py - 3, T + 2, T + 6, '#8a5a34');
+      for (let i = 0; i < 5; i++) r(px, py - 2 + i * 4, T, 3, '#c98f55');
+      continue;
+    }
     r(px - 3, py + 1, T + 6, T - 2, '#8a5a34');
     for (let i = 0; i < 5; i++) r(px - 2 + i * 4, py + 2, 3, T - 4, '#c98f55');
   }
   ground = c;
+}
+function paintCastleFloor(r) {
+  const { left, right, top, bottom, gate } = CASTLE;
+  for (let y = top; y <= bottom; y++)
+    for (let x = left; x <= right; x++) {
+      const px = (x + 1) * T,
+        py = (y + 1) * T;
+      r(px, py, T, T, (x + y) % 2 ? '#cfc8da' : '#c3bbd0');
+      r(px, py + T - 1, T, 1, '#aaa1ba');
+      if (x === gate && y > top + 1) {
+        // a red carpet to the throne room
+        r(px, py, T, T, '#ffc93c');
+        r(px + 2, py, T - 4, T, '#d1495b');
+      }
+    }
 }
 function burst(x, y, n, colors, speed = 60) {
   if (calm) n = Math.min(n, 6);
@@ -122,14 +160,22 @@ const shadow = (x, y, w) => {
   ctx.fillRect(Math.round(x - w / 2), Math.round(y - 2), w, 3);
   ctx.fillRect(Math.round(x - w / 2 + 2), Math.round(y - 3), w - 4, 5);
 };
-function label(text, x, y, size, bg = '#fffdf7') {
+// pin: when it is off the screen, show it at the edge with an arrow.
+function label(text, x, y, size, bg = '#fffdf7', pin = false) {
+  const right = cam.x + VIEW_W,
+    bottom = cam.y + VIEW_H,
+    off = [x < cam.x - 8, x > right + 8, y < cam.y - 40, y > bottom + 8];
+  if (off.some(Boolean)) {
+    if (!pin) return;
+    text = off[0] ? '◀ ' + text : off[1] ? text + ' ▶' : (off[2] ? '▲ ' : '▼ ') + text;
+  }
   ctx.font = `bold ${size}px Verdana, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const w = ctx.measureText(text).width + size * 0.8,
     h = size * 1.5;
-  x = Math.min(Math.max(x, w / 2 + 1), (W + 2) * T - w / 2 - 1);
-  y = Math.max(y, h / 2 + 1);
+  x = Math.min(Math.max(x, cam.x + w / 2 + 1), right - w / 2 - 1);
+  y = Math.min(Math.max(y, cam.y + h / 2 + 1), bottom - h / 2 - 1);
   ctx.fillStyle = INK;
   ctx.fillRect(x - w / 2 - 0.75, y - h / 2 - 0.75, w + 1.5, h + 1.5);
   ctx.fillStyle = bg;
@@ -146,13 +192,15 @@ function frame(now) {
   if (!world) return drawPreview(t);
   if ($('game').hidden) return;
   const th = theme(),
-    small = Math.max(5, (11 * (W + 2) * T) / $('map').clientWidth); // names stay readable on phones
-  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    small = Math.max(5 / zoom, (11 * VIEW_W) / $('map').clientWidth); // names stay readable on phones
+  ctx.setTransform(SCALE * zoom, 0, 0, SCALE * zoom, 0, 0);
   ctx.imageSmoothingEnabled = false;
   if (shake > 0) {
     shake -= dt;
     if (!calm) ctx.translate(Math.round(Math.sin(t * 90) * 2), 0);
   }
+  moveCamera();
+  ctx.translate(-cam.x, -cam.y);
   ctx.drawImage(ground, 0, 0);
   drawWaves(th, t);
   drawSplats(th);
@@ -214,7 +262,21 @@ function drawSplats(th) {
 }
 function addScenery(list, th) {
   for (const [c, k] of map.blocked)
-    if (k === WALL) list.push([Y(c), () => put(wall(), X(c), Y(c) + 1)]);
+    if (k === TOWER) list.push([Y(c), () => put(tower(), X(c), Y(c) + 2)]);
+    else if (k === WALL)
+      list.push([
+        Y(c),
+        () => {
+          put(wall(), X(c), Y(c) + 1);
+          if (
+            Math.floor(c / W) !== CASTLE.top &&
+            c % W !== CASTLE.left &&
+            c % W !== CASTLE.right &&
+            Math.abs((c % W) - CASTLE.gate) % 4 === 2
+          )
+            put(banner(), X(c), Y(c) - 2);
+        },
+      ]);
     else if (k !== WATER)
       list.push([
         Y(c),
@@ -258,7 +320,7 @@ function addQuest(list, t, small) {
           () => {
             shadow(x, y - 1, 14);
             put(station(used), x, y - 1);
-            if (!used) label('!', x, y - 22 + hop, small, '#ffe14d');
+            if (!used) label('!', x, y - 22 + hop, small, '#ffe14d', true);
           },
         ]);
       else if (st.type === 'mystery' && i >= 3) {
@@ -280,7 +342,7 @@ function addQuest(list, t, small) {
           () => {
             shadow(x, y - 1, 12);
             put(st.type === 'code' && i === 3 ? vault() : sign(), x, y - 1);
-            if (i < 3 && !found.has(i)) label('?', x, y - 25 + hop, small, '#ffe14d');
+            if (i < 3 && !found.has(i)) label('?', x, y - 25 + hop, small, '#ffe14d', true);
           },
         ]);
     });
@@ -359,7 +421,14 @@ function addBoss(list, th, t, dt, small) {
           ctx.fillRect(B.x - 20, B.y + 3, 40, 4);
           ctx.fillStyle = '#ff5d8f';
           ctx.fillRect(B.x - 20, B.y + 3, 40 * (1 - world.hp / world.max), 4);
-          label(world.shield ? 'Pop me!' : bossHit ? 'Hee hee!' : th.boss, B.x, B.y - 42 * big - (royal() ? 10 : 2), small);
+          label(
+            world.shield ? 'Pop me!' : bossHit ? 'Hee hee!' : th.boss,
+            B.x,
+            B.y - 42 * big - (royal() ? 10 : 2),
+            small,
+            undefined,
+            true,
+          );
         }
       },
     ]);
@@ -443,7 +512,7 @@ function addPlayers(list, t, dt, small) {
     list.push([
       1000 + a.y,
       () => {
-        label(p.name, x, ny, small, id === 'me' ? '#ffe89a' : undefined);
+        label(p.name, x, ny, small, id === 'me' ? '#ffe89a' : undefined, true);
         if (p.streak >= 2)
           label(
             '🔥' + p.streak,
@@ -474,6 +543,7 @@ function drawHeld(p, x, y, flip, left) {
   ctx.translate(Math.round(x) + (flip ? -7 : 7), Math.round(y) - 6 - up);
   if (flip) ctx.scale(-1, 1);
   ctx.rotate(calm ? 0 : turn);
+  ctx.scale(1.5, 1.5); // big enough to see on a phone
   put(held(PARTS.hand[p.look.hand]), 0, 1);
   ctx.restore();
 }
@@ -515,8 +585,8 @@ function drawPreview(t) {
   g.imageSmoothingEnabled = false;
   g.clearRect(0, 0, c.width, c.height);
   g.drawImage(hero(me.look, calm ? 0 : [0, 1, 0, 2][Math.floor(t * 4) % 4]), 11, 9);
-  if (me.look.pet) g.drawImage(pet(me.look.pet), 31, 19 - (Math.floor(t * 3) % 2));
-  if (me.look.hand) g.drawImage(held(PARTS.hand[me.look.hand]), 21, 14);
+  if (me.look.pet) g.drawImage(pet(me.look.pet), 43, 19 - (Math.floor(t * 3) % 2));
+  if (me.look.hand) g.drawImage(held(PARTS.hand[me.look.hand]), 24, 7, 20, 24);
 }
 requestAnimationFrame(frame);
 
