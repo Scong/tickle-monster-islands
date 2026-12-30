@@ -152,9 +152,10 @@ function drawIslands() {
 $('names').append(...Object.keys(saves).map(n => new Option(n)));
 $('name').oninput = () => {
   drawIslands();
-  const s = Object.keys(saves).includes($('name').value.trim()) ? saves[$('name').value.trim()] : null;
+  const name = $('name').value.trim(),
+    s = Object.keys(saves).includes(name) ? (saves[name] = upgrade(saves[name] || {})) : null;
   owned = Array.isArray(s?.owned) ? s.owned : [];
-  levels = cleanLevels(s?.levels || { read: s?.level }); // older saves had one level
+  levels = cleanLevels(s?.levels);
   unlocked = cleanUnlocked(s?.open);
   slipped = Object.fromEntries(SUBS.map(k => [k, s ? !s.slipped || !!s.slipped[k] : false])); // older saves have already found their level
   if (s) {
@@ -162,11 +163,9 @@ $('name').oninput = () => {
     $('voice').value = s.voice === 'any' ? 'any' : 'try';
     chooseAdventure(SUBS.includes(s.subject) ? s.subject : 'read');
   } else for (const k of ['hat', 'pet']) if (!canWear(k, me.look[k])) me.look = { ...me.look, [k]: 0 };
-  tricky = s?.tricky && typeof s.tricky === 'object' ? s.tricky : {};
-  const list = Object.keys(tricky); // for grown-ups: what this reader is working on
-  $('practice').hidden = !list.length;
-  $('practice').children[0].textContent = `📓 Practicing ${list.length} (for grown-ups)`;
-  $('practice').children[1].textContent = list.map(k => (k.includes(' ') ? `“${k}”` : k)).join(' · ');
+  own = cleanWords(s?.own);
+  tricky = cleanTricky(s?.tricky, own);
+  stats = cleanStats(s?.stats);
   drawParts();
 };
 $('host').onclick = () => {

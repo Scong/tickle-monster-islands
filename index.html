@@ -35,10 +35,6 @@
               <option value="any">Any time</option>
             </select></label
           >
-          <details id="practice" hidden>
-            <summary></summary>
-            <p></p>
-          </details>
           <label id="wherebox" hidden
             >Start on island
             <select id="where"></select
@@ -50,9 +46,12 @@
           /></label>
           <button id="join" class="main">Join the game</button>
           <p id="msg" role="status" style="margin: 0"></p>
+          <button id="grown">👪 For grown-ups</button>
         </div>
       </div>
     </main>
+
+    <main id="report" hidden></main>
 
     <main id="game" hidden>
       <header>
@@ -92,7 +91,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 15;
+      const VERSION = 16;
       for (const file of [
         'lib/peerjs.min',
         'js/util',
@@ -109,6 +108,7 @@
         'js/world',
         'js/net',
         'js/lobby',
+        'js/report',
       ]) {
         const s = document.createElement('script');
         s.src = `${file}.js?v=${VERSION}`;

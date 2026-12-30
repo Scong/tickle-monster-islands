@@ -1,0 +1,181 @@
+// The grown-up page: how one reader is doing, their own word list, and backups. Everything stays on this device.
+
+const el = (tag, text = '', kids = []) => {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  e.append(...kids);
+  return e;
+};
+const panel = (title, ...kids) => Object.assign(el('section', '', [el('h2', title), ...kids]), { className: 'panel' });
+
+// The sounds mixed up most, such as [{ pair: 'ch and sh', n: 4, words: 'chip for ship' }].
+function mixUps(mix) {
+  const seen = {};
+  for (const [want, got] of mix) {
+    const m = mixUp(want, got);
+    if (!m) continue;
+    const k = m.join(' and ');
+    seen[k] = { pair: k, n: (seen[k]?.n || 0) + 1, words: `picked “${got}” for “${want}”` };
+  }
+  return Object.values(seen).sort((a, b) => b.n - a.n);
+}
+
+function showReport(name) {
+  $('lobby').hidden = true;
+  $('report').hidden = false;
+  scrollTo(0, 0);
+  const names = Object.keys(saves),
+    back = button('◀ Back', () => {
+      $('report').hidden = true;
+      $('lobby').hidden = false;
+      $('name').oninput(); // pick up any changes
+    }),
+    who = el(
+      'select',
+      '',
+      names.map(n => new Option(n, n, false, n === name)),
+    );
+  who.setAttribute('aria-label', 'Reader');
+  who.onchange = () => showReport(who.value);
+  const top = panel('👪 For grown-ups', back);
+  if (names.length) top.append(who);
+  else top.append(el('p', 'Play a game first, then come back to see how it went.'));
+  $('report').replaceChildren(top, ...(names.includes(name) ? readerPanels(name) : []), backupPanel());
+}
+
+function readerPanels(name) {
+  const s = (saves[name] = upgrade(saves[name] || {})),
+    st = cleanStats(s.stats),
+    words = cleanWords(s.own),
+    now = today(),
+    week = [6, 5, 4, 3, 2, 1, 0].map(d => st.days[now - d] || 0),
+    total = week.reduce((a, b) => a + b, 0);
+  const play = panel(
+    `📅 ${name}'s last 7 days`,
+    el(
+      'p',
+      total
+        ? `${total} answers on ${week.filter(Boolean).length} ${week.filter(Boolean).length === 1 ? 'day' : 'days'}. A little most days works best.`
+        : 'No answers yet.',
+    ),
+  );
+  const levelRows = Object.entries(st.levels).flatMap(([k, [right, all]]) => {
+    const [sub, n] = k.split(':'),
+      l = SUBJECTS[sub]?.levels[n - 1];
+    return l && all ? [{ sub, n: Number(n), name: l.name, pct: Math.min(100, Math.round((right / all) * 100)), all }] : [];
+  });
+  levelRows.sort((a, b) => SUBS.indexOf(a.sub) - SUBS.indexOf(b.sub) || a.n - b.n);
+  const right = panel(
+    '✅ Right first time, by level',
+    ...(levelRows.length
+      ? levelRows.map(r => {
+          const fill = el('i'),
+            bar = Object.assign(el('div', '', [fill]), { className: 'bar' });
+          fill.style.width = r.pct + '%';
+          return Object.assign(
+            el('div', '', [el('span', `${SUBJECTS[r.sub].icon} ${r.n}. ${r.name} (${r.all})`), bar, el('span', r.pct + '%')]),
+            { className: 'row' },
+          );
+        })
+      : [el('p', 'Nothing yet.')]),
+    el('p', 'About 80% is a good fit. Below 60% may be too hard for now.'),
+  );
+  const mixes = mixUps(st.mix).slice(0, 5),
+    hard = Object.keys(cleanTricky(s.tricky, words));
+  const practice = panel(
+    '💪 What to practice',
+    ...(mixes.length
+      ? [
+          el('p', 'Mixes up these sounds or letters:'),
+          el(
+            'ul',
+            '',
+            mixes.map(m => el('li', `${m.pair}: ${m.n} ${m.n === 1 ? 'time' : 'times'} (${m.words})`)),
+          ),
+        ]
+      : []),
+    ...(hard.length
+      ? [
+          el('p', `Missed lately. The game brings these back by itself (${hard.length}):`),
+          el(
+            'ul',
+            '',
+            hard.slice(-20).map(k => el('li', k)),
+          ),
+        ]
+      : [el('p', mixes.length ? 'No missed words waiting.' : 'Nothing yet. Missed words will show up here.')]),
+  );
+  const box = el('textarea'),
+    note = el('p');
+  box.value = words.join('\n');
+  box.setAttribute('aria-label', `Extra words for ${name}`);
+  note.setAttribute('role', 'status');
+  const list = panel(
+    `📝 ${name}'s own words`,
+    el('p', 'Type school spelling words, one on each line. They turn up now and then in reading, and never change the level.'),
+    box,
+    button('Save words', () => {
+      const typed = box.value.split(/[\s,]+/).filter(Boolean),
+        kept = cleanWords(typed);
+      saves[name].own = kept;
+      persist();
+      box.value = kept.join('\n');
+      const lost = new Set(typed.map(x => x.toLowerCase().replace(/’/g, "'"))).size - kept.length;
+      note.textContent =
+        `✅ Saved ${kept.length} ${kept.length === 1 ? 'word' : 'words'}.` +
+        (lost ? ` Left out ${lost}: use single words of 2 to 14 letters, 40 at most.` : '');
+    }),
+    note,
+  );
+  return [practice, list, right, play];
+}
+
+function backupPanel() {
+  const note = el('p'),
+    file = Object.assign(el('input'), { type: 'file', accept: '.json,application/json' });
+  note.setAttribute('role', 'status');
+  file.setAttribute('aria-label', 'Load a backup file');
+  file.onchange = async () => {
+    try {
+      const names = loadBackup(await file.files[0].text());
+      showReport(names[0]);
+      $('names').replaceChildren(...Object.keys(saves).map(n => new Option(n)));
+      $('report').lastChild.append(el('p', `✅ Loaded ${names.join(', ')}.`));
+    } catch (e) {
+      note.textContent = e.message === 'no' ? 'Nothing was changed.' : 'That is not a Word Hop backup file.';
+    }
+  };
+  return panel(
+    '💾 Backup',
+    el(
+      'p',
+      'Progress lives only in this browser. Save a file to keep it safe, or to move it to another device. It has the names and progress of everyone who plays here.',
+    ),
+    button('Save a backup file', () => {
+      const a = el('a');
+      a.href = URL.createObjectURL(new Blob([makeBackup()], { type: 'application/json' }));
+      a.download = 'word-hop-backup.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      note.textContent = '✅ Look for word-hop-backup.json in your downloads.';
+    }),
+    el('p', 'Load a backup file:'),
+    file,
+    note,
+  );
+}
+const makeBackup = () => JSON.stringify({ game: 'word-hop', saves });
+// Names not in the file are left alone. Replacing someone who already plays here needs a yes.
+function loadBackup(text, ask = names => confirm(`Replace the progress on this device for ${names.join(', ')}?`)) {
+  const d = JSON.parse(text),
+    list = Object.entries(d?.game === 'word-hop' && d.saves && typeof d.saves === 'object' ? d.saves : {}).filter(
+      ([n, s]) => n.trim() && n.length <= 12 && s && typeof s === 'object',
+    );
+  if (!list.length) throw Error('bad');
+  const clash = list.map(([n]) => n).filter(n => Object.keys(saves).includes(n));
+  if (clash.length && !ask(clash)) throw Error('no');
+  saves = { ...saves, ...Object.fromEntries(list) };
+  persist();
+  return list.map(([n]) => n);
+}
+$('grown').onclick = () => showReport($('name').value.trim() in saves ? $('name').value.trim() : Object.keys(saves)[0]);

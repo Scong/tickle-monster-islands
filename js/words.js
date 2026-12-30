@@ -1,4 +1,4 @@
-// Extra reading for levels 1 to 7: words without pictures, made-up words, riddles, sentences and short stories.
+// Extra reading for levels 1 to 8: words without pictures, made-up words, riddles, sentences and short stories.
 // Each line follows that level's spelling patterns, plus a few very common words.
 const MORE = [
   {
@@ -184,6 +184,39 @@ const MORE = [
       Carla planted a garden of peppers. Each morning one was missing. On Sunday she got up early and saw a rabbit with a basket. It had left her a carrot for each pepper. # What was missing? = peppers|carrots|baskets # What did the rabbit leave? = carrots|peppers|a letter`,
   },
   {
+    more: 'unhappy unlock untie unpack unfair unkind replay rewrite refill reuse rebuild helpful careful playful thankful hopeful harmless useless fearless careless endless sadness kindness darkness quickly slowly loudly sadly kindly neatly helper painter player builder jumping running sleeping played jumped wanted faster tallest dislike disagree',
+    fake: 'unspoon rehappy chairly fishful milkness',
+    riddles: `You put it on your back and fill it with books. | backpack bathtub pancake
+      It falls in winter, and no two are the same. | snowflake popcorn notebook
+      It is red with black spots. | ladybug rainbow keyboard
+      You may see it in the sky after rain. | rainbow suitcase cupcake
+      You pack it for a trip. | suitcase mailbox snowman
+      It pops when it gets hot. | popcorn bathtub football
+      It melts when spring comes. | snowman keyboard ladybug
+      It needs wind to go. | sailboat pancake handshake`,
+    fill: `If you are not happy, you are ___. | unhappy happily happen
+      Please ___ the door with this key. | unlock unpack untie
+      I spelled it wrong, so I will ___ it. | rewrite refill replay
+      My cup is empty. Can you ___ it? | refill rewrite rebuild
+      That was fun! Let's ___ the game. | replay refill rebuild
+      Thank you! You are so ___. | helpful helpless helper
+      She was ___ and spilled the paint. | careless careful carefully
+      Walk ___ on the ice. | carefully careful careless
+      The snail moves ___. | slowly slow slowness
+      A person who sings is a ___. | singer singing sings
+      He was the ___ kid in the class. | tallest taller tallness
+      The dog is ___ down the hill. | running runner ran
+      It is ___ to push in line. | unfair fairly fairness
+      Thank you for your ___. | kindness unkind kindly
+      Do not fear that spider. It is ___. | harmless harmful harming`,
+    silly:
+      '+A snowman can melt.|-A pancake can play football.|+You can unlock a door.|-A useless tool is very helpful.|+A teacher works in a school.|-A fearless cat is afraid of everything.|+You can refill an empty cup.|-You can untie a rainbow.|+A player can be careful.|-A snail is the fastest animal.|+A careless cook can burn dinner.|-The darkness is bright and sunny.|+Popcorn is made from corn.|-You brush your teeth with a keyboard.',
+    stories: `Mr. Hill was a forgetful baker. He made a cake with no sugar. He remade it with no eggs. At last he reread the recipe slowly, and the cake was wonderful. # What did he forget first? = sugar|eggs|the pan # What helped him? = reading it again|a new oven|a helper
+      Nell's notebook fell in the bathtub. She hung each page up to dry, like tiny shirts. The next day it was bumpy, but she could reread it all. # What happened to the notebook? = It got wet.|It got lost.|It was too small. # Could she still read it? = Yes, she could.|No, it was useless.
+      The farmer was unlucky. The goats untied his boots, the wind unpacked his suitcase, and a duck sat in his mailbox. Then a rainbow came out, and he laughed loudly. # What did the goats do? = untied his boots|unlocked the gate|ate his lunch # How did he feel at the end? = cheerful|hopeless|sleepy
+      A fearless ladybug wanted to cross the playground. A football nearly squashed her. She hopped on the next one and rode it all the way! # How did she cross? = on a football|in a backpack|on a sailboat # Which word fits her? = brave|careless|unkind`,
+  },
+  {
     more: 'animal hospital together tomorrow remember beautiful different important interesting favorite chocolate adventure dangerous vegetable furniture celebrate electric invisible discover imagine',
     riddles: `It has eight arms and lives in the sea. | octopus elephant kangaroo
       You open it when it rains. | umbrella telescope calendar
@@ -209,14 +242,35 @@ const MORE = [
   },
 ];
 
-// Levels 8 to 11: sentences where the meaning decides, and stories where you work out what is not said.
+// Levels 9 to 13: sentences where the meaning decides, and stories where you work out what is not said.
 const HARD = {
-  8: {
+  9: {
     stories: `The sign by the pond said the ice was thin. Ravi read it twice. His brother read it once, from the middle of the pond, very wet. # What happened to the brother? = He fell through the ice.|He was washing the sign.|He was painting. # Who was more careful? = Ravi|his brother|neither one
       Nora was sure the noise came from the house next door, but it was empty. Then a light went on. A cat looked out, with the light string in its teeth. # What turned on the light? = a cat|Nora|a thief # Why was Nora surprised? = The house was empty.|She was asleep.|It was daytime.
       Dad said the recipe was easy. Two hours later there was flour on the ceiling, and we were eating toast. Dad said toast was the plan all along. # What really happened? = The cooking went wrong.|Dad made a cake.|We went out to eat. # Was toast really the plan? = No, Dad was joking.|Yes, from the start.|Yes, it was in the recipe.`,
   },
-  9: {
+  10: {
+    fill: `The ___ castle was a thousand years old. | ancient fragile swift
+      Be careful! The glass is ___. | fragile sturdy stubborn
+      After the long race, I was ___. | exhausted vacant ordinary
+      He would not change his mind. He was ___. | stubborn swift gloomy
+      The magician made the coin ___. | vanish harvest predict
+      The clouds are dark, so I ___ rain. | predict abandon nibble
+      The house was ___. No one lived there. | vacant furious generous
+      She gave away half her lunch. She is ___. | generous furious fragile
+      The crew had to ___ the sinking ship. | abandon nibble harvest
+      The firefighter ran in to ___ the cat. | rescue scatter predict
+      A big metal bridge is ___. | sturdy drowsy clumsy
+      A mouse likes to ___ on cheese. | nibble soar tremble
+      Eagles ___ high above the hills. | soar nibble harvest
+      She opened the box to ___ the prize. | reveal tremble require
+      Plants ___ water to live. | require reveal abandon`,
+    stories: `The sign on the ancient bridge said one person at a time. The curious twins crossed together. Halfway over, the ropes began to tremble. They walked the rest of the way very slowly. # What did the twins ignore? = the sign|the river|the time # Why did they slow down? = They were nervous.|They were bored.|They were hungry.
+      Every night, food vanished from the kitchen. Mom blamed the dog. Then Ella scattered flour on the floor. In the morning, the footprints were the size of Dad's slippers. # Why did Ella use flour? = to show footprints|to bake bread|to feed the dog # Who took the food? = Dad|the dog|Ella
+      Grandma's clock was shabby and always wrong. A shop offered a lot of money for it. She smiled, shook her head, and said it told her something better than the time. # What did she do with the clock? = kept it|sold it|broke it # What does it probably give her? = happy memories|the right time|money
+      The stubborn donkey would not move. The farmer pulled. The farmer pushed. At last he gave up and sat down with an apple. The donkey walked right over. # What made the donkey move? = the apple|the pushing|the pulling # What should the farmer try next time? = an apple first|pushing harder|a longer rope`,
+  },
+  11: {
     fill: `His fame was ___. By spring, nobody knew his name. | ephemeral ubiquitous tenacious
       Phones are ___ now. You see them everywhere. | ubiquitous obsolete placid
       Fax machines are mostly ___ today. | obsolete ubiquitous lucid
@@ -236,7 +290,7 @@ const HARD = {
       Every expert agreed the bridge would stand for a century. Only the engineer was reluctant to sign. The river, she noted, had not been asked. # What did the engineer mean? = The river could prove them wrong.|The river could talk.|The bridge was finished. # How did she feel? = doubtful|elated|bored
       The novice lost nine chess games in a row to the champion. In the tenth, he offered a draw. The champion stared at the board for an hour, then accepted. # What does the ending suggest? = The novice had improved.|The champion was asleep.|The novice gave up. # Which word fits the novice? = tenacious|verbose|opulent`,
   },
-  10: {
+  12: {
     fill: `Neither of the boys ___ ready. | is are were
       She sings very ___. | well good nice
       There were ___ people here than last year. | fewer less lesser
@@ -256,7 +310,7 @@ const HARD = {
       My grandfather kept his watch ten minutes fast so he would never be late. He always remembered it was fast, so he always was. # Was he on time? = No, he was late.|Yes, always.|He had no watch. # Why did the trick fail? = He allowed for the extra minutes.|The watch was broken.|He could not tell time.
       Either side could cancel the deal with thirty days of notice, in writing. On May 1, Lena phoned to cancel. On May 2, she stopped paying. # What did Lena do wrong? = She did not write or wait.|She paid too much.|She wrote too early. # If she had written on May 1, when could she stop? = at the end of May|on May 2|in July`,
   },
-  11: {
+  13: {
     fill: `He was a ___ of fine cheese. | connoisseur chauffeur saboteur
       The friends had a secret ___ at the old bridge. | rendezvous renaissance resonance
       Buzz and hiss are examples of ___. | onomatopoeia paraphernalia hypochondria

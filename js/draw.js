@@ -599,9 +599,13 @@ function drawStars(dt) {
 function drawBits(dt) {
   for (const b of bits) {
     b.life -= dt;
-    b.vy += 160 * dt;
+    if (!b.text) b.vy += 160 * dt;
     b.x += b.vx * dt;
     b.y += b.vy * dt;
+    if (b.text) {
+      label(b.text, b.x, b.y, Math.max(6, (11 * VIEW_W) / $('map').clientWidth), '#ffe14d');
+      continue;
+    }
     ctx.fillStyle = b.col;
     ctx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2);
   }

@@ -192,6 +192,11 @@ const SORTS = [
     Find words with the or sound in corn | fork storm horse short | farm bird shark turn
     Find the people | farmer doctor teacher driver | carrot rocket garden winter
     Find words with two beats | tiger pencil rabbit button | shark fork dinosaur banana`),
+  sorts(`Find words where un means not | unhappy unfair unkind unlucky | uncle under until union
+    Find words that end with less | fearless harmless useless endless | lesson careful blessing helpful
+    Find the people | teacher farmer singer painter | water summer butter ladder
+    Find words made from two words | rainbow cupcake snowman backpack | banana monkey pencil carrot
+    Find words that mean do it again | replay rewrite refill rebuild | really ready reason reptile`),
   sorts(
     `Find words with three beats | banana dinosaur umbrella volcano | rabbit elephant's? helicopter rocket
     Find the foods | pineapple broccoli hamburger spaghetti | saxophone telescope ambulance calendar
@@ -244,7 +249,7 @@ const STAGES = {
   }, // one spot for each player
   spell(cells, level) {
     const { word, pic } = rested(
-      LEVELS[Math.min(level, 7) - 1].words.filter(x => x.pic && x.word.length >= 3 && x.word.length <= 8),
+      LEVELS[Math.min(level, 8) - 1].words.filter(x => x.pic && x.word.length >= 3 && x.word.length <= 8),
       x => x.word,
     );
     const extra = shuffle([...'aeioustmprln'].filter(c => !word.includes(c))).slice(0, 2);
@@ -252,7 +257,7 @@ const STAGES = {
     return { type: 'spell', word, pic, letters, cells: spread(cells, letters.length, 2) };
   },
   sort(cells, level) {
-    const { ask, good, bad } = rested(SORTS[Math.min(level, 7) - 1], x => x.ask),
+    const { ask, good, bad } = rested(SORTS[Math.min(level, SORTS.length) - 1], x => x.ask),
       words = shuffle([...good, ...bad]);
     return { type: 'sort', ask, words, good: good.map(g => words.indexOf(g)), cells: spread(cells, 8, 3) };
   },
@@ -342,7 +347,7 @@ const JOBS = {
   },
   cat(L, lvl, few) {
     // sniff out the odd one
-    const { ask, good, bad } = rested(SORTS[Math.min(lvl, 7) - 1], x => x.ask),
+    const { ask, good, bad } = rested(SORTS[Math.min(lvl, SORTS.length) - 1], x => x.ask),
       odd = shuffle(bad)[0];
     return {
       mode: 'choose',
@@ -354,7 +359,7 @@ const JOBS = {
   },
   bunny(L, lvl, few) {
     // dig up letters
-    const words = LEVELS[Math.min(lvl, 7) - 1].words
+    const words = LEVELS[Math.min(lvl, 8) - 1].words
       .filter(x => x.pic && x.word.length >= 3 && x.word.length <= 9)
       .sort((a, b) => a.word.length - b.word.length);
     const { word, pic } = shuffle(few ? words.slice(0, 5) : words)[0];
@@ -373,7 +378,7 @@ const JOBS = {
   },
   dino(L, lvl, few) {
     // smash the silly wall
-    const S = LEVELS[Math.min(lvl, 7) - 1].silly,
+    const S = LEVELS[Math.min(lvl, 8) - 1].silly,
       bad = shuffle(S.filter(x => x.word === 'silly'))[0].text;
     return {
       mode: 'choose',
@@ -433,8 +438,8 @@ const JOBS = {
   },
 };
 function makeJob(kind, level, ease = 0) {
-  const lvl = Math.max(1, Math.min(level, 8) - 2 * ease); // two levels easier each time, then fewer pieces
-  const job = JOBS[kind](LEVELS[lvl - 1], lvl, ease > 0 && Math.min(level, 8) - 2 * ease < 1);
+  const lvl = Math.max(1, Math.min(level, 9) - 2 * ease); // two levels easier each time, then fewer pieces
+  const job = JOBS[kind](LEVELS[lvl - 1], lvl, ease > 0 && Math.min(level, 9) - 2 * ease < 1);
   return { ...job, opts: job.opts && shuffle(job.opts), tiles: job.mode === 'order' ? shuffle(job.answer) : undefined };
 }
 

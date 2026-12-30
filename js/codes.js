@@ -1,7 +1,7 @@
 // The 3 secret words that let friends find a game.
 
 // Secret words forgive spelling: each typed word becomes the closest real one.
-const CODE_WORDS = LEVELS.slice(0, 7).flatMap(l => l.words.map(x => x.word));
+const CODE_WORDS = LEVELS.slice(0, 8).flatMap(l => l.words.map(x => x.word));
 function typos(a, b) {
   // edit distance
   let row = [...Array(b.length + 1).keys()];

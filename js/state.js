@@ -21,6 +21,7 @@ try {
 const reached = name => Math.max(1, int(saves[name]?.best, 1e6), int(saves[name]?.island, 1e6)); // the furthest island so far
 function save() {
   saves[me.name] = {
+    v: 2,
     levels,
     open: unlocked,
     subject,
@@ -28,15 +29,68 @@ function save() {
     tricky,
     hist,
     slipped,
+    own,
+    stats,
     look: me.look,
     owned,
     island: world?.island || saves[me.name]?.island || 1,
     best: Math.max(world?.island || 1, reached(me.name)),
   };
+  persist();
+}
+function persist() {
   try {
     localStorage.wordhop = JSON.stringify(saves);
   } catch {}
 }
+// Two reading levels were added in version 2, so older saves move along with their words.
+const MOVED = [0, 1, 2, 3, 4, 5, 6, 8, 9, 11, 12, 13];
+function upgrade(s) {
+  if (s.v === 2) return s;
+  const move = n => MOVED[n] || 1,
+    levels = s.levels || { read: s.level };
+  return {
+    ...s,
+    v: 2,
+    levels: { ...levels, read: move(levels.read) },
+    open: { ...s.open, read: move(s.open?.read) },
+    tricky: Object.fromEntries(Object.entries(s.tricky || {}).map(([k, t]) => [k, { ...t, level: move(t?.level) }])),
+  };
+}
+// Words to practice that are still in the game.
+const cleanTricky = (t, own) =>
+  Object.fromEntries(
+    Object.entries(t && typeof t === 'object' ? t : {})
+      .filter(([k, x]) => {
+        const l = LEVELS[int(x?.level, LEVELS.length) - 1];
+        return own.includes(k) || (l && ['words', 'more', 'fill', 'silly', 'riddles'].some(p => l[p]?.some(i => (i.text || i.word) === k)));
+      })
+      .map(([k, x]) => [k, { level: Math.max(1, int(x.level, LEVELS.length)), box: int(x.box, 3), due: int(x.due, 1e6) }]),
+  );
+// For the grown-up page. days: answers per day. levels: [right first time, all] per level. mix: words picked by mistake.
+const cleanStats = s => ({
+  days: Object.fromEntries(
+    Object.entries(s?.days || {})
+      .map(([d, n]) => [Number(d) || 0, int(n, 1e5)])
+      .slice(-60),
+  ),
+  levels: Object.fromEntries(
+    Object.entries(s?.levels || {})
+      .filter(([, v]) => Array.isArray(v))
+      .map(([k, v]) => [k, [int(v[0], 1e6), int(v[1], 1e6)]]),
+  ),
+  mix: (Array.isArray(s?.mix) ? s.mix : [])
+    .filter(Array.isArray)
+    .map(m => m.slice(0, 2).map(x => String(x).slice(0, 20)))
+    .slice(-80),
+});
+function record(sub, level, clean) {
+  const k = `${sub}:${level}`,
+    [r, n] = stats.levels[k] || [0, 0];
+  if (level) stats.levels[k] = [r + clean, n + 1]; // 0 for a grown-up's own words
+  stats.days[today()] = (stats.days[today()] || 0) + 1;
+}
+const recordMix = (want, got) => (stats.mix = [...stats.mix, [want, got]].slice(-80));
 
 // ---------- state ----------
 const cleanLook = l => Object.fromEntries(Object.entries(PARTS).map(([k, v]) => [k, int(l?.[k], v.length - 1)]));
@@ -78,6 +132,8 @@ let levels = cleanLevels(),
   tools = [],
   voice = 'try',
   tricky = {},
+  own = [], // extra words from a grown-up
+  stats = cleanStats(),
   misses = 0;
 const today = () => {
   const d = new Date();

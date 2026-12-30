@@ -146,6 +146,14 @@ const LEVELS = [
     ),
   },
   {
+    name: 'Word parts', // rain + bow, un + happy, help + ful
+    words: w(
+      'rainbow:🌈 snowman:⛄ cupcake:🧁 football:🏈 ladybug:🐞 pancake:🥞 popcorn:🍿 mailbox:📫 backpack:🎒 keyboard:⌨️ teacher:👩‍🏫 farmer:🧑‍🌾 singer:🧑‍🎤 bathtub:🛁 notebook:📓 suitcase:🧳 snowflake:❄️ handshake:🤝 sailboat:⛵',
+    ),
+    fill: [],
+    silly: [],
+  },
+  {
     name: 'Long words',
     words: w(
       'octopus:🐙 dinosaur:🦕 elephant:🐘 umbrella:☂️ banana:🍌 volcano:🌋 butterfly:🦋 crocodile:🐊 strawberry:🍓 pineapple:🍍 unicorn:🦄 kangaroo:🦘 telescope:🔭 avocado:🥑 helicopter:🚁 broccoli:🥦 microscope:🔬 astronaut:👩‍🚀 flamingo:🦩 hamburger:🍔 saxophone:🎷 ambulance:🚑 motorcycle:🏍️ calendar:📅 sunflower:🌻 watermelon:🍉 basketball:🏀',
@@ -206,7 +214,18 @@ const LEVELS = [
              I need some good ___. | advice advise advised
              What do you ___ me to do? | advise advice adverse`),
   },
-  // Levels 9 to 11 are for grown-ups. They have to be earned.
+  {
+    name: 'Strong words',
+    mode: 'def',
+    words:
+      pairs(`ancient=very, very old|fragile=easy to break|curious=wanting to know more|exhausted=very, very tired|furious=very angry|generous=happy to share
+    ordinary=not special|peculiar=strange|cautious=careful|abandon=to leave behind|vanish=to go out of sight|gloomy=dark and sad|hazard=a danger|journey=a long trip
+    observe=to watch closely|predict=to say what will happen next|require=to need|rescue=to save from danger|scatter=to throw all around|shabby=worn and untidy
+    silent=with no sound|stubborn=not willing to change your mind|sturdy=strong and solid|swift=very fast|tremble=to shake|triumph=a great win|vacant=empty
+    clumsy=likely to drop or bump things|ferocious=fierce and wild|glance=to take a quick look|harvest=to gather crops|nibble=to take tiny bites
+    reveal=to show something hidden|soar=to fly high|drowsy=almost asleep|expand=to get bigger`),
+  },
+  // Levels 11 to 13 are for grown-ups. They have to be earned.
   {
     name: 'Word wizard',
     mode: 'def',
@@ -588,6 +607,54 @@ const looksLike = (a, b) =>
 
 // Egg sounds too much like leg and beg to put side by side.
 const eggy = (a, b) => (a === 'egg' || b === 'egg') && /egg?$/.test(a) && /egg?$/.test(b);
+// Words that sound the same, so hearing one can't tell you which it is.
+const SAME =
+  "there their they're|to too two|sea see|son sun|hear here|no know|right write|by buy bye|for four|ate eight|one won|new knew|our hour|meat meet|blue blew|red read|rode road|week weak|wear where|tail tale|sail sale|pail pale|flour flower|night knight|peace piece|threw through|wait weight|whole hole|would wood|dear deer|bear bare|hair hare|its it's|your you're|male mail|made maid|plain plane|rain reign rein|some sum|stair stare|steal steel|toe tow|which witch|tied tide|nose knows|pair pear|cell sell|not knot|be bee|cent sent scent|close clothes|rose rows|beach beech|heal heel|main mane|pause paws|rap wrap|root route|sore soar|waist waste|way weigh|board bored|aloud allowed"
+    .split('|')
+    .map(g => g.split(' '));
+const alike = (a, b) => eggy(a, b) || SAME.some(g => g.includes(a) && g.includes(b));
+
+// A grown-up's own words, such as this week's spelling list.
+const cleanWords = v =>
+  [
+    ...new Set(
+      (Array.isArray(v) ? v : []).map(x => String(x).toLowerCase().replace(/’/g, "'")).filter(x => /^[a-z][a-z'-]{1,13}$/.test(x)),
+    ),
+  ].slice(0, 40);
+function ownQuestion(word, own) {
+  const base = { key: word, answer: word, say: word, after: word, free: true, talk: true, own: true, style: 'big' };
+  const near = [...new Set([...own, ...LEVELS.slice(0, 9).flatMap(l => [...l.words, ...(l.more || [])].map(x => x.word))])]
+    .filter(x => x !== word && !alike(x, word))
+    .map(x => [looksLike(x, word), x])
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, 6)
+    .map(x => x[1]);
+  if (Math.random() < 0.4)
+    return {
+      ...base,
+      ask: '📝 Your word! Listen, then tap it.',
+      prompt: '👂',
+      opts: [word, ...shuffle(near).slice(0, 2)].map(x => ({ word: x })),
+    };
+  if (word.length <= 8) return { ...base, ask: '📝 Your word! Spell it.', prompt: '👂', hard: true, tiles: shuffle([...word]) };
+  return {
+    ...base,
+    ask: '📝 Your word! Fill the gaps. Type it all.',
+    prompt: word[0] + word.slice(1).replace(/[aeiou]/g, '_'),
+    hard: true,
+    input: true,
+  };
+}
+
+// What got mixed up when one word was picked for another: ['ch', 'sh'] for ship and chip. Null if they differ in several places.
+const sounds = x => x.toLowerCase().match(/tch|igh|sh|ch|th|ck|wh|ng|ai|ay|ea|ee|oa|ow|ou|oo|oi|oy|ar|er|ir|or|ur|./g) || [];
+function mixUp(a, b) {
+  const p = sounds(a),
+    r = sounds(b);
+  while (p.length && r.length && p[0] === r[0]) (p.shift(), r.shift());
+  while (p.length && r.length && p.at(-1) === r.at(-1)) (p.pop(), r.pop());
+  return p.length === 1 && r.length === 1 ? [p[0], r[0]].sort() : null;
+}
 
 // A question: { key, ask, prompt, style, answer, opts: [{ word, label }], say, after, free, hard, input, tiles, flash }
 // free: hearing it costs nothing. hard: earns extra. input: type it. tiles: letters to put in order.
@@ -689,10 +756,10 @@ function readQuestion(level, last, want, boss) {
   if (L.mode === 'type' || (L.mode === 'flash' && typing < 0.5))
     return { ...base, ask: 'Listen. Type the word.', prompt: '👂', style: 'big', input: true, free: true, hard: true, talk: true };
   if (L.mode === 'flash') return { ...base, ask: 'Look fast! Then type it.', prompt: i.word, input: true, flash: true, hard: true };
-  const near = shuffle((i.pic || L.mode ? L.words : all).filter(x => x !== i && !eggy(x.word, i.word))).sort(
+  const near = shuffle((i.pic || L.mode ? L.words : all).filter(x => x !== i && !alike(x.word, i.word))).sort(
     (a, b) => looksLike(b.word, i.word) - looksLike(a.word, i.word),
   );
-  const three = [i, ...shuffle(near.slice(0, 5)).slice(0, level >= 3 && level <= 7 ? 3 : 2)]; // four choices from level 3, so guessing pays less
+  const three = [i, ...shuffle(near.slice(0, 5)).slice(0, level >= 3 && level <= 8 ? 3 : 2)]; // four choices from level 3, so guessing pays less
   if (L.mode === 'def' && Math.random() < 0.5)
     return {
       ...base,
@@ -864,11 +931,11 @@ function factQuestion(levels, level, last) {
   };
 }
 // due: words this reader missed on another day, as { key, level }. boss: a monster is awake, so stories come up more.
-function makeQuestion(subject, level, last, review = [], due = [], boss = false) {
+function makeQuestion(subject, level, last, review = [], due = [], boss = false, own = []) {
   if (last?.next && last.subject === subject && last.level === level) return { ...last.next, subject, level };
   const again = subject === 'read' && Math.random() < 0.4 ? shuffle(due.filter(d => d.key !== last?.key))[0] : null;
   if (again) {
-    const q = readQuestion(again.level, last, again.key);
+    const q = own.includes(again.key) ? ownQuestion(again.key, own) : readQuestion(again.level, last, again.key);
     return { ...q, subject, level: again.level, comeback: true, opts: q.opts && shuffle(q.opts) };
   }
   const next = () =>
@@ -877,6 +944,11 @@ function makeQuestion(subject, level, last, review = [], due = [], boss = false)
       : subject === 'math'
         ? mathQuestion(level, last)
         : factQuestion(SUBJECTS[subject].levels, level, last);
+  const mine = own.filter(x => x !== last?.key);
+  if (subject === 'read' && mine.length && Math.random() < 0.25) {
+    const q = ownQuestion(rested(mine), own);
+    return { ...q, subject, level, opts: q.opts && shuffle(q.opts) };
+  }
   const old = review.filter(q => q.subject === subject && q.key !== last?.key);
   let q = old.length && Math.random() < 0.35 ? shuffle(old)[0] : next();
   if (q.ask === last?.ask) q = next(); // one more try for a different kind of question

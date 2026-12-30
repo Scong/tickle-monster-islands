@@ -55,6 +55,7 @@ function celebrate(before) {
   for (const c of before.splats)
     if (!world.splats.includes(c)) {
       burst(X(c), Y(c) - 4, 14, [theme().bossColor, '#fff']);
+      bits.push({ x: X(c), y: Y(c) - 16, vx: 0, vy: -14, life: 1.4, text: '+1 tickle!' });
       beep(330, 262);
     }
   if (!before.splats.length && world.splats.length && !toldSplats) {
@@ -151,7 +152,7 @@ function sync() {
   const found = map.items.flatMap((t, i) => (!world.taken.includes(i) && here.some(p => p.cell === t.cell) ? [i] : []));
   if (found.length) setWorld({ ...world, taken: [...world.taken, ...found] });
   checkQuest(here);
-  const stomped = world.splats.filter(c => here.some(p => p.cell === c));
+  const stomped = world.shield ? [] : world.splats.filter(c => here.some(p => p.cell === c));
   if (stomped.length) {
     setWorld({ ...world, splats: world.splats.filter(c => !stomped.includes(c)) });
     tickle(stomped.length);

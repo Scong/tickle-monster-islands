@@ -1,6 +1,11 @@
 // Run: node test/logic.test.js
 const assert = require('assert');
 const {
+  ownQuestion,
+  cleanWords,
+  mixUp,
+  alike,
+  LEVELS,
   practice,
   readQuestion,
   SUBJECTS,
@@ -180,7 +185,7 @@ SUBJECTS.read.levels.forEach(L =>
   ),
 );
 const real = new Set(SUBJECTS.read.levels.flatMap(L => [...(L.words || []), ...(L.more || [])].map(x => x.word)));
-SUBJECTS.read.levels.slice(0, 7).forEach((L, i) => {
+SUBJECTS.read.levels.slice(0, 8).forEach((L, i) => {
   const n = L.words.length + L.more.length + L.fill.length + L.silly.length + L.riddles.length + L.stories.length;
   assert(n > (i < 4 ? 130 : 65), `${L.name} has ${n}`);
   for (const x of [...L.fill, ...L.riddles])
@@ -214,6 +219,26 @@ SUBJECTS.read.levels.slice(0, 7).forEach((L, i) => {
   [t, learned] = practice(t, q, 0, true, t.ship.due);
   assert(learned && !t.ship);
   assert(makeQuestion('read', 5, null, [], [{ key: 'ship', level: 2 }]));
+}
+assert.equal(LEVELS.length, 13);
+assert.equal(SORTS.length, 8);
+assert.deepEqual(cleanWords(['Ship', 'ship', 'don’t', 'a', 'x y', '<b>', 'because']), ['ship', "don't", 'because']);
+assert.deepEqual(mixUp('ship', 'chip'), ['ch', 'sh']);
+assert.deepEqual(mixUp('bed', 'bad'), ['a', 'e']);
+assert.equal(mixUp('cat', 'dog'), null);
+assert(alike('there', 'their') && alike('egg', 'leg') && !alike('ship', 'chip'));
+{
+  const own = ['there', 'because', 'neighborhood'];
+  let mine = 0;
+  for (let n = 0; n < 600; n++) {
+    const q = makeQuestion('read', 3, null, [], [], false, own);
+    if (!q.own) continue;
+    mine++;
+    assert(own.includes(q.answer));
+    if (q.opts) assert(q.opts.length === 3 && !q.opts.some(o => o.word === 'their'));
+  }
+  assert(mine > 90 && mine < 220, 'about 1 in 4');
+  assert.equal(makeQuestion('read', 3, null, [], [{ key: 'because', level: 3 }], false, own).subject, 'read');
 }
 {
   // nothing comes back until most of the list has had a turn

@@ -2,7 +2,7 @@
 
 A co-op pixel-art learning game for 1 to 6 players, made with dyslexic readers in mind. Answer questions to earn steps, solve the island's puzzle (gems, giant spelling, word hunts, mysteries, big castles and a pirate ship), then tickle the monster together. Everyone plays the same island at their own level.
 
-- **Subjects:** reading and spelling (11 levels), math (10), science (4), world (4) as separate adventures.
+- **Subjects:** reading and spelling (13 levels), math (10), science (4), world (4) as separate adventures.
 - **Goal:** befriend the monsters on 11 islands to win the golden axe. After that, every island is a surprise.
 - **Play:** one player starts a game. The others type its 3 secret words. Keep the starter's page open, because that browser runs the world.
 - **Voice help:** the reader stays hidden until a miss or 15 seconds of being stuck. Choose "Any time" for a child who needs more.
@@ -32,6 +32,7 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | `js/play.js`, `js/quests.js` | Answering, tools, treasure, walking, puzzle notes |
 | `js/draw.js`, `js/atlas.js`, `js/art.js` | The island, the sea map, pixel art |
 | `js/state.js`, `js/lobby.js`, `js/util.js` | Shared state and saving, start screen, small helpers |
+| `js/report.js` | The grown-up page: progress, own words, backups |
 
 Raise `VERSION` in `index.html` with every release, so nobody plays with old files.
 

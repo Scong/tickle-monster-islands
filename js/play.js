@@ -3,7 +3,7 @@
 // ---------- questions ----------
 function ask() {
   const sub = subject;
-  q = makeQuestion(sub, levels[sub], q, review, dueNow(), bossAwake());
+  q = makeQuestion(sub, levels[sub], q, review, dueNow(), bossAwake(), own);
   clean = true;
   misses = 0;
   gold = Math.random() < 0.12;
@@ -136,6 +136,7 @@ function choose(o, b) {
     return correct();
   }
   b.disabled = b.wrong = true;
+  if (q.subject === 'read' && !o.label && !q.story) recordMix(q.answer, o.word);
   miss('Good try! Read it again.');
   const now = q; // a short pause, so tapping fast doesn't beat reading
   for (const x of $('opts').children) x.disabled = true;
@@ -175,8 +176,9 @@ function correct() {
     sub = q.subject;
   q.done = true;
   for (const x of $('opts').querySelectorAll('button')) x.disabled = true;
-  hist[sub] = [...(hist[sub] || []), clean];
-  streak = clean ? streak + 1 : 0;
+  if (!q.own) hist[sub] = [...(hist[sub] || []), clean]; // a grown-up's words can be any difficulty, so they never move the level
+  record(sub, q.own ? 0 : q.level, clean);
+  streak = clean ? streak + 1 : Math.floor(streak / 2); // a slip costs half, not everything
   review = review.filter(r => r.key !== q.key);
   if (sub === 'read' && !q.story) {
     const [list, learned] = practice(tricky, q, misses, clean, today());
@@ -187,17 +189,18 @@ function correct() {
     const { done: _, got, ...keep } = q;
     review = [...review, keep].slice(-6);
   }
-  const won = (stepsFor(clean, streak, misses) + (q.hard && misses < 2 ? 3 : 0)) * (gold ? 2 : 1);
+  const leftover = misses && q.opts?.length === 2; // only one button was left
+  const won = leftover ? 1 : (stepsFor(clean, streak, misses) + (q.hard && misses < 2 ? 3 : 0)) * (gold ? 2 : 1);
   steps += won;
   const base = Math.min(streak, 10) * 30; // the tune climbs with the streak
   beep(523 + base, 659 + base, 784 + base);
-  $('say').textContent = `${streak >= 3 ? '🔥 On a roll! ' : 'Yes! '}+${won} steps`;
+  $('say').textContent = `${clean && streak >= 3 ? '🔥 On a roll! ' : 'Yes! '}+${won} ${won === 1 ? 'step' : 'steps'}`;
   if (bossAwake() && world.shield) $('say').textContent += '. Now walk to the bubble and pop it!';
   speak(q.after);
   const at = actors.me;
   if (at) burst(at.x, at.y - 10, 10 + Math.min(streak, 10) * 3, streak >= 8 ? PARTY : ['#ffe14d', '#fff', '#ffa53d']);
   me = { ...me, streak, right: me.right + 1, top: Math.max(me.top, streak), loot: owned.length };
-  if (streak && streak % TOOL_EVERY === 0) {
+  if (clean && streak % TOOL_EVERY === 0) {
     const t = pick([...TOOLS.keys()].filter(i => !endless(i)));
     tools[t] = Math.min(9, tools[t] + 1);
     toast(`🔥 ${streak} in a row! You got ${t ? 'a' : 'an'} ${TOOLS[t].name}!`);
@@ -205,7 +208,7 @@ function correct() {
   }
   if (bossAwake()) giveTickles(tickles(clean, streak) + (q.hard ? 1 : 0));
   else sync();
-  if (!clean) slipped[sub] = true;
+  if (!clean && !done.own) slipped[sub] = true;
   const L = SUBJECTS[sub].levels,
     next = nextLevel(levels[sub], hist[sub], L.length, !slipped[sub]);
   if (next > levels[sub]) {
