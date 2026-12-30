@@ -181,6 +181,25 @@ select {
   display: grid;
   gap: 6px;
 }
+#fits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+#fits:empty {
+  display: none;
+}
+#fits button {
+  padding: 2px;
+}
+#fits canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+#fits [aria-pressed='true'] {
+  background: var(--pop);
+}
 
 #game {
   display: grid;

@@ -19,6 +19,8 @@
           <div id="stage"><canvas id="preview" width="60" height="39"></canvas></div>
           <div id="parts"></div>
           <button id="dice">🎲 Surprise me</button>
+          <button id="keep">⭐ Save outfit</button>
+          <div id="fits" role="group" aria-label="Saved outfits"></div>
         </div>
         <div class="panel">
           <label>Your name <input id="name" maxlength="12" autocomplete="off" list="names" /></label>
@@ -91,7 +93,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 17;
+      const VERSION = 18;
       for (const file of [
         'lib/peerjs.min',
         'js/util',

@@ -32,6 +32,7 @@ function save() {
     own,
     stats,
     look: me.look,
+    fits: saves[me.name]?.fits,
     owned,
     island: world?.island || saves[me.name]?.island || 1,
     best: Math.max(world?.island || 1, reached(me.name)),

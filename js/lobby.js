@@ -78,7 +78,50 @@ function drawParts() {
         return row;
       }),
   );
+  drawFits();
 }
+// Saved outfits: tap one to wear it.
+const MAX_FITS = 8;
+const fitsOf = name =>
+  (Object.keys(saves).includes(name) && Array.isArray(saves[name]?.fits) ? saves[name].fits : []).slice(0, MAX_FITS).map(cleanLook);
+const sameLook = (a, b) => Object.keys(PARTS).every(k => a[k] === b[k]);
+function drawFits() {
+  const fits = fitsOf($('name').value.trim()),
+    worn = fits.some(f => sameLook(f, me.look));
+  $('keep').disabled = worn;
+  $('keep').textContent = worn ? '⭐ Outfit saved' : '⭐ Save outfit';
+  $('fits').replaceChildren(
+    ...fits.map((f, i) => {
+      const b = button(
+          '',
+          () => {
+            me.look = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, canWear(k, v) ? v : 0]));
+            drawParts();
+            $('fits').children[i].focus();
+          },
+          `Wear outfit ${i + 1}`,
+        ),
+        c = Object.assign(document.createElement('canvas'), { width: 60, height: 39 });
+      portrait(c, f, 0, 0);
+      b.setAttribute('aria-pressed', sameLook(f, me.look));
+      b.append(c);
+      return b;
+    }),
+  );
+}
+$('keep').onclick = () => {
+  const name = $('name').value.trim();
+  if (!name) {
+    $('msg').textContent = 'Type your name first.';
+    $('name').focus();
+    return;
+  }
+  $('msg').textContent = '';
+  const fits = [me.look, ...fitsOf(name)].slice(0, MAX_FITS); // a ninth outfit pushes out the oldest
+  saves[name] = { ...(Object.keys(saves).includes(name) ? saves[name] : { v: 2, slipped: {} }), look: me.look, fits };
+  persist();
+  drawFits();
+};
 function surprise() {
   me.look = Object.fromEntries(Object.entries(PARTS).map(([k, v]) => [k, pick([...v.keys()].filter(i => canWear(k, i)))]));
   if (me.look.kind) me.look.skin = 5 + Math.floor(Math.random() * 5);
