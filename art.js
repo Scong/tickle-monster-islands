@@ -1,0 +1,151 @@
+// All pixel art, drawn in code. Every sprite is a small canvas with an automatic dark outline.
+const INK = '#2b2140';
+function shade(hex, f) { // f < 0 darker, f > 0 lighter
+  const n = parseInt(hex.slice(1), 16);
+  return '#' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f).toString(16).padStart(2, '0')).join('');
+}
+const cache = new Map();
+function sprite(key, w, h, draw) {
+  if (cache.has(key)) return cache.get(key);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  const r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const disc = (cx, cy, rad, col) => {
+    for (let y = Math.floor(cy - rad); y <= cy + rad; y++) for (let x = Math.floor(cx - rad); x <= cx + rad; x++)
+      if ((x - cx) ** 2 + (y - cy) ** 2 <= rad * rad + rad * 0.3) r(x, y, 1, 1, col);
+  };
+  draw(r, disc);
+  const { data } = g.getImageData(0, 0, w, h), solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3] > 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++)
+    if (!solid(x, y) && (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1))) r(x, y, 1, 1, INK);
+  cache.set(key, c);
+  return c;
+}
+
+// ---------- characters ----------
+const PARTS = {
+  kind: ['kid', 'cat', 'bunny', 'frog', 'bear', 'dino', 'robot'],
+  skin: ['#ffd9b8', '#eeb98a', '#c98a5a', '#94603a', '#5f3b26', '#ffb347', '#8fd16a', '#7cc4f0', '#f59ac0', '#b89af0', '#f2f2f2', '#8d97a8'],
+  hair: ['short', 'long', 'curly', 'buns', 'spiky', 'ponytail'],
+  hairColor: ['#2e2230', '#5d3a22', '#a8622c', '#e9b949', '#d9512c', '#f07ab8', '#4a90e2', '#46b080'],
+  top: ['#e8483f', '#f59a23', '#f7d038', '#4caf50', '#2f9fd8', '#5a55c9', '#e46db0', '#3b3f58'],
+  hat: ['none', 'cap', 'bow', 'party', 'crown', 'wizard', 'pirate', 'viking', 'headphones', 'chef'],
+  pet: ['none', 'chick', 'slime', 'ghost', 'kitten', 'dragon', 'bee', 'penguin', 'unicorn'],
+};
+const FREE_HATS = 4; // the first four hats are free, the rest are treasure
+const HATS = {
+  none() {},
+  cap(r) { r(4, 4, 12, 3, '#e8483f'); r(5, 3, 10, 1, '#ff7468'); r(12, 6, 6, 1, '#a82c28'); },
+  bow(r) { r(10, 3, 3, 4, '#ff6fae'); r(15, 3, 3, 4, '#ff6fae'); r(13, 4, 2, 2, '#c93b7c'); },
+  party(r) { for (let i = 0; i < 6; i++) r(9 - (i >> 1), 1 + i, 2 + 2 * (i >> 1), 1, i % 2 ? '#ffd447' : '#3fa7f0'); r(9, 0, 2, 1, '#ff6fae'); },
+  crown(r) { r(5, 4, 10, 3, '#ffc93c'); r(5, 2, 2, 2, '#ffc93c'); r(9, 1, 2, 3, '#ffe27a'); r(13, 2, 2, 2, '#ffc93c'); r(9, 4, 2, 2, '#e8483f'); },
+  wizard(r) { for (let i = 0; i < 5; i++) r(9 - i, 1 + i, 3 + 2 * i, 1, '#5a45c0'); r(2, 6, 16, 1, '#7d68e8'); r(9, 3, 1, 1, '#ffe27a'); r(12, 5, 1, 1, '#ffe27a'); },
+  pirate(r) { r(2, 5, 16, 2, '#33304a'); r(4, 3, 12, 2, '#33304a'); r(7, 2, 6, 1, '#33304a'); r(9, 3, 2, 2, '#fff'); r(4, 6, 12, 1, '#ffc93c'); },
+  viking(r) { r(4, 4, 12, 3, '#a9b2c3'); r(6, 3, 8, 1, '#d3dae6'); r(2, 2, 2, 4, '#fff3d6'); r(16, 2, 2, 4, '#fff3d6'); r(9, 3, 2, 4, '#ffc93c'); },
+  headphones(r) { r(4, 4, 12, 1, '#3b3f58'); r(2, 8, 3, 5, '#ff5d73'); r(15, 8, 3, 5, '#ff5d73'); r(3, 5, 1, 3, '#3b3f58'); r(16, 5, 1, 3, '#3b3f58'); },
+  chef(r) { r(5, 4, 10, 3, '#f4f4fa'); r(3, 1, 14, 3, '#fff'); r(5, 6, 10, 1, '#cfd3e2'); },
+};
+const HAIR = {
+  short(r, d, c) { r(4, 5, 12, 3, c); r(5, 4, 10, 1, shade(c, 0.2)); r(4, 8, 1, 2, c); r(15, 8, 1, 2, c); r(5, 8, 3, 1, c); },
+  long(r, d, c) { HAIR.short(r, d, c); r(3, 6, 2, 12, c); r(15, 6, 2, 12, c); },
+  curly(r, d, c) { for (const x of [4, 7, 10, 13, 15]) d(x, 5, 2, c); d(3, 9, 1.5, c); d(16, 9, 1.5, c); r(7, 4, 1, 1, shade(c, 0.35)); r(12, 4, 1, 1, shade(c, 0.35)); },
+  buns(r, d, c) { d(4, 4, 2.4, c); d(15, 4, 2.4, c); HAIR.short(r, d, c); },
+  spiky(r, d, c) { for (const x of [4, 7, 10, 13]) { r(x, 3, 2, 2, c); r(x + 1, 2, 1, 1, c); } HAIR.short(r, d, c); },
+  ponytail(r, d, c) { r(16, 6, 2, 3, c); r(17, 8, 2, 6, c); HAIR.short(r, d, c); },
+};
+function hero(look, frame = 0) {
+  const L = Object.fromEntries(Object.entries(PARTS).map(([k, v]) => [k, v[look[k]] ?? v[0]]));
+  return sprite(['hero', L.kind, L.skin, L.hair, L.hairColor, L.top, L.hat, frame].join(), 20, 26, (r, d) => {
+    const s = L.skin, dark = shade(s, -0.18), light = shade(s, 0.45), t = L.top;
+    if (L.kind === 'cat' || L.kind === 'dino') { r(14, 19, 4, 2, s); r(17, 17, 1, 3, s); }
+    r(7, 21, 2, frame === 1 ? 2 : 3, shade(t, -0.45)); r(11, 21, 2, frame === 2 ? 2 : 3, shade(t, -0.45));
+    r(6, 15, 8, 7, t); r(6, 20, 8, 2, shade(t, -0.2)); r(9, 17, 2, 2, shade(t, 0.55));
+    r(4, 16 - (frame === 1), 2, 4, t); r(14, 16 - (frame === 2), 2, 4, t);
+    r(4, 19 - (frame === 1), 2, 1, s); r(14, 19 - (frame === 2), 2, 1, s);
+    ({
+      kid() {}, robot() { r(9, 2, 2, 4, '#8d97a8'); d(9.5, 1.5, 1, '#ff5d73'); r(2, 9, 2, 4, dark); r(16, 9, 2, 4, dark); },
+      cat() { for (const x of [4, 13]) { r(x, 4, 3, 3, s); r(x + 1, 3, 1, 1, s); r(x + 1, 5, 1, 2, '#f7a0b4'); } },
+      bunny() { for (const x of [5, 12]) { r(x, 1, 3, 6, s); r(x + 1, 2, 1, 4, '#f7a0b4'); } },
+      frog() { d(5.5, 5, 2.4, s); d(13.5, 5, 2.4, s); },
+      bear() { for (const x of [4, 15]) { d(x, 5, 2, s); r(x, 5, 1, 1, '#f7a0b4'); } },
+      dino() { r(9, 2, 2, 4, '#ff8a5c'); r(5, 4, 2, 2, '#ff8a5c'); r(13, 4, 2, 2, '#ff8a5c'); },
+    })[L.kind]();
+    r(4, 7, 12, 8, s); r(5, 6, 10, 10, s); r(5, 15, 10, 1, dark); r(6, 6, 6, 1, shade(s, 0.25));
+    if (L.kind === 'robot') { r(5, 9, 10, 4, '#29324a'); r(6, 10, 2, 2, '#6ff0e6'); r(12, 10, 2, 2, '#6ff0e6'); r(8, 14, 4, 1, '#29324a'); }
+    else if (L.kind === 'frog') { r(6, 12, 8, 1, INK); r(5, 11, 1, 1, INK); r(14, 11, 1, 1, INK); }
+    else {
+      for (const x of [6, 12]) { r(x, 10, 2, 3, INK); r(x, 10, 1, 1, '#fff'); }
+      if (L.kind === 'kid') r(9, 13, 2, 1, '#b04a4a'); else { r(8, 12, 4, 3, light); r(9, 12, 2, 1, INK); }
+      if (L.kind === 'bunny') r(9, 14, 2, 1, '#fff');
+    }
+    if (L.kind !== 'robot') { r(4, 13, 2, 1, '#ff9d9d'); r(14, 13, 2, 1, '#ff9d9d'); }
+    if (L.kind === 'kid') HAIR[L.hair](r, d, L.hairColor);
+    HATS[L.hat](r);
+    if (L.kind === 'frog') for (const x of [5, 13]) { r(x - 1, 4, 4, 4, s); r(x, 4, 2, 3, INK); r(x, 4, 1, 1, '#fff'); } // eyes sit on top, so hats must not hide them
+  });
+}
+const pet = i => sprite('pet' + i, 16, 16, (r, d) => {
+  const eyes = (y = 7) => { r(5, y, 1, 2, INK); r(10, y, 1, 2, INK); };
+  ({
+    chick() { d(7.5, 9, 4, '#ffd84d'); eyes(); r(7, 9, 2, 1, '#f58a1f'); r(7, 3, 1, 2, '#ffd84d'); r(6, 13, 1, 2, '#f58a1f'); r(9, 13, 1, 2, '#f58a1f'); },
+    slime() { d(7.5, 9, 4, '#62d26f'); r(3, 11, 10, 3, '#62d26f'); r(5, 6, 2, 1, '#c5f7c4'); eyes(8); r(7, 10, 2, 1, INK); },
+    ghost() { d(7.5, 7, 4, '#f3f0ff'); r(4, 8, 8, 5, '#f3f0ff'); r(4, 13, 2, 1, '#f3f0ff'); r(8, 13, 2, 1, '#f3f0ff'); eyes(6); r(7, 9, 2, 2, INK); },
+    kitten() { r(3, 3, 3, 3, '#f59a4a'); r(10, 3, 3, 3, '#f59a4a'); d(7.5, 9, 4, '#f59a4a'); eyes(); r(7, 10, 2, 1, '#fff'); r(7, 4, 1, 2, '#c46a24'); r(9, 4, 1, 2, '#c46a24'); },
+    dragon() { r(1, 6, 3, 4, '#ffb347'); r(12, 6, 3, 4, '#ffb347'); r(5, 2, 1, 3, '#ffe9b0'); r(10, 2, 1, 3, '#ffe9b0'); d(7.5, 9, 4, '#a267e0'); eyes(); r(6, 11, 4, 2, '#e6c8ff'); },
+    bee() { d(5, 4, 2, '#d5f1ff'); d(10, 4, 2, '#d5f1ff'); d(7.5, 9, 4, '#ffcf33'); r(4, 11, 8, 1, INK); r(5, 6, 6, 1, INK); eyes(8); },
+    penguin() { d(7.5, 8, 4, '#38415e'); r(5, 7, 6, 6, '#fff'); eyes(); r(7, 9, 2, 1, '#f58a1f'); r(5, 13, 2, 1, '#f58a1f'); r(9, 13, 2, 1, '#f58a1f'); },
+    unicorn() { r(7, 1, 2, 4, '#ffd447'); r(3, 4, 2, 3, '#fff'); r(11, 4, 2, 3, '#fff'); d(7.5, 9, 4, '#fff'); eyes(); r(3, 7, 2, 5, '#ff8ac4'); r(6, 11, 4, 1, '#ffc4d8'); },
+  })[PARTS.pet[i]]?.();
+});
+
+// ---------- islands ----------
+const THEMES = [
+  { name: 'Green Island', water: '#4aa3df', sand: '#f2dc9b', a: '#8ccf5f', b: '#82c656', dot: ['#6db044', '#ffe066', '#ff9bb5'], blocks: ['tree', 'pine', 'rock'], gem: '#ff4d6d', boss: 'Mud Blob', bossColor: '#9a6b45' },
+  { name: 'Sandy Island', water: '#35b8c9', sand: '#fff0c2', a: '#f0d486', b: '#eacb78', dot: ['#d6b25c', '#fff3cf', '#ff9b76'], blocks: ['palm', 'cactus', 'rock'], gem: '#29c5f6', boss: 'Sand Grump', bossColor: '#e39a3b' },
+  { name: 'Snowy Island', water: '#5b8fd6', sand: '#c4dcf0', a: '#eef6fc', b: '#e3eff9', dot: ['#c6dcef', '#ffffff', '#b8d2ea'], blocks: ['snowpine', 'snowman', 'ice'], gem: '#8a6cff', boss: 'Frost Chomp', bossColor: '#6fb7e8' },
+  { name: 'Candy Island', water: '#b884e0', sand: '#fff2dc', a: '#ffc9dd', b: '#ffbfd6', dot: ['#ff9cc2', '#fff', '#9be0d0'], blocks: ['lolly', 'gumdrop', 'candytree'], gem: '#34d1a5', boss: 'Gum Gus', bossColor: '#f0649c' },
+  { name: 'Lava Island', water: '#ef6a35', sand: '#8a6a62', a: '#a89287', b: '#9f887d', dot: ['#85695f', '#ffb347', '#c7b2a6'], blocks: ['volcano', 'rock', 'deadtree'], gem: '#ffd23f', boss: 'Lava Lump', bossColor: '#d9432f' },
+  { name: 'Moon Island', water: '#2a2352', sand: '#8a84b8', a: '#c3bfe0', b: '#bab5da', dot: ['#a19bc8', '#e2dff5', '#fff3a8'], blocks: ['crystal', 'mushroom', 'rock'], gem: '#ff7ae0', boss: 'Moon Munch', bossColor: '#6a58c9' },
+];
+const ball = (d, x, y, rad, c) => { d(x, y, rad, shade(c, -0.22)); d(x - 0.5, y - 1, rad - 1, c); d(x - rad * 0.35, y - rad * 0.4, rad * 0.35, shade(c, 0.35)); };
+const cone = (r, c, snow) => { for (let k = 0; k < 3; k++) for (let i = 0; i < 6; i++) { r(10 - i - k * 0.5 | 0, 3 + k * 5 + i, 2 + 2 * i + k, 1, snow && i < 2 + k % 2 ? '#fff' : i > 4 ? shade(c, -0.2) : c); } };
+const BLOCKS = {
+  tree(r, d) { r(9, 17, 4, 6, '#8a5a34'); ball(d, 6, 13, 5, '#4d9e3f'); ball(d, 15, 13, 5, '#4d9e3f'); ball(d, 10.5, 9, 7, '#5cb34a'); },
+  candytree(r, d) { r(9, 17, 4, 6, '#fff'); r(9, 19, 4, 1, '#ff6f91'); r(9, 21, 4, 1, '#ff6f91'); ball(d, 6, 13, 5, '#7fd6e8'); ball(d, 15, 13, 5, '#ffe07a'); ball(d, 10.5, 9, 7, '#ff9cc8'); },
+  pine(r) { r(9, 19, 4, 4, '#8a5a34'); cone(r, '#2f8a56'); },
+  snowpine(r) { r(9, 19, 4, 4, '#7a5a4a'); cone(r, '#3f8f86', true); },
+  rock(r, d) { ball(d, 10, 17, 6, '#a3a7b5'); ball(d, 15, 19, 3, '#8d91a3'); r(8, 18, 3, 1, '#767a8c'); },
+  ice(r, d) { ball(d, 10, 17, 6, '#a5dcf5'); r(6, 13, 2, 3, '#fff'); r(12, 15, 1, 4, '#fff'); },
+  palm(r, d) { for (let i = 0; i < 13; i++) r(9 + (i < 6 ? 1 : 0), 10 + i, 3, 1, i % 3 ? '#b07a45' : '#8d5c30'); for (const [x, y] of [[4, 8], [16, 8], [6, 5], [14, 5], [3, 11], [18, 11]]) d(x, y, 2.6, '#3fae5a'); d(10.5, 7, 3.4, '#57c76d'); d(9, 11, 1.2, '#7a4a2a'); d(13, 11, 1.2, '#7a4a2a'); },
+  cactus(r) { r(8, 6, 6, 17, '#4aa564'); r(9, 6, 1, 17, '#7fd08f'); r(3, 10, 3, 6, '#4aa564'); r(3, 14, 5, 3, '#4aa564'); r(16, 8, 3, 6, '#4aa564'); r(14, 12, 5, 3, '#4aa564'); r(9, 4, 4, 2, '#ff7fa8'); },
+  snowman(r, d) { ball(d, 10.5, 17, 6, '#f4f8ff'); ball(d, 10.5, 9, 4.5, '#ffffff'); r(8, 8, 1, 2, INK); r(12, 8, 1, 2, INK); r(10, 10, 4, 1, '#f58a1f'); r(7, 12, 8, 2, '#e8483f'); r(7, 3, 8, 2, '#33304a'); r(8, 1, 6, 2, '#33304a'); },
+  lolly(r, d) { r(10, 13, 2, 10, '#fff'); d(10.5, 8, 7, '#ff5d8f'); d(10.5, 8, 5, '#fff'); d(10.5, 8, 3.4, '#ff5d8f'); d(10.5, 8, 1.4, '#fff'); },
+  gumdrop(r, d) { ball(d, 10.5, 15, 6, '#8f7bf0'); r(4, 16, 14, 6, '#8f7bf0'); for (const [x, y] of [[7, 13], [12, 11], [14, 17], [9, 18], [6, 19]]) r(x, y, 1, 1, '#fff'); },
+  volcano(r) { for (let i = 0; i < 15; i++) r(8 - i * 0.5 | 0, 8 + i, 6 + i, 1, i % 4 === 3 ? '#5d4446' : '#75565a'); r(8, 8, 6, 2, '#ffb347'); r(9, 9, 2, 6, '#ff6a2f'); r(12, 9, 1, 4, '#ff6a2f'); r(9, 5, 2, 2, '#ff6a2f'); r(12, 3, 1, 2, '#ffb347'); },
+  deadtree(r) { r(9, 8, 4, 15, '#5a4144'); r(4, 7, 2, 5, '#5a4144'); r(5, 11, 5, 2, '#5a4144'); r(15, 4, 2, 7, '#5a4144'); r(12, 10, 5, 2, '#5a4144'); r(10, 8, 1, 14, '#7d5d60'); },
+  crystal(r) { const c = (x, y, w, h, k) => { r(x, y + 2, w, h, k); r(x + 1, y, w - 2, 2, k); r(x + 1, y + 2, 1, h - 2, shade(k, 0.6)); }; c(3, 13, 5, 8, '#5fd6e8'); c(13, 11, 5, 10, '#f07ae0'); c(7, 4, 6, 17, '#8f7bf0'); },
+  mushroom(r, d) { r(8, 14, 6, 9, '#f4ead6'); d(10.5, 11, 7, '#53c9b0'); r(8, 15, 6, 2, '#d8c9ab'); r(3, 15, 5, 5, 'rgba(0,0,0,0)'); d(7, 8, 1.5, '#e5fff6'); d(13, 7, 1.8, '#e5fff6'); d(15, 12, 1.2, '#e5fff6'); },
+};
+const block = name => sprite('block' + name, 22, 25, BLOCKS[name]);
+const gem = col => sprite('gem' + col, 14, 14, r => { r(4, 2, 6, 1, shade(col, 0.5)); r(3, 3, 8, 2, shade(col, 0.25)); r(2, 5, 10, 2, col); for (let i = 0; i < 4; i++) r(3 + i, 7 + i, 8 - 2 * i, 1, shade(col, -0.15)); r(4, 4, 2, 2, '#fff'); });
+const crown = () => sprite('crown', 20, 12, r => { r(3, 6, 14, 5, '#ffc93c'); for (const x of [3, 9, 15]) r(x, 2, 2, 5, '#ffe27a'); r(9, 8, 2, 2, '#e8483f'); r(5, 8, 1, 1, '#4aa8f0'); r(14, 8, 1, 1, '#4aa8f0'); });
+const chest = () => sprite('chest', 18, 16, r => { r(2, 4, 14, 10, '#a8642d'); r(2, 3, 14, 4, '#c47f3c'); r(3, 2, 12, 1, '#dd9b55'); r(2, 7, 14, 1, '#6b3c18'); r(4, 3, 2, 11, '#ffc93c'); r(12, 3, 2, 11, '#ffc93c'); r(8, 6, 2, 4, '#ffe27a'); });
+const rainbow = () => sprite('rainbow', 30, 20, (r, d) => { ['#ff5d6c', '#ffa53d', '#ffe14d', '#5fd070', '#4aa8f0', '#a070e8'].forEach((c, i) => d(14.5, 16, 13 - i * 1.6, c)); d(14.5, 16, 4, '#fff'); });
+// mood: sleep, awake or happy
+const boss = (themeIndex, mood) => sprite(`boss${themeIndex}${mood}`, 46, 42, (r, d) => {
+  const c = THEMES[themeIndex].bossColor, horn = '#fff0cf', cx = 22.5;
+  if (themeIndex % 3 === 0) { r(9, 4, 3, 9, horn); r(34, 4, 3, 9, horn); }
+  if (themeIndex % 3 === 1) for (const x of [12, 18, 25, 31]) r(x, 3 + Math.abs(x - 22) / 3 | 0, 3, 8, shade(c, -0.3));
+  if (themeIndex % 3 === 2) { r(22, 1, 2, 8, shade(c, -0.3)); d(22.5, 2, 2, '#ffe14d'); }
+  d(5, 27, 4, shade(c, -0.12)); d(40, 27, 4, shade(c, -0.12)); d(14, 36, 4, shade(c, -0.3)); d(31, 36, 4, shade(c, -0.3));
+  ball(d, cx, 23, 16, c); d(cx, 29, 8, shade(c, 0.3));
+  const xs = themeIndex % 3 === 1 ? [22] : themeIndex % 3 === 2 ? [13, 22, 31] : [15, 29];
+  for (const x of xs) {
+    if (mood === 'sleep') r(x - 3, 18, 7, 1, INK);
+    else if (mood === 'happy') { r(x - 3, 18, 2, 1, INK); r(x - 1, 16, 3, 1, INK); r(x - 2, 17, 1, 1, INK); r(x + 2, 17, 1, 1, INK); r(x + 3, 18, 1, 1, INK); }
+    else { d(x, 17, 3.6, '#fff'); d(x, 18, 1.8, INK); r(x - 1, 17, 1, 1, '#fff'); }
+  }
+  if (mood === 'sleep') r(20, 27, 5, 2, INK);
+  else { r(14, 25, 17, 2, INK); r(16, 27, 13, mood === 'happy' ? 4 : 3, INK); r(16, 25, 3, 2, '#fff'); r(26, 25, 3, 2, '#fff'); r(20, 28, 5, 2, '#ff6f7d'); }
+  if (mood === 'happy') { r(8, 23, 4, 2, '#ff9db0'); r(33, 23, 4, 2, '#ff9db0'); }
+});

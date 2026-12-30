@@ -1,0 +1,401 @@
+// Pure game logic: words, subjects, questions, levels, island maps. No DOM, so logic.test.js can run it in node.
+
+const w = s => s.trim().split(/\s+/).map(p => { const [word, pic] = p.split(':'); return { word, pic }; });
+const f = s => s.trim().split('\n').map(l => { const [text, opts] = l.split('|'); const o = opts.trim().split(' '); return { text: text.trim(), word: o[0], opts: o }; });
+
+const pairs = s => s.trim().split(/[|\n]/).map(p => { const [word, def] = p.trim().split('='); return { word, def }; });
+
+const silly = s => s.split('|').map(t => ({ text: t.slice(1), word: t[0] === '+' ? 'true' : 'silly' }));
+
+// Each level adds one spelling pattern. In sentences, the first option is the right one.
+const LEVELS = [
+  { name: 'Short words', words: w('cat:🐱 dog:🐶 pig:🐷 bus:🚌 sun:☀️ hat:🎩 bed:🛏️ bug:🐛 fox:🦊 hen:🐔 cup:🥤 ant:🐜 box:📦 bat:🦇 pen:🖊️ leg:🦵 web:🕸️ van:🚐 gem:💎 nut:🥜 egg:🥚 jet:🛩️ rat:🐀 can:🥫 net:🥅'),
+    fill: f(`The dog can ___. | run rug red
+             The pig is in the ___. | mud mad map
+             I sat on the ___. | bed bad big
+             The sun is ___. | hot hat hop
+             A bug is on the ___. | rug rag run
+             The fox hid in a ___. | box bus bat
+             I had a nap in ___. | bed bad bid
+             The cat ran at the ___. | rat rot rut
+             Dad has a big red ___. | van vet web
+             The hen sat on an ___. | egg add ant`),
+    silly: silly('+A cat can run.|-A dog has ten legs.|+The sun is hot.|-A hen is a red bus.|+A pig can get in the mud.|-You can sip a rug.|+A van can go.|-A fox can fit in a cup.|+You can get wet in the tub.|-A bug is as big as a bus.') },
+  { name: 'sh, ch, th, ck', words: w('ship:🚢 fish:🐟 duck:🦆 sock:🧦 shell:🐚 chick:🐥 bath:🛁 lock:🔒 ring:💍 cash:💵 dish:🍽️ kiss:💋 sick:🤒 thumb:👍 bell:🔔 shop:🏪 luck:🍀 song:🎵 hug:🤗 back:🔙'),
+    fill: f(`The duck is on a ___. | ship chip shin
+             I can ___ the ball. | kick thick king
+             The fish is in the ___. | shop shot chop
+             The chick sat on a ___. | rock rush ring
+             Shut the ___. | shed then chat
+             I wish I had a big ___. | dish wish rich
+             The shell is in the ___. | sack such shock
+             He has a rash on his ___. | chin thin ship
+             I ___ I am sick. | think thick thing
+             The king had a gold ___. | ring rang rung`),
+    silly: silly('+A fish can swim.|-A sock can sing a song.|+A duck can quack.|-You can lock a door with a fish.|+You can sit in a bath.|-A ship is as thin as a pin.|+A chick is a baby hen.|-A rock is soft.|+A bell can ring.|-You wash a dish with mud.') },
+  { name: 'Blends', words: w('frog:🐸 crab:🦀 drum:🥁 flag:🚩 truck:🚚 tent:⛺ dress:👗 clock:⏰ sled:🛷 swim:🏊 brick:🧱 skunk:🦨 hand:✋ milk:🥛 gift:🎁 plug:🔌 mask:😷 golf:⛳ squid:🦑 swan:🦢 sloth:🦥 clap:👏'),
+    fill: f(`The frog can ___ up. | jump just junk
+             I ___ in the tent. | slept slip stamp
+             The crab is in the ___. | sand send stand
+             We ___ on the grass. | stand stamp stink
+             The truck is ___. | stuck stick snack
+             The skunk has a strong ___. | smell small spell
+             We went on a ___ to the pond. | trip trap drip
+             Hold my ___! | hand hard hint
+             The clock went tick ___. | tock tick tack
+             She ___ the gift in a box. | left lift loft`),
+    silly: silly('+A frog can jump.|-A crab can drive a truck.|+Milk is a drink.|-You sleep in a drum.|+A swan can swim.|-A brick is soft to hug.|+You can camp in a tent.|-A sled is best on hot sand.|+Plants must get sun.|-A clock can help you sniff.') },
+  { name: 'Magic e', words: w('cake:🎂 bike:🚲 snake:🐍 bone:🦴 rose:🌹 whale:🐋 plane:✈️ grapes:🍇 globe:🌍 smile:😄 game:🎮 phone:📱 five:5️⃣ nine:9️⃣ fire:🔥 dice:🎲 nose:👃 vase:🏺'),
+    fill: f(`I ___ my bike to the lake. | rode ride rod
+             The snake can ___ in the hole. | hide hid hose
+             We ___ a cake at home. | made mad mode
+             The kite is up in the ___ sky. | wide wade wine
+             I ___ you can come! | hope hop hole
+             The whale ___ in the waves. | dives dive dove
+             Please ___ the gate. | close clothes chose
+             We ran a race and I came in ___. | fifth five fine
+             She ___ her name on the page. | wrote rope wove
+             The stone was the same ___ as a plate. | size side slide`),
+    silly: silly('+You can ride a bike.|-A snake has five noses.|+A cake can have plates next to it.|-A bone is made of lace.|+Fire is hot.|-A whale can hide in a vase.|+You smell with your nose.|-Mice drive planes.|+A rose is a plant.|-You bake a cake in a lake.') },
+  { name: 'Vowel teams', words: w('rain:🌧️ moon:🌙 boat:⛵ tree:🌳 goat:🐐 sheep:🐑 bee:🐝 leaf:🍃 snail:🐌 train:🚂 spoon:🥄 queen:👸 cheese:🧀 bread:🍞 cloud:☁️ mouse:🐭 house:🏠 key:🔑 road:🛣️ soap:🧼 pie:🥧 tooth:🦷 crown:👑 cow:🐮'),
+    fill: f(`The goat will ___ the leaf. | eat oat east
+             We ___ for the train. | wait wheat want
+             I can see the moon ___ night. | each reach coach
+             The queen has a green ___. | coat cheat coach
+             The boat can ___ on the sea. | float flat fleet
+             The snail left a ___ on the road. | trail trial tail
+             Clean your ___ with soap. | feet feed feel
+             The owl can ___ at night. | hoot hot hook
+             We ___ a loud noise. | heard hoard head
+             The cow is eating ___. | hay how hoe`),
+    silly: silly('+A bee can fly.|-A sheep reads books at sea.|+The moon is in the sky at night.|-A train eats green cheese.|+You brush your teeth.|-A snail is the fastest beast.|+Rain falls from clouds.|-A mouse is as heavy as a house.|+A queen may have a crown.|-You eat soup with a key.') },
+  { name: 'Bossy r and two beats', words: w('star:⭐ shark:🦈 bird:🐦 corn:🌽 horse:🐴 car:🚗 rabbit:🐰 robot:🤖 pizza:🍕 tiger:🐯 spider:🕷️ rocket:🚀 pencil:✏️ carrot:🥕 dragon:🐉 monkey:🐵 turtle:🐢 lemon:🍋 panda:🐼 camel:🐫 guitar:🎸 hammer:🔨 zebra:🦓 parrot:🦜 lobster:🦞 cactus:🌵'),
+    fill: f(`The rabbit ran across the ___. | garden garlic carton
+             The spider is ___ the bed. | under ever other
+             The shark swam in the ___ water. | dark dirt dart
+             The dragon ate my ___! | dinner diner finger
+             It is ___ to pet a horse. | better butter batter
+             The parrot sat on my ___. | shoulder solder colder
+             I put a ___ on my letter. | sticker stick sicker
+             The zebra ran ___ than the camel. | faster fester feaster
+             Turn the ___ to open the jar. | cover clover corner
+             The robot is in the ___. | corner corn coroner`),
+    silly: silly('+A tiger has fur.|-A turtle can win a car race.|+A lemon is sour.|-A pencil is a kind of lizard.|+You can climb a ladder.|-A carrot barks at spiders.|+A cactus has sharp parts.|-A hammer is good for brushing hair.|+A rocket can go into space.|-A rabbit has seven ears.') },
+  { name: 'Long words', words: w('octopus:🐙 dinosaur:🦕 elephant:🐘 umbrella:☂️ banana:🍌 volcano:🌋 butterfly:🦋 crocodile:🐊 strawberry:🍓 pineapple:🍍 unicorn:🦄 kangaroo:🦘 telescope:🔭 avocado:🥑 helicopter:🚁 broccoli:🥦 microscope:🔬 astronaut:👩‍🚀 flamingo:🦩 hamburger:🍔 saxophone:🎷 ambulance:🚑 motorcycle:🏍️ calendar:📅 sunflower:🌻 watermelon:🍉 basketball:🏀'),
+    fill: f(`The dinosaur was absolutely ___! | enormous generous nervous
+             The astronaut began an ___ into space. | adventure advantage advertise
+             We ___ a secret cave behind the waterfall. | discovered delivered disappeared
+             The volcano might ___ tomorrow. | erupt interrupt erase
+             The octopus can ___ its color. | change chance charge
+             We saw a ___ jump out of the sea. | dolphin dolmen define
+             The parade was the best ___ of the summer. | celebration calculation concentration
+             The museum has a ___ of old coins. | collection correction connection
+             My brother is ___ of thunder. | terrified terrific territory
+             The scientist made an ___ discovery. | important impatient imported`),
+    silly: silly('+An elephant has a trunk.|-A banana can play the saxophone.|+An umbrella keeps you dry.|-Crocodiles are famous for knitting.|+An ambulance helps people in an emergency.|-A strawberry is larger than a volcano.|+A butterfly was once a caterpillar.|-A helicopter is powered by broccoli.|+An astronaut may travel to a space station.|-Dinosaurs invented the telephone.') },
+  { name: 'Grown-up tricky', fillRate: 0.7, // pairs that sound alike, such as lose and loose, are only in sentences, where the meaning decides
+    words: w('though through thorough thought tough quiet quite angel angle conscience conscious personal personnel moral morale choir chair casual causal diary dairy trial trail'),
+    fill: f(`Take a deep ___ before you dive. | breath breathe breadth
+             The new teaching ___ start on Monday. | personnel personal personals
+             The win lifted the whole team's ___. | morale moral mural
+             He was ___ after the fall, but dizzy. | conscious conscience cautious
+             She gave the kitchen a ___ clean. | thorough through though
+             We hiked up a rocky ___. | trail trial trill
+             The link was ___, not just luck. | causal casual casually
+             I hope we don't ___ the game. | lose loose loss
+             My tooth is ___ and wiggles. | loose lose loss
+             We had cake for ___. | dessert desert deserted
+             Camels can cross the ___. | desert dessert deserts
+             It is hard to ___ in thick smoke. | breathe breath breadth
+             They will ___ a puppy from the shelter. | adopt adapt adept
+             Animals ___ to life in the cold. | adapt adopt adept
+             A phone is a handy ___. | device devise devices
+             We must ___ a clever plan. | devise device devises
+             Please ___ my thanks for the gift. | accept except expect
+             Everyone came ___ Tom. | except accept expect
+             The medicine had a strange ___ on him. | effect affect defect
+             Lack of sleep can ___ your mood. | affect effect infect
+             I would rather walk ___ drive. | than then that`) },
+  // Levels 9 to 11 are for grown-ups. Nobody is moved up into them.
+  { name: 'Word wizard', mode: 'def', words: pairs(`ephemeral=lasting a very short time|ubiquitous=found everywhere|gregarious=fond of company|laconic=using very few words
+    candid=honest and direct|frugal=careful with money|obsolete=out of date|benevolent=kind and generous|arduous=very hard work|lucid=clear and easy to follow
+    tenacious=not giving up|ambiguous=having more than one meaning|meticulous=very careful about details|nostalgia=longing for the past
+    placid=calm and peaceful|verbose=using too many words|novice=a beginner|pragmatic=practical|zealous=full of passion|cacophony=a harsh mix of sounds`) },
+  { name: 'Spelling boss', mode: 'type', words: w('rhythm necessary separate definitely embarrass mischievous privilege occurrence bureaucracy conscience maintenance pronunciation millennium harass vacuum queue lieutenant restaurant guarantee parallel') },
+  { name: 'Impossible', mode: 'flash', words: w('chrysanthemum onomatopoeia idiosyncrasy paraphernalia entrepreneur connoisseur surveillance hemorrhage kaleidoscope reconnaissance Mediterranean fluorescent acquiesce phlegm ptarmigan camaraderie rendezvous sacrilegious') },
+];
+
+// ---------- other subjects ----------
+const facts = s => s.trim().split('\n').map(l => { const [text, o] = l.split('='); const opts = o.split('|').map(x => x.trim()); return { text: text.trim(), word: opts[0], opts }; });
+const SCIENCE = [
+  { name: 'Nature', facts: facts(`Which one can fly? = owl|pig|fish
+    What do bees make? = honey|milk|bread
+    What is a baby dog called? = puppy|kitten|chick
+    What do plants need to grow? = sunlight|candy|socks
+    What does ice melt into? = water|sand|air
+    How many legs does a spider have? = 8|6|4
+    Which one lives in the sea? = shark|lion|goat
+    What do we breathe? = air|sand|juice
+    Which one has feathers? = duck|dog|frog
+    What color is grass? = green|pink|purple
+    Where does a bird keep its eggs? = nest|sock|cup
+    Which one is hot? = fire|ice|snow
+    Which one is a fruit? = apple|carrot|bread
+    What do you use to see? = eyes|ears|toes`) },
+  { name: 'Earth and space', facts: facts(`How many legs does an insect have? = 6|8|4
+    What pulls things down to the ground? = gravity|wind|light
+    Which planet do we live on? = Earth|Mars|Venus
+    What is the closest star to us? = the Sun|the Moon|Mars
+    What can a caterpillar turn into? = butterfly|spider|bird
+    Which one is a mammal? = whale|shark|frog
+    Which part of a tree is under the ground? = roots|leaves|bark
+    What does boiling water turn into? = steam|ice|sand
+    How many planets go around our Sun? = 8|5|12
+    Which animal carries its baby in a pouch? = kangaroo|horse|tiger
+    What do we call frozen water? = ice|steam|fog
+    What lights up the Moon? = the Sun|fire|the sea
+    Which one will a magnet pull? = iron nail|wood stick|plastic cup
+    What is a baby frog called? = tadpole|kitten|cub`) },
+  { name: 'Young scientist', facts: facts(`What is the biggest planet near our Sun? = Jupiter|Saturn|Earth
+    Which one is called the red planet? = Mars|Venus|Neptune
+    Which gas do plants take in to make food? = carbon dioxide|helium|hydrogen
+    Which part of the body pumps blood? = heart|lungs|stomach
+    What is H2O? = water|salt|air
+    What slows down things that slide? = friction|gravity|sound
+    What are animals that eat only plants? = herbivores|carnivores|omnivores
+    How long does Earth take to go around the Sun? = one year|one day|one month
+    What gives you your shape and holds you up? = skeleton|skin|blood
+    Which planet is closest to the Sun? = Mercury|Venus|Earth
+    What do we call an animal with no backbone? = invertebrate|mammal|reptile
+    What is melted rock on the ground called? = lava|granite|fossil
+    What do your lungs take in? = air|food|blood cells only
+    What are clouds made of? = tiny drops of water|cotton|smoke`) },
+  { name: 'Professor', facts: facts(`What is the symbol for gold? = Au|Ag|Gd
+    Which part of a cell makes most of its energy? = mitochondria|nucleus|ribosome
+    What is the most common gas in our air? = nitrogen|oxygen|carbon dioxide
+    What is the hardest natural mineral? = diamond|quartz|topaz
+    How many chromosomes are in most human cells? = 46|23|48
+    About how fast is light, in km per second? = 300,000|30,000|3,000
+    Which element has atomic number 1? = hydrogen|helium|oxygen
+    Which particle has no charge? = neutron|proton|electron
+    What does DNA stand for? = deoxyribonucleic acid|dinitrogen acid|dynamic nuclear acid
+    What is the chemical symbol for sodium? = Na|So|S
+    Which organ makes insulin? = pancreas|liver|kidney
+    What is the unit of electrical resistance? = ohm|volt|watt
+    Which planet spins on its side? = Uranus|Mars|Mercury
+    What is the bending of light called? = refraction|reflection|radiation`) },
+];
+const WORLD = [
+  { name: 'My world', facts: facts(`What is the big blue part of a globe? = ocean|land|snow
+    What helps you find your way? = map|spoon|hat
+    Which one is the biggest? = country|town|house
+    Where does the sun come up? = east|west|north
+    How many days are in a week? = 7|5|10
+    How many months are in a year? = 12|10|7
+    Which one is a season? = winter|Monday|night
+    Where is there lots of sand? = desert|forest|library
+    What is very tall and made of rock? = mountain|lake|road
+    What do we call a place with lots of trees? = forest|desert|beach
+    Which one can cross the ocean? = ship|bike|bus
+    Which season is the coldest? = winter|summer|spring
+    What is land with water all around it? = island|hill|street
+    What do we call a very big town? = city|farm|room`) },
+  { name: 'Explorer', facts: facts(`How many continents are there? = 7|5|9
+    Which country looks like a boot on a map? = Italy|Spain|Japan
+    Where are the pyramids of Giza? = Egypt|Peru|China
+    Where do wild kangaroos live? = Australia|Canada|France
+    What is the capital of France? = Paris|London|Rome
+    What is the biggest ocean? = Pacific|Atlantic|Indian
+    Which country is just north of the main part of the USA? = Canada|Mexico|Brazil
+    Where is the Great Wall? = China|India|Greece
+    Which place is at the bottom of the globe? = Antarctica|Africa|Europe
+    What is the capital of the USA? = Washington, D.C.|New York|Chicago
+    Which country is just south of the USA? = Mexico|Canada|Peru
+    What line goes around the middle of Earth? = equator|border|coast
+    Where is the Eiffel Tower? = France|Germany|Kenya
+    Which continent has lions and elephants in the wild? = Africa|Europe|Antarctica`) },
+  { name: 'Globe trotter', facts: facts(`What is the capital of Japan? = Tokyo|Kyoto|Seoul
+    What is the biggest country by land? = Russia|Canada|China
+    What is the highest mountain above sea level? = Everest|K2|Kilimanjaro
+    Which continent is most of Egypt in? = Africa|Asia|Europe
+    Which river runs through the Grand Canyon? = Colorado|Mississippi|Amazon
+    What is the biggest hot desert? = Sahara|Gobi|Mojave
+    What do most people speak in Brazil? = Portuguese|Spanish|French
+    Where is Machu Picchu? = Peru|Mexico|Chile
+    What is the capital of Spain? = Madrid|Barcelona|Lisbon
+    Which country is Mount Fuji in? = Japan|China|Nepal
+    Which ocean is between Africa and Australia? = Indian|Atlantic|Arctic
+    What is the capital of Egypt? = Cairo|Luxor|Tunis
+    Which country is the Taj Mahal in? = India|Iran|Turkey
+    What is the smallest continent? = Australia|Europe|Antarctica`) },
+  { name: 'Map master', facts: facts(`What is the capital of Australia? = Canberra|Sydney|Melbourne
+    What is the capital of Canada? = Ottawa|Toronto|Montreal
+    What is the capital of Turkey? = Ankara|Istanbul|Izmir
+    What is the smallest country? = Vatican City|Monaco|San Marino
+    What is the deepest lake? = Baikal|Superior|Tanganyika
+    Which strait is between Spain and Morocco? = Gibraltar|Hormuz|Bering
+    What is the capital of New Zealand? = Wellington|Auckland|Christchurch
+    What is the capital of Mongolia? = Ulaanbaatar|Astana|Tashkent
+    What is the capital of Brazil? = Brasília|Rio de Janeiro|São Paulo
+    What is the capital of Switzerland? = Bern|Zurich|Geneva
+    Which country has the city of Timbuktu? = Mali|Chad|Niger
+    What is the capital of Vietnam? = Hanoi|Ho Chi Minh City|Bangkok
+    Which sea has no coast? = Sargasso|Baltic|Coral
+    What is the capital of Morocco? = Rabat|Casablanca|Marrakesh`) },
+];
+const roll = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const MATH = [ // each returns [question, answer]
+  { name: 'Add to 10', make() { const a = roll(1, 6), b = roll(1, 10 - a); return [`${a} + ${b}`, a + b]; } },
+  { name: 'Take away to 10', make() { const a = roll(3, 10), b = roll(1, a - 1); return [`${a} − ${b}`, a - b]; } },
+  { name: 'Up to 20', make() { const a = roll(5, 12), b = roll(3, 8); return roll(0, 1) ? [`${a} + ${b}`, a + b] : [`${a + b} − ${b}`, a]; } },
+  { name: 'Up to 100', make() { const a = roll(12, 60), b = roll(11, 39); return roll(0, 1) ? [`${a} + ${b}`, a + b] : [`${a + b} − ${b}`, a]; } },
+  { name: 'Times 2, 5, 10', make() { const a = [2, 5, 10][roll(0, 2)], b = roll(2, 10); return [`${b} × ${a}`, a * b]; } },
+  { name: 'Times tables', make() { const a = roll(3, 9), b = roll(3, 9); return [`${a} × ${b}`, a * b]; } },
+  { name: 'Sharing', make() { const a = roll(2, 9), b = roll(2, 10); return [`${a * b} ÷ ${a}`, b]; } },
+  { name: 'Find the number', make() { const a = roll(3, 12), b = roll(3, 12); return [`___ × ${a} = ${a * b}`, b]; } },
+  { name: 'Brain bender', make() { const a = roll(3, 12), b = roll(3, 9), c = roll(2, 9); return [[`${c} + ${a} × ${b}`, c + a * b], [`${a}² − ${c}`, a * a - c], [`${b * 5}% of ${c * 20}`, b * c]][roll(0, 2)]; } },
+  { name: 'Human calculator', make() { const a = roll(12, 39), b = roll(12, 29); return [`${a} × ${b}`, a * b]; } },
+];
+// auto: the highest level a player is moved up to without asking.
+const SUBJECTS = {
+  read: { name: 'Reading', icon: '📖', levels: LEVELS, auto: 7 },
+  math: { name: 'Math', icon: '🔢', levels: MATH, auto: 8 },
+  science: { name: 'Science', icon: '🔬', levels: SCIENCE, auto: 3 },
+  world: { name: 'World', icon: '🌍', levels: WORLD, auto: 3 },
+};
+
+const W = 15, H = 10;
+
+function rng(seed) { // mulberry32: every browser builds the same island from the same seed
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const shuffle = (a, rnd = Math.random) => {
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+
+// Cells are numbers: y * W + x. Returns Map(cell -> previous cell) in nearest-first order.
+function flood(blocked, from) {
+  const prev = new Map([[from, null]]);
+  for (const c of prev.keys()) {
+    const x = c % W;
+    for (const n of [x > 0 && c - 1, x < W - 1 && c + 1, c >= W && c - W, c < W * (H - 1) && c + W])
+      if (n !== false && !blocked.has(n) && !prev.has(n)) prev.set(n, c);
+  }
+  return prev;
+}
+function path(blocked, from, to) {
+  const prev = flood(blocked, from), out = [];
+  if (!prev.has(to)) return out;
+  for (let c = to; c !== from; c = prev.get(c)) out.unshift(c);
+  return out;
+}
+
+function makeMap(seed, gems) {
+  const rnd = rng(seed);
+  for (;;) {
+    const blocked = new Map();
+    for (let c = 0; c < W * H; c++) if (rnd() < 0.2) blocked.set(c, Math.floor(rnd() * 3));
+    const start = Math.floor(H / 2) * W + Math.floor(W / 2);
+    blocked.delete(start);
+    const reach = [...flood(blocked, start).keys()];
+    if (reach.length < 95) continue;
+    const portal = reach[reach.length - 1];
+    // Nothing hides behind the big monster that sits on the portal.
+    const hidden = c => Math.abs(c % W - portal % W) <= 2 && Math.floor(portal / W) - Math.floor(c / W) <= 3 && Math.floor(c / W) - Math.floor(portal / W) <= 1;
+    const spots = shuffle(reach.slice(4, -1).filter(c => !hidden(c)), rnd);
+    const items = spots.slice(0, Math.min(Math.max(gems, 1), 15)).map(cell => ({ cell, kind: 'gem' }));
+    items.push({ cell: spots[spots.length - 1], kind: 'chest' });
+    return { blocked, start, portal, items };
+  }
+}
+
+const looksLike = (a, b) =>
+  [...new Set(a)].filter(c => b.includes(c)).length + 2 * (a[0] === b[0]) + 2 * (a.slice(-1) === b.slice(-1)) - Math.abs(a.length - b.length);
+
+// A question: { key, ask, prompt, style, answer, opts: [{ word, label }], say, after, free, hard, input, tiles, flash }
+// free: hearing it costs nothing. hard: earns extra. input: type it. tiles: letters to put in order.
+function readQuestion(level, last) {
+  const L = LEVELS[level - 1], fresh = a => shuffle(a.filter(i => (i.text || i.word) !== last?.key))[0];
+  if (L.fill && Math.random() < (L.fillRate || 0.25)) {
+    const i = fresh(L.fill);
+    return { key: i.text, ask: 'Tap the missing word.', prompt: i.text, style: 'sentence', answer: i.word, opts: i.opts.map(word => ({ word })),
+      say: i.text.replace('___', ', something, '), after: i.text.replace('___', i.word) };
+  }
+  if (L.silly && Math.random() < 0.2) {
+    const i = fresh(L.silly);
+    return { key: i.text, ask: 'Read it. Is it true or silly?', prompt: i.text, style: 'sentence', answer: i.word, opts: [{ word: 'true', label: '👍 true' }, { word: 'silly', label: '🤪 silly' }], say: i.text, after: i.text };
+  }
+  const i = fresh(L.words), base = { key: i.word, answer: i.word, say: i.word, after: i.word };
+  if (L.mode === 'type') return { ...base, ask: 'Listen. Type the word.', prompt: '👂', style: 'big', input: true, free: true, hard: true, talk: true };
+  if (L.mode === 'flash') return { ...base, ask: 'Look fast! Then type it.', prompt: i.word, input: true, flash: true, hard: true };
+  const near = shuffle(L.words.filter(x => x !== i)).sort((a, b) => looksLike(b.word, i.word) - looksLike(a.word, i.word));
+  const three = [i, ...shuffle(near.slice(0, 4)).slice(0, 2)];
+  if (L.mode === 'def') return { ...base, ask: 'What does it mean?', prompt: i.word, style: 'long', free: true, opts: three.map(o => ({ word: o.word, label: o.def })) };
+  const hear = { ...base, ask: 'Listen. Tap the word.', prompt: '👂', style: 'big', free: true, talk: true, opts: three.map(o => ({ word: o.word })) };
+  if (!i.pic) return hear;
+  const vowels = [...i.word].map((c, n) => 'aeiou'.includes(c) ? n : -1).filter(n => n >= 0), n = shuffle(vowels)[0];
+  // Only about 1 in 7 of these speaks a word out loud that is also on a button.
+  const see = { ...base, ask: 'Read it. Tap the picture.', prompt: i.word, style: 'pics', opts: three.map(o => ({ word: o.word, label: o.pic })) };
+  const match = { ...base, ask: 'Tap the word that matches.', prompt: i.pic, style: 'big', opts: three.map(o => ({ word: o.word })) };
+  return shuffle([
+    hear, see, see, match, match,
+    i.word.length <= 6 && level > 1
+      ? { ...base, ask: 'Spell it! Tap the letters.', prompt: i.pic, style: 'big', free: true, hard: true, talk: true, tiles: shuffle([...i.word]) }
+      : { ...base, answer: i.word[n], ask: 'Tap the missing letter.', prompt: `${i.pic} ${i.word.slice(0, n)}_${i.word.slice(n + 1)}`, free: true, talk: true,
+        opts: [i.word[n], ...shuffle([...'aeiou'].filter(c => c !== i.word[n])).slice(0, 2)].map(word => ({ word })) },
+  ])[0];
+}
+function mathQuestion(level, last) {
+  let text, n;
+  do [text, n] = MATH[level - 1].make(); while (text === last?.key);
+  const wrong = shuffle([n + 1, n - 1, n + 2, n + 10, n - 10, n - 2].filter(x => x > 0)).slice(0, 2);
+  const say = text.replace('___', 'what').replace('−', 'minus').replace('×', 'times').replace('÷', 'divided by').replace('²', ' squared').replace('%', ' percent');
+  return { key: text, ask: 'Work it out.', prompt: text.includes('=') ? text : `${text} = ?`, answer: String(n), opts: [n, ...wrong].map(x => ({ word: String(x) })), say, after: String(n), free: true };
+}
+function factQuestion(levels, level, last) {
+  const i = shuffle(levels[level - 1].facts.filter(x => x.text !== last?.key))[0];
+  return { key: i.text, ask: 'Tap the answer.', prompt: i.text, style: 'sentence', answer: i.word, opts: i.opts.map(word => ({ word })), say: i.text, after: i.word, free: true };
+}
+function makeQuestion(subject, level, last, review = []) {
+  const old = review.filter(q => q.subject === subject && q.key !== last?.key);
+  const q = old.length && Math.random() < 0.35 ? shuffle(old)[0]
+    : subject === 'read' ? readQuestion(level, last) : subject === 'math' ? mathQuestion(level, last) : factQuestion(SUBJECTS[subject].levels, level, last);
+  return { ...q, subject, opts: q.opts && shuffle(q.opts) };
+}
+
+// hist: true = right first time with no help.
+function nextLevel(level, hist, auto = 7) {
+  const good = a => a.filter(Boolean).length;
+  if (hist.length >= 10 && good(hist.slice(-10)) >= 8 && level < auto) return level + 1;
+  if (hist.length >= 6 && good(hist.slice(-6)) <= 2 && level > 1) return level - 1;
+  return level;
+}
+
+// Steps earned by one answer. A retry still moves you: nobody gets stuck.
+const stepsFor = (clean, streak) => !clean ? 3 : streak >= 3 ? 8 : 5;
+// The island monster needs this many tickles. An answer gives 1 to 3.
+const tickles = (clean, streak) => !clean ? 1 : streak >= 3 ? 3 : 2;
+const bossSize = (players, island) => players * (10 + 2 * Math.min(island, 20));
+
+// Secret words forgive spelling: each typed word becomes the closest real one.
+const CODE_WORDS = LEVELS.slice(0, 7).flatMap(l => l.words.map(x => x.word));
+function typos(a, b) { // edit distance
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1]));
+    row = next;
+  }
+  return row[b.length];
+}
+const fixWord = t => CODE_WORDS.includes(t) ? t : CODE_WORDS.reduce((best, c) => typos(t, c) < typos(t, best) ? c : best);
+const parseCode = s => s.toLowerCase().trim().split(/[^a-z]+/).filter(Boolean).map(fixWord).join('-');
+
+if (typeof module !== 'undefined') module.exports = { LEVELS, SUBJECTS, bossSize, W, H, flood, path, makeMap, makeQuestion, nextLevel, stepsFor, tickles, parseCode };

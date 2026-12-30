@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Hop</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐸</text></svg>">
+<style>
+  :root { --ink: #2b2140; --paper: #fdf6e3; --go: #1f7a4d; --pop: #ffc93c; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  /* Reading comfort: plain sans, wide letter and word gaps, warm paper, no pure black on white. */
+  body { margin: 0; min-height: 100vh; background: #3f97d3; color: var(--ink);
+    font: 18px/1.6 Verdana, "Trebuchet MS", sans-serif; letter-spacing: .05em; word-spacing: .16em; }
+  button, input, select { font: inherit; letter-spacing: inherit; color: inherit; border-radius: 0; }
+  button { cursor: pointer; border: 4px solid var(--ink); background: #fffdf7; padding: 8px 16px; min-height: 52px;
+    box-shadow: inset -4px -4px 0 #0002; touch-action: manipulation; }
+  button:active { box-shadow: inset 4px 4px 0 #0003; }
+  button.main { background: var(--go); color: #fff; font-weight: bold; }
+  :focus-visible { outline: 4px solid var(--pop); outline-offset: 2px; }
+  canvas { image-rendering: pixelated; }
+  .panel { background: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 #0003; padding: 16px; }
+
+  #lobby { max-width: 980px; margin: 0 auto; padding: 20px 16px; }
+  h1 { font-size: 2.6rem; margin: 0; line-height: 1.2; color: #fff; text-shadow: 4px 4px 0 var(--ink); }
+  #lobby > p { margin: 4px 0 16px; color: #fff; font-weight: bold; text-shadow: 2px 2px 0 var(--ink); }
+  #cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
+  #cols .panel { display: grid; gap: 14px; }
+  label { display: grid; gap: 4px; font-weight: bold; }
+  input, select { width: 100%; padding: 8px 12px; border: 4px solid var(--ink); background: #fff; min-height: 52px; }
+  #msg:empty { display: none; }
+  #stage { display: flex; gap: 12px; align-items: center; justify-content: center; background: linear-gradient(#a9dcf5 70%, #82c656 70%); border: 4px solid var(--ink); }
+  #preview { width: 200px; height: 156px; }
+  .cycle { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; text-align: center; }
+  .cycle button { padding: 0; min-height: 46px; }
+  .cycle i { display: inline-block; width: 26px; height: 26px; border: 3px solid var(--ink); vertical-align: middle; margin-left: 8px; }
+  #parts { display: grid; gap: 6px; }
+
+  #game { display: grid; gap: 10px; padding: 10px; min-height: 100dvh; align-content: start; }
+  header { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; font-weight: bold; color: #fff; text-shadow: 2px 2px 0 var(--ink); }
+  header button { color: var(--ink); min-height: 44px; padding: 4px 12px; }
+  #screen { width: 100%; justify-self: center; align-self: start; position: relative; }
+  #map { width: 100%; display: block; border: 4px solid var(--ink); touch-action: manipulation; cursor: pointer; }
+  #emotes { margin-left: auto; display: flex; gap: 4px; }
+  #emotes button { min-height: 44px; width: 44px; padding: 0; font-size: 1.3rem; letter-spacing: 0; border-width: 3px; }
+
+  #card { display: grid; gap: 12px; justify-items: center; text-align: center; align-content: start; }
+  #card.gold { background: #ffe89a; }
+  #steps { font-weight: bold; font-size: 1.2rem; background: var(--pop); border: 3px solid var(--ink); padding: 2px 16px; }
+  #steps.nudge { animation: nudge .4s; }
+  @keyframes nudge { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  #ask, #say { margin: 0; }
+  #say { min-height: 1.6em; font-weight: bold; }
+  #prompt { font-size: 2.5rem; line-height: 1.4; font-weight: bold; letter-spacing: .1em; }
+  #prompt.sentence { font-size: 1.5rem; line-height: 1.9; }
+  #prompt.big { font-size: 4rem; line-height: 1.2; letter-spacing: 0; }
+  #opts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; }
+  #opts button { font-size: 1.6rem; min-width: 110px; letter-spacing: .1em; }
+  #opts.pics button { font-size: 3rem; line-height: 1.2; letter-spacing: 0; }
+  #opts button.right { background: #a9e2b8; }
+  #opts button:disabled:not(.right) { opacity: .4; }
+  #lvl { display: flex; gap: 10px; align-items: center; justify-content: center; font-size: .85rem; }
+  #lvl button { min-height: 44px; width: 44px; padding: 0; font-weight: bold; }
+  #toast { position: absolute; inset: auto 12px 12px; margin: auto; width: fit-content; padding: 6px 14px; font-weight: bold; text-align: center; pointer-events: none; }
+
+  #opts.long { display: grid; } #opts.long button { font-size: 1.05rem; letter-spacing: .05em; }
+  #prompt.word { font-size: 2rem; }
+  #slots { display: flex; gap: 6px; justify-content: center; }
+  #slots span { width: 44px; height: 54px; border-bottom: 5px solid var(--ink); font-size: 2rem; font-weight: bold; letter-spacing: 0; }
+  #opts.tiles button { min-width: 58px; font-size: 1.8rem; padding: 4px 12px; letter-spacing: 0; }
+  #opts form { display: flex; gap: 8px; width: 100%; } #opts form button { min-width: 0; }
+  .oops { animation: nudge .3s; }
+  #top { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; }
+  #fire { display: flex; align-items: center; gap: 4px; font-weight: bold; }
+  #fire i { width: 18px; height: 18px; border: 3px solid var(--ink); background: #fff; }
+  #fire i.on { background: #ff8a2b; box-shadow: inset 4px 4px 0 #ffd23f; }
+  #fire.pop, #steps.pop { animation: pop .35s; }
+  @keyframes pop { 40% { transform: scale(1.3) rotate(-3deg); } }
+  #card.hot { border-color: #e8622c; box-shadow: 6px 6px 0 #0003, 0 0 0 4px #ffd23f; }
+  #tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  #tools button { min-height: 48px; padding: 2px 10px; font-size: .85rem; letter-spacing: .02em; }
+  #tools button b { font-size: 1.3rem; }
+  #tools button:disabled { opacity: .35; }
+  #subject { min-height: 44px; width: auto; padding: 2px 8px; }
+
+  @media (min-width: 860px) and (orientation: landscape) {
+    #game { grid-template-columns: minmax(0, 1fr) minmax(320px, 390px); }
+    header { grid-column: 1 / -1; }
+    #screen { max-width: calc((100vh - 90px) * 17 / 12); max-width: calc((100dvh - 90px) * 17 / 12); }
+  }
+  @media (orientation: portrait) { #screen { max-width: calc(48vh * 17 / 12); max-width: calc(48dvh * 17 / 12); } #card { gap: 6px; } #prompt.big { font-size: 3.2rem; } }
+  @media (max-width: 500px) { #tools span { display: none; } #speak { min-height: 44px; padding: 2px 14px; } body { font-size: 16px; } #opts button { min-width: 88px; font-size: 1.3rem; padding: 6px 8px; } #prompt { font-size: 2rem; } #prompt.sentence { font-size: 1.2rem; line-height: 1.7; } header { font-size: .85rem; } .panel { padding: 10px; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+
+<main id="lobby">
+  <h1>Word Hop</h1>
+  <p>Answer. Get steps. Tickle monsters!</p>
+  <div id="cols">
+    <div class="panel">
+      <div id="stage"><canvas id="preview" width="50" height="39"></canvas></div>
+      <div id="parts"></div>
+      <button id="dice">🎲 Surprise me</button>
+    </div>
+    <div class="panel">
+      <label>Your name <input id="name" maxlength="12" autocomplete="off" list="names"></label>
+      <datalist id="names"></datalist>
+      <label>What to practice? <select id="start"></select></label>
+      <label>How hard? <select id="level"></select></label>
+      <label>Voice help <select id="voice"><option value="try">When stuck</option><option value="any">Any time</option></select></label>
+      <button id="host" class="main">Start a new game</button>
+      <label>Or join a game. Type its 3 secret words
+        <input id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="fox moon cake"></label>
+      <button id="join" class="main">Join the game</button>
+      <p id="msg" role="status" style="margin:0"></p>
+    </div>
+  </div>
+</main>
+
+<main id="game" hidden>
+  <header><span id="island"></span><span id="goal" role="status"></span><div id="emotes" role="group" aria-label="Say something"></div><span id="invite"></span></header>
+  <div id="screen">
+    <canvas id="map" width="1088" height="768" aria-label="Island map. Move with the arrow keys or tap a place."></canvas>
+    <div id="toast" class="panel" role="status" hidden></div>
+  </div>
+  <section id="card" class="panel">
+    <div id="top"><div id="steps" role="status"></div><div id="fire"></div></div>
+    <p id="ask"></p>
+    <div id="prompt"></div>
+    <button id="speak">🔊 Hear it</button>
+    <div id="opts"></div>
+    <p id="say" role="status"></p>
+    <div id="tools" role="group" aria-label="Tools"></div>
+    <div id="lvl"><button id="easier" aria-label="Easier words">−</button><span id="lvlname"></span><button id="harder" aria-label="Harder words">+</button><select id="subject" aria-label="Subject"></select></div>
+  </section>
+</main>
+
+<script src="peerjs.min.js"></script>
+<script src="logic.js"></script>
+<script src="art.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const button = (text, onclick, label) => { const b = document.createElement('button'); b.textContent = text; b.onclick = onclick; if (label) b.setAttribute('aria-label', label); return b; };
+const EMOTES = ['👋', '❤️', '😂', '🎉'];
+const MAX_PLAYERS = 6;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const int = (v, max) => Number.isInteger(v) && v >= 0 && v <= max ? v : 0;
+
+// ---------- saved readers (this browser only) ----------
+let saves = {};
+try { saves = JSON.parse(localStorage.wordhop) || {}; } catch {}
+function save() {
+  saves[me.name] = { levels, subject, voice, look: me.look, owned, island: world?.island || saves[me.name]?.island || 1 };
+  try { localStorage.wordhop = JSON.stringify(saves); } catch {}
+}
+
+// ---------- state ----------
+const cleanLook = l => Object.fromEntries(Object.entries(PARTS).map(([k, v]) => [k, int(l?.[k], v.length - 1)]));
+let me = { name: '', look: cleanLook(), cell: 0, seed: 0, tickles: 0, emote: 0, emotes: 0, streak: 0, act: 0, acts: 0 };
+let owned = [];      // treasure this reader has found, such as 'hat:4' or 'pet:2'
+let world = null;    // { seed, island, gems, taken: [item index], hp, max }, owned by the host
+let players = {};    // everyone else, by connection id
+let map = null, isHost = false, peer = null, hostConn = null, guests = new Map();
+// Each subject keeps its own level. subject can also be 'mix'.
+const SUBS = Object.keys(SUBJECTS), cleanLevels = l => Object.fromEntries(SUBS.map(k => [k, Math.max(1, int(l?.[k], SUBJECTS[k].levels.length))]));
+let levels = cleanLevels(), subject = 'read', hist = {}, tools = [], voice = 'try';
+let steps = 0, streak = 0, review = [], q = null, gold = false, clean = true, walking = 0;
+const theme = () => THEMES[(world.island - 1) % THEMES.length];
+const gemsLeft = () => map.items.filter((t, i) => t.kind === 'gem' && !world.taken.includes(i)).length;
+const bossAwake = () => gemsLeft() === 0 && world.hp > 0;
+const portalOpen = () => gemsLeft() === 0 && world.hp === 0;
+
+// ---------- sound ----------
+let audio;
+function beep(...notes) {
+  try {
+    audio = audio || new (window.AudioContext || webkitAudioContext)();
+    notes.forEach((hz, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.09;
+      o.type = 'square'; o.frequency.value = hz;
+      g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.2);
+    });
+  } catch {}
+}
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.8;
+  speechSynthesis.speak(u);
+}
+let toastTimer;
+function toast(text) {
+  $('toast').textContent = text; $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 3000);
+}
+
+// ---------- questions ----------
+const isMix = () => subject === 'mix';
+function ask() {
+  const sub = isMix() ? pick(SUBS) : subject;
+  q = makeQuestion(sub, levels[sub], q, review);
+  clean = true; gold = Math.random() < 0.12;
+  $('card').classList.toggle('gold', gold);
+  $('ask').textContent = (gold ? '✨ Gold question! ' : '') + q.ask;
+  $('prompt').textContent = q.prompt;
+  $('prompt').className = { big: 'big', sentence: 'sentence', long: 'word' }[q.style] || '';
+  $('opts').className = q.tiles ? 'tiles' : q.style === 'pics' || q.style === 'long' ? q.style : '';
+  $('say').textContent = '';
+  if (q.opts) $('opts').replaceChildren(...q.opts.map(o => { const b = button(o.label || o.word, () => choose(o, b)); return b; }));
+  if (q.tiles) {
+    q.got = 0;
+    const slots = document.createElement('div'); slots.id = 'slots';
+    slots.append(...[...q.answer].map(() => document.createElement('span')));
+    $('prompt').append(slots);
+    $('opts').replaceChildren(...q.tiles.map(c => { const b = button(c, () => tile(c, b)); return b; }));
+  }
+  if (q.input) {
+    const form = document.createElement('form'), box = document.createElement('input'), go = button('OK');
+    Object.assign(box, { id: 'typed', autocomplete: 'off', spellcheck: false }); box.setAttribute('autocorrect', 'off'); box.setAttribute('autocapitalize', 'none'); box.setAttribute('aria-label', 'Type the word');
+    form.append(box, go); form.onsubmit = e => { e.preventDefault(); typed(box); };
+    $('opts').replaceChildren(form);
+    if (matchMedia('(pointer: fine)').matches) box.focus();
+  }
+  if (q.flash) flash();
+  showLevel(); drawTools(); lockVoice();
+  if (q.talk) speak(q.say);
+}
+// The voice must not do the reading. It shows up after a miss, or when a child is stuck, unless 'Any time' is picked.
+const STUCK = 15000;
+let stuckTimer;
+function lockVoice() {
+  clearTimeout(stuckTimer);
+  const locked = voice === 'try' && clean && !q.done && q.subject !== 'math' && !q.talk && !q.input && q.style !== 'long';
+  $('speak').style.visibility = locked ? 'hidden' : ''; // keeps its space, so nothing jumps
+  if (locked) stuckTimer = setTimeout(() => $('speak').style.visibility = '', STUCK);
+}
+function flash() {
+  const now = q; $('prompt').textContent = q.answer;
+  setTimeout(() => { if (q === now && !now.done) $('prompt').textContent = '• • •'; }, 1500);
+}
+function showLevel() {
+  const L = SUBJECTS[q.subject].levels, n = levels[q.subject];
+  $('lvlname').textContent = `Level ${n}: ${L[n - 1].name}`;
+  $('easier').disabled = n === 1; $('harder').disabled = n === L.length;
+  $('subject').value = subject;
+}
+function setLevel(sub, n) { levels[sub] = n; hist[sub] = []; review = review.filter(r => r.subject !== sub); save(); }
+$('easier').onclick = () => { if (!q.done) { setLevel(q.subject, levels[q.subject] - 1); again(); } };
+$('harder').onclick = () => { if (!q.done) { setLevel(q.subject, levels[q.subject] + 1); again(); } };
+$('subject').onchange = () => { subject = $('subject').value; save(); if (!q.done) ask(); };
+function again() { const mix = subject; subject = q.subject; ask(); subject = mix; showLevel(); }
+$('speak').onclick = () => {
+  if (!q) return;
+  if (!q.free) clean = false; // hearing a word you were meant to read is fine, it just earns fewer steps
+  if (q.flash) flash();
+  speak(q.say);
+};
+function miss(text, e) {
+  clean = false; lockVoice(); beep(220); $('say').textContent = text;
+  if (e) { e.classList.remove('oops'); void e.offsetWidth; e.classList.add('oops'); }
+}
+function choose(o, b) {
+  if (q.done) return;
+  if (o.word === q.answer) { b.classList.add('right'); return correct(); }
+  b.disabled = true;
+  miss('Good try! Have another look.');
+  speak(o.label || q.subject !== 'read' || o.word.length === 1 ? 'Good try' : `That says ${o.word}`);
+}
+function tile(c, b) {
+  if (q.done) return;
+  if (c !== q.answer[q.got]) return miss('Not that one yet. Listen for the next sound.', b);
+  $('slots').children[q.got++].textContent = c; b.disabled = true; beep(440 + q.got * 60);
+  if (q.got === q.answer.length) correct();
+}
+function typed(box) {
+  if (q.done || !box.value.trim()) return;
+  if (box.value.trim().toLowerCase() === q.answer.toLowerCase()) { box.disabled = true; $('prompt').textContent = q.answer; return correct(); }
+  miss('So close! Look at it, then try again.', box); box.select(); flash();
+}
+function pop(e) { e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
+function correct() {
+  const done = q, sub = q.subject; q.done = true;
+  for (const x of $('opts').querySelectorAll('button')) x.disabled = true;
+  hist[sub] = [...(hist[sub] || []), clean];
+  streak = clean ? streak + 1 : 0;
+  review = review.filter(r => r.key !== q.key);
+  if (!clean) { const { done: _, got, ...keep } = q; review = [...review, keep].slice(-6); }
+  const won = (stepsFor(clean, streak) + (q.hard ? 3 : 0)) * (gold ? 2 : 1);
+  steps += won;
+  const base = Math.min(streak, 10) * 30; // the tune climbs with the streak
+  beep(523 + base, 659 + base, 784 + base);
+  $('say').textContent = `${streak >= 3 ? '🔥 On a roll! ' : 'Yes! '}+${won} steps`;
+  speak(q.after);
+  const at = actors.me; if (at) burst(at.x, at.y - 10, 10 + Math.min(streak, 10) * 3, streak >= 8 ? PARTY : ['#ffe14d', '#fff', '#ffa53d']);
+  me = { ...me, streak };
+  if (streak && streak % TOOL_EVERY === 0) { const t = pick([...TOOLS.keys()]); tools[t] = Math.min(9, tools[t] + 1); toast(`🔥 ${streak} in a row! You got a ${TOOLS[t].name}!`); beep(659, 880, 1047, 1319); }
+  if (bossAwake()) giveTickles(tickles(clean, streak) + (q.hard ? 1 : 0)); else sync();
+  const next = nextLevel(levels[sub], hist[sub], SUBJECTS[sub].auto);
+  if (next > levels[sub]) { toast(`🎉 Level up! ${SUBJECTS[sub].levels[next - 1].name}`); beep(523, 659, 784, 1047); }
+  if (next !== levels[sub]) setLevel(sub, next);
+  save(); hud(); drawTools(); pop($('steps')); if (streak) pop($('fire'));
+  setTimeout(() => { if (world && q === done) ask(); }, q.style === 'sentence' ? 2400 : 1200);
+}
+function giveTickles(n) {
+  me = { ...me, tickles: me.tickles + n }; zap('me');
+  if (isHost) tickle(n);
+  sync();
+}
+
+// ---------- tools ----------
+const TOOL_EVERY = 4; // answers in a row that earn a tool
+const TOOLS = [
+  { icon: '🪓', name: 'axe', can: () => near4(me.cell).some(c => map.blocked.has(c)), why: 'Stand next to a tree or rock first.' },
+  { icon: '🧲', name: 'magnet', can: () => pulled(me.cell).length > 0, why: 'Get closer to a gem first.' },
+  { icon: '🪶', name: 'feather', can: () => bossAwake(), why: 'Save it for when the monster wakes up!' },
+  { icon: '💡', name: 'light', can: () => q && !q.done, why: 'Wait for the next question.' },
+];
+const near4 = c => [c % W > 0 && c - 1, c % W < W - 1 && c + 1, c >= W && c - W, c < W * (H - 1) && c + W].filter(n => n !== false);
+const pulled = c => map.items.flatMap((t, i) => t.kind === 'gem' && !world.taken.includes(i) && Math.abs(t.cell % W - c % W) + Math.abs(Math.floor(t.cell / W) - Math.floor(c / W)) <= 5 ? [i] : []);
+function drawTools() {
+  $('tools').replaceChildren(...TOOLS.map((t, i) => { const b = button('', () => useTool(i), `Use ${t.name}, you have ${tools[i]}`), e = document.createElement('b'); e.textContent = t.icon; const n = document.createElement('span'); n.textContent = ` ${t.name}`; b.append(e, n, ` ${tools[i]}`); b.disabled = !tools[i]; return b; }));
+}
+function useTool(i) {
+  if (!tools[i]) return;
+  if (!TOOLS[i].can()) return toast(TOOLS[i].why);
+  tools[i]--; beep(330, 494, 659);
+  if (i === 0 || i === 1) { // these change the shared island, so the host does it
+    me = { ...me, act: i, acts: me.acts + 1 };
+    if (isHost) act(me);
+    sync();
+  } else if (i === 2) giveTickles(6);
+  else hint();
+  drawTools();
+}
+function act(p) {
+  if (p.seed !== world.seed) return;
+  if (p.act === 0) setWorld({ ...world, cut: [...new Set([...world.cut, ...near4(p.cell).filter(c => map.blocked.has(c))])] });
+  else setWorld({ ...world, taken: [...world.taken, ...pulled(p.cell)] });
+}
+function hint() {
+  if (q.opts) { const i = q.opts.findIndex((o, n) => o.word !== q.answer && !$('opts').children[n].disabled); if (i >= 0) $('opts').children[i].disabled = true; }
+  else if (q.tiles) [...$('opts').children].find(b => !b.disabled && b.textContent === q.answer[q.got]).click();
+  else if (q.flash) flash();
+  else $('prompt').textContent = q.answer.slice(0, Math.ceil(q.answer.length / 2)) + '…';
+}
+
+// ---------- treasure ----------
+function treasure(from) { // returns the news to show
+  const all = [...PARTS.hat.keys()].slice(FREE_HATS).map(i => ['hat', i]).concat([...PARTS.pet.keys()].slice(1).map(i => ['pet', i]));
+  const fresh = all.filter(([k, i]) => !owned.includes(`${k}:${i}`));
+  if (!fresh.length) { steps += 10; return `${from} 10 extra steps!`; }
+  const pets = fresh.filter(([k]) => k === 'pet');
+  const [k, i] = pick(!me.look.pet && pets.length ? pets : fresh); // a pet comes first
+  owned.push(`${k}:${i}`);
+  me.look = { ...me.look, [k]: i };
+  save();
+  return `${from} You got a ${PARTS[k][i]}${k === 'hat' && !['crown', 'headphones'].includes(PARTS.hat[i]) ? ' hat' : ''}!`;
+}
+
+// ---------- moving ----------
+const solid = () => portalOpen() ? map.blocked : new Map([...map.blocked, [map.portal, 0]]); // the monster sits on the rainbow
+function step(cell) {
+  if (steps < 1) { nudge(); return false; }
+  steps--; me.cell = cell;
+  const i = map.items.findIndex(t => t.cell === cell);
+  if (i >= 0 && !world.taken.includes(i)) {
+    beep(784, 988);
+    if (map.items[i].kind === 'chest') toast(treasure('🎁'));
+  }
+  sync(); hud();
+  return true;
+}
+function nudge() {
+  $('say').textContent = 'Answer to get more steps!';
+  $('steps').classList.remove('nudge'); void $('steps').offsetWidth; $('steps').classList.add('nudge');
+}
+function walk(cells) {
+  const mine = ++walking; // a newer walk, or a new island, stops this one
+  const go = () => { if (mine === walking && cells.length && step(cells.shift())) setTimeout(go, 170); };
+  go();
+}
+$('map').onclick = e => {
+  if (!map) return;
+  const r = $('map').getBoundingClientRect(); // includes the 4px border
+  const x = Math.floor((e.clientX - r.left - 4) / (r.width - 8) * (W + 2)) - 1, y = Math.floor((e.clientY - r.top - 4) / (r.height - 8) * (H + 2)) - 1;
+  if (x < 0 || y < 0 || x >= W || y >= H) return;
+  let to = y * W + x;
+  if (solid().has(to)) { // tapped a tree or the monster: go beside it
+    const reach = flood(solid(), me.cell);
+    to = [to + W, to - W, x > 0 ? to - 1 : -1, x < W - 1 ? to + 1 : -1].find(c => reach.has(c)) ?? -1;
+  }
+  walk(path(solid(), me.cell, to));
+};
+let lastKey = 0;
+addEventListener('keydown', e => {
+  const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -W, ArrowDown: W }[e.key];
+  if (!d || !map || /INPUT|SELECT/.test(e.target.tagName)) return;
+  e.preventDefault();
+  if (Date.now() - lastKey < 150) return; // key repeat walks at normal speed
+  lastKey = Date.now();
+  const p = path(solid(), me.cell, me.cell + d);
+  if (p.length === 1) walk(p);
+});
+
+// ---------- drawing ----------
+const T = 16, SCALE = 4, ctx = $('map').getContext('2d');
+const X = cell => (cell % W + 1.5) * T, Y = cell => (Math.floor(cell / W) + 2) * T; // feet position
+let ground = null, actors = {}, bits = [], zaps = [], shake = 0, bossHit = 0;
+function paintGround() {
+  const t = theme(), c = document.createElement('canvas'), g = c.getContext('2d'), rnd = rng(world.seed + 1);
+  c.width = (W + 2) * T; c.height = (H + 2) * T;
+  const r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const slab = (pad, dy, col) => { // rounded island shape
+    const x = T - pad, y = T - pad + dy, w = W * T + 2 * pad, h = H * T + 2 * pad;
+    r(x + 4, y, w - 8, h, col); r(x + 2, y + 1, w - 4, h - 2, col); r(x + 1, y + 2, w - 2, h - 4, col); r(x, y + 4, w, h - 8, col);
+  };
+  r(0, 0, c.width, c.height, t.water);
+  slab(9, 2, shade(t.water, 0.3)); slab(7, 4, shade(t.sand, -0.35)); slab(7, 0, t.sand); slab(2, 0, shade(t.a, -0.12)); slab(1, 0, t.a);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const px = (x + 1) * T, py = (y + 1) * T;
+    if ((x + y) % 2) r(px, py, T, T, t.b);
+    for (let i = 0; i < 2; i++) { const dx = px + 2 + Math.floor(rnd() * 11), dy = py + 2 + Math.floor(rnd() * 11); r(dx, dy, 1, 2, t.dot[0]); r(dx + 2, dy + 1, 1, 1, t.dot[0]); }
+    if (rnd() < 0.14) { const dx = px + 4 + Math.floor(rnd() * 7), dy = py + 4 + Math.floor(rnd() * 7), col = t.dot[1 + Math.floor(rnd() * 2)]; r(dx - 1, dy, 3, 1, col); r(dx, dy - 1, 1, 3, col); r(dx, dy, 1, 1, '#fff'); }
+  }
+  ground = c;
+}
+function burst(x, y, n, colors, speed = 60) {
+  if (calm) n = Math.min(n, 6);
+  for (let i = 0; i < n; i++) { const a = Math.random() * 7, v = speed * (0.4 + Math.random()); bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 0.5 + Math.random() * 0.6, col: pick(colors) }); }
+}
+const PARTY = ['#ff5d6c', '#ffa53d', '#ffe14d', '#5fd070', '#4aa8f0', '#a070e8'];
+function zap(id) { const a = actors[id]; if (a) for (let i = 0; i < 3; i++) zaps.push({ x: a.x, y: a.y - 12, t: -i * 0.12, x0: a.x, y0: a.y - 12 }); }
+const royal = () => world.island % THEMES.length === 0; // every sixth monster wears a crown
+let bossAt = null; // where the monster is drawn, gliding to where it really is
+const bossSpot = (cell = world.boss < 0 ? map.portal : world.boss) => ({ x: Math.min(Math.max(X(cell), 40), (W + 2) * T - 40), y: Math.max(Y(cell), 52) });
+
+function put(img, x, y, flip) { // x is the centre, y is the bottom edge
+  x = Math.round(x - img.width / 2); y = Math.round(y - img.height);
+  if (!flip) return ctx.drawImage(img, x, y);
+  ctx.save(); ctx.translate(x + img.width, y); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0); ctx.restore();
+}
+const shadow = (x, y, w) => { ctx.fillStyle = '#2b214038'; ctx.fillRect(Math.round(x - w / 2), Math.round(y - 2), w, 3); ctx.fillRect(Math.round(x - w / 2 + 2), Math.round(y - 3), w - 4, 5); };
+function label(text, x, y, size, bg = '#fffdf7') {
+  ctx.font = `bold ${size}px Verdana, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const w = ctx.measureText(text).width + size * 0.8, h = size * 1.5;
+  x = Math.min(Math.max(x, w / 2 + 1), (W + 2) * T - w / 2 - 1); y = Math.max(y, h / 2 + 1);
+  ctx.fillStyle = INK; ctx.fillRect(x - w / 2 - 0.75, y - h / 2 - 0.75, w + 1.5, h + 1.5);
+  ctx.fillStyle = bg; ctx.fillRect(x - w / 2, y - h / 2, w, h);
+  ctx.fillStyle = INK; ctx.fillText(text, x, y + size * 0.05);
+}
+let lastT = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min((now - lastT) / 1000, 0.1), t = now / 1000; lastT = now;
+  if (!world) return drawPreview(t);
+  if ($('game').hidden) return;
+  const th = theme(), css = $('map').clientWidth / ((W + 2) * T), small = Math.max(5, 11 / css); // names stay readable on phones
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0); ctx.imageSmoothingEnabled = false;
+  if (shake > 0) { shake -= dt; if (!calm) ctx.translate(Math.round(Math.sin(t * 90) * 2), 0); }
+  ctx.drawImage(ground, 0, 0);
+  ctx.fillStyle = shade(th.water, 0.45); // little waves
+  for (let i = 0; i < 34; i++) {
+    const edge = i % 4, along = (i * 53 + t * 3) % (edge < 2 ? (W + 2) * T : (H + 2) * T), off = 1 + i % 3;
+    const [x, y] = [[along, off], [along, (H + 2) * T - off - 1], [off, along], [(W + 2) * T - off - 5, along]][edge];
+    ctx.fillRect(Math.round(x), Math.round(y), 5, 1);
+  }
+
+  const list = []; // everything with feet, drawn back to front
+  for (const [c, k] of map.blocked) list.push([Y(c), () => { shadow(X(c), Y(c) - 1, 16); put(block(th.blocks[k]), X(c), Y(c)); }]);
+  map.items.forEach((it, i) => {
+    if (world.taken.includes(i)) return;
+    const hop = Math.sin(t * 3 + i) * 1.5;
+    list.push([Y(it.cell), () => { shadow(X(it.cell), Y(it.cell) - 2, 10); put(it.kind === 'gem' ? gem(th.gem) : chest(), X(it.cell), Y(it.cell) - 3 + (it.kind === 'gem' ? hop : 0));
+      if ((t * 1.5 + i * 0.7) % 3 < 0.3) { ctx.fillStyle = '#fff'; const sx = X(it.cell) + 4, sy = Y(it.cell) - 14 + hop; ctx.fillRect(sx - 2, sy, 5, 1); ctx.fillRect(sx, sy - 2, 1, 5); } }]);
+  });
+  const goal = bossSpot(), B = bossAt = bossAt || goal, bd = Math.hypot(goal.x - B.x, goal.y - B.y), bs = Math.min(bd, 26 * dt);
+  if (bd > 0.1) { B.x += (goal.x - B.x) / bd * bs; B.y += (goal.y - B.y) / bd * bs; }
+  const big = 0.9 + Math.min(world.island, 15) * 0.03, mood = world.hp === 0 ? 'happy' : bossAwake() ? 'awake' : 'sleep', bi = (world.island - 1) % THEMES.length;
+  list.push([Y(map.portal) - 1, () => { put(rainbow(), X(map.portal), Y(map.portal) + (portalOpen() ? Math.sin(t * 4) * 1.5 : 0)); }]);
+  if (portalOpen()) { if (Math.random() < dt * 14) burst(X(map.portal), Y(map.portal) - 8, 1, PARTY, 30); }
+  else list.push([B.y + 1, () => {
+    bossHit = Math.max(0, bossHit - dt);
+    const wob = mood === 'awake' ? Math.abs(Math.sin(t * 4)) * 3 : 0, squash = 1 + Math.sin(t * (mood === 'sleep' ? 1.5 : 6)) * 0.03 + bossHit * 0.4;
+    shadow(B.x, B.y, 32);
+    ctx.save(); ctx.translate(B.x, B.y - wob); ctx.scale(squash * big, (2 - squash) * big); put(boss(bi, bossHit ? 'happy' : mood), bossHit ? Math.sin(t * 60) : 0, 0); if (royal()) put(crown(), 0, -36); ctx.restore();
+    if (mood === 'sleep') label('z'.repeat(1 + Math.floor(t) % 3), B.x + 14, B.y - 42, small);
+    else {
+      ctx.fillStyle = INK; ctx.fillRect(B.x - 21, B.y + 2, 42, 6); ctx.fillStyle = '#fff'; ctx.fillRect(B.x - 20, B.y + 3, 40, 4);
+      ctx.fillStyle = '#ff5d8f'; ctx.fillRect(B.x - 20, B.y + 3, 40 * (1 - world.hp / world.max), 4);
+      label(bossHit ? 'Hee hee!' : th.boss, B.x, B.y - 42 * big - (royal() ? 10 : 2), small);
+    }
+  }]);
+  const everyone = { ...players, me };
+  for (const id in actors) if (!everyone[id]) delete actors[id];
+  for (const [id, p] of Object.entries(everyone)) {
+    if (p.seed !== world.seed) continue;
+    const tx = X(p.cell), ty = Y(p.cell) - 1;
+    let a = actors[id];
+    if (!a || a.seed !== p.seed) a = actors[id] = { x: tx, y: ty, px: tx - 10, py: ty, seed: p.seed, until: 0, emotes: p.emotes };
+    const dx = tx - a.x, dy = ty - a.y, dist = Math.hypot(dx, dy), go = Math.min(dist, Math.max(100, dist * 5) * dt);
+    if (dist > 0.01) { a.x += dx / dist * go; a.y += dy / dist * go; if (dx) a.flip = dx < 0; }
+    const moving = dist > 0.5;
+    const fx = a.x - a.px, fy = a.y - a.py, far = Math.hypot(fx, fy);
+    if (far > 13) { a.px += fx / far * (far - 13); a.py += fy / far * (far - 13); }
+    if (p.streak > (a.streak || 0)) a.jump = 0.5;
+    a.streak = p.streak; a.jump = Math.max(0, (a.jump || 0) - dt);
+    if (p.streak >= 3 && !calm && Math.random() < dt * Math.min(p.streak, 10) * 3) bits.push({ x: a.x + Math.random() * 14 - 7, y: a.y - 4, vx: 0, vy: -45, life: 0.5, col: pick(p.streak >= 8 ? PARTY : ['#ff6a2f', '#ffb347', '#ffe14d']) }); // on fire!
+    if (p.emotes !== a.emotes) { a.emotes = p.emotes; a.until = t + 2.5; }
+    // Friends on one tile stand a little apart.
+    const pals = Object.keys(everyone).filter(k => everyone[k].seed === world.seed && everyone[k].cell === p.cell).map(k => everyone[k].name + everyone[k].look.kind).sort();
+    const nudgeX = pals.length > 1 ? (pals.indexOf(p.name + p.look.kind) - (pals.length - 1) / 2) * 9 : 0, x = a.x + nudgeX;
+    if (p.look.pet) list.push([a.py - 0.5, () => { shadow(a.px, a.py, 8); put(pet(p.look.pet), a.px, a.py - Math.abs(Math.sin(t * 6)) * 2, fx < 0); }]);
+    list.push([a.y, () => {
+      shadow(x, a.y, 12);
+      if (id === 'me') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(x) - 8.5, Math.round(a.y) - 4.5, 17, 6); }
+      put(hero(p.look, moving ? 1 + Math.floor(t * 8) % 2 : 0), x, a.y - (moving ? Math.abs(Math.sin(t * 14)) * 2 : Math.sin(t * 2.5) > 0.6 ? 1 : 0) - (calm ? 0 : Math.sin(a.jump * 2 * Math.PI) * 12), a.flip);
+    }]);
+    const ny = a.y - 29 - (pals.length > 1 ? pals.indexOf(p.name + p.look.kind) * small * 1.6 : 0);
+    list.push([1000 + a.y, () => { label(p.name, x, ny, small, id === 'me' ? '#ffe89a' : undefined); if (p.streak >= 2) label('🔥' + p.streak, x, ny - small * 1.7, small * (1 + Math.min(p.streak, 10) * 0.04) + a.jump * 4, p.streak >= 8 ? '#ffd1ec' : '#ffd98a'); if (t < a.until) label(EMOTES[p.emote], x + 14, a.y - 16, small * 1.6); }]);
+  }
+  list.sort((a, b) => a[0] - b[0]).forEach(([, d]) => d());
+
+  for (const z of zaps) { // stars fly to the monster
+    z.t += dt * 1.8; if (z.t < 0) continue;
+    const k = Math.min(z.t, 1);
+    z.x = z.x0 + (B.x - z.x0) * k; z.y = z.y0 + (B.y - 20 - z.y0) * k - Math.sin(k * Math.PI) * 26;
+    ctx.fillStyle = '#ffe14d'; ctx.fillRect(z.x - 3, z.y - 1, 7, 3); ctx.fillRect(z.x - 1, z.y - 3, 3, 7); ctx.fillStyle = '#fff'; ctx.fillRect(z.x - 1, z.y - 1, 3, 3);
+    if (k === 1) { bossHit = 0.35; shake = 0.12; burst(B.x, B.y - 20, 6, ['#ffe14d', '#fff', '#ff8ac4']); }
+  }
+  zaps = zaps.filter(z => z.t < 1);
+  for (const b of bits) { b.life -= dt; b.vy += 160 * dt; b.x += b.vx * dt; b.y += b.vy * dt; ctx.fillStyle = b.col; ctx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2); }
+  bits = bits.filter(b => b.life > 0);
+}
+function drawPreview(t) {
+  const c = $('preview'), g = c.getContext('2d');
+  g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height);
+  g.drawImage(hero(me.look, calm ? 0 : [0, 1, 0, 2][Math.floor(t * 4) % 4]), 11, 9);
+  if (me.look.pet) g.drawImage(pet(me.look.pet), 31, 19 - (Math.floor(t * 3) % 2));
+}
+requestAnimationFrame(frame);
+
+function hud() {
+  const total = map.items.filter(t => t.kind === 'gem').length, left = gemsLeft();
+  $('fire').replaceChildren(`🔥 ${streak}`, ...[...Array(TOOL_EVERY).keys()].map(i => { const e = document.createElement('i'); e.className = streak && i <= (streak - 1) % TOOL_EVERY ? 'on' : ''; return e; }), '🧰');
+  $('fire').setAttribute('aria-label', `${streak} in a row`); $('card').classList.toggle('hot', streak >= 3);
+  $('steps').textContent = `👣 ${steps} ${steps === 1 ? 'step' : 'steps'}`;
+  $('island').textContent = `Island ${world.island}: ${theme().name}`;
+  $('goal').textContent = left ? `💎 ${total - left} of ${total}` : world.hp ? `Tickle ${theme().boss}!` : '🌈 Go to the rainbow!';
+}
+
+// ---------- shared world ----------
+// The host's browser owns the world. Guests send where they are; the host sends everything back.
+function setWorld(next) {
+  const fresh = next.seed !== world?.seed, first = !world;
+  const before = fresh ? null : { taken: world.taken, awake: bossAwake(), open: portalOpen() };
+  world = next;
+  if (fresh) map = makeMap(world.seed, world.gems);
+  for (const c of world.cut) if (map.blocked.delete(c) && !fresh) burst(X(c), Y(c) - 8, 16, ['#8a5a34', '#4d9e3f', '#a3a7b5']);
+  if (fresh) {
+    me = { ...me, cell: map.start, seed: world.seed, tickles: 0 };
+    walking++; zaps = []; bits = []; bossAt = null;
+    paintGround(); save();
+    if (!first) { toast(`🏝️ Welcome to ${theme().name}!`); beep(523, 659, 784, 1047); }
+  } else {
+    for (const i of world.taken) if (!before.taken.includes(i) && map.items[i]) burst(X(map.items[i].cell), Y(map.items[i].cell) - 8, 14, [theme().gem, '#fff', '#ffe14d']);
+    if (!before.awake && bossAwake()) { toast(`😈 ${theme().boss} woke up! Answer to tickle it!`); beep(196, 165, 131, 196); shake = 0.6; }
+    if (!before.open && portalOpen()) {
+      const b = bossAt || bossSpot(); burst(b.x, b.y - 20, 70, PARTY, 110); beep(523, 659, 784, 1047, 1319);
+      const news = treasure(`💖 ${theme().boss} is your friend!`);
+      toast(royal() ? treasure(news) : news); // a crowned monster gives two
+    }
+  }
+  hud();
+}
+function newWorld(island) {
+  const n = guests.size + 1, max = bossSize(n, island);
+  return { island, seed: 1 + Math.floor(Math.random() * 2 ** 31), gems: 3 + 3 * n, taken: [], cut: [], boss: -1, hp: max, max };
+}
+function tickle(n) { if (n > 0 && bossAwake()) setWorld({ ...world, hp: Math.max(0, world.hp - n) }); }
+function sync() {
+  if (!isHost) { if (hostConn?.open) hostConn.send(me); return; }
+  const here = [me, ...Object.values(players)].filter(p => p.seed === world.seed);
+  const found = map.items.flatMap((t, i) => !world.taken.includes(i) && here.some(p => p.cell === t.cell) ? [i] : []);
+  if (found.length) setWorld({ ...world, taken: [...world.taken, ...found] });
+  if (portalOpen() && here.some(p => p.cell === map.portal)) setWorld(newWorld(world.island + 1));
+  for (const [id, c] of guests) if (c.open) {
+    const { [id]: _, ...others } = players;
+    c.send({ world, players: { ...others, host: me } });
+  }
+}
+// Everything from another browser is cleaned before use.
+const cleanPlayer = p => ({
+  name: String(p?.name ?? '').slice(0, 12) || 'Friend', look: cleanLook(p?.look), cell: int(p?.cell, W * H - 1),
+  seed: Number(p?.seed) || 0, tickles: int(p?.tickles, 1e6), emote: int(p?.emote, EMOTES.length - 1), emotes: int(p?.emotes, 1e6),
+  streak: int(p?.streak, 1e6), act: int(p?.act, 1), acts: int(p?.acts, 1e6),
+});
+function cleanWorld(w) {
+  const max = Math.max(1, int(w.max, 1000));
+  return { seed: Number(w.seed) || 1, island: Math.max(1, int(w.island, 1e6)), gems: int(w.gems, 50) || 5,
+    taken: Array.isArray(w.taken) ? w.taken.filter(Number.isInteger).slice(0, 50) : [], hp: Math.min(int(w.hp, 1000), max), max,
+    cut: Array.isArray(w.cut) ? w.cut.filter(c => int(c, W * H - 1) === c).slice(0, W * H) : [], boss: int(w.boss, W * H - 1) || -1 };
+}
+// How many new tickles this player has made since we last heard from them.
+const newTickles = (old, p) => !old || p.seed !== world.seed ? 0 : Math.max(0, p.tickles - (old.seed === p.seed ? old.tickles : 0));
+
+// Tell everyone about a friend's big streak.
+function cheer(old, p) { if (old && p.streak > old.streak && p.streak % 5 === 0) { toast(`🔥 ${p.name} got ${p.streak} in a row!`); beep(659, 880, 1047); } }
+// An awake monster wanders around the island. Bigger islands' monsters are quicker.
+let nextMove = 0;
+setInterval(() => {
+  if (!isHost || !world || !bossAwake() || Date.now() < nextMove) return;
+  nextMove = Date.now() + Math.max(900, 2600 - world.island * 150);
+  const at = world.boss < 0 ? map.portal : world.boss;
+  setWorld({ ...world, boss: pick(near4(at).filter(c => c && !map.blocked.has(c))) ?? at }); sync();
+}, 300);
+
+// ---------- connecting ----------
+const PREFIX = 'wordhop-v3-';
+const newCode = () => [0, 0, 0].map(() => pick(CODE_WORDS)).join('-');
+// PeerJS's own relay servers are gone, so give it working address finders.
+// ponytail: direct links only. Add a TURN relay here if a strict network ever blocks a player.
+const PEER_OPTS = { config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
+
+function openPeer(id) {
+  const p = id ? new Peer(id, PEER_OPTS) : new Peer(PEER_OPTS);
+  // Losing the matchmaker doesn't stop a running game. Reconnect so late friends can still join.
+  p.on('disconnected', () => setTimeout(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 3000));
+  return p;
+}
+function host() {
+  isHost = true;
+  setWorld(newWorld(Math.max(1, int(saves[me.name]?.island, 1e6))));
+  startGame();
+  invite();
+}
+function invite() {
+  const code = newCode();
+  $('invite').textContent = 'Getting your secret words…';
+  const p = peer = openPeer(PREFIX + code);
+  p.on('open', () => {
+    const link = location.href.split('#')[0] + '#' + code;
+    const b = button('🔗 Copy link', async () => {
+      try { await navigator.clipboard.writeText(link); b.textContent = '✅ Copied'; }
+      catch { prompt('Copy this link:', link); } // clipboard is blocked on plain http
+    });
+    $('invite').replaceChildren(`Friends type: ${code.replaceAll('-', ' ')} `, ...(/^(localhost|127\.)/.test(location.hostname) ? [] : [b])); // a localhost link only works on this computer
+  });
+  p.on('error', e => {
+    if (e.type === 'unavailable-id') { p.destroy(); invite(); }
+    else if (!p.open && !guests.size) $('invite').textContent = 'Playing alone (no internet)';
+  });
+  p.on('connection', c => {
+    if (guests.size >= MAX_PLAYERS - 1) { c.on('open', () => { c.send({ full: true }); setTimeout(() => c.close(), 500); }); return; }
+    const gone = () => { if (guests.delete(c.peer)) { delete players[c.peer]; sync(); } };
+    c.on('open', () => { guests.set(c.peer, c); sync(); });
+    c.on('data', d => {
+      const old = players[c.peer], p = players[c.peer] = cleanPlayer(d), n = newTickles(old, p);
+      c.seen = Date.now();
+      if (!old) { toast(`👋 ${p.name} is here!`); beep(659, 880); }
+      if (n) { zap(c.peer); tickle(Math.min(n, 9)); }
+      if (old && p.acts > old.acts) act(p);
+      cheer(old, p);
+      sync();
+    });
+    c.on('close', gone); c.on('error', gone);
+  });
+}
+const CANT = 'We could not link up. Be on the same Wi-Fi. Grown-ups: turn off any VPN (like WARP), then join again.';
+function join(code) {
+  $('msg').textContent = `Looking for ${code.replaceAll('-', ' ')}…`;
+  $('join').disabled = $('host').disabled = true;
+  history.replaceState(null, '', '#' + code); // a page reload keeps the code
+  const mine = peer = openPeer();
+  let started = false;
+  const fail = text => {
+    if (peer !== mine) return;
+    clearTimeout(timer); peer = hostConn = null; mine.destroy();
+    $('join').disabled = $('host').disabled = false;
+    world = map = q = null; players = {}; actors = {}; walking++;
+    $('game').hidden = true; $('lobby').hidden = false; $('msg').textContent = text; drawParts();
+  };
+  const timer = setTimeout(() => fail(CANT), 20000);
+  mine.on('open', () => {
+    if (hostConn) return; // matchmaker reconnect, already joined
+    const c = hostConn = mine.connect(PREFIX + code, { reliable: true });
+    c.on('data', d => {
+      if (d?.full) return fail('That game is full.');
+      if (!d?.world) return;
+      clearTimeout(timer); seenHost = Date.now();
+      const next = Object.fromEntries(Object.entries(d.players || {}).slice(0, MAX_PLAYERS).map(([id, p]) => [id, cleanPlayer(p)]));
+      const zappers = world ? Object.keys(next).filter(id => newTickles(players[id], next[id])) : [];
+      for (const id in next) cheer(players[id], next[id]);
+      players = next;
+      setWorld(cleanWorld(d.world));
+      zappers.forEach(zap);
+      if (!started) { started = true; startGame(); $('invite').textContent = ''; sync(); }
+    });
+    c.on('close', () => fail('The game stopped. You can join again.'));
+    c.on('error', () => fail(CANT));
+    leave = fail;
+  });
+  mine.on('error', e => {
+    if (started) return;
+    fail(e.type === 'peer-unavailable' ? 'No game has those words. Check them and try again.' : 'We could not connect. Check the internet and try again.');
+  });
+}
+addEventListener('pagehide', () => peer?.destroy()); // say goodbye right away
+// Heartbeat: a closed laptop or sleeping tablet doesn't always say goodbye.
+let seenHost = 0, leave = null;
+setInterval(() => {
+  if (!world) return;
+  if (isHost) { for (const [id, c] of guests) if (players[id] && Date.now() - c.seen > 15000) delete players[id]; }
+  else if (Date.now() - seenHost > 20000) return leave('The game stopped. You can join again.');
+  sync();
+}, 2000);
+
+// ---------- lobby ----------
+function startGame() { $('lobby').hidden = true; $('game').hidden = false; $('msg').textContent = ''; scrollTo(0, 0); hud(); ask(); }
+function ready() {
+  const name = $('name').value.trim();
+  if (!name) { $('msg').textContent = 'Type your name first.'; $('name').focus(); return false; }
+  me = { ...me, name, streak: 0 }; streak = 0; steps = 6; tools = TOOLS.map(() => 1); hist = {}; review = [];
+  subject = $('start').value; voice = $('voice').value;
+  if (!isMix()) levels[subject] = Number($('level').value);
+  save();
+  return true;
+}
+const PART_NAMES = { kind: 'Kind', skin: 'Color', hair: 'Hair', hairColor: 'Hair color', top: 'Shirt', hat: 'Hat', pet: 'Pet' };
+const canWear = (k, i) => k === 'hat' ? i < FREE_HATS || owned.includes('hat:' + i) : k === 'pet' ? i === 0 || owned.includes('pet:' + i) : true;
+function drawParts() {
+  $('parts').replaceChildren(...Object.entries(PART_NAMES).filter(([k]) => !k.startsWith('hair') || PARTS.kind[me.look.kind] === 'kid').map(([k, title]) => {
+    const row = document.createElement('div'), mid = document.createElement('span'), opts = PARTS[k], v = opts[me.look[k]];
+    row.className = 'cycle';
+    const turn = d => { let i = me.look[k]; do i = (i + d + opts.length) % opts.length; while (!canWear(k, i)); me.look = { ...me.look, [k]: i }; drawParts(); $('parts').querySelector(`[data-k="${k}${d}"]`).focus(); };
+    const l = button('◀', () => turn(-1), `${title}: back`), r = button('▶', () => turn(1), `${title}: next`);
+    l.dataset.k = k + -1; r.dataset.k = k + 1;
+    if (v[0] === '#') { const sw = document.createElement('i'); sw.style.background = v; mid.append(title, sw); }
+    else { const locked = opts.filter((_, i) => !canWear(k, i)).length; mid.textContent = `${title}: ${v}` + (locked ? ` (🔒${locked})` : ''); }
+    row.append(l, mid, r);
+    return row;
+  }));
+}
+function surprise() {
+  me.look = Object.fromEntries(Object.entries(PARTS).map(([k, v]) => [k, pick([...v.keys()].filter(i => canWear(k, i)))]));
+  if (me.look.kind) me.look.skin = 5 + Math.floor(Math.random() * 5); else me.look.skin = Math.floor(Math.random() * 5);
+  drawParts();
+}
+$('dice').onclick = surprise;
+for (const id of ['start', 'subject']) $(id).append(...SUBS.map(k => new Option(`${SUBJECTS[k].icon} ${SUBJECTS[k].name}`, k)), new Option('🎲 Mix', 'mix'));
+function drawLevels() {
+  const k = $('start').value, mix = k === 'mix';
+  $('level').parentElement.hidden = mix; // a mix uses your own level in each subject
+  if (!mix) $('level').replaceChildren(...SUBJECTS[k].levels.map((l, i) => new Option(`${i + 1}. ${l.name}` + (l.words ? ` (${l.words.slice(0, 2).map(x => x.word).join(', ')})` : ''), i + 1, false, i + 1 === levels[k])));
+}
+$('start').onchange = drawLevels;
+drawLevels();
+$('emotes').append(...EMOTES.map((e, i) => button(e, () => { me = { ...me, emote: i, emotes: me.emotes + 1 }; sync(); }, 'Send ' + e)));
+$('names').append(...Object.keys(saves).map(n => new Option(n)));
+$('name').oninput = () => {
+  const s = Object.keys(saves).includes($('name').value.trim()) ? saves[$('name').value.trim()] : null;
+  owned = Array.isArray(s?.owned) ? s.owned : [];
+  levels = cleanLevels(s?.levels || { read: s?.level }); // older saves had one level
+  if (s) { me.look = cleanLook(s.look); $('voice').value = s.voice === 'any' ? 'any' : 'try'; $('start').value = SUBS.concat('mix').includes(s.subject) ? s.subject : 'read'; drawLevels(); }
+  else for (const k of ['hat', 'pet']) if (!canWear(k, me.look[k])) me.look = { ...me.look, [k]: 0 };
+  drawParts();
+};
+$('host').onclick = () => { if (ready()) host(); };
+$('join').onclick = () => {
+  const code = parseCode($('code').value);
+  if (!code) { $('msg').textContent = 'Type the 3 secret words first.'; $('code').focus(); return; }
+  $('code').value = code.replaceAll('-', ' '); // show the fixed spelling
+  if (ready()) join(code);
+};
+surprise();
+$('code').value = parseCode(location.hash).replaceAll('-', ' ');
+</script>
+</body>
+</html>
