@@ -105,8 +105,7 @@ $('easier').onclick = () => {
   }
 };
 $('harder').onclick = () => {
-  if (levels[q.subject] >= unlocked[q.subject])
-    return toast(`🔒 To open Level ${unlocked[q.subject] + 1}, get 8 of 10 right first time here.`);
+  if (levels[q.subject] >= unlocked[q.subject]) return toast(`🔒 Get 8 green boxes to open Level ${unlocked[q.subject] + 1}!`);
   if (!q.done) {
     setLevel(q.subject, levels[q.subject] + 1);
     ask();
@@ -206,18 +205,14 @@ function correct() {
   }
   if (bossAwake()) giveTickles(tickles(clean, streak) + (q.hard ? 1 : 0));
   else sync();
+  if (!clean) slipped[sub] = true;
   const L = SUBJECTS[sub].levels,
-    next = nextLevel(levels[sub], hist[sub], SUBJECTS[sub].auto, L.length);
+    next = nextLevel(levels[sub], hist[sub], L.length, !slipped[sub]);
   if (next > levels[sub]) {
     unlocked[sub] = Math.max(unlocked[sub], next);
-    toast(`🎉 Level up! Level ${next}: ${L[next - 1].name}`);
-    beep(523, 659, 784, 1047);
-  } else if (opens(sub, levels[sub], unlocked[sub], hist[sub])) {
-    unlocked[sub]++;
-    hist[sub] = [];
+    toast(`${slipped[sub] ? '🎉' : '🚀'} Level up! Level ${next}: ${L[next - 1].name}`);
     beep(523, 659, 784, 1047, 1319);
-    toast(`🔓 You opened Level ${unlocked[sub]}: ${L[unlocked[sub] - 1].name}! Tap + to try it.`);
-  }
+  } else if (next < levels[sub]) toast(`💪 Let's practice Level ${next} a bit more. You can tap + to go back up.`);
   if (next !== levels[sub]) setLevel(sub, next);
   save();
   hud();

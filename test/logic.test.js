@@ -1,8 +1,6 @@
 // Run: node test/logic.test.js
 const assert = require('assert');
 const {
-  firstOpen,
-  opens,
   practice,
   readQuestion,
   SUBJECTS,
@@ -135,17 +133,16 @@ for (const [name, S] of Object.entries(SUBJECTS))
 
 const T = n => Array(n).fill(true),
   F = n => Array(n).fill(false);
-assert.equal(nextLevel(1, T(9)), 1);
-assert.equal(nextLevel(1, T(10)), 2);
-assert.equal(nextLevel(7, T(10)), 7);
-assert.equal(nextLevel(3, T(10), 3), 3);
-assert.equal(nextLevel(7, T(10), 7, 11), 8, 'a perfect 10 always moves up');
-assert.equal(nextLevel(7, [false, ...T(9)], 7, 11), 7);
-assert.equal(nextLevel(6, [false, false, ...T(8)], 7, 11), 7);
-assert.equal(nextLevel(11, T(10), 7, 11), 11);
+assert.equal(nextLevel(1, T(9), 11), 1);
+assert.equal(nextLevel(1, T(10), 11), 2);
+assert.equal(nextLevel(8, [false, false, ...T(8)], 11), 9);
+assert.equal(nextLevel(8, [...F(3), ...T(7)], 11), 8);
+assert.equal(nextLevel(11, T(10), 11), 11);
+assert.equal(nextLevel(1, T(5), 11, true), 2, 'the fast climb');
+assert.equal(nextLevel(1, T(4), 11, true), 1);
+assert.equal(nextLevel(10, F(6), 11), 9);
+assert.equal(nextLevel(1, F(6), 11), 1);
 assert(bossSize(3, 6) > bossSize(3, 1));
-assert.equal(nextLevel(3, F(6)), 2);
-assert.equal(nextLevel(1, F(6)), 1);
 assert(stepsFor(false, 0) > 0 && tickles(false, 0) > 0, 'a retry always counts');
 assert.equal(parseCode(' Fox  mooon, dinosor '), 'fox-moon-dinosaur');
 assert.equal(parseCode(''), '');
@@ -224,7 +221,4 @@ SUBJECTS.read.levels.slice(0, 7).forEach((L, i) => {
     got = list.map(() => rested(list));
   got.forEach((x, n) => assert(!got.slice(Math.max(0, n - 18), n).includes(x)));
 }
-assert.equal(firstOpen('read'), 8);
-assert(opens('read', 8, 8, T(10)) && opens('read', 10, 10, T(10)));
-assert(!opens('read', 8, 8, T(9)) && !opens('read', 7, 8, T(10)) && !opens('read', 8, 9, T(10)) && !opens('read', 11, 11, T(10)));
 console.log('ok');

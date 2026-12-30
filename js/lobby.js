@@ -156,6 +156,7 @@ $('name').oninput = () => {
   owned = Array.isArray(s?.owned) ? s.owned : [];
   levels = cleanLevels(s?.levels || { read: s?.level }); // older saves had one level
   unlocked = cleanUnlocked(s?.open);
+  slipped = Object.fromEntries(SUBS.map(k => [k, s ? !s.slipped || !!s.slipped[k] : false])); // older saves have already found their level
   if (s) {
     me.look = cleanLook(s.look);
     $('voice').value = s.voice === 'any' ? 'any' : 'try';

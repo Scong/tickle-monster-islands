@@ -15,7 +15,7 @@ These are plain files with nothing to build. Fork this repo and turn on GitHub P
 
 - Players connect directly (WebRTC). The free PeerJS service only introduces them. VPNs and some strict networks block direct links.
 - Names, characters and progress are saved only in each player's browser. Players in the same game see each other's name and character.
-- Missed words come back after 1, 3, 7 and 16 days. The hardest levels are locked until the one before is passed.
+- Missed words come back after 1, 3, 7 and 16 days. Everyone starts at level 1 and opens levels by playing: 8 of the last 10 right moves up.
 - `lib/peerjs.min.js` is PeerJS 1.5.5 (MIT license, included in the file).
 
 ## Changing the code

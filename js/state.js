@@ -27,6 +27,7 @@ function save() {
     voice,
     tricky,
     hist,
+    slipped,
     look: me.look,
     owned,
     island: world?.island || saves[me.name]?.island || 1,
@@ -67,13 +68,13 @@ let map = null,
 // Each subject keeps its own level.
 const SUBS = Object.keys(SUBJECTS),
   cleanLevels = l => Object.fromEntries(SUBS.map(k => [k, Math.max(1, int(l?.[k], SUBJECTS[k].levels.length))]));
-// unlocked: the highest level unlocked in each subject. Someone already past a lock keeps their level.
-const cleanUnlocked = o =>
-  Object.fromEntries(SUBS.map(k => [k, Math.max(firstOpen(k), levels[k], int(o?.[k], SUBJECTS[k].levels.length))]));
+// unlocked: the highest level unlocked in each subject. It only ever goes up.
+const cleanUnlocked = o => Object.fromEntries(SUBS.map(k => [k, Math.max(levels[k], int(o?.[k], SUBJECTS[k].levels.length))]));
 let levels = cleanLevels(),
   unlocked = cleanUnlocked(),
   subject = 'read',
   hist = {},
+  slipped = {}, // subjects with a miss, where the fast climb is over
   tools = [],
   voice = 'try',
   tricky = {},

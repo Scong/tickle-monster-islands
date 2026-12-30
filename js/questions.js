@@ -573,12 +573,11 @@ const MATH = [
     },
   },
 ];
-// auto: the highest level a player is moved up to without asking.
 const SUBJECTS = {
-  read: { name: 'Reading', icon: '📖', levels: LEVELS, auto: 7 },
-  math: { name: 'Math', icon: '🔢', levels: MATH, auto: 8 },
-  science: { name: 'Science', icon: '🔬', levels: SCIENCE, auto: 3 },
-  world: { name: 'World', icon: '🌍', levels: WORLD, auto: 3 },
+  read: { name: 'Reading', icon: '📖', levels: LEVELS },
+  math: { name: 'Math', icon: '🔢', levels: MATH },
+  science: { name: 'Science', icon: '🔬', levels: SCIENCE },
+  world: { name: 'World', icon: '🌍', levels: WORLD },
 };
 
 const looksLike = (a, b) =>
@@ -884,18 +883,12 @@ function makeQuestion(subject, level, last, review = [], due = [], boss = false)
   return { level, ...q, subject, opts: q.opts && shuffle(q.opts) };
 }
 
-const passed = hist => hist.length >= 10 && hist.slice(-10).filter(Boolean).length >= 8;
-// The hardest levels are locked, even for grown-ups. Passing the highest open level opens the next one.
-const firstOpen = subject => Math.min(SUBJECTS[subject].auto + 1, SUBJECTS[subject].levels.length);
-const opens = (subject, level, open, hist) =>
-  level === open && open >= firstOpen(subject) && open < SUBJECTS[subject].levels.length && passed(hist);
-// hist: true = right first time with no help.
-// 8 of 10 moves up to the highest open level (auto). A perfect 10 moves up from anywhere, even past a lock.
-function nextLevel(level, hist, auto = 7, max = auto) {
-  const good = a => a.filter(Boolean).length;
-  const perfect = hist.length >= 10 && good(hist.slice(-10)) === 10;
-  if ((passed(hist) && level < auto) || (perfect && level < max)) return level + 1;
-  if (hist.length >= 6 && good(hist.slice(-6)) <= 2 && level > 1) return level - 1;
+// Everyone starts at level 1 and climbs. hist: this level's answers, true = right first time with no help.
+// fast: no misses yet, so a strong reader gets to the right level quickly.
+function nextLevel(level, hist, max, fast = false) {
+  const right = n => hist.slice(-n).filter(Boolean).length;
+  if (level < max && ((hist.length >= 10 && right(10) >= 8) || (fast && right(5) === 5))) return level + 1;
+  if (hist.length >= 6 && right(6) <= 2 && level > 1) return level - 1;
   return level;
 }
 
