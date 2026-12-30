@@ -14,5 +14,24 @@ These are plain files with nothing to build. Fork this repo and turn on GitHub P
 
 - Players connect directly (WebRTC). The free PeerJS service only introduces them. VPNs and some strict networks block direct links.
 - Names, characters and progress are saved only in each player's browser. Players in the same game see each other's name and character.
-- Reading content lives in `words.js` and `logic.js`. Missed words come back after 1, 3, 7 and 16 days. Test with `node logic.test.js`.
-- `peerjs.min.js` is PeerJS 1.5.5 (MIT license, included in the file).
+- Missed words come back after 1, 3, 7 and 16 days. The hardest levels are locked until the one before is passed.
+- `lib/peerjs.min.js` is PeerJS 1.5.5 (MIT license, included in the file).
+
+## Changing the code
+
+Plain scripts, loaded in the order listed at the bottom of `index.html`. They share one set of names, so there are no imports.
+
+| File | Job |
+| --- | --- |
+| `js/words.js` | Extra words, riddles and stories. **Start here to add your own.** |
+| `js/questions.js` | Levels, subjects, choosing questions, moving up, repeating missed words |
+| `js/island.js` | Maps, puzzles, character jobs, monster rules |
+| `js/world.js` | The shared island, run by the starter's browser, and checks on data from other players |
+| `js/net.js`, `js/codes.js` | Connecting players, secret words |
+| `js/play.js`, `js/quests.js` | Answering, tools, treasure, walking, puzzle notes |
+| `js/draw.js`, `js/art.js` | The map canvas, pixel art |
+| `js/state.js`, `js/lobby.js`, `js/util.js` | Shared state and saving, start screen, small helpers |
+
+Raise `VERSION` in `index.html` with every release, so nobody plays with old files.
+
+Tests: `node test/logic.test.js` (instant) and `node test/multiplayer.test.js` (three real Chrome pages, needs Node 22 or newer and Chrome).

@@ -1,0 +1,210 @@
+// Island puzzles on screen: checking answers (host) and the notes players read.
+
+// ---------- quests ----------
+const QUEST_NEWS = {
+  jobs: () => '⭐ Star jobs! Everyone take a star spot!',
+  spell: () => '🔤 Walk on the letters to spell the picture!',
+  sort: () => '🧺 Word hunt! Split up and find the right words!',
+  code: () => '🔐 Locked in! Read the signs to find the code!',
+  mystery: st => `🔎 Mystery! Someone took the ${st.thing} ${st.pic}!`,
+};
+const answerQuest = arg => {
+  me = { ...me, act: 2, arg, acts: me.acts + 1 };
+  if (isHost) act(me);
+  sync();
+};
+function tryAnswer(arg) {
+  // host only
+  const st = stage();
+  if (!st || world.done.includes(arg)) return;
+  if ((st.type === 'code' && arg === st.code) || (st.type === 'mystery' && arg === st.who)) nextStage();
+  else if (st.type === 'jobs' && st.cells[arg] != null) {
+    setWorld({ ...world, done: [...world.done, arg] });
+    if (world.done.length === st.cells.length) nextStage();
+  } else if ((st.type === 'sort' && st.good.includes(arg)) || (st.type === 'mystery' && arg < 5))
+    setWorld({ ...world, done: [...world.done, arg] });
+}
+const nextStage = () => setWorld({ ...world, stage: world.stage + 1, done: [] });
+// How many friends must stand on gold plates together. Two is enough, so one sleepy tablet can't hold everyone up.
+const together = here => (here.length > 1 ? 2 : 0);
+function checkQuest(here) {
+  // host only: puzzles solved by where people stand
+  const st = stage();
+  if (st?.type === 'spell') {
+    const i = st.cells.findIndex(
+      (c, n) => !world.done.includes(n) && st.letters[n] === st.word[world.done.length] && here.some(p => p.cell === c),
+    );
+    if (i < 0) return;
+    setWorld({ ...world, done: [...world.done, i] });
+    if (world.done.length === st.word.length) nextStage();
+  } else if (st?.type === 'sort' && world.done.length === st.good.length) {
+    if (st.good.filter(g => here.some(p => p.cell === st.cells[g])).length >= together(here)) nextStage();
+  }
+}
+function questGoal() {
+  const st = stage(),
+    d = world.done;
+  if (st.type === 'spell') return `Spell ${st.pic} ${[...st.word].map((c, i) => (i < d.length ? c : '_')).join(' ')}`;
+  if (st.type === 'sort')
+    return d.length < st.good.length ? `${st.ask} (${d.length} of ${st.good.length})` : 'Two friends: stand on gold words!';
+  if (st.type === 'jobs') return `⭐ Star jobs (${d.length} of ${st.cells.length})`;
+  if (st.type === 'code') return '🔐 Read the 3 signs, then open the lock';
+  return `🔎 Who took the ${st.thing}? Read the clues!`;
+}
+// The note shows what you are standing on: a sign, a lock, a word or a suspect.
+let noteKey = '',
+  found = new Set(),
+  dial = [1, 1, 1],
+  noteTimer;
+function drawNote() {
+  const st = stage(),
+    i = st ? st.cells.indexOf(me.cell) : -1,
+    box = $('note');
+  const show = i >= 0 && st.type !== 'spell' && !world.done.includes(st.type === 'mystery' ? i - 3 : i);
+  const key = show ? `${world.seed}/${world.stage}/${i}` : '';
+  if (key === noteKey) return;
+  noteKey = key;
+  box.hidden = !show;
+  clearTimeout(noteTimer);
+  if (!show) return;
+  const p = (t, c = '') => Object.assign(document.createElement('p'), { textContent: t, className: c });
+  const hear = t => {
+    // same voice rule as the questions
+    const b = button('🔊', () => speak(t), 'Hear it');
+    b.hidden = voice === 'try';
+    if (b.hidden) noteTimer = setTimeout(() => (b.hidden = false), STUCK);
+    return b;
+  };
+  const tell = Object.keys(players).length ? ' Tell your friends!' : '';
+  if (st.type === 'jobs') drawJob(i, p, hear);
+  else if (st.type === 'sort')
+    box.replaceChildren(
+      p(st.words[i]),
+      button('This one!', () => {
+        if (st.good.includes(i)) return answerQuest(i);
+        beep(220);
+        toast('Not that one. Read the hunt again!');
+      }),
+    );
+  else if (i < 3) {
+    // a sign or a clue
+    found.add(i);
+    beep(494, 587);
+    box.replaceChildren(
+      p(st.texts[i]),
+      p((st.type === 'code' ? 'Remember it!' : `Clue ${found.size} of 3.`) + tell, 'clue'),
+      hear(st.texts[i]),
+    );
+  } else if (st.type === 'code') {
+    const row = document.createElement('div');
+    row.append(
+      ...dial.map((n, k) => {
+        const col = document.createElement('span'),
+          num = document.createElement('b'),
+          turn = d => {
+            dial[k] = (dial[k] + d + 10) % 10;
+            num.textContent = dial[k];
+            beep(392);
+          };
+        col.className = 'dial';
+        num.textContent = n;
+        col.append(
+          button('▲', () => turn(1), 'Up'),
+          num,
+          button('▼', () => turn(-1), 'Down'),
+        );
+        return col;
+      }),
+    );
+    box.replaceChildren(
+      p('What is the code?'),
+      row,
+      button('Open!', () => {
+        if (Number(dial.join('')) === st.code) return answerQuest(st.code);
+        beep(220);
+        toast('Click… still locked. Check the signs again!');
+      }),
+    );
+  } else {
+    const s = st.suspects[i - 3];
+    box.replaceChildren(
+      p(`I am ${s.name}.`),
+      ...[...found].sort().map(n => p('📓 ' + st.texts[n], 'clue')),
+      button(`${s.name} did it!`, () => {
+        if (found.size < 2 && !Object.keys(players).length) return toast('Find more clues first!');
+        answerQuest(i - 3);
+      }),
+    );
+  }
+  box.append(later());
+}
+// Puts the note away, so it never blocks the map. Step off and back on to see it again.
+const later = () =>
+  button('Later', () => {
+    $('note').hidden = true;
+    clearTimeout(noteTimer);
+  });
+
+// Your character's own puzzle. It's made here, at your level, so nobody else sees how hard yours is.
+let job = null;
+function drawJob(spot, p, hear, ease = 0) {
+  job = makeJob(PARTS.kind[me.look.kind], levels.read, ease);
+  const box = $('note'),
+    row = document.createElement('div'),
+    done = () => {
+      beep(523, 659, 784);
+      answerQuest(spot);
+    };
+  const easier = button('🙂 Easier, please', () => {
+    clearTimeout(noteTimer);
+    beep(392, 440);
+    drawJob(spot, p, hear, ease + 1);
+    box.append(later());
+  });
+  easier.className = 'easier';
+  easier.hidden = ease > 5;
+  const oops = b => {
+    beep(220);
+    b.classList.remove('oops');
+    void b.offsetWidth;
+    b.classList.add('oops');
+  };
+  if (job.mode === 'choose') {
+    if (job.long) row.className = 'long';
+    row.append(
+      ...job.opts.map(o => {
+        const b = button(o, () => {
+          if (o === job.answer) return done();
+          oops(b);
+          b.disabled = true;
+        });
+        return b;
+      }),
+    );
+    box.replaceChildren(p(job.title), ...(job.text ? [p(job.text, 'clue')] : []), row, hear(job.text || job.opts.join(' ')), easier);
+  } else {
+    const line = document.createElement('div');
+    line.className = 'line';
+    let got = 0;
+    row.append(
+      ...job.tiles.map(c => {
+        const b = button(c, () => {
+          if (c !== job.answer[got]) return oops(b);
+          b.disabled = true;
+          beep(440 + ++got * 50);
+          line.textContent = job.answer.slice(0, got).join(job.joiner);
+          if (got === job.answer.length) done();
+        });
+        return b;
+      }),
+    );
+    box.replaceChildren(
+      p(job.title),
+      ...(job.text ? [p(job.text, 'clue')] : []),
+      line,
+      row,
+      hear(job.text && job.joiner ? job.text : job.answer.join(job.joiner)),
+      easier,
+    );
+  }
+}

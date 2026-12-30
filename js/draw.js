@@ -1,0 +1,529 @@
+// Everything on the map canvas, plus the numbers above it. Reads state and never changes the shared world.
+
+// ---------- drawing ----------
+const T = 16,
+  SCALE = 4,
+  ctx = $('map').getContext('2d');
+const X = cell => ((cell % W) + 1.5) * T,
+  Y = cell => (Math.floor(cell / W) + 2) * T; // feet position
+let ground = null,
+  actors = {},
+  bits = [],
+  zaps = [],
+  shake = 0,
+  bossHit = 0;
+function paintGround() {
+  const t = theme(),
+    c = document.createElement('canvas'),
+    g = c.getContext('2d'),
+    rnd = rng(world.seed + 1);
+  c.width = (W + 2) * T;
+  c.height = (H + 2) * T;
+  const r = (x, y, w, h, col) => {
+    g.fillStyle = col;
+    g.fillRect(x, y, w, h);
+  };
+  const slab = (pad, dy, col) => {
+    // rounded island shape
+    const x = T - pad,
+      y = T - pad + dy,
+      w = W * T + 2 * pad,
+      h = H * T + 2 * pad;
+    r(x + 4, y, w - 8, h, col);
+    r(x + 2, y + 1, w - 4, h - 2, col);
+    r(x + 1, y + 2, w - 2, h - 4, col);
+    r(x, y + 4, w, h - 8, col);
+  };
+  r(0, 0, c.width, c.height, t.water);
+  slab(9, 2, shade(t.water, 0.3));
+  slab(7, 4, shade(t.sand, -0.35));
+  slab(7, 0, t.sand);
+  slab(2, 0, shade(t.a, -0.12));
+  slab(1, 0, t.a);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const px = (x + 1) * T,
+        py = (y + 1) * T;
+      if ((x + y) % 2) r(px, py, T, T, t.b);
+      for (let i = 0; i < 2; i++) {
+        const dx = px + 2 + Math.floor(rnd() * 11),
+          dy = py + 2 + Math.floor(rnd() * 11);
+        r(dx, dy, 1, 2, t.dot[0]);
+        r(dx + 2, dy + 1, 1, 1, t.dot[0]);
+      }
+      if (rnd() < 0.14) {
+        const dx = px + 4 + Math.floor(rnd() * 7),
+          dy = py + 4 + Math.floor(rnd() * 7),
+          col = t.dot[1 + Math.floor(rnd() * 2)];
+        r(dx - 1, dy, 3, 1, col);
+        r(dx, dy - 1, 1, 3, col);
+        r(dx, dy, 1, 1, '#fff');
+      }
+    }
+  // Water, with a shore, and wooden bridges.
+  for (const [cell, k] of map.blocked)
+    if (k === WATER) {
+      const [x, y] = xy(cell);
+      r((x + 1) * T - 2, (y + 1) * T - 2, T + 4, T + 4, t.sand);
+    }
+  for (const [cell, k] of map.blocked)
+    if (k === WATER) {
+      const [x, y] = xy(cell);
+      r((x + 1) * T - 1, (y + 1) * T - 1, T + 2, T + 2, shade(t.water, 0.3));
+    }
+  for (const [cell, k] of map.blocked)
+    if (k === WATER) {
+      const [x, y] = xy(cell);
+      r((x + 1) * T, (y + 1) * T, T, T, t.water);
+      r((x + 1) * T + 3, (y + 1) * T + 5, 5, 1, shade(t.water, 0.4));
+    }
+  for (const cell of map.bridges) {
+    const [x, y] = xy(cell),
+      px = (x + 1) * T,
+      py = (y + 1) * T;
+    r(px - 3, py + 1, T + 6, T - 2, '#8a5a34');
+    for (let i = 0; i < 5; i++) r(px - 2 + i * 4, py + 2, 3, T - 4, '#c98f55');
+  }
+  ground = c;
+}
+function burst(x, y, n, colors, speed = 60) {
+  if (calm) n = Math.min(n, 6);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 7,
+      v = speed * (0.4 + Math.random());
+    bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 0.5 + Math.random() * 0.6, col: pick(colors) });
+  }
+}
+const PARTY = ['#ff5d6c', '#ffa53d', '#ffe14d', '#5fd070', '#4aa8f0', '#a070e8'];
+function zap(id) {
+  const a = actors[id];
+  if (a) for (let i = 0; i < 3; i++) zaps.push({ x: a.x, y: a.y - 12, t: -i * 0.12, x0: a.x, y0: a.y - 12 });
+}
+const royal = () => world.island % THEMES.length === 0; // every sixth monster wears a crown
+let bossAt = null; // where the monster is drawn, gliding to where it really is
+const bossSpot = (cell = world.boss < 0 ? map.portal : world.boss) => ({
+  x: Math.min(Math.max(X(cell), 40), (W + 2) * T - 40),
+  y: Math.max(Y(cell), 52),
+});
+
+function put(img, x, y, flip) {
+  // x is the centre, y is the bottom edge
+  x = Math.round(x - img.width / 2);
+  y = Math.round(y - img.height);
+  if (!flip) return ctx.drawImage(img, x, y);
+  ctx.save();
+  ctx.translate(x + img.width, y);
+  ctx.scale(-1, 1);
+  ctx.drawImage(img, 0, 0);
+  ctx.restore();
+}
+const shadow = (x, y, w) => {
+  ctx.fillStyle = '#2b214038';
+  ctx.fillRect(Math.round(x - w / 2), Math.round(y - 2), w, 3);
+  ctx.fillRect(Math.round(x - w / 2 + 2), Math.round(y - 3), w - 4, 5);
+};
+function label(text, x, y, size, bg = '#fffdf7') {
+  ctx.font = `bold ${size}px Verdana, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const w = ctx.measureText(text).width + size * 0.8,
+    h = size * 1.5;
+  x = Math.min(Math.max(x, w / 2 + 1), (W + 2) * T - w / 2 - 1);
+  y = Math.max(y, h / 2 + 1);
+  ctx.fillStyle = INK;
+  ctx.fillRect(x - w / 2 - 0.75, y - h / 2 - 0.75, w + 1.5, h + 1.5);
+  ctx.fillStyle = bg;
+  ctx.fillRect(x - w / 2, y - h / 2, w, h);
+  ctx.fillStyle = INK;
+  ctx.fillText(text, x, y + size * 0.05);
+}
+let lastT = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const t = now / 1000,
+    dt = Math.min(t - lastT, 0.1);
+  lastT = t;
+  if (!world) return drawPreview(t);
+  if ($('game').hidden) return;
+  const th = theme(),
+    small = Math.max(5, (11 * (W + 2) * T) / $('map').clientWidth); // names stay readable on phones
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  if (shake > 0) {
+    shake -= dt;
+    if (!calm) ctx.translate(Math.round(Math.sin(t * 90) * 2), 0);
+  }
+  ctx.drawImage(ground, 0, 0);
+  drawWaves(th, t);
+  drawSplats(th);
+  const list = []; // [how far down the screen, draw function], drawn back to front
+  addScenery(list, th);
+  addQuest(list, t, small);
+  addItems(list, th, t);
+  addBoss(list, th, t, dt, small);
+  addPlayers(list, t, dt, small);
+  list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
+  drawStars(dt);
+  drawBits(dt);
+}
+function drawWaves(th, t) {
+  ctx.fillStyle = shade(th.water, 0.45); // little waves
+  for (let i = 0; i < 34; i++) {
+    const edge = i % 4,
+      along = (i * 53 + t * 3) % (edge < 2 ? (W + 2) * T : (H + 2) * T),
+      off = 1 + (i % 3);
+    const [x, y] = [
+      [along, off],
+      [along, (H + 2) * T - off - 1],
+      [off, along],
+      [(W + 2) * T - off - 5, along],
+    ][edge];
+    ctx.fillRect(Math.round(x), Math.round(y), 5, 1);
+  }
+}
+function drawSplats(th) {
+  if (bossAwake())
+    for (const c of world.splats) {
+      // splats lie flat on the ground
+      const x = X(c),
+        y = Y(c) - 6,
+        col = th.bossColor;
+      for (const [dx, dy, w, h] of [
+        [-6, -3, 12, 6],
+        [-4, -5, 8, 10],
+        [6, -5, 2, 2],
+        [-8, 3, 2, 2],
+        [5, 4, 2, 2],
+      ]) {
+        ctx.fillStyle = INK;
+        ctx.fillRect(x + dx - 1, y + dy - 1, w + 2, h + 2);
+      }
+      for (const [dx, dy, w, h] of [
+        [-6, -3, 12, 6],
+        [-4, -5, 8, 10],
+        [6, -5, 2, 2],
+        [-8, 3, 2, 2],
+        [5, 4, 2, 2],
+      ]) {
+        ctx.fillStyle = col;
+        ctx.fillRect(x + dx, y + dy, w, h);
+      }
+      ctx.fillStyle = shade(col, 0.5);
+      ctx.fillRect(x - 3, y - 3, 3, 1);
+    }
+}
+function addScenery(list, th) {
+  for (const [c, k] of map.blocked)
+    if (k === WALL) list.push([Y(c), () => put(wall(), X(c), Y(c) + 1)]);
+    else if (k !== WATER)
+      list.push([
+        Y(c),
+        () => {
+          shadow(X(c), Y(c) - 1, 16);
+          put(block(th.blocks[k]), X(c), Y(c));
+        },
+      ]);
+  for (const c of map.doors.slice(world.stage)) list.push([Y(c), () => put(door(), X(c), Y(c) + 1)]);
+}
+function addQuest(list, t, small) {
+  const st = stage();
+  if (st)
+    st.cells.forEach((c, i) => {
+      const x = X(c),
+        y = Y(c),
+        used = world.done.includes(i),
+        hop = calm ? 0 : Math.round(Math.sin(t * 2 + i) * 0.8);
+      if (st.type === 'spell') {
+        // flat letter stones
+        ctx.fillStyle = INK;
+        ctx.fillRect(x - 8, y - 15, 16, 16);
+        ctx.fillStyle = used ? '#9be3a5' : '#fff6da';
+        ctx.fillRect(x - 7, y - 14, 14, 13);
+        ctx.fillStyle = used ? '#5fb06c' : '#d8bf86';
+        ctx.fillRect(x - 7, y - 2, 14, 2);
+        ctx.fillStyle = INK;
+        ctx.font = 'bold 11px Verdana, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(st.letters[i], x, y - 8);
+      } else if (st.type === 'sort') {
+        ctx.fillStyle = INK;
+        ctx.fillRect(x - 8, y - 9, 16, 9);
+        ctx.fillStyle = used ? '#ffc93c' : '#cfd3e2';
+        ctx.fillRect(x - 7, y - 8, 14, 6);
+        list.push([999, () => label(st.words[i], x, y - 14 + hop, small * 1.15, used ? '#ffd86b' : '#ffffff')]);
+      } else if (st.type === 'jobs')
+        list.push([
+          y - 2,
+          () => {
+            shadow(x, y - 1, 14);
+            put(station(used), x, y - 1);
+            if (!used) label('!', x, y - 22 + hop, small, '#ffe14d');
+          },
+        ]);
+      else if (st.type === 'mystery' && i >= 3) {
+        const s = st.suspects[i - 3],
+          out = world.done.includes(i - 3);
+        list.push([
+          y - 2,
+          () => {
+            ctx.globalAlpha = out ? 0.3 : 1;
+            shadow(x, y - 1, 12);
+            put(hero(s.look), x, y - 1 + (out ? 0 : hop));
+            ctx.globalAlpha = 1;
+          },
+        ]);
+        if (!out) list.push([998, () => label(s.name, x, y - 29, small, '#d9ecff')]);
+      } else
+        list.push([
+          y - 2,
+          () => {
+            shadow(x, y - 1, 12);
+            put(st.type === 'code' && i === 3 ? vault() : sign(), x, y - 1);
+            if (i < 3 && !found.has(i)) label('?', x, y - 25 + hop, small, '#ffe14d');
+          },
+        ]);
+    });
+}
+function addItems(list, th, t) {
+  map.items.forEach((it, i) => {
+    if (world.taken.includes(i)) return;
+    const hop = Math.sin(t * 3 + i) * 1.5;
+    list.push([
+      Y(it.cell),
+      () => {
+        shadow(X(it.cell), Y(it.cell) - 2, 10);
+        put(it.kind === 'gem' ? gem(th.gem) : chest(), X(it.cell), Y(it.cell) - 3 + (it.kind === 'gem' ? hop : 0));
+        if ((t * 1.5 + i * 0.7) % 3 < 0.3) {
+          ctx.fillStyle = '#fff';
+          const sx = X(it.cell) + 4,
+            sy = Y(it.cell) - 14 + hop;
+          ctx.fillRect(sx - 2, sy, 5, 1);
+          ctx.fillRect(sx, sy - 2, 1, 5);
+        }
+      },
+    ]);
+  });
+}
+function addBoss(list, th, t, dt, small) {
+  const goal = bossSpot(),
+    B = (bossAt = bossAt || goal),
+    bd = Math.hypot(goal.x - B.x, goal.y - B.y),
+    bs = Math.min(bd, Math.max(26, bd * 2) * dt);
+  if (bd > 0.1) {
+    B.x += ((goal.x - B.x) / bd) * bs;
+    B.y += ((goal.y - B.y) / bd) * bs;
+  }
+  const big = 0.9 + Math.min(world.island, 15) * 0.03,
+    mood = world.hp === 0 ? 'happy' : bossAwake() ? 'awake' : 'sleep',
+    bi = (world.island - 1) % THEMES.length;
+  list.push([
+    Y(map.portal) - 1,
+    () => {
+      put(rainbow(), X(map.portal), Y(map.portal) + (portalOpen() ? Math.sin(t * 4) * 1.5 : 0));
+    },
+  ]);
+  if (portalOpen()) {
+    if (Math.random() < dt * 14) burst(X(map.portal), Y(map.portal) - 8, 1, PARTY, 30);
+  } else
+    list.push([
+      B.y + 1,
+      () => {
+        bossHit = Math.max(0, bossHit - dt);
+        const wob = mood === 'awake' ? Math.abs(Math.sin(t * 4)) * 3 : 0,
+          squash = 1 + Math.sin(t * (mood === 'sleep' ? 1.5 : 6)) * 0.03 + bossHit * 0.4;
+        shadow(B.x, B.y, 32);
+        ctx.save();
+        ctx.translate(B.x, B.y - wob);
+        ctx.scale(squash * big, (2 - squash) * big);
+        put(boss(bi, bossHit ? 'happy' : mood), bossHit ? Math.sin(t * 60) : 0, 0);
+        if (royal()) put(crown(), 0, -36);
+        ctx.restore();
+        if (world.shield) {
+          // a wobbly bubble
+          ctx.beginPath();
+          ctx.ellipse(B.x, B.y - 19 * big - wob, 27 * big + Math.sin(t * 3), 25 * big - Math.sin(t * 3), 0, 0, 7);
+          ctx.fillStyle = '#d5f6ff66';
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(B.x - 14, B.y - 34 * big, 5, 3);
+        }
+        if (mood === 'sleep') label('z'.repeat(1 + (Math.floor(t) % 3)), B.x + 14, B.y - 42, small);
+        else {
+          ctx.fillStyle = INK;
+          ctx.fillRect(B.x - 21, B.y + 2, 42, 6);
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(B.x - 20, B.y + 3, 40, 4);
+          ctx.fillStyle = '#ff5d8f';
+          ctx.fillRect(B.x - 20, B.y + 3, 40 * (1 - world.hp / world.max), 4);
+          label(world.shield ? 'Pop me!' : bossHit ? 'Hee hee!' : th.boss, B.x, B.y - 42 * big - (royal() ? 10 : 2), small);
+        }
+      },
+    ]);
+}
+function addPlayers(list, t, dt, small) {
+  const everyone = { ...players, me };
+  for (const id in actors) if (!everyone[id]) delete actors[id];
+  for (const [id, p] of Object.entries(everyone)) {
+    if (p.seed !== world.seed) continue;
+    const tx = X(p.cell),
+      ty = Y(p.cell) - 1;
+    let a = actors[id];
+    if (!a || a.seed !== p.seed) a = actors[id] = { x: tx, y: ty, px: tx - 10, py: ty, seed: p.seed, until: 0, emotes: p.emotes };
+    const dx = tx - a.x,
+      dy = ty - a.y,
+      dist = Math.hypot(dx, dy),
+      go = Math.min(dist, Math.max(100, dist * 5) * dt);
+    if (dist > 0.01) {
+      a.x += (dx / dist) * go;
+      a.y += (dy / dist) * go;
+      if (dx) a.flip = dx < 0;
+    }
+    const moving = dist > 0.5;
+    const fx = a.x - a.px,
+      fy = a.y - a.py,
+      far = Math.hypot(fx, fy);
+    if (far > 13) {
+      a.px += (fx / far) * (far - 13);
+      a.py += (fy / far) * (far - 13);
+    }
+    if (p.streak > (a.streak || 0)) a.jump = 0.5;
+    a.streak = p.streak;
+    a.jump = Math.max(0, (a.jump || 0) - dt);
+    if (p.streak >= 3 && !calm && Math.random() < dt * Math.min(p.streak, 10) * 3)
+      bits.push({
+        x: a.x + Math.random() * 14 - 7,
+        y: a.y - 4,
+        vx: 0,
+        vy: -45,
+        life: 0.5,
+        col: pick(p.streak >= 8 ? PARTY : ['#ff6a2f', '#ffb347', '#ffe14d']),
+      }); // on fire!
+    if (p.emotes !== a.emotes) {
+      a.emotes = p.emotes;
+      a.until = t + 2.5;
+    }
+    // Friends on one tile stand a little apart.
+    const pals = Object.keys(everyone)
+      .filter(k => everyone[k].seed === world.seed && everyone[k].cell === p.cell)
+      .map(k => everyone[k].name + everyone[k].look.kind)
+      .sort();
+    const nudgeX = pals.length > 1 ? (pals.indexOf(p.name + p.look.kind) - (pals.length - 1) / 2) * 9 : 0,
+      x = a.x + nudgeX;
+    if (p.look.pet)
+      list.push([
+        a.py - 0.5,
+        () => {
+          shadow(a.px, a.py, 8);
+          put(pet(p.look.pet), a.px, a.py - Math.abs(Math.sin(t * 6)) * 2, fx < 0);
+        },
+      ]);
+    list.push([
+      a.y,
+      () => {
+        shadow(x, a.y, 12);
+        if (id === 'me') {
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(Math.round(x) - 8.5, Math.round(a.y) - 4.5, 17, 6);
+        }
+        put(
+          hero(p.look, moving ? 1 + (Math.floor(t * 8) % 2) : 0),
+          x,
+          a.y -
+            (moving ? Math.abs(Math.sin(t * 14)) * 2 : Math.sin(t * 2.5) > 0.6 ? 1 : 0) -
+            (calm ? 0 : Math.sin(a.jump * 2 * Math.PI) * 12),
+          a.flip,
+        );
+      },
+    ]);
+    const ny = a.y - 29 - (pals.length > 1 ? pals.indexOf(p.name + p.look.kind) * small * 1.6 : 0);
+    list.push([
+      1000 + a.y,
+      () => {
+        label(p.name, x, ny, small, id === 'me' ? '#ffe89a' : undefined);
+        if (p.streak >= 2)
+          label(
+            '🔥' + p.streak,
+            x,
+            ny - small * 1.7,
+            small * (1 + Math.min(p.streak, 10) * 0.04) + a.jump * 4,
+            p.streak >= 8 ? '#ffd1ec' : '#ffd98a',
+          );
+        if (t < a.until) label(EMOTES[p.emote], x + 14, a.y - 16, small * 1.6);
+      },
+    ]);
+  }
+}
+function drawStars(dt) {
+  for (const z of zaps) {
+    // stars fly to the monster
+    z.t += dt * 1.8;
+    if (z.t < 0) continue;
+    const k = Math.min(z.t, 1);
+    z.x = z.x0 + (bossAt.x - z.x0) * k;
+    z.y = z.y0 + (bossAt.y - 20 - z.y0) * k - Math.sin(k * Math.PI) * 26;
+    ctx.fillStyle = '#ffe14d';
+    ctx.fillRect(z.x - 3, z.y - 1, 7, 3);
+    ctx.fillRect(z.x - 1, z.y - 3, 3, 7);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(z.x - 1, z.y - 1, 3, 3);
+    if (k === 1) {
+      bossHit = 0.35;
+      shake = 0.12;
+      burst(bossAt.x, bossAt.y - 20, 6, ['#ffe14d', '#fff', '#ff8ac4']);
+    }
+  }
+  zaps = zaps.filter(z => z.t < 1);
+}
+function drawBits(dt) {
+  for (const b of bits) {
+    b.life -= dt;
+    b.vy += 160 * dt;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    ctx.fillStyle = b.col;
+    ctx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2);
+  }
+  bits = bits.filter(b => b.life > 0);
+}
+function drawPreview(t) {
+  const c = $('preview'),
+    g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, c.width, c.height);
+  g.drawImage(hero(me.look, calm ? 0 : [0, 1, 0, 2][Math.floor(t * 4) % 4]), 11, 9);
+  if (me.look.pet) g.drawImage(pet(me.look.pet), 31, 19 - (Math.floor(t * 3) % 2));
+}
+requestAnimationFrame(frame);
+
+function hud() {
+  const total = map.items.filter(t => t.kind === 'gem').length,
+    left = gemsLeft();
+  $('fire').replaceChildren(
+    `🔥 ${streak}`,
+    ...[...Array(TOOL_EVERY).keys()].map(i => {
+      const e = document.createElement('i');
+      e.className = streak && i <= (streak - 1) % TOOL_EVERY ? 'on' : '';
+      return e;
+    }),
+    '🧰',
+  );
+  $('fire').setAttribute('aria-label', `${streak} in a row`);
+  $('card').classList.toggle('hot', streak >= 3);
+  $('steps').textContent = `👣 ${steps} ${steps === 1 ? 'step' : 'steps'}`;
+  $('island').textContent = `Island ${world.island}: ${theme().name}`;
+  $('goal').textContent =
+    left || !stage()
+      ? left
+        ? `💎 ${total - left} of ${total}`
+        : world.shield
+          ? `Pop ${theme().boss}'s bubble!`
+          : world.hp
+            ? `Tickle ${theme().boss}!`
+            : '🌈 Go to the rainbow!'
+      : questGoal();
+}

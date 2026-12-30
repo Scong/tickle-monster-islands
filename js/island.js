@@ -1,0 +1,408 @@
+// What an island is: maps, puzzles, character jobs and monster rules. No drawing and no network.
+
+const W = 15,
+  H = 10;
+
+// Cells are numbers: y * W + x. Returns Map(cell -> previous cell) in nearest-first order.
+function flood(blocked, from) {
+  const prev = new Map([[from, null]]);
+  for (const c of prev.keys()) {
+    const x = c % W;
+    for (const n of [x > 0 && c - 1, x < W - 1 && c + 1, c >= W && c - W, c < W * (H - 1) && c + W])
+      if (n !== false && !blocked.has(n) && !prev.has(n)) prev.set(n, c);
+  }
+  return prev;
+}
+function path(blocked, from, to) {
+  const prev = flood(blocked, from),
+    out = [];
+  if (!prev.has(to)) return out;
+  for (let c = to; c !== from; c = prev.get(c)) out.unshift(c);
+  return out;
+}
+
+// Map kinds: 0 to 2 are the theme's trees and rocks, WATER and WALL can't be chopped.
+const WATER = 3,
+  WALL = 4;
+const xy = c => [c % W, Math.floor(c / W)];
+const apart = (a, b) => Math.abs((a % W) - (b % W)) + Math.abs(Math.floor(a / W) - Math.floor(b / W));
+const LAYOUTS = {
+  meadow: { start: 5 * W + 7, min: 95, at: (x, y, rnd) => rnd() < 0.2 },
+  lake: {
+    start: 5 * W,
+    min: 80,
+    at: (x, y, rnd, s) => (((x - 7) / 4.6) ** 2 + ((y - 4.5) / 2.7) ** 2 < 0.9 + Math.sin(x * 2 + s) * 0.2 ? WATER + 1 : rnd() < 0.13),
+  },
+  river: {
+    start: 5 * W + 1,
+    min: 90,
+    at: (x, y, rnd, s) =>
+      Math.abs(x - 7 - Math.round(Math.sin(y * 0.8 + s) * 1.4)) < 1
+        ? y === 1 + (s % 3) || y === 6 + (s % 3)
+          ? 0
+          : WATER + 1
+        : rnd() < 0.15,
+  },
+  maze: { start: 4 * W + 6, min: 65, at: (x, y, rnd) => x % 2 && y % 2 },
+  castle: {
+    start: 5 * W + 1,
+    min: 95,
+    at: (x, y, rnd, s) => (x === 4 || x === 10 ? (y === (x === 4 ? 2 + (s % 6) : 2 + ((s >> 3) % 6)) ? 0 : WALL + 1) : rnd() < 0.08),
+  },
+};
+// 'at' answers false/0 for open ground, true for a random tree or rock, or a kind + 1.
+function makeMap(seed, gems, style = 'meadow') {
+  const rnd = rng(seed),
+    L = LAYOUTS[style] || LAYOUTS.meadow,
+    s = seed % 1000;
+  for (;;) {
+    const blocked = new Map(),
+      doors = [],
+      bridges = [];
+    for (let c = 0; c < W * H; c++) {
+      const [x, y] = xy(c),
+        k = L.at(x, y, rnd, s),
+        kind = Math.floor(rnd() * 3);
+      if (k) blocked.set(c, k === true || k === 1 ? kind : k - 1);
+      if (style === 'maze' && x % 2 && y % 2 && rnd() < 0.8) {
+        // each hedge post grows one arm
+        const arm = [c - 1, x < W - 1 ? c + 1 : c, c - W, y < H - 1 ? c + W : c][Math.floor(rnd() * 4)];
+        blocked.set(arm, kind);
+      }
+    }
+    if (style === 'castle') for (const x of [4, 10]) for (let y = 0; y < H; y++) if (!blocked.has(y * W + x)) doors.push(y * W + x);
+    if (style === 'river')
+      for (let c = 0; c < W * H; c++)
+        if (blocked.get(c - 1) !== WATER && !blocked.has(c) && blocked.get(c - W) === WATER && blocked.get(c + W) === WATER)
+          bridges.push(c);
+    const start = L.start;
+    blocked.delete(start);
+    const reach = [...flood(blocked, start).keys()];
+    if (reach.length < L.min) continue;
+    const portal = reach[reach.length - 1];
+    if (style === 'castle' && portal % W < 11) continue;
+    // Nothing hides behind the big monster that sits on the portal.
+    const [px, py] = xy(portal),
+      hidden = c => {
+        const [x, y] = xy(c);
+        return Math.abs(x - px) <= 2 && py - y <= 3 && y - py <= 1;
+      };
+    const spots = shuffle(
+      reach.slice(4, -1).filter(c => !hidden(c) && !doors.includes(c)),
+      rnd,
+    );
+    const count = Math.min(Math.max(gems, 0), 15),
+      items = spots.slice(0, count).map(cell => ({ cell, kind: 'gem' }));
+    items.push({ cell: spots[spots.length - 1], kind: 'chest' });
+    return { blocked, start, portal, items, doors, bridges, free: spots.slice(count, -1) };
+  }
+}
+
+// ---------- quests: puzzles that are solved by reading ----------
+// A quest is a list of stages. In a castle, solving a stage opens the next door.
+const sorts = s =>
+  s
+    .trim()
+    .split('\n')
+    .map(l => {
+      const [ask, good, bad] = l.split('|').map(x => x.trim());
+      return { ask, good: good.split(' '), bad: bad.split(' ') };
+    });
+const SORTS = [
+  sorts(`Find words that rhyme with cat | hat bat rat mat | hot bed sun pig
+    Find words that rhyme with bug | rug hug mug jug | bag big leg rat
+    Find the animals | pig hen fox dog | cup bed hat jet`),
+  sorts(
+    `Find words that start with sh | ship shell shop shed | chip shy? thin sock
+    Find words that end with ck | duck sock kick back | dish bath much ring
+    Find words that rhyme with ring | king sing wing thing | song rich pink rash`.replace('shy?', 'chat'),
+  ),
+  sorts(`Find words that start with st | stop step stamp stick | slip spot snack trip
+    Find words that end with nd | hand pond sand wind | tent milk jump nest
+    Find the animals | frog crab skunk swan | drum flag tent plug`),
+  sorts(`Find words that rhyme with cake | lake snake bake shake | bike rock cape luck
+    Find words with a long i sound | bike time slide five | bit rose lid fish
+    Find words that rhyme with bone | cone stone phone zone | bun nose ton bus`),
+  sorts(`Find words that rhyme with rain | train plane chain brain | run ran rail moon
+    Find words that rhyme with bee | tree key sea three | bed boat they pie
+    Find words that rhyme with boat | goat coat note float | boot out bat road`),
+  sorts(`Find words with the ar sound in car | star farm shark garden | bird corn water fork
+    Find the animals | tiger zebra monkey turtle | pencil rocket hammer guitar
+    Find words that rhyme with sir | her fur stir blur | star for hair fire`),
+  sorts(
+    `Find words with three beats | banana dinosaur umbrella volcano | rabbit elephant's? helicopter rocket
+    Find the foods | pineapple broccoli hamburger spaghetti | saxophone telescope ambulance calendar
+    Find words that mean very big | enormous gigantic massive colossal | miniature invisible delicate narrow`.replace(
+      "elephant's?",
+      'pencil',
+    ),
+  ),
+];
+const NUM = 'zero one two three four five six seven eight nine ten'.split(' ');
+const PLACE = ['first', 'second', 'last'];
+const RIDDLE = {
+  1: 'how many noses you have',
+  2: 'how many wings a bird has',
+  3: 'how many sides a triangle has',
+  4: 'how many legs a horse has',
+  5: 'how many fingers are on one hand',
+  6: 'how many legs an insect has',
+  7: 'how many days are in a week',
+  8: 'how many legs a spider has',
+  9: 'one less than ten',
+};
+const SUSPECT = {
+  // words for the parts of a character, matching PARTS in art.js
+  kind: ['kid', 'cat', 'bunny', 'frog', 'bear', 'dino', 'robot'],
+  top: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'black'],
+  hat: ['no hat', 'cap', 'bow', 'party hat', 'crown'],
+};
+const LOOT = [
+  ['cake', '🎂'],
+  ['gem', '💎'],
+  ['drum', '🥁'],
+  ['map', '🗺️'],
+  ['bell', '🔔'],
+  ['ring', '💍'],
+];
+const NAMES = ['Max', 'Kim', 'Peg', 'Ben', 'Dot', 'Gus', 'Jen', 'Zed'];
+
+function spread(cells, n, gap) {
+  // n cells that are not too close together
+  for (; ; gap--) {
+    const out = [];
+    for (const c of shuffle(cells)) if (out.length < n && out.every(o => apart(o, c) >= gap)) out.push(c);
+    if (out.length === n || gap < 1) return out;
+  }
+}
+const STAGES = {
+  jobs(cells, level, n) {
+    return { type: 'jobs', cells: spread(cells, n, 3) };
+  }, // one spot for each player
+  spell(cells, level) {
+    const { word, pic } = shuffle(LEVELS[Math.min(level, 7) - 1].words.filter(x => x.pic && x.word.length >= 3 && x.word.length <= 8))[0];
+    const extra = shuffle([...'aeioustmprln'].filter(c => !word.includes(c))).slice(0, 2);
+    const letters = shuffle([...word, ...extra]);
+    return { type: 'spell', word, pic, letters, cells: spread(cells, letters.length, 2) };
+  },
+  sort(cells, level) {
+    const { ask, good, bad } = shuffle(SORTS[Math.min(level, 7) - 1])[0],
+      words = shuffle([...good, ...bad]);
+    return { type: 'sort', ask, words, good: good.map(g => words.indexOf(g)), cells: spread(cells, 8, 3) };
+  },
+  code(cells, level) {
+    const digits = [0, 0, 0].map(() => roll(1, 9));
+    const say = d => (level <= 2 ? NUM[d] : level <= 4 ? `one ${d > 4 ? 'less' : 'more'} than ${NUM[d > 4 ? d + 1 : d - 1]}` : RIDDLE[d]);
+    return {
+      type: 'code',
+      code: Number(digits.join('')),
+      texts: digits.map((d, i) => `The ${PLACE[i]} number is ${say(d)}.`),
+      cells: spread(cells, 4, 3),
+    };
+  },
+  mystery(cells, level) {
+    for (;;) {
+      const kinds = shuffle([...SUSPECT.kind.keys()]),
+        names = shuffle(NAMES);
+      const suspects = [0, 1, 2, 3, 4].map(i => ({
+        name: names[i],
+        look: {
+          kind: kinds[i % 4],
+          skin: roll(1, 9),
+          hair: roll(0, 5),
+          hairColor: roll(0, 7),
+          top: roll(0, 2) * 3 + 1 - roll(0, 1),
+          hat: [0, 0, 1, 2, 4][roll(0, 4)],
+        },
+      }));
+      const who = roll(0, 4),
+        me = suspects[who].look,
+        tricky = level >= 5;
+      const facts = [
+        [`The thief has a ${SUSPECT.top[me.top]} top.`, `Someone saw the thief in a ${SUSPECT.top[me.top]} shirt.`, l => l.top === me.top],
+        me.hat
+          ? ['The thief has a hat on.', 'The thief was wearing something on their head.', l => l.hat > 0]
+          : ['The thief has no hat.', "Nothing was on top of the thief's head.", l => l.hat === 0],
+        ...shuffle(SUSPECT.kind.keys ? [...SUSPECT.kind.keys()].filter(k => k !== me.kind) : []).map(k => [
+          `The thief is not a ${SUSPECT.kind[k]}.`,
+          `We are sure the thief is not a ${SUSPECT.kind[k]}.`,
+          l => l.kind !== k,
+        ]),
+      ];
+      let left = suspects.map(x => x.look);
+      const texts = [];
+      for (const [easy, hard, fits] of shuffle(facts)) {
+        const next = left.filter(fits);
+        if (next.length < left.length) {
+          left = next;
+          texts.push(tricky ? hard : easy);
+        }
+        if (left.length === 1) break;
+      }
+      if (left.length !== 1 || texts.length !== 3) continue; // every clue must matter
+      const [thing, pic] = shuffle(LOOT)[0];
+      return { type: 'mystery', thing, pic, who, suspects, texts, cells: spread(cells, 8, 3) }; // 3 clues, then 5 suspects
+    }
+  },
+};
+// ---------- character jobs ----------
+// Each kind of character solves its own kind of puzzle, at that player's own level. 'ease' counts requests for an easier one.
+// mode 'choose': pick the answer from opts. mode 'order': tap the tiles in the order of answer.
+const COLORS = [
+  ['red', '🔴'],
+  ['blue', '🔵'],
+  ['green', '🟢'],
+  ['yellow', '🟡'],
+  ['purple', '🟣'],
+  ['orange', '🟠'],
+];
+const JOBS = {
+  frog(L, lvl, few) {
+    // hop along a sentence
+    const lines = (L.silly || [])
+      .filter(x => x.word === 'true')
+      .map(x => x.text)
+      .concat(L.fill.map(x => x.text.replace('___', x.word)));
+    const short = lines.sort((a, b) => a.split(' ').length - b.split(' ').length),
+      text = shuffle(few ? short.slice(0, 3) : short)[0];
+    return { mode: 'order', title: '🐸 Hop on the words to make a sentence!', answer: text.split(' '), joiner: ' ' };
+  },
+  cat(L, lvl, few) {
+    // sniff out the odd one
+    const { ask, good, bad } = shuffle(SORTS[Math.min(lvl, 7) - 1])[0],
+      odd = shuffle(bad)[0];
+    return {
+      mode: 'choose',
+      title: '🐱 Sniff out the word that does not belong!',
+      text: ask.replace('Find the', 'Look for').replace('Find', 'Look for') + '. Which one is wrong?',
+      answer: odd,
+      opts: [odd, ...shuffle(good).slice(0, few ? 1 : 3)],
+    };
+  },
+  bunny(L, lvl, few) {
+    // dig up letters
+    const words = LEVELS[Math.min(lvl, 7) - 1].words
+      .filter(x => x.pic && x.word.length >= 3 && x.word.length <= 9)
+      .sort((a, b) => a.word.length - b.word.length);
+    const { word, pic } = shuffle(few ? words.slice(0, 5) : words)[0];
+    return { mode: 'order', title: '🐰 Dig up the letters in order!', text: pic, answer: [...word], joiner: '' };
+  },
+  bear(L, lvl, few) {
+    // push the right rock
+    const x = shuffle(L.fill)[0];
+    return {
+      mode: 'choose',
+      title: '🐻 Push the rock with the right word!',
+      text: x.text,
+      answer: x.word,
+      opts: few ? x.opts.slice(0, 2) : x.opts,
+    };
+  },
+  dino(L, lvl, few) {
+    // smash the silly wall
+    const S = LEVELS[Math.min(lvl, 7) - 1].silly,
+      bad = shuffle(S.filter(x => x.word === 'silly'))[0].text;
+    return {
+      mode: 'choose',
+      long: true,
+      title: '🦕 Smash the silly one!',
+      answer: bad,
+      opts: [
+        bad,
+        ...shuffle(S.filter(x => x.word === 'true'))
+          .slice(0, few ? 1 : 2)
+          .map(x => x.text),
+      ],
+    };
+  },
+  robot(L, lvl, few) {
+    // follow the orders
+    const c = shuffle(COLORS).slice(0, few ? 2 : lvl <= 2 ? 3 : 4),
+      n = c.map(x => x[0]);
+    const text =
+      few || lvl <= 2
+        ? `Press ${n.join(', then ')}.`
+        : lvl <= 4
+          ? `First press ${n[0]}. Next press ${n[1]}. After that, press ${n[2]}. Press ${n[3]} last.`
+          : `Finish with ${n[3]}. Start with ${n[0]}. Press ${n[2]} just before the end. Press ${n[1]} right after ${n[0]}.`;
+    return { mode: 'order', title: '🤖 Beep! Follow the orders!', text, answer: c.map(x => x[1]), joiner: ' ' };
+  },
+  kid(L, lvl, few) {
+    // listen to the islanders
+    const [a, b, c] = shuffle(NAMES),
+      [x, y, z] = shuffle(['a hat', 'a map', 'a cup', 'a net', 'a bag', 'a drum']);
+    if (few || lvl <= 2) {
+      const two = few;
+      return {
+        mode: 'choose',
+        title: '🧒 Read what they say!',
+        text: `${a} has ${x}. ${b} has ${y}.${two ? '' : ` ${c} has ${z}.`} Who has ${y}?`,
+        answer: b,
+        opts: two ? [a, b] : [a, b, c],
+      };
+    }
+    if (lvl <= 4)
+      return {
+        mode: 'choose',
+        title: '🧒 Read what they say!',
+        text: `${a} gave ${x} to ${b}. Then ${b} gave it to ${c}. Who has it now?`,
+        answer: c,
+        opts: [a, b, c],
+      };
+    const top = roll(0, 1);
+    return {
+      mode: 'choose',
+      title: '🧒 Read what they say!',
+      text: `${b} is older than ${c}. ${a} is older than ${b}. Who is the ${top ? 'oldest' : 'youngest'}?`,
+      answer: top ? a : c,
+      opts: [a, b, c],
+    };
+  },
+};
+function makeJob(kind, level, ease = 0) {
+  const lvl = Math.max(1, Math.min(level, 8) - 2 * ease); // two levels easier each time, then fewer pieces
+  const job = JOBS[kind](LEVELS[lvl - 1], lvl, ease > 0 && Math.min(level, 8) - 2 * ease < 1);
+  return { ...job, opts: job.opts && shuffle(job.opts), tiles: job.mode === 'order' ? shuffle(job.answer) : undefined };
+}
+
+const ADVENTURES = [
+  // one per island, then round again with a new mix of maps
+  { layout: 'meadow', stages: [] },
+  { layout: 'lake', stages: ['spell'] },
+  { layout: 'meadow', stages: ['mystery'] },
+  { layout: 'castle', stages: ['jobs', 'code'] },
+  { layout: 'river', stages: ['sort'] },
+  { layout: 'maze', stages: [] },
+  { layout: 'river', stages: ['mystery'] },
+  { layout: 'castle', stages: ['sort', 'code'] },
+  { layout: 'lake', stages: ['jobs'] },
+  { layout: 'maze', stages: ['spell'] },
+  { layout: 'castle', stages: ['spell', 'mystery'] },
+];
+const adventure = island => ADVENTURES[(island - 1) % ADVENTURES.length];
+// Build each stage in the part of the map players can reach by then.
+function makeQuest(names, map, level, players = 1) {
+  const seen = new Set();
+  return names.map((name, i) => {
+    const open = flood(new Map([...map.blocked, ...map.doors.slice(i).map(d => [d, WALL])]), map.start);
+    const cells = map.free.filter(c => open.has(c) && !seen.has(c));
+    for (const c of open.keys()) seen.add(c);
+    return STAGES[name](cells, level, players);
+  });
+}
+
+// ---------- monsters ----------
+// The island monster needs this many tickles. An answer gives 1 to 3.
+const tickles = (clean, streak) => (!clean ? 1 : streak >= 3 ? 3 : 2);
+const bossSize = (players, island) => players * (10 + 2 * Math.min(island, 20));
+
+// What each island's monster can do. Tricks build up, and none of them ever takes anything away.
+const tricks = island => ({ splats: island >= 2, dash: island >= 3, bubbles: island < 4 ? 0 : island % 6 === 0 ? 2 : 1 });
+// Tickling stops at the next bubble point until someone pops the bubble.
+function tickled(w, n) {
+  if (w.shield) return w;
+  const all = tricks(w.island).bubbles,
+    stop = w.pops < all ? Math.ceil((w.max * (all - w.pops)) / (all + 1)) : 0;
+  const hp = Math.max(stop, w.hp - n);
+  return { ...w, hp, shield: hp === stop && stop > 0 };
+}

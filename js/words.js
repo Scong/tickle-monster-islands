@@ -1,7 +1,8 @@
 // Extra reading for levels 1 to 7: words without pictures, made-up words, riddles, sentences and short stories.
 // Each line follows that level's spelling patterns, plus a few very common words.
 const MORE = [
-  { more: 'mat rat sat fat map nap tap lap bag tag rag wag man fan ran pan bad sad mad dad jam ham red wet pet get men ten peg beg fed bit sit fit hit big dig wig fin win pin lid kid hid six mix hot pot dot got hop mop top log fog jog job rob mom rug mug jug run fun gum mud cut hut cub tub',
+  {
+    more: 'mat rat sat fat map nap tap lap bag tag rag wag man fan ran pan bad sad mad dad jam ham red wet pet get men ten peg beg fed bit sit fit hit big dig wig fin win pin lid kid hid six mix hot pot dot got hop mop top log fog jog job rob mom rug mug jug run fun gum mud cut hut cub tub',
     fake: 'vop zib mep jat nup wid teg kib fup zan bim zot yub',
     riddles: `It can bark. | dog hen cup
       You sleep in it. | bed bus box
@@ -25,14 +26,17 @@ const MORE = [
       Is it a yes or a ___? | no nap net
       The jam is in the ___. | jug jog jab
       Pat the dog and it will ___ its tail. | wag wig web`,
-    silly: '+A bed can be big.|-A cup can run up a hill.|+You can sit on a rug.|-A pig can fix a van.|+Jam can be red.|-Ten is less than six.|+A kid can hop.|-The sun is in my bag.|+A dog can be a pet.|-A map can get mad.|+An ant is not big.|-A cat has six legs.',
+    silly:
+      '+A bed can be big.|-A cup can run up a hill.|+You can sit on a rug.|-A pig can fix a van.|+Jam can be red.|-Ten is less than six.|+A kid can hop.|-The sun is in my bag.|+A dog can be a pet.|-A map can get mad.|+An ant is not big.|-A cat has six legs.',
     stories: `Max had a hat. It was red. The hat fell in the mud. Max was sad. # What fell in the mud? = the hat|the bed|the cup # How did Max feel? = sad|big|hot
       A fox ran to a hen. The hen hid in a box. The fox did not get the hen. # Who hid? = the hen|the fox|the dog # Where did it hide? = in a box|in a bus|in a tub
       Kim and Dad got in the van. The van got stuck in mud. A big man dug it out. # What got stuck? = the van|the cat|the pig # Who dug it out? = a man|a hen|Kim
       Gus is a pet pig. Gus can nap on a rug. Gus can not fit in the bed. # What is Gus? = a pig|a dog|a bug # Where can Gus nap? = on a rug|in the bed|on a bus
       Peg has ten figs. Peg fed six figs to a pig. The pig got fat. # What did the pig get? = six figs|a hat|ten eggs # Who fed the pig? = Peg|Max|Dad
-      It is wet. Ben can not run in the sun. Ben and the cat sit on the mat. # Is it hot and dry? = no, it is wet|yes, it is hot # Who sits with Ben? = the cat|the fox|Mom` },
-  { more: 'shop shed shut wish rush cash dash mash hush shin shock chop chat chin chip chill rich much such lunch thin thick thing think moth cloth with path math neck back pack sack rack deck peck kick lick pick stick rock dock lock luck tuck wing sing long hang bang rung fell tell well hill will miss mess fuss toss buzz fizz',
+      It is wet. Ben can not run in the sun. Ben and the cat sit on the mat. # Is it hot and dry? = no, it is wet|yes, it is hot # Who sits with Ben? = the cat|the fox|Mom`,
+  },
+  {
+    more: 'shop shed shut wish rush cash dash mash hush shin shock chop chat chin chip chill rich much such lunch thin thick thing think moth cloth with path math neck back pack sack rack deck peck kick lick pick stick rock dock lock luck tuck wing sing long hang bang rung fell tell well hill will miss mess fuss toss buzz fizz',
     fake: 'shup chob thig dack thop wesh chuv sheg muth rosh jeck lish bick wuth',
     riddles: `It swims and has fins. | fish chick sock
       You put it on your foot. | sock ship bell
@@ -56,13 +60,16 @@ const MORE = [
       The cat will ___ its leg. | lick lock luck
       Put the shells in a ___. | sack sick sock
       Hush! The baby is in ___. | bed bad bid`,
-    silly: '+You can kick a ball.|-A fish has long legs.|+A shop can sell socks.|-You eat lunch with a rock.|+A moth has wings.|-A ship can sing and chat.|+You can pick up a shell.|-A duck can shut its shop.|+Rocks are not soft.|-A king lives in a sock.|+You can wish for luck.|-You chop a log with a dish.',
+    silly:
+      '+You can kick a ball.|-A fish has long legs.|+A shop can sell socks.|-You eat lunch with a rock.|+A moth has wings.|-A ship can sing and chat.|+You can pick up a shell.|-A duck can shut its shop.|+Rocks are not soft.|-A king lives in a sock.|+You can wish for luck.|-You chop a log with a dish.',
     stories: `Chip is a chick. He fell in the bath. Splash! A duck got him out. Chip and the duck are pals. # Where did Chip fall? = in the bath|in the shed|off a ship # Who got him out? = a duck|a king|a fish
       Beth has a shop. She sells shells and socks. A man got ten shells. He put them in a sack. # What did the man get? = ten shells|ten socks|a sack of chips # What does Beth have? = a shop|a ship|a shed
       The king lost his ring. He looked in the bath. He looked in bed. It was on his hand! # What did the king lose? = his ring|his sock|his lunch # Where was it? = on his hand|in the bath|in bed
       Josh and Liz went up a hill. They had a long rest on a rock. Then a duck ran off with the lunch! # Where did they rest? = on a rock|in a shed|on a ship # What did the duck take? = the lunch|the rock|a sock
-      A moth sat on a bell. Dad rang the bell. Bang! The moth went up, up, up. It is on the clock. # Where did the moth sit first? = on a bell|on a sack|on a dish # What did Dad do? = rang the bell|sat on a moth|fed a chick` },
-  { more: 'stop step stem spin spot spill skip skin snap snack snug smell small sled slip slam flat flip flap float black block blink clap clip club plan plus plum glad glass grab grin grass drop drip dress trip trap trick truck brick bring crash crisp crust jump lamp camp stamp bump sand land wind pond bend send sent went tent best nest rest test just must dust lost cost fast last cast gift left soft milk silk help belt melt felt',
+      A moth sat on a bell. Dad rang the bell. Bang! The moth went up, up, up. It is on the clock. # Where did the moth sit first? = on a bell|on a sack|on a dish # What did Dad do? = rang the bell|sat on a moth|fed a chick`,
+  },
+  {
+    more: 'stop step stem spin spot spill skip skin snap snack snug smell small sled slip slam flat flip flap float black block blink clap clip club plan plus plum glad glass grab grin grass drop drip dress trip trap trick truck brick bring crash crisp crust jump lamp camp stamp bump sand land wind pond bend send sent went tent best nest rest test just must dust lost cost fast last cast gift left soft milk silk help belt melt felt',
     fake: 'frop drasp clest snupt grond plind trusk spamp stroft grib flist crund brop',
     riddles: `It is green and can jump. | frog drum lamp
       You sleep in it when you camp. | tent truck belt
@@ -86,13 +93,16 @@ const MORE = [
       We had to ___ at the red light. | stop stem step
       I lost my ___ in the sand. | belt bent best
       The glass fell and went ___. | crash crush crisp`,
-    silly: '+Grass is green.|-A truck can blink and grin.|+Ice will melt in the sun.|-A nest is a kind of drum.|+You can skip and clap.|-Milk is made of bricks.|+A lamp can help you see.|-A frog must dress for camp.|+Glass can crack.|-You can spill a clock.|+Dust can make you sneeze.|-A pond is dry and flat like sand.',
+    silly:
+      '+Grass is green.|-A truck can blink and grin.|+Ice will melt in the sun.|-A nest is a kind of drum.|+You can skip and clap.|-Milk is made of bricks.|+A lamp can help you see.|-A frog must dress for camp.|+Glass can crack.|-You can spill a clock.|+Dust can make you sneeze.|-A pond is dry and flat like sand.',
     stories: `Fran went to camp. At last it was dark. She felt a bump on the tent. Was it a skunk? No! It was just a frog. # What bumped the tent? = a frog|a skunk|a truck # Where was Fran? = at camp|at the pond|in a truck
       Brad had a black drum. He hit it so fast that the stick snapped. His pal Glen lent him a spoon. Clang! It was the best band. # What snapped? = the stick|the drum|the spoon # Who lent him a spoon? = Glen|Fran|a swan
       A crab sat on the sand. A swan swam up. "Can I have a snack?" said the swan. The crab went snap! The swan left fast. # What did the swan want? = a snack|a nap|a drum # Why did the swan leave? = the crab went snap|the sand was hot|it was dark
       The truck was stuck in soft sand. Gran got planks. Jim put them flat. The truck went up on the planks and drove off. # What was stuck? = the truck|the sled|Gran # What helped? = planks|a lamp|a belt
-      Stan planted a plum stone. He gave it a drink. He slept. He sat. He slept. Then up went a small green stem! # What did Stan plant? = a plum stone|a brick|an egg # What came up? = a green stem|a frog|a red flag` },
-  { more: 'make take lake wake shake name same game tame came gate late plate skate face race place space page stage cave wave brave grape shape tape like hike spike time dime lime line mine fine shine ride side hide slide wide ice mice rice slice kite bite white size prize fire wire hope rope slope home dome bone cone stone hole mole pole smoke joke broke woke note vote cube tube cute mute flute tune June rule',
+      Stan planted a plum stone. He gave it a drink. He slept. He sat. He slept. Then up went a small green stem! # What did Stan plant? = a plum stone|a brick|an egg # What came up? = a green stem|a frog|a red flag`,
+  },
+  {
+    more: 'make take lake wake shake name same game tame came gate late plate skate face race place space page stage cave wave brave grape shape tape like hike spike time dime lime line mine fine shine ride side hide slide wide ice mice rice slice kite bite white size prize fire wire hope rope slope home dome bone cone stone hole mole pole smoke joke broke woke note vote cube tube cute mute flute tune June rule',
     fake: 'vake drobe frune glabe shoke plice slole bripe trafe jope drine smabe kude',
     riddles: `It has two wheels and you ride it. | bike bone plate
       It slides and has no legs. | snake mole whale
@@ -116,13 +126,16 @@ const MORE = [
       The cave is dark and ___. | wide wade wipe
       Tie the boat with a ___. | rope robe ripe
       The joke made me ___. | smile smell smoke`,
-    silly: '+Ice is cold.|-Mice ride bikes to space.|+You can skate on ice.|-A stone can tell a joke.|+A cake can have five candles.|-A snake wears a nice pair of shoes.|+Grapes can grow on a vine.|-You brush a rose with a plate.|+A slide can be fun.|-A whale can hide in a tube.|+Smoke can come from a fire.|-You eat rice with your nose.',
+    silly:
+      '+Ice is cold.|-Mice ride bikes to space.|+You can skate on ice.|-A stone can tell a joke.|+A cake can have five candles.|-A snake wears a nice pair of shoes.|+Grapes can grow on a vine.|-You brush a rose with a plate.|+A slide can be fun.|-A whale can hide in a tube.|+Smoke can come from a fire.|-You eat rice with your nose.',
     stories: `Kate made a cake. She left it by the gate to cool. When she came back, it was gone! Five mice sat on the grass. They had cake on their faces. # What did Kate make? = a cake|a kite|a game # Who ate it? = the mice|a snake|Kate
       Mike rode his bike to the lake. The path was wide, then it was not. Splash! Mike and his bike were wet. He smiled and rode home. # Where did Mike ride? = to the lake|to a cave|to a game # How did he feel at the end? = fine, he smiled|mad, he yelled|he did not wake up
       A brave mole went into a dark cave. He saw two white lights. Were they eyes? He came close. They were just shiny stones. # What were the lights? = shiny stones|two eyes|a fire # What was the cave like? = dark|hot|full of cake
       Jane flew her kite. The wind broke the line. The kite rose up and up. At five, it came down in a pine tree by her home. # What broke? = the line|the gate|the bike # Where did the kite land? = in a pine tree|in the lake|on a plane
-      Pete the snake was sad. He could not ride a bike or skate. Then the mice fell in a hole. Pete made himself into a rope! The mice climbed up his side. # Why was Pete sad? = he could not ride or skate|he fell in a hole|he lost a bone # How did he help? = he was like a rope|he made a fire|he rode home` },
-  { more: 'day play stay gray tray paint chain sail mail see feet green sleep street eat read dream clean beach goal coat toast road grow snow yellow night light bright high cook look book wood soon food room zoo cloud loud shout found brown town clown boy toy coin point new chew blue true',
+      Pete the snake was sad. He could not ride a bike or skate. Then the mice fell in a hole. Pete made himself into a rope! The mice climbed up his side. # Why was Pete sad? = he could not ride or skate|he fell in a hole|he lost a bone # How did he help? = he was like a rope|he made a fire|he rode home`,
+  },
+  {
+    more: 'day play stay gray tray paint chain sail mail see feet green sleep street eat read dream clean beach goal coat toast road grow snow yellow night light bright high cook look book wood soon food room zoo cloud loud shout found brown town clown boy toy coin point new chew blue true',
     fake: 'troat sneep draim ploon greel foap clight snoy braud meach',
     riddles: `It buzzes and makes honey. | bee sheep goat
       It is slow and has its house on its back. | snail train queen
@@ -137,11 +150,14 @@ const MORE = [
       Please ___ your teeth. | clean clear cream
       The ___ was too loud. | sound south round
       We saw a seal at the ___. | beach bench bleach`,
-    silly: '+Snow is cold.|-A cow can float on a cloud.|+You can read a book.|-Toast likes to play loud games.|+Sheep give us wool.|-A road is a kind of soup.|+You sleep at night.|-A train can eat green peas.',
+    silly:
+      '+Snow is cold.|-A cow can float on a cloud.|+You can read a book.|-Toast likes to play loud games.|+Sheep give us wool.|-A road is a kind of soup.|+You sleep at night.|-A train can eat green peas.',
     stories: `Joan the goat did not like rain. One day she found a yellow coat on the road. It fit! Now Joan sings in the rain. # What did Joan find? = a coat|a boat|some soap # What does she do now? = sings in the rain|sleeps all day|eats the coat
       The queen could not sleep. A loud noise came from the tree. "Who?" it said. "I am the queen!" she shouted. "Who?" it said again. It was an owl. # Why could the queen not sleep? = a loud noise|a bright light|bad food # What was it? = an owl|a mouse|a clown
-      Dean and his mom took a train to the beach. They forgot the food at home. A boy shared his peach pie. Dean gave him a toy boat. # How did they get there? = by train|by boat|on foot # What did the boy share? = peach pie|a toy|toast` },
-  { more: 'farm hard dark sharp park smart fork storm short north sport her sister winter dinner summer girl first third shirt dirt turn burn hurt purple nurse hair chair stairs happy funny puppy kitten button basket window yellow sunset picnic dentist',
+      Dean and his mom took a train to the beach. They forgot the food at home. A boy shared his peach pie. Dean gave him a toy boat. # How did they get there? = by train|by boat|on foot # What did the boy share? = peach pie|a toy|toast`,
+  },
+  {
+    more: 'farm hard dark sharp park smart fork storm short north sport her sister winter dinner summer girl first third shirt dirt turn burn hurt purple nurse hair chair stairs happy funny puppy kitten button basket window yellow sunset picnic dentist',
     riddles: `It has eight legs and spins a web. | spider tiger parrot
       It carries its shell and walks slowly. | turtle monkey rocket
       It can fly to the moon. | rocket carrot hammer
@@ -155,11 +171,14 @@ const MORE = [
       In ___ it can snow. | winter dinner sister
       The puppy hid under the ___. | chair cheer char
       The storm made the park very ___. | dark dart barn`,
-    silly: '+A puppy is a baby dog.|-A shark lives in a birdcage.|+Winter can be cold.|-A chair eats dinner with a fork.|+Dirt can get on your shirt.|-A turtle can run faster than a car.|+You may see a dentist about your teeth.|-Kittens are born in rockets.',
+    silly:
+      '+A puppy is a baby dog.|-A shark lives in a birdcage.|+Winter can be cold.|-A chair eats dinner with a fork.|+Dirt can get on your shirt.|-A turtle can run faster than a car.|+You may see a dentist about your teeth.|-Kittens are born in rockets.',
     stories: `Carmen heard a sound in the dark barn. It was not a bird. It was not a horse. She turned on the light. Three kittens were asleep in her hat! # What did Carmen find? = three kittens|a horse|a bird # Where were they? = in her hat|under the car|in a basket
       Robot Bert wanted to be a dentist. He practiced on a shark. "Open wide!" he said. The shark had ninety teeth. It took Bert until dinner to finish. # What did Bert want to be? = a dentist|a shark|a nurse # Why did it take so long? = the shark had many teeth|Bert was asleep|it was dinner time
-      The spider made a purple web for the art show. The judge walked right into it. "This work really sticks with me!" he said. She won first prize. # What did the spider make? = a purple web|a shirt|a pie # What did she win? = first prize|a rocket|a new home` },
-  { more: 'animal hospital together tomorrow remember beautiful different important interesting favorite chocolate adventure dangerous vegetable furniture celebrate electric invisible discover imagine',
+      The spider made a purple web for the art show. The judge walked right into it. "This work really sticks with me!" he said. She won first prize. # What did the spider make? = a purple web|a shirt|a pie # What did she win? = first prize|a rocket|a new home`,
+  },
+  {
+    more: 'animal hospital together tomorrow remember beautiful different important interesting favorite chocolate adventure dangerous vegetable furniture celebrate electric invisible discover imagine',
     riddles: `It has eight arms and lives in the sea. | octopus elephant kangaroo
       You open it when it rains. | umbrella telescope calendar
       It hops and carries a baby in its pouch. | kangaroo crocodile flamingo
@@ -173,10 +192,10 @@ const MORE = [
       I can't ___ where I left my umbrella. | remember remind remove
       The map led them to a ___ island. | different difficult diffident
       A carrot is a ___. | vegetable comfortable valuable`,
-    silly: '+Tomorrow comes after today.|-A vegetable can celebrate its birthday.|+A hospital is where doctors work.|-Elephants are usually invisible.|+Some snakes are dangerous.|-A calendar is a delicious kind of furniture.|+You can use a telescope to look at the moon.|-A kangaroo delivers electricity.',
+    silly:
+      '+Tomorrow comes after today.|-A vegetable can celebrate its birthday.|+A hospital is where doctors work.|-Elephants are usually invisible.|+Some snakes are dangerous.|-A calendar is a delicious kind of furniture.|+You can use a telescope to look at the moon.|-A kangaroo delivers electricity.',
     stories: `Amelia built a helicopter out of old furniture. Everyone said it was impossible. On Saturday it rose slowly above the garden, wobbled, and landed in the vegetables. "Tomorrow I will add another chair," she said. # What did Amelia use? = old furniture|vegetables|a real helicopter # What will she do tomorrow? = try again|give up|sell the garden
       The museum guard heard music at midnight. He followed it past the dinosaur bones. An octopus from the aquarium was playing four saxophones at the same time. The guard sat down and enjoyed the concert. # What was making the music? = an octopus|a dinosaur|the guard # What did the guard do? = listened|ran away|called the hospital
-      Explorers discovered a volcano that smelled of chocolate. They were excited, until they noticed enormous footprints around it. Something else liked chocolate too. They tiptoed back to the boat. # Why did they leave? = something big was near|the chocolate was gone|the boat was sinking # What did the volcano smell of? = chocolate|smoke|strawberries` },
+      Explorers discovered a volcano that smelled of chocolate. They were excited, until they noticed enormous footprints around it. Something else liked chocolate too. They tiptoed back to the boat. # Why did they leave? = something big was near|the chocolate was gone|the boat was sinking # What did the volcano smell of? = chocolate|smoke|strawberries`,
+  },
 ];
-
-if (typeof module !== 'undefined') module.exports = { MORE };

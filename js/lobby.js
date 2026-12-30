@@ -1,0 +1,161 @@
+// The start screen: names, levels and dressing up.
+
+// ---------- lobby ----------
+function startGame() {
+  $('lobby').hidden = true;
+  $('game').hidden = false;
+  $('msg').textContent = '';
+  scrollTo(0, 0);
+  hud();
+  ask();
+}
+function ready() {
+  const name = $('name').value.trim();
+  if (!name) {
+    $('msg').textContent = 'Type your name first.';
+    $('name').focus();
+    return false;
+  }
+  me = { ...me, name, streak: 0, lvl: 1 };
+  streak = 0;
+  steps = 6;
+  tools = TOOLS.map(() => 1);
+  hist = {};
+  review = [];
+  subject = chosen;
+  voice = $('voice').value;
+  levels[subject] = Number($('level').value);
+  me.lvl = levels.read;
+  save();
+  return true;
+}
+const PART_NAMES = { kind: 'Kind', skin: 'Color', hair: 'Hair', hairColor: 'Hair color', top: 'Shirt', hat: 'Hat', pet: 'Pet' };
+const canWear = (k, i) =>
+  k === 'hat' ? i < FREE_HATS || owned.includes('hat:' + i) : k === 'pet' ? i === 0 || owned.includes('pet:' + i) : true;
+function drawParts() {
+  $('parts').replaceChildren(
+    ...Object.entries(PART_NAMES)
+      .filter(([k]) => !k.startsWith('hair') || PARTS.kind[me.look.kind] === 'kid')
+      .map(([k, title]) => {
+        const row = document.createElement('div'),
+          mid = document.createElement('span'),
+          opts = PARTS[k],
+          v = opts[me.look[k]];
+        row.className = 'cycle';
+        const turn = d => {
+          let i = me.look[k];
+          do i = (i + d + opts.length) % opts.length;
+          while (!canWear(k, i));
+          me.look = { ...me.look, [k]: i };
+          drawParts();
+          $('parts').querySelector(`[data-k="${k}${d}"]`).focus();
+        };
+        const l = button('◀', () => turn(-1), `${title}: back`),
+          r = button('▶', () => turn(1), `${title}: next`);
+        l.dataset.k = k + -1;
+        r.dataset.k = k + 1;
+        if (v[0] === '#') {
+          const sw = document.createElement('i');
+          sw.style.background = v;
+          mid.append(title, sw);
+        } else {
+          const locked = opts.filter((_, i) => !canWear(k, i)).length;
+          mid.textContent = `${title}: ${v}` + (locked ? ` (🔒${locked})` : '');
+        }
+        row.append(l, mid, r);
+        return row;
+      }),
+  );
+}
+function surprise() {
+  me.look = Object.fromEntries(Object.entries(PARTS).map(([k, v]) => [k, pick([...v.keys()].filter(i => canWear(k, i)))]));
+  if (me.look.kind) me.look.skin = 5 + Math.floor(Math.random() * 5);
+  else me.look.skin = Math.floor(Math.random() * 5);
+  drawParts();
+}
+$('dice').onclick = surprise;
+let chosen = 'read';
+$('adventures').append(
+  ...SUBS.map(k => {
+    const b = button(`${SUBJECTS[k].icon} ${SUBJECTS[k].name}${k === 'read' ? ' Adventure' : ''}`, () => chooseAdventure(k));
+    b.dataset.k = k;
+    return b;
+  }),
+);
+function chooseAdventure(k) {
+  chosen = k;
+  for (const b of $('adventures').children) b.setAttribute('aria-pressed', b.dataset.k === k);
+  drawLevels();
+}
+function drawLevels() {
+  const k = chosen;
+  $('level').replaceChildren(
+    ...SUBJECTS[k].levels.map(
+      (l, i) =>
+        new Option(
+          `${i + 1}. ${l.name}` +
+            (l.words
+              ? ` (${l.words
+                  .slice(0, 2)
+                  .map(x => x.word)
+                  .join(', ')})`
+              : ''),
+          i + 1,
+          false,
+          i + 1 === levels[k],
+        ),
+    ),
+  );
+  [...$('level').options].forEach((o, i) => {
+    if (i >= unlocked[k]) {
+      o.disabled = true;
+      o.text = `🔒 ${i + 1}. ${SUBJECTS[k].levels[i].name}`;
+    }
+  });
+}
+chooseAdventure('read');
+$('emotes').append(
+  ...EMOTES.map((e, i) =>
+    button(
+      e,
+      () => {
+        me = { ...me, emote: i, emotes: me.emotes + 1 };
+        sync();
+      },
+      'Send ' + e,
+    ),
+  ),
+);
+$('names').append(...Object.keys(saves).map(n => new Option(n)));
+$('name').oninput = () => {
+  const s = Object.keys(saves).includes($('name').value.trim()) ? saves[$('name').value.trim()] : null;
+  owned = Array.isArray(s?.owned) ? s.owned : [];
+  levels = cleanLevels(s?.levels || { read: s?.level }); // older saves had one level
+  unlocked = cleanUnlocked(s?.open);
+  if (s) {
+    me.look = cleanLook(s.look);
+    $('voice').value = s.voice === 'any' ? 'any' : 'try';
+    chooseAdventure(SUBS.includes(s.subject) ? s.subject : 'read');
+  } else for (const k of ['hat', 'pet']) if (!canWear(k, me.look[k])) me.look = { ...me.look, [k]: 0 };
+  tricky = s?.tricky && typeof s.tricky === 'object' ? s.tricky : {};
+  const list = Object.keys(tricky); // for grown-ups: what this reader is working on
+  $('practice').hidden = !list.length;
+  $('practice').children[0].textContent = `📓 Practicing ${list.length} (for grown-ups)`;
+  $('practice').children[1].textContent = list.map(k => (k.includes(' ') ? `“${k}”` : k)).join(' · ');
+  drawParts();
+};
+$('host').onclick = () => {
+  if (ready()) host();
+};
+$('join').onclick = () => {
+  const code = parseCode($('code').value);
+  if (!code) {
+    $('msg').textContent = 'Type the 3 secret words first.';
+    $('code').focus();
+    return;
+  }
+  $('code').value = code.replaceAll('-', ' '); // show the fixed spelling
+  if (ready()) join(code);
+};
+surprise();
+$('code').value = parseCode(location.hash).replaceAll('-', ' ');

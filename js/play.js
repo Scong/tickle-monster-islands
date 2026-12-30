@@ -1,0 +1,369 @@
+// What one player does: answer questions, use tools, find treasure and walk.
+
+// ---------- questions ----------
+function ask() {
+  const sub = subject;
+  q = makeQuestion(sub, levels[sub], q, review, dueNow(), bossAwake());
+  clean = true;
+  misses = 0;
+  gold = Math.random() < 0.12;
+  $('card').classList.toggle('gold', gold);
+  $('ask').textContent = (gold ? '✨ Gold question! ' : q.comeback ? '💪 You can get this one now! ' : '') + q.ask;
+  $('prompt').textContent = q.prompt;
+  $('prompt').className = { big: 'big', sentence: 'sentence', long: 'word', story: 'story' }[q.style] || '';
+  if (q.question) $('prompt').append(Object.assign(document.createElement('b'), { textContent: q.question }));
+  if (!q.prompt.includes(' ') && q.prompt.length > 9) $('prompt').className = 'tiny'; // long words stay on one line
+  $('opts').className = q.tiles ? 'tiles' : ['pics', 'long', 'story'].includes(q.style) ? q.style : '';
+  $('say').textContent = '';
+  if (q.opts)
+    $('opts').replaceChildren(
+      ...q.opts.map(o => {
+        const b = button(o.label || o.word, () => choose(o, b));
+        return b;
+      }),
+    );
+  if (q.tiles) {
+    q.got = 0;
+    const slots = document.createElement('div');
+    slots.id = 'slots';
+    slots.append(...[...q.answer].map(() => document.createElement('span')));
+    $('prompt').append(slots);
+    $('opts').replaceChildren(
+      ...q.tiles.map(c => {
+        const b = button(c, () => tile(c, b));
+        return b;
+      }),
+    );
+  }
+  if (q.input) {
+    const form = document.createElement('form'),
+      box = document.createElement('input'),
+      go = button('OK');
+    Object.assign(box, { id: 'typed', autocomplete: 'off', spellcheck: false });
+    box.setAttribute('autocorrect', 'off');
+    box.setAttribute('autocapitalize', 'none');
+    box.setAttribute('aria-label', 'Type the word');
+    form.append(box, go);
+    form.onsubmit = e => {
+      e.preventDefault();
+      typed(box);
+    };
+    $('opts').replaceChildren(form);
+    if (matchMedia('(pointer: fine)').matches) box.focus();
+  }
+  if (q.flash) flash();
+  showLevel();
+  drawTools();
+  lockVoice();
+  if (q.talk) speak(q.say);
+}
+// The voice must not do the reading. It shows up after a miss, or when a child is stuck, unless 'Any time' is picked.
+const STUCK = 15000;
+let stuckTimer;
+function lockVoice() {
+  clearTimeout(stuckTimer);
+  const locked = voice === 'try' && clean && !q.done && q.subject !== 'math' && !q.talk && !q.input && q.style !== 'long';
+  $('speak').style.visibility = locked ? 'hidden' : ''; // keeps its space, so nothing jumps
+  if (locked) stuckTimer = setTimeout(() => ($('speak').style.visibility = ''), STUCK);
+}
+function showWord() {
+  $('prompt').textContent = q.answer;
+  $('prompt').className = q.answer.length > 9 ? 'tiny' : '';
+}
+function flash() {
+  const now = q;
+  showWord();
+  setTimeout(() => {
+    if (q === now && !now.done) $('prompt').textContent = '• • •';
+  }, 1500);
+}
+function showLevel() {
+  const L = SUBJECTS[q.subject].levels,
+    n = levels[q.subject];
+  $('lvlname').textContent = `Level ${n}: ${L[n - 1].name}`;
+  $('easier').disabled = n === 1;
+  $('harder').disabled = n === L.length;
+  $('harder').textContent = n < L.length && n >= unlocked[q.subject] ? '🔒' : '+';
+}
+function setLevel(sub, n) {
+  levels[sub] = n;
+  me = { ...me, lvl: levels.read };
+  hist[sub] = [];
+  review = review.filter(r => r.subject !== sub);
+  save();
+}
+$('easier').onclick = () => {
+  if (!q.done) {
+    setLevel(q.subject, levels[q.subject] - 1);
+    ask();
+  }
+};
+$('harder').onclick = () => {
+  if (levels[q.subject] >= unlocked[q.subject])
+    return toast(`🔒 To open Level ${unlocked[q.subject] + 1}, get 8 of 10 right first time here.`);
+  if (!q.done) {
+    setLevel(q.subject, levels[q.subject] + 1);
+    ask();
+  }
+};
+$('speak').onclick = () => {
+  if (!q) return;
+  if (!q.free) clean = false; // hearing a word you were meant to read is fine, it just earns fewer steps
+  if (q.flash) flash();
+  speak(q.say);
+};
+function miss(text, e) {
+  clean = false;
+  misses++;
+  lockVoice();
+  beep(220);
+  $('say').textContent = text;
+  if (e) {
+    e.classList.remove('oops');
+    void e.offsetWidth;
+    e.classList.add('oops');
+  }
+}
+function choose(o, b) {
+  if (q.done) return;
+  if (o.word === q.answer) {
+    b.classList.add('right');
+    return correct();
+  }
+  b.disabled = b.wrong = true;
+  miss('Good try! Read it again.');
+  const now = q; // a short pause, so tapping fast doesn't beat reading
+  for (const x of $('opts').children) x.disabled = true;
+  setTimeout(() => {
+    if (q === now && !q.done) for (const x of $('opts').children) x.disabled = !!x.wrong;
+  }, 1200);
+  speak(
+    o.label || q.story || q.subject !== 'read' || o.word.length === 1 || q.ask.includes('made up') ? 'Good try' : `That says ${o.word}`,
+  );
+}
+function tile(c, b) {
+  if (q.done) return;
+  if (c !== q.answer[q.got]) return miss('Not that one yet. Listen for the next sound.', b);
+  $('slots').children[q.got++].textContent = c;
+  b.disabled = true;
+  beep(440 + q.got * 60);
+  if (q.got === q.answer.length) correct();
+}
+function typed(box) {
+  if (q.done || !box.value.trim()) return;
+  if (box.value.trim().toLowerCase() === q.answer.toLowerCase()) {
+    box.disabled = true;
+    showWord();
+    return correct();
+  }
+  miss('So close! Look at it, then try again.', box);
+  box.select();
+  flash();
+}
+function pop(e) {
+  e.classList.remove('pop');
+  void e.offsetWidth;
+  e.classList.add('pop');
+}
+function correct() {
+  const done = q,
+    sub = q.subject;
+  q.done = true;
+  for (const x of $('opts').querySelectorAll('button')) x.disabled = true;
+  hist[sub] = [...(hist[sub] || []), clean];
+  streak = clean ? streak + 1 : 0;
+  review = review.filter(r => r.key !== q.key);
+  if (sub === 'read' && !q.story) {
+    const [list, learned] = practice(tricky, q, misses, clean, today());
+    tricky = list;
+    if (learned) toast(`💪 You learned it! No more practice for "${q.key}"`);
+  }
+  if (!clean && !q.story) {
+    const { done: _, got, ...keep } = q;
+    review = [...review, keep].slice(-6);
+  }
+  const won = (stepsFor(clean, streak, misses) + (q.hard && misses < 2 ? 3 : 0)) * (gold ? 2 : 1);
+  steps += won;
+  const base = Math.min(streak, 10) * 30; // the tune climbs with the streak
+  beep(523 + base, 659 + base, 784 + base);
+  $('say').textContent = `${streak >= 3 ? '🔥 On a roll! ' : 'Yes! '}+${won} steps`;
+  speak(q.after);
+  const at = actors.me;
+  if (at) burst(at.x, at.y - 10, 10 + Math.min(streak, 10) * 3, streak >= 8 ? PARTY : ['#ffe14d', '#fff', '#ffa53d']);
+  me = { ...me, streak };
+  if (streak && streak % TOOL_EVERY === 0) {
+    const t = pick([...TOOLS.keys()]);
+    tools[t] = Math.min(9, tools[t] + 1);
+    toast(`🔥 ${streak} in a row! You got a ${TOOLS[t].name}!`);
+    beep(659, 880, 1047, 1319);
+  }
+  if (bossAwake()) giveTickles(tickles(clean, streak) + (q.hard ? 1 : 0));
+  else sync();
+  if (opens(sub, levels[sub], unlocked[sub], hist[sub])) {
+    unlocked[sub]++;
+    hist[sub] = [];
+    beep(523, 659, 784, 1047, 1319);
+    toast(`🔓 You opened Level ${unlocked[sub]}: ${SUBJECTS[sub].levels[unlocked[sub] - 1].name}! Tap + to try it.`);
+  }
+  const next = nextLevel(levels[sub], hist[sub], SUBJECTS[sub].auto);
+  if (next > levels[sub]) {
+    toast(`🎉 Level up! ${SUBJECTS[sub].levels[next - 1].name}`);
+    beep(523, 659, 784, 1047);
+  }
+  if (next !== levels[sub]) setLevel(sub, next);
+  save();
+  hud();
+  drawTools();
+  pop($('steps'));
+  if (streak) pop($('fire'));
+  setTimeout(
+    () => {
+      if (world && q === done) ask();
+    },
+    q.style === 'sentence' && q.ask !== 'Read the riddle. What is it?' ? 2400 : 1200,
+  );
+}
+function giveTickles(n) {
+  me = { ...me, tickles: me.tickles + n };
+  zap('me');
+  if (isHost) tickle(n);
+  sync();
+}
+
+// ---------- tools ----------
+const TOOL_EVERY = 4; // answers in a row that earn a tool
+const TOOLS = [
+  { icon: '🪓', name: 'axe', can: () => near4(me.cell).some(c => map.blocked.get(c) < WATER), why: 'Stand next to a tree or rock first.' },
+  { icon: '🧲', name: 'magnet', can: () => pulled(me.cell).length > 0, why: 'Use it near a gem.' },
+  { icon: '🪶', name: 'feather', can: () => bossAwake() && !world.shield, why: 'Save it for an awake monster with no bubble!' },
+  { icon: '💡', name: 'light', can: () => q && !q.done, why: 'Wait for the next question.' },
+];
+const near4 = c => [c % W > 0 && c - 1, c % W < W - 1 && c + 1, c >= W && c - W, c < W * (H - 1) && c + W].filter(n => n !== false);
+const pulled = c =>
+  map.items.flatMap((t, i) =>
+    t.kind === 'gem' &&
+    !world.taken.includes(i) &&
+    Math.abs((t.cell % W) - (c % W)) + Math.abs(Math.floor(t.cell / W) - Math.floor(c / W)) <= 5
+      ? [i]
+      : [],
+  );
+function drawTools() {
+  $('tools').replaceChildren(
+    ...TOOLS.map((t, i) => {
+      const b = button('', () => useTool(i), `Use ${t.name}, you have ${tools[i]}`),
+        e = document.createElement('b');
+      e.textContent = t.icon;
+      const n = document.createElement('span');
+      n.textContent = ` ${t.name}`;
+      b.append(e, n, ` ${tools[i]}`);
+      b.disabled = !tools[i];
+      return b;
+    }),
+  );
+}
+function useTool(i) {
+  if (!tools[i]) return;
+  if (!TOOLS[i].can()) return toast(TOOLS[i].why);
+  tools[i]--;
+  beep(330, 494, 659);
+  if (i === 0 || i === 1) {
+    // these change the shared island, so the host does it
+    me = { ...me, act: i, acts: me.acts + 1 };
+    if (isHost) act(me);
+    sync();
+  } else if (i === 2) giveTickles(6);
+  else hint();
+  drawTools();
+}
+function act(p) {
+  if (p.seed !== world.seed) return;
+  if (p.act === 2) return tryAnswer(p.arg);
+  if (p.act === 0) setWorld({ ...world, cut: [...new Set([...world.cut, ...near4(p.cell).filter(c => map.blocked.get(c) < WATER)])] });
+  else setWorld({ ...world, taken: [...world.taken, ...pulled(p.cell)] });
+}
+function hint() {
+  if (q.opts) {
+    const i = q.opts.findIndex((o, n) => o.word !== q.answer && !$('opts').children[n].disabled);
+    if (i >= 0) $('opts').children[i].disabled = $('opts').children[i].wrong = true;
+  } else if (q.tiles) [...$('opts').children].find(b => !b.disabled && b.textContent === q.answer[q.got]).click();
+  else if (q.flash) flash();
+  else $('prompt').textContent = q.answer.slice(0, Math.ceil(q.answer.length / 2)) + '…';
+}
+
+// ---------- treasure ----------
+function treasure(from) {
+  // returns the news to show
+  const all = [...PARTS.hat.keys()]
+    .slice(FREE_HATS)
+    .map(i => ['hat', i])
+    .concat([...PARTS.pet.keys()].slice(1).map(i => ['pet', i]));
+  const fresh = all.filter(([k, i]) => !owned.includes(`${k}:${i}`));
+  if (!fresh.length) {
+    steps += 10;
+    return `${from} 10 extra steps!`;
+  }
+  const pets = fresh.filter(([k]) => k === 'pet');
+  const [k, i] = pick(!me.look.pet && pets.length ? pets : fresh); // a pet comes first
+  owned.push(`${k}:${i}`);
+  me.look = { ...me.look, [k]: i };
+  save();
+  return `${from} You got a ${PARTS[k][i]}${k === 'hat' && !['crown', 'headphones'].includes(PARTS.hat[i]) ? ' hat' : ''}!`;
+}
+
+// ---------- moving ----------
+const solid = () =>
+  new Map([...map.blocked, ...map.doors.slice(world.stage).map(d => [d, WALL]), ...(portalOpen() ? [] : [[map.portal, 0]])]); // the monster sits on the rainbow
+function step(cell) {
+  if (steps < 1) {
+    nudge();
+    return false;
+  }
+  steps--;
+  me.cell = cell;
+  const i = map.items.findIndex(t => t.cell === cell);
+  if (i >= 0 && !world.taken.includes(i)) {
+    beep(784, 988);
+    if (map.items[i].kind === 'chest') openedChest = world.seed; // the treasure comes once the host agrees
+  }
+  sync();
+  hud();
+  drawNote();
+  return true;
+}
+function nudge() {
+  $('say').textContent = 'Answer to get more steps!';
+  $('steps').classList.remove('nudge');
+  void $('steps').offsetWidth;
+  $('steps').classList.add('nudge');
+}
+function walk(cells) {
+  const mine = ++walking; // a newer walk, or a new island, stops this one
+  const go = () => {
+    if (mine === walking && cells.length && step(cells.shift())) setTimeout(go, 170);
+  };
+  go();
+}
+$('map').onclick = e => {
+  if (!map) return;
+  const r = $('map').getBoundingClientRect(); // includes the 4px border
+  const x = Math.floor(((e.clientX - r.left - 4) / (r.width - 8)) * (W + 2)) - 1,
+    y = Math.floor(((e.clientY - r.top - 4) / (r.height - 8)) * (H + 2)) - 1;
+  if (x < 0 || y < 0 || x >= W || y >= H) return;
+  let to = y * W + x;
+  if (solid().has(to)) {
+    // tapped a tree or the monster: go beside it
+    const reach = flood(solid(), me.cell);
+    to = [to + W, to - W, x > 0 ? to - 1 : -1, x < W - 1 ? to + 1 : -1].find(c => reach.has(c)) ?? -1;
+  }
+  walk(path(solid(), me.cell, to));
+};
+let lastKey = 0;
+addEventListener('keydown', e => {
+  const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -W, ArrowDown: W }[e.key];
+  if (!d || !map || /INPUT|SELECT/.test(e.target.tagName)) return;
+  e.preventDefault();
+  if (Date.now() - lastKey < 150) return; // key repeat walks at normal speed
+  lastKey = Date.now();
+  const p = path(solid(), me.cell, me.cell + d);
+  if (p.length === 1) walk(p);
+});
