@@ -165,9 +165,17 @@ function hero(look, frame = 0) {
       dark = shade(s, -0.18),
       light = shade(s, 0.45),
       t = L.top;
-    if (L.kind === 'cat' || L.kind === 'dino') {
+    if (L.kind === 'cat') {
       r(14, 19, 4, 2, s);
       r(17, 17, 1, 3, s);
+    }
+    if (L.kind === 'dino') {
+      r(13, 19, 5, 4, s); // a fat tail with spikes
+      r(16, 17, 3, 4, s);
+      r(18, 15, 1, 3, s);
+      r(13, 22, 4, 1, dark);
+      r(15, 17, 1, 2, '#ff8a5c');
+      r(17, 15, 1, 2, '#ff8a5c');
     }
     r(7, 21, 2, frame === 1 ? 2 : 3, shade(t, -0.45));
     r(11, 21, 2, frame === 2 ? 2 : 3, shade(t, -0.45));
@@ -213,6 +221,7 @@ function hero(look, frame = 0) {
         r(9, 2, 2, 4, '#ff8a5c');
         r(5, 4, 2, 2, '#ff8a5c');
         r(13, 4, 2, 2, '#ff8a5c');
+        for (const y of [7, 10, 13]) r(3, y, 1, 2, '#ff8a5c');
       },
     })[L.kind]();
     r(4, 7, 12, 8, s);
@@ -228,6 +237,17 @@ function hero(look, frame = 0) {
       r(6, 12, 8, 1, INK);
       r(5, 11, 1, 1, INK);
       r(14, 11, 1, 1, INK);
+    } else if (L.kind === 'dino') {
+      for (const x of [6, 12]) {
+        r(x, 8, 2, 3, INK);
+        r(x, 8, 1, 1, '#fff');
+      }
+      r(5, 11, 10, 5, light); // a big snout
+      r(7, 11, 1, 1, dark);
+      r(12, 11, 1, 1, dark);
+      r(5, 13, 10, 1, INK);
+      for (const x of [6, 9, 12]) r(x, 13, 2, 1, '#fff');
+      for (const x of [6, 9, 13]) r(x, 14, 1, 1, '#fff');
     } else {
       for (const x of [6, 12]) {
         r(x, 10, 2, 3, INK);
@@ -240,7 +260,7 @@ function hero(look, frame = 0) {
       }
       if (L.kind === 'bunny') r(9, 14, 2, 1, '#fff');
     }
-    if (L.kind !== 'robot') {
+    if (L.kind !== 'robot' && L.kind !== 'dino') {
       r(4, 13, 2, 1, '#ff9d9d');
       r(14, 13, 2, 1, '#ff9d9d');
     }
