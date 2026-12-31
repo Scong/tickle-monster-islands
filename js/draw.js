@@ -560,7 +560,7 @@ function addPlayers(list, t, dt, small) {
     list.push([
       1000 + a.y,
       () => {
-        label(p.name, x, ny, small, id === 'me' ? '#ffe89a' : undefined, true);
+        label(`${SUBJECTS[SUBS[p.sub]].icon}${p.at} ${p.name}`, x, ny, small, id === 'me' ? '#ffe89a' : undefined, true);
         if (p.streak >= 2)
           label(
             '🔥' + p.streak,
@@ -666,7 +666,19 @@ function showScore(id) {
   line(`⭐ ${p.right} right`);
   line(`🔥 Best: ${p.top} in a row`);
   line(`🎁 ${p.loot} ${p.loot === 1 ? 'treasure' : 'treasures'}`);
-  line(`📖 Level ${p.lvl}`);
+  const s = SUBJECTS[SUBS[p.sub]],
+    n = Math.min(p.at, s.levels.length);
+  line(`${s.icon} ${s.name}: level ${n} of ${s.levels.length}`);
+  if (n < s.levels.length || s === SUBJECTS.sounds) {
+    // after the last Sounds level comes reading
+    const fill = document.createElement('i'),
+      bar = Object.assign(document.createElement('div'), { className: 'bar' });
+    fill.style.width = `${Math.min(p.climb / 8, 1) * 100}%`;
+    bar.append(fill);
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', `${Math.min(p.climb, 8)} of 8 to the next level`);
+    text.append(bar);
+  }
   $('score').replaceChildren(
     c,
     text,

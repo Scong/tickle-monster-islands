@@ -261,8 +261,16 @@ function correct() {
     beep(523, 659, 784, 1047, 1319);
   } else if (next < levels[sub]) toast(`💪 Let's practice Level ${next} a bit more. You can tap + to go back up.`);
   else if (sub === 'sounds' && next === L.length && hist[sub].length >= 10 && hist[sub].slice(-10).filter(Boolean).length >= 8) {
-    toast('🎉 You know your sounds! Next time, try the 📖 Reading Adventure.');
-    hist[sub] = []; // so it only shows now and then
+    // straight on to reading, in the same game
+    hist[sub] = [];
+    chooseAdventure('read');
+    subject = 'read';
+    me = { ...me, lvl: puzzleLevel() };
+    toast('🎓 You know your sounds! Now you are ready to READ!');
+    speak('You know your sounds! Now you are ready to read!');
+    if (at) burst(at.x, at.y - 10, 80, PARTY, 120);
+    beep(523, 659, 784, 1047, 1319);
+    sync();
   }
   if (next !== levels[sub]) setLevel(sub, next);
   save();

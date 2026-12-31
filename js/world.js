@@ -151,6 +151,7 @@ function farCell() {
   return cells.sort((a, b) => gap(b) - gap(a))[Math.floor(Math.random() * 8)];
 }
 function sync() {
+  me = { ...me, sub: SUBS.indexOf(subject), at: levels[subject], climb: (hist[subject] || []).slice(-10).filter(Boolean).length };
   if (!isHost) {
     if (hostConn?.open) hostConn.send(me);
     return;
@@ -186,6 +187,9 @@ const cleanPlayer = p => ({
   act: int(p?.act, 2),
   arg: int(p?.arg, 999),
   lvl: Math.max(1, int(p?.lvl, LEVELS.length)),
+  sub: int(p?.sub, SUBS.length - 1),
+  at: Math.max(1, int(p?.at, LEVELS.length)),
+  climb: int(p?.climb, 10),
   acts: int(p?.acts, 1e6),
   right: int(p?.right, 1e6),
   top: int(p?.top, 1e6),

@@ -112,7 +112,10 @@ let me = {
   act: 0,
   acts: 0,
   arg: 0,
-  lvl: 1,
+  lvl: 1, // for shared puzzles
+  sub: 0, // what I am playing: its place in SUBS, my level, and right answers in my last 10
+  at: 1,
+  climb: 0,
   right: 0,
   top: 0,
   loot: 0,

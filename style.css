@@ -94,12 +94,12 @@ canvas {
   align-items: center;
   margin-bottom: 4px;
 }
-#report .bar {
+.bar {
   height: 14px;
   border: 2px solid var(--ink);
   background: #fff;
 }
-#report .bar i {
+.bar i {
   display: block;
   height: 100%;
   background: #5fd070;

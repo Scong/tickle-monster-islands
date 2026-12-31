@@ -127,7 +127,29 @@ function readerPanels(name) {
     }),
     note,
   );
-  return [practice, list, right, play];
+  const again = panel(
+    '🔄 Start levels over',
+    el('p', `${name} goes back to level 1 in everything and climbs again. Treasure, outfits, islands and practice words stay.`),
+  );
+  const start = button('Start over', () => {
+    if (start.textContent === 'Start over') return (start.textContent = `Yes, move ${name} to level 1`);
+    const { levels, open, hist, slipped } = s,
+      put = x => {
+        Object.assign(saves[name], x);
+        persist();
+      };
+    put({ levels: {}, open: {}, hist: {}, slipped: {} });
+    again.replaceChildren(
+      again.firstChild,
+      el('p', `✅ ${name} starts at level 1 next game.`),
+      button('Undo', () => {
+        put({ levels, open, hist, slipped });
+        showReport(name);
+      }),
+    );
+  });
+  again.append(start);
+  return [practice, list, right, play, again];
 }
 
 function backupPanel() {
