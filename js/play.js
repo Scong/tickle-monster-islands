@@ -252,6 +252,10 @@ function miss(text, e) {
 function choose(o, b) {
   if (q.done) return;
   if (q.mystery) return solveMystery(o, b);
+  if (q.vote) {
+    q.answer = q.after = o.word; // what you think is never wrong
+    notes = [...notes.filter(n => !VOTES.includes(n)), VOTES[q.vote.indexOf(o.word)]];
+  }
   if (o.word === q.answer) {
     b.classList.add('right');
     return correct();
@@ -465,7 +469,11 @@ const TOOLS = [
     name: 'light',
     does: 'It gives you a hint.',
     can: () =>
-      q && !q.done && !q.mystery && (!q.opts || [...$('opts').children].some((b, i) => !b.disabled && q.opts[i].word !== q.answer)),
+      q &&
+      !q.done &&
+      !q.mystery &&
+      !q.vote &&
+      (!q.opts || [...$('opts').children].some((b, i) => !b.disabled && q.opts[i].word !== q.answer)),
     why: 'Wait for the next question.',
   },
 ];

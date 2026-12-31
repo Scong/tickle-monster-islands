@@ -1,12 +1,17 @@
 // The Big Book: the one story behind the whole game. Each monster you befriend gives back the next page.
 //
 // SPOILERS. Pip keeps a book, and everyone in the valley lives in it. A storm blew the pages away, and the monsters went with them.
-// The ink got wet, so they forgot who they are, and a good laugh brings it back. Fig the fox pirate is blamed, and did not do it.
-// The storm is Puff, a small cloud who can not read yet, because the letters will not sit still. Puff only wanted to know the end.
+// The ink got wet, so they forgot who they are, and a good laugh brings it back.
+// Fig the fox pirate is blamed for pages 3 to 6. She is wet, the picture pages turn up on her ship, and she is hiding something.
+// What she hides is that she can hardly read: she held a page upside down, and her lists are drawings.
+// The storm is Puff, a small cloud who can not read either, because the letters will not sit still. Puff only wanted to know the end.
+// Puff saw the upside down page and left Fig the pictures as a present, so the worst clue against her was a kindness.
+// Fig's buns are terrible. The monsters eat them to say sorry, and Puff is the first who ever liked one.
 // At the end Puff says "Again!", and that is why there are more rounds. Each round is changed by an idea of Puff's.
 // The secret rooms are where Puff hid the best bits, with notes that get longer as Puff learns to read.
 // The last page of all: the book was blank until you came. You did the things in it, so it is yours.
 //
+// Each island also has a clue in its chest (CHEST) and a line from Fig or Pip (HAIL). They tease the page and never name Puff before page 9.
 // Pages 1 to 11 go with the first 11 islands. After that there is one more page for each round won.
 // Each page is written three times, like the letters: for levels 1 and 2, for 3 to 5, and for 6 and up.
 const PAGE_TITLES = [
@@ -34,20 +39,20 @@ const FIRST_READ = 11; // pages in the first round
 const page = s => {
   const [text, rest] = s.split('#').map(x => x.trim()),
     [ask, opts] = rest.split('=').map(x => x.trim());
-  return { text, ask, opts: opts.split('|') };
+  return { text, ask: ask.replace('*', ''), opts: opts.split('|'), vote: ask[0] === '*' }; // a vote has no wrong answer
 };
 const BOOK = [
-  `Pip has a big book. You can sit and read it. But it got wet! It got bad! Up, up, up go the bits of the book. # What did Pip have? = a big book|a red van|ten cups
-Fig has a big hat. Fig has a big, big tub. "I can get the bits of the book," said Fig. "Hop in!" # What can Fig get? = the bits of the book|a bun|a pet pig
-We got a bit of the book. It is wet! But the sun is up, and the mud is not wet. "Did you do it, Fig?" "No," said Fig. # What is wet? = the bit of the book|the mud|the sun
-We got in a hut. It has six bits of the book in it. A cat is on it. A pig is on it. But the bits you read? No, not in the hut! # What was in the hut? = the cat bit and the pig bit|the bits you read|a fox and a hen
-"Fig did it!" said Mud Blob. "Did you ask me?" said Fig. We go to the tub. Not a bit of it is wet. "I was bad to you," said Mud Blob. But Fig is not mad. Hug! # Did Fig do it? = No, it was not Fig.|Yes, it was Fig.|Yes, Fig and a pig.
-The sun is not up. Pip has a nap. Pit, pat! I get wet on my leg. "Can you read it to me?" it said. I got up, but it ran! # What did it say? = Can you read it to me?|Can you get me a bun?|Go to bed!
-It is wet on the tub, and Fig is mad. But I read to Fig, and it is not so wet! I do not read. It is wet! I read. It is not wet! # When is it not wet? = when I read|when I nap|when Fig is mad
-"I bet it is not bad," said Pip. "I bet it is sad. Let it in. Read to it." So we set a big red rug on top of the hut, and we sat. # What did Pip say? = It is not bad. It is sad.|It is hot. Get a fan!|It is a bug. Run!
-I sat on the rug, and I read. I did not get up. I did not yell. Pit, pat. It sat on the rug. It was not big. It was not bad. It was Puff. # Who sat on the rug? = Puff|a big bad dog|Dad
-"It was me," said Puff. "I can not read. It hops! It zips! I was sad, and I got mad, and up go the bits." "I get it," said Fig. "It hops on me. You can sit on my lap." # Why was Puff sad? = Puff can not read yet.|Puff had no hat.|Puff got a cut.
-It is the end of the book. I read it to Puff. Puff is up on my lap. "Read it to me!" said Puff. "Do it! Do it!" And up, up, up go the bits. Pip is not mad. "Hop in!" said Fig. # What did Puff want? = to read the book again|to go to bed|to be bad
+  `Pip has a big book, and my pals are in it! But it got wet. It got bad! Up, up, up go the bits! Up, up, up go the pals! "My book!" said Pip. "And look! The end is not in it!" # What is not in the book? = the end|a red van|ten cups
+Fig is a fox. Fig has a hat, a tub and a bun. The bun is so bad, a pig can not cut it! "Look! A bit of the book!" said Fig. But the pig on it has its legs up. "Um, Fig? The top is not on top." "I know!" said Fig. # What was not on top? = the top of the book|the hat|the sun
+A bit of the book sat in the sun. The mud was not wet. The log was not wet. But the book was wet! "Who got it wet?" said Pip. We look at Fig. Fig is wet! "I had to fix the tub!" said Fig. # Why do we look at Fig? = Fig is wet.|Fig is mad.|Fig has a cat.
+Look in the tub! It has six bits of the book in it! I can look at a cat. I can look at a pig. "Fig hid them!" said Mud Blob. "No!" said Fig. "I do not know how the bits got in!" But Fig did not look at me. # *Did Fig do it? You tell me! = Yes, I bet it was Fig.|No, it was not Fig.|I can not tell yet.
+"Fig did it!" said the pals. "Did you ask Fig?" said Pip. So I ask. "It was not me," said Fig. "But I can not tell you a lot." The pals got mad and ran. Fig sat in the tub. Fig had a bun, and it was sad. # Why is Fig sad? = The pals are mad at Fig.|The hat is wet.|It is hot in the tub.
+The sun is not up. Fig naps on top of the tub. Hum, hum, hum! I am in bed. Pit, pat! "Can you read it to me?" it said. I sat up. Hum, hum! Fig naps! So it is not Fig! "Who are you?" I said. But it ran. # How do I know it is not Fig? = Fig had a nap.|Fig is wet.|Fig is a fox.
+"We are bad pals," said Mud Blob. "Sit," said Fig. "Get a bun." It was so bad! But the pals got it in. Bam! It is wet! The tub tips! So I read, and it is not wet. I do not read. It is wet! I read. It is not wet! "Look!" said Fig. # When is it not wet? = when I read|when I nap|when the pals get a bun
+"Get it in a box!" said Mud Blob. "And it can be sad in a box?" said Pip. "No. It has no pal to read to it." So we set a big red rug on top of the hut. We set a bun on it. And we sat, but not on all of the rug. It has a gap, so a pal can get in. # Who can sit in the gap? = the one who got us wet|Mud Blob|the bun
+I sat on the rug, and I read. I got it bad. So I ran at it again, and I got it! Pit, pat. It sat in the gap. It bit the bun. "Yum!" it said. "YUM?" said Fig. It was not big. It was not bad. It was Puff. # What did Puff do? = Puff bit the bun.|Puff ran.|Puff got mad.
+"It was me," said Puff. "I can not read. It hops! It zips! I got mad, and up go the bits." "But why are the cat and the pig in my tub?" said Fig. "The top was not on top," said Puff. "So I know. You can not read it, and I can not read it. I got you the fun bits." Fig got red. "It hops on me too," said Fig. Hug! # Why did Puff get Fig the cat and the pig? = to be a pal to Fig|to be bad to Fig|to get the tub wet
+Look! The end of the book was in a bun! I read it to Puff. Puff is on my lap, and Fig is too. "The end," I said. "Again!" said Puff. "Puff, no!" said Fig. Up, up, up go the bits! Up go the pals! "Yes! Again!" said the pals. "Fig, get the tub," said Pip. "But no bun." # What did Puff want? = to read the book again|to go to bed|to be bad
 Puff can read a bit! "Go, pig, go!" said Puff. "But I get it. I can tell! It is not fun if I can tell. Let me mix it up!" # What did Puff do? = Puff did a big mix.|Puff got in a van.|Puff had a nap.
 "It is fun to read in bed," said Puff. So Puff hid the sun. Bam! Fig hit a log. But Pip lit up, and we sat and read. # Who lit up? = Pip|the log|a bug
 "It hops if it is not big," said Puff. "If it is big, I can read it!" So Puff got the book to be as big as a bus. But the pals in the book got big, big, big! # What got big? = the book and the pals|a bun|the mud
@@ -55,17 +60,17 @@ Puff read to me! It was a lot, and Puff did it. "Yes, Puff!" I said. Puff got so
 "I can not get up to the book," said a bug. "I am not big." So Puff got us to be as big as the bug. We sat on a nut, and Puff read to us. # Where did we sit? = on a nut|in a van|on a bed
 Puff has a pen and a pad! "I can do a bit of the book," said Puff. "If it is a box and you can not get in, I did it! Is it fun?" "Yes, Puff. It is." # What has Puff got? = a pen and a pad|a pot and a lid|a cat and a dog
 Puff read us the book, and Puff got to the end. "Did you do it, Pip?" "No," said Pip. "It had not a dot in it. You ran. You read. You got us a hug. And it got in the book! It is not my book. It is you." # Who is in the book? = you|a red hen|ten men`,
-  `Pip has a big, big book. My friends are in it. Then the wind hit! It bent the trunk. It split the book. Bits of the book went up, up, up. And when they went, my friends went with them. # What did the wind do? = It split the book.|It sang a song.|It shut the shop.
-A fox in a black hat stands on a ship. "I am Fig," she said. "I went to fish, and this was in my net." It was a bit of the book! "I will help you. But I want you to read it to me." # What does Fig want? = to have the book read to her|a big fish|a hat from the shop
-This bit of the book is wet. But the grass is not wet. There was not a drop on it! The spots are just on the book. "I think a sad thing sat on it," said Pip. # Why is it odd that the book is wet? = The grass is not wet.|It is a red book.|Fig can swim.
-There is an odd stack in the den. It is bits of the book! One has a duck on it. One has a ship on it. But the bits you have to read are not there. "Who is it that does not want to read?" said Fig. # What was not in the stack? = the bits you have to read|the bit with the duck|the bit with the ship
-"Fig did it! She has a black hat," said Sand Grump. "A hat is not a bad thing," said Pip. "Did you ask Fig?" So we went to ask. Fig lifts the lid of the chest. Not one thing is wet. "I was wrong," said Sand Grump. "I am glad you did ask," said Fig. # What did Sand Grump get wrong? = He said it was Fig.|He lost his lunch.|He fell off the ship.
-I was in bed. Then I felt a drip on my neck. "What is next in the book?" it said, as soft as a hush. I sat up. "Who is there?" But it went. It left one wet spot on the rug. # What did it want to do? = get to the next bit of the book|get in the bath|get rid of the rug
-The wind is at the back of the ship. If we go left, it will go left. "I can not get rid of it!" said Fig. So I read to Fig, and the wind fell. I had to stop, and the wind got up. Then I read, and it fell! # When does the wind stop? = when I read|when we go left|when Fig is mad
-"That is not a bad wind," said Pip. "It wants to get to the end of the book, and it has no one to ask." "Then we will not hunt it," said Fig. "We will ask it in." So we put a rug on the hill, and we left a lamp on. # What will they do? = ask the wind in|hunt the wind|run from the wind
-I sat on the rug and read. When I got stuck, I went back, and then I got it. Drip, drip. A soft black puff sat on the end of the rug. It was as big as a cat. "Do not stop," it said. "You got stuck, and then you got it! Can I do that?" # What did I do when I got stuck? = I went back.|I ran off.|I shut the book.
-"I am Puff," it said. "The wind was me. When I want to read, the b and the d jump and swap. I was so sad that I got mad. I went huff, just to get to the end. And it split." No one said a thing. Then Fig said, "They jump when I read, too. We can do it as a crew." # Why did Puff huff? = to get to the end of the book|to sink the ship|to get a hat
-It is the last bit of the book, and my friends are back. I read it to them. "The end," I said. Then Puff said, "Again!" Huff! Up went the book, and up went my friends. But they had a big grin! "Again!" said Fig. "Get on the ship!" # Why did Puff do it this time? = to read it again with us|to be bad to Fig|to get the ship wet
+  `Pip has a big, big book, and my friends live in it. Then the wind hit! It bent the trunk. It split the book. Up went the bits, and up went my friends. Frost Chomp went past with his leg stuck in a pot. "My book!" said Pip. "And look! The end is gone!" # What is gone from the book? = the end|the pot|the trunk
+A fox in a black hat has a ship, a net and a bun. Frost Chomp bit the bun, and it went CLANG. "I am Fig," said the fox. "Look what was in my net! It is a bit of the book, with a pig on it." But the pig had its legs up. "Um, Fig? The top is not on top." "I know that!" said Fig, and she got red. # What was odd? = Fig did not have the top on top.|Fig sat on a pig.|Fig had no hat.
+This bit of the book sat in the hot sun. The grass was not wet. The rocks were not wet. But the book went drip, drip, drip! "So who got it wet?" said Pip. We all look at Fig. Fig is as wet as a fish! "What?" said Fig. "I had to fix the ship!" # Why did they all look at Fig? = She was wet.|She sang a song.|She had a fish.
+There is a stack of bits on the ship! One has a duck on it. One has a king with ten chins. They are all fun to look at, and not one of them is a bit you read. "Fig hid them!" said Sand Grump. "I did not!" said Fig. "I do not know how they got there." But she did not look at me. # *Did Fig do it? What do you think? = Yes, I think it was Fig.|No, I do not think it was Fig.|I can not tell yet.
+"It was Fig! She has the net and the ship!" said my friends. "Did you ask her?" said Pip. So I ask. "I did not do it," said Fig. "But there is one thing I can not tell you." My friends went off to camp on the sand. Fig sat on the deck. She still left the lamp on for them. # Why is the lamp still on? = Fig still wants to be a friend.|She wants to fish.|She is mad at them.
+I was in bed on the ship, and Fig slept on the deck. HONK! That is Fig when she naps. Then, drip! A drop fell on my neck. "What is next in the book?" it said, as soft as a hush. I sat up. HONK, went Fig on the deck. So it was not Fig! "Who is there?" I said. But it was gone, and the rug was wet. # How do we know it was not Fig? = Fig slept on the deck. HONK!|Fig was wet.|Fig does not have a rug.
+"We were wrong," said Sand Grump. "You were," said Fig. "Have a bun." CLANG. They had all of it, and no one said it was bad. Then the wind hit the ship! It went left when we went left. So I read to the crew, and the wind fell. I had to stop, and the wind got up. I read, and it fell! "It is not mad at us," said Fig. "It wants the next bit." # When does the wind stop? = when I read|when we go left|when Fig naps
+"Let us trap it in a box!" said Sand Grump. "Then we have a sad wind in a box," said Pip. No one said a thing. "I know what it is to be left out of a book," said Fig. Then she got red. "That is, let us ask it in." So we put a red rug on the hill, with a lamp and a bun. And we left one spot with no one in it. # Who is the spot for? = the wind|Sand Grump|the bun
+I sat on the rug and read. I got stuck. I went back, and then I got it. Drip, drip. A soft black puff sat in the spot. It was as big as a cat. CRUNCH. "Yum," it said. "This is the best bun!" No one had said that yet. Fig had to sit. "You got stuck," it said to me, "and you did not stop. Can I do that?" # What did it ask me? = if it can get stuck and not stop|if it can have ten buns|if the rug is soft
+"I am Puff. The wind was me. When I look at a book, the b and the d jump and swap. I went huff, just to get to the end. And it split." No one said a thing. "But why was the duck on my ship?" said Fig. "I know that the top was not on top," said Puff. "So I left you the bits that are fun to look at. I did not want you to be left out." Fig lifts off her hat. "They jump when I read, too," she said. "I did not tell one friend until you." # Why did Puff put the bits on the ship? = to be a friend to Fig|to get them all mad at Fig|to sink the ship
+The last bit was in a bun. Do not ask. I put it back and read to the end, with Puff on my lap and Fig next to us. "The end," I said. No one got up. Then Puff said, "Again?" "Puff, do not huff!" said Fig. HUFF! Up went the book! Up went my friends, with a big grin! "Again!" said the friends. "Get the ship, Fig," said Pip. "But not the buns." # Why did Puff do it again? = It was fun, and Puff wants to read it with us.|Puff was mad at Fig.|Puff did not get to the end.
 "Big! Red! Hen! I can read that!" said Puff. "But I can tell what is next. That is not much fun. Let me mix it up!" So if a friend naps when you think it will jump, that was Puff. # Why did Puff mix it up? = It is fun when you can not tell what is next.|Puff was mad at Fig.|Puff lost the end.
 "Kids get to read in bed when the sun is gone," said Puff. "I want that!" So Puff hid the sun. Bump! Fig hit a rock. Then Pip lit up from top to end, and we sat and read in the soft red glint. # How did we get to read? = Pip lit up.|Fig hit a rock.|The sun was up.
 "I have a trick!" said Puff. "When it is big, it does not jump. I stop at one, and then I go to the next." So Puff went huff, and the book got as big as a shed. But my friends are in that book! They got big from top to end. # When can Puff read best? = when it is big|when it is wet|when it is in a shed
@@ -73,17 +78,17 @@ Puff sat on the deck and read to us. When Puff got stuck, Puff went back, and th
 A bug wants to read with us, but it can not get up on the bench. "I was left at the back as well," said Puff. "It is no fun." So Puff went huff, and we shrank! We sat with the bug on a nut shell, and Puff read to it. # Why did Puff help the bug? = Puff was left at the back as well.|The bug had a big ship.|Pip was mad at the bug.
 Puff has a pen! "I want to do some of the book," said Puff. "I put in locks and traps and a trick with bells. You will think and think. Then you will jump up and yell, I got it!" "That is the best thing a book can do," said Pip. # What does Puff want you to do? = think|nap|give up
 Puff read the book to us, from top to end. "Pip, who did this book?" said Puff. "Was it you?" "No," said Pip. "It was blank! Then a friend got to us and read, and did not give up. As they did it, it went in the book." Pip put it in my hands. "It is not my book. It is your book." # Who did the things in the book? = you did|the wind did|Fig did`,
-  `Pip is older than the hills and wider than a cottage, and Pip keeps the Big Book. Everyone in the valley lives inside its pages. One night a howling storm tore the book apart. When the pages flew away, everyone on them flew too, and the wet ink made them forget who they were. "Laughter dries ink," said Pip. "It always has." # Why did the monsters forget who they were? = The ink on their pages got wet.|They had been asleep for a year.|Pip told them to forget.
-Captain Fig is a fox, a pirate and an excellent baker. She hauled a soggy page out of her fishing net and squinted at it for a long time. "I'll sail you anywhere," she said at last. "My price is this: you read the pages out loud." She did not explain why, and she went rather pink when I asked. # What might Captain Fig be hiding? = Reading is not easy for her.|She stole the page herself.|She cannot really sail.
-This page was dripping, yet the grass around it was perfectly dry. Pip bent down and tasted one of the drops. "Salty," Pip murmured. "Rain isn't salty." Then Pip went quiet, the way old things do when they have understood something and would like you to get there on your own. # What do the salty drops tell us? = Someone had been crying on the page.|The page had been lost at sea.|Pip spilled the soup.
-Under the castle stairs we found a neat stack of missing pages. There was the page with the duck, the page with the ship, and the page with the picnic. Every one had a picture on it. The pages that were only words had been left outside in a heap. "A thief who doesn't want the words?" said Fig. "What kind of thief is that?" # What is the best guess about whoever made the stack? = They like the story but cannot read the words.|They are planning to sell the pictures.|They have never seen a duck.
-By morning everyone had decided that the pirate did it. She had the net, the hat and the ship. "Those are reasons to wonder," said Pip. "They are not reasons to be sure." So we went and asked her. Fig opened every chest on board, and there was nothing inside but flour. The monsters were ashamed. Fig baked them all a pie, which made them feel even worse. # Why did the pie make the monsters feel worse? = Fig was kind after they were unfair to her.|The pie was burned on the bottom.|They had wanted cake.
-I woke up because something had dripped on my nose. The lamp was out. "What happens next?" whispered a voice, so close that it tickled. "In the story. You stopped at the good part." By the time I found the matches, there was only a small puddle on the floor, and the window was swinging. # What does the visitor want? = to hear more of the story|to steal the lamp|to scare everyone away
-The storm chased our ship for three days. It turned when we turned. On the third night I read to the crew to keep them calm, and the thunder stopped in the middle of a rumble. I closed the book, and it started again. I opened the book. Silence. Fig looked up at the sky. "It isn't chasing us," she said slowly. "It's following the story." # How did Fig work it out? = The storm went quiet whenever the book was read.|She found the answer on an old map.|The storm told her its name.
-"We could trap it," said Sand Grump. "We could," Pip agreed, "and then we would have a sad storm in a box." Nobody spoke for a while. In the end we carried a rug, a lamp and a plate of buns to the top of the hill. We left one place empty. That was the entire plan. # Why did they leave one place empty? = to invite the storm to sit with them|because somebody was late|so that there was room to run
-I read slowly. When a word beat me, I went back and tried again, and I didn't pretend otherwise. Somewhere behind me it began to drizzle. I kept my eyes on the page. A cloud no bigger than a cat had settled on the empty place, holding very still. "You got one wrong," it said, amazed. "And you just kept going. Are you allowed to do that?" # What surprised the little cloud? = Making a mistake did not stop the reader.|The rug was already warm.|The reader never made mistakes.
-"My name is Puff," said the cloud. "I'm the storm. When I look at a page, the letters swim about, and everybody else makes it look so easy. I only wanted to know the ending. I blew to turn the page, and I blew too hard." Nobody shouted. Captain Fig took off her hat. "They swim for me too," she said. "I have been a captain for thirty years, and I'll tell you what I do. I go slowly, and I don't sail alone." # Why does Fig tell Puff about herself? = so that Puff knows it is not the only one|so that Puff will leave the ship|because she wants to win
-We put the last page back, and I read the whole thing to Puff, right to the end. All my friends were home. The book was finished. For a moment there was only the sound of the sea. Then a very small voice said, "Again?" Puff took a deep breath. Pages went everywhere, and so did the monsters, whooping. Pip sighed happily. "Nobody ever learned to love a book by reading it once," said Pip. "Captain, your ship." # Why does Pip not mind this time? = A good story is worth reading again.|Pip did not like those pages.|The ship needed repairs anyway.
+  `Pip is older than the hills and wider than a cottage, and Pip keeps the Big Book. Everyone in the valley lives inside its pages. One night a storm came howling in. Pages tore. Monsters tumbled out into the wind, and Frost Chomp sailed past with one foot in a soup pot, shouting that he was fine. By morning, only the cover was left. "The ink got wet, so they won't know who they are," said Pip. "A good laugh will dry them out. It always has." Then Pip stopped. "The last page is gone too. And nobody has ever read the last page." # What is strange about the missing last page? = Nobody has ever read it.|It had soup on it.|It was the only page left.
+Captain Fig is a fox, a pirate, and the worst baker on the seven seas. Her buns have sunk two boats. "Found this in my net," she said, and held up a soggy page. She studied it for a long time, nodding. "Very interesting." "Captain," I whispered, "it's upside down." "I know that," said Fig, going pink to the tips of her ears. "I was testing you. I'll take you anywhere you like, but you do the reading. Out loud. That's my price." She did not say why. # What might Captain Fig be hiding? = Reading is hard for her.|She stole the page herself.|She cannot really sail.
+The page was dripping, yet the grass around it was perfectly dry. Pip tasted a drop. "Salty," said Pip. "Rain isn't salty." "What is?" I asked. Pip went quiet, the way old things do when they would like you to get there on your own. But Sand Grump was already pointing. Behind us stood Captain Fig, soaked from hat to boots. "The sea is salty," said Sand Grump. "What?" said Fig. "There's a leak in the ship. I've been plugging it with buns." # Why does the salty drop look bad for Fig? = The sea is salty, and she was soaked in it.|Rain is salty too.|Pip dislikes salt.
+We found them on Fig's own ship, under a blanket: eleven missing pages in a neat stack. The duck. The picnic. The king with too many chins. Every one was a picture. The pages that were only words had been left behind in the mud. "Well," said Sand Grump. "Well, well, well." "I've never seen those before," said Fig. "Then how did they get on your ship?" Fig opened her mouth. She looked at the pages, and she looked at me. Then she shut it again. # *Did Captain Fig do it? What do you think? = Yes, I think she took them.|No, I believe her.|There isn't enough proof yet.
+By morning the whole valley had decided. She had the net. She had the ship. She had the pages. "Those are reasons to wonder," said Pip. "They aren't reasons to be sure. Has anybody asked her?" So I asked. "I didn't take them," said Fig. "But there's something I'm not telling you, and I know how that looks." "Then tell us!" shouted Gum Gus, who for once was not joking. Fig only shook her head. That night the monsters slept on the beach instead of the ship. Fig left the lamp on for them anyway. # Why did Fig leave the lamp on? = She still cared about them.|She wanted to scare them.|She had forgotten about it.
+I was the only one who stayed on board. Captain Fig snores like a walrus playing the tuba, so I was wide awake when something dripped on my nose. "What happens next?" whispered a voice, so close that it tickled. "In the story. You stopped at the good part." "Captain?" I said. From the far end of the ship came a snore that rattled the spoons. I lay very still and thought about that. By the time I had lit the lamp, there was only a small puddle, and the window was swinging. # Why can't the voice be Captain Fig's? = She was snoring at the other end of the ship.|She was asleep on the beach.|She doesn't know the story.
+The apology took some time, because there were six monsters and all of them cried. "Well," said Fig, "you'd better have a bun." They each ate a whole one, which is how she knew that they meant it. Then the storm hit. It chased us for three days, and it turned when we turned. I read to the crew to keep them calm, and the thunder stopped in the middle of a rumble. I closed the book, and it started again. I opened it. Silence. Fig looked up at the sky for a long while. "It isn't chasing us," she said. "It's listening." # How did the monsters show they were truly sorry? = They ate her terrible buns.|They mended the sail.|They wrote her a letter.
+"We could trap it," said Sand Grump. "We could," said Pip, "and then we'd have a sad storm in a box." Nobody spoke for a while. "I know what it's like," said Fig slowly, "to stand outside a story and not be able to get in." Everybody looked at her. "Because of the cold, I mean," she said quickly. "And the door." So we carried a rug, a lamp and a plate of buns to the top of the hill. We sat in a ring, and we left one place empty. That was the entire plan. # What did Fig almost tell them? = that she feels shut out of stories|that she is afraid of hills|that she locked a door
+I read slowly. When a word beat me, I went back and tried again, and I didn't pretend otherwise. Somewhere behind me it began to drizzle. I kept my eyes on the page. A cloud no bigger than a cat had settled in the empty place, holding very still. Then came a crunching sound. "These are delicious," it said. Captain Fig made a noise like a kettle. In thirty years, nobody had ever said that. But the cloud was staring at me. "You got one wrong," it said, amazed. "And you just kept going. Are you allowed to do that?" # What surprised the little cloud most? = A mistake did not stop the reader.|The buns were soft.|Captain Fig could sing.
+"I'm Puff," said the cloud. "I'm the storm. When I look at a page, the letters swim, and everyone else makes it look so easy. I only wanted to know the ending. I blew to turn the page, and I blew too hard. Then I cried on it." Nobody shouted. "But why put the pictures on my ship?" asked Fig. Puff went gray at the edges. "I saw you hold the page upside down," it said. "I thought, there's somebody like me. So I saved you the good ones." Captain Fig lifts off her hat. "They swim for me too," she said. "Thirty years a captain, and I never told a soul." She moved over on the rug to make room. # Why did Puff leave the pictures for Fig? = as a present, because Puff thought they were alike|to get Fig into trouble|because the ship was dry
+The last page was baked inside a bun. Nobody was surprised except Fig. We put it back, and I read the whole book aloud, with Puff on my knee. Fig followed along with one finger, and when she got to a word before I did, she pretended to cough. The last page had only two words on it, The End, and after them, in very faint ink, a question mark. For a moment there was only the sound of the sea. "Again?" said a small voice. "Puff," said Fig, "don't you dare." Puff took a deep breath. Pages went everywhere, and so did the monsters, whooping. Pip sighed happily. "Nobody ever learned to love a book by reading it once," said Pip. "Captain, your ship." # Why does Pip not mind this time? = A good story is worth reading again.|Pip did not like those pages.|The ship needed repairs anyway.
 Puff can read eleven words now, and uses them constantly. But there was a problem. "I know what everybody does next," Puff complained. "That isn't a story. That's a list." So Puff shuffled the monsters' moods when nobody was looking. "Now you'll have to pay attention," said Puff, extremely pleased. So would I be, if I had just discovered what surprises are for. # What did Puff discover about stories? = Not knowing what comes next is part of the fun.|Lists are better than stories.|Eleven words are enough.
 "In books, people are read to at bedtime," Puff announced, and pulled the night over the valley like a blanket. It was a lovely idea. It was also dark, and Captain Fig walked into a tree. Then Pip began to glow, softly at first, from the edges in. "I didn't know you could do that," said Puff. "Neither did I," said Pip. "Nobody ever needed me to." # What did the dark help Pip to find out? = Pip could light the way for others.|Pip was afraid of the night.|Pip could walk.
 Puff has made a discovery. When the letters are enormous, they hold still, and when you slide a finger under them, they march in a line. "Why did no one tell me you're allowed to make it easier?" So Puff blew the whole book up to the size of a barn. We had forgotten that the monsters live in it. They have never been so tall, or so smug. # What does Puff learn about making reading easier? = Using a trick that helps is allowed.|Only small letters are real reading.|Monsters should read more.
@@ -138,6 +143,166 @@ const CLOUD_SAYS = [
     ['I am up on top! I can nod at you!', 'I am up on top. I can spot all of my friends!'],
   ],
 ];
+// What the chest on each island holds until its page is read: [easy, middle, full].
+const CHEST = [
+  [
+    'A bit of the book! It is wet, wet, wet.',
+    'A bit of the book, and it is wet. One drop is still on it.',
+    'A scrap of the Big Book, soaking wet. The ink has run, but one drop is still sitting on it.',
+  ],
+  [
+    'A bun! I bit it. It is as bad as a log.',
+    'A bun, and a chip of rock. No, the chip is from the bun.',
+    "One of Captain Fig's buns. It has a dent in it, and so does the chest.",
+  ],
+  [
+    'The mud is not wet. But look! Pit, pat, pit, pat, up to the tub!',
+    'The grass is not wet. But look! Drip, drip, drip, and the drips go to the ship!',
+    "Dry grass, dry stones, and one line of wet drips. They lead straight to Captain Fig's ship.",
+  ],
+  [
+    'The bits you read are in the mud. But the bits you look at are not!',
+    'The bits you read were left in the mud. But where are all the bits that are fun to look at?',
+    'A soggy heap of pages with no pictures, only words. Somebody chose not to keep these.',
+  ],
+  [
+    'Fig has a pad. A cat, an egg, a pan. Not a bit of it is to read!',
+    'Fig has a list. It has a fish, an egg and a pan on it. But there is not one thing to read!',
+    "Captain Fig's shopping list. It's all little drawings: a fish, an egg, a hat. Why wouldn't she just write it?",
+  ],
+  [
+    'It is wet at my bed. It is wet up on top of the hut. Who can get up to it?',
+    'There is one wet spot on my bed and one wet spot on top of the mast. Who can get up there?',
+    'One wet spot is on my pillow. The next is at the very top of the mast. Who could climb that?',
+  ],
+  [
+    'Fig has a pad. It has a sun if I read. It has a wet dot if I do not!',
+    'Fig has the ship log. It has a sun when I read, and a black blob when I stop.',
+    "The ship's log, all in drawings. A sun for every time I read. A black cloud for every time I stopped.",
+  ],
+  [
+    'A rug and a bun! A pig ran up to the bun. The pig ran off it again.',
+    'A rug, a lamp and six buns. The pig will not sit next to the buns.',
+    'A rug, a lamp and a plate of buns. The seagulls have looked at the buns and left.',
+  ],
+  [
+    'Ten buns sat in the box. Look! It has six.',
+    'I left a bun in this chest, and it is gone! Who can munch that?',
+    'The plate is empty. Not one crumb. Something out there has very strong teeth, or no teeth at all.',
+  ],
+  [
+    'A wet fox in a hat is on the cat bit. Who did it?',
+    'On the back of the duck is a wet blob. Look! It is a fox in a hat! Who did that?',
+    'On the back of the duck page is a small, wobbly drawing in water. It is a fox in a hat.',
+  ],
+  [
+    'A bun as big as my hat! Look, a bit of the book is in it!',
+    'A big bun with a bit of the book stuck in it. It must be the end!',
+    'A bun with the corner of a page sticking out of it. That would explain the smell.',
+  ],
+];
+// What Fig says when you land, or Pip on the first island. On island 5 it depends on what you thought of her: yes, no, or not sure.
+const HAIL = [
+  [
+    'Look in the box! It can tell you a lot.',
+    'Look in the chest on this land. It can tell you who did it.',
+    "There's a chest on every island. Look inside. Chests notice things.",
+  ],
+  [
+    'I am Fig! Hop in the tub. Do you want a bun? No? Why not?',
+    'I am Fig! Get on the ship. Do you want a bun? They are just a bit crisp.',
+    "Welcome aboard! Mind the step. Mind the rope. Mind the buns, they're harder than they look.",
+  ],
+  [
+    'The tub had a gap, so I put a bun in it. It is a top bun!',
+    'The ship had a crack, so I put a bun in it. It is the best plug I have.',
+    "Small leak. Nothing to worry about. I've plugged it with a bun, and now the ship leans a little.",
+  ],
+  [
+    'Do not look in the tub! It is a mess. Yes. A mess.',
+    'Do not look in the back of the ship. It is a mess. Yes. A mess.',
+    "It's a bit of a mess in the back. There's a blanket I don't remember owning.",
+  ],
+  [
+    [
+      'You said it was me. I am sad. But you got in my tub again.',
+      'You said it was me. That stung. But you still got on my ship.',
+      'So you think it was me. Well. You said it to my face, and you still got on my ship. That counts for something.',
+    ],
+    [
+      'You said it was not me! You get a bun. You get ten!',
+      'You said it was not me. Thank you. I must go and yell at the sun for a bit.',
+      "You said that you believe me. I'm not crying. I've been chopping onions. We have no onions.",
+    ],
+    [
+      'You can not tell yet. So look, and look again. I get it.',
+      'You can not tell yet, so you will look and think. That is the best thing a friend can do.',
+      "Not enough proof, you said. Good. I'd rather have a careful friend than a quick one.",
+    ],
+  ],
+  [
+    'You get the bed. I can nap on top. I do NOT hum if I nap.',
+    'You can have the bed. I will rest on the deck. I do NOT honk when I nap.',
+    "You take the good bunk. I'm told that I snore. I've never heard it myself.",
+  ],
+  [
+    'You know it was not me! I am so up, I had to hug a bug.',
+    'We all know it was not me! I was so glad that I sang. The fish left.',
+    'Not guilty! I sang all morning. Three dolphins asked me to stop.',
+  ],
+  [
+    'It is wet, it is mad, and it is on top of us. Do you want a bun?',
+    'That wind is still at the back of us. I held up a bun to get rid of it, and it got big!',
+    'That storm is still behind us. I threw it a bun to scare it off. It came closer.',
+  ],
+  [
+    'Read as you do. I can sit and be a log.',
+    'Just read as you do. I will sit still and be a rock.',
+    "Just read the way you always do. I'll be over here, pretending to be a rock.",
+  ],
+  [
+    'It said yum to my bun! Yum! I had to go and sit.',
+    'It said my bun was the best! I had to hug the mast.',
+    'Delicious. It said delicious. Somebody write that down. Put the date.',
+  ],
+  [
+    'Puff had ten of my buns! Ten! And Puff can not get up.',
+    'Puff had ten buns for lunch. When Puff sat, it went CLANG.',
+    "Puff had eleven buns for breakfast. It can't float above my knees now.",
+  ],
+];
+// And after the first read.
+const HAIL_AGAIN = [
+  [
+    'Hop in! The tub is set, and I am set, and the bun is a bun.',
+    'We go again! The ship is set, and the buns are still buns.',
+    "Round we go again! The ship's ready, and the buns are left over from last time.",
+  ],
+  [
+    'Puff did a bun! It is wet. I had ten.',
+    'Puff did a bun. It is soft and wet. I had ten of them.',
+    "Puff baked something. It's wet in the middle and somehow also on fire.",
+  ],
+  [
+    'I can read "bun" and I can read "hat"! Ask me!',
+    'I can read "ship" and "shop", and I do not mix them up. Much.',
+    'I read a whole sign yesterday. It said NO PIRATES. I was so proud that I stayed for an hour.',
+  ],
+  [
+    'You know the end, and you got in the tub! You are a top pal.',
+    'You know the end, and you still got on. That is what a crew is.',
+    "You know how it ends, and you still came. That's what I call a crew.",
+  ],
+];
+const clueId = n => `k-${n}`;
+const VOTES = ['v-0', 'v-1', 'v-2'];
+// The line for this trip. n: the page we are after.
+function hailFor(n, notes, trip) {
+  if (!n || n > FIRST_READ) return HAIL_AGAIN[trip % HAIL_AGAIN.length];
+  if (n !== 5) return HAIL[n - 1];
+  const vote = VOTES.findIndex(v => notes.includes(v));
+  return HAIL[4][vote < 0 ? 2 : vote];
+}
 const pageId = n => `b-${n}`;
 // The next page this player has not read, from 1, or 0 if it is not time for one yet. rounds: how many have been won.
 const nextPage = (notes, rounds) => {
@@ -145,7 +310,7 @@ const nextPage = (notes, rounds) => {
   return n <= FIRST_READ + rounds ? n : 0;
 };
 function bookQuestion(n, band) {
-  const { text, ask, opts } = BOOK[band][n - 1];
+  const { text, ask, opts, vote } = BOOK[band][n - 1];
   return {
     key: text,
     ask: `📖 The Big Book, page ${n}: ${PAGE_TITLES[n - 1]}`,
@@ -162,5 +327,6 @@ function bookQuestion(n, band) {
     story: true,
     tale: true,
     page: n,
+    vote: vote && opts,
   };
 }

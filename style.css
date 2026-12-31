@@ -838,6 +838,11 @@ header button {
   flex-wrap: wrap;
   justify-content: center;
 }
+#rest .face {
+  flex: 0 0 auto;
+  height: 60px;
+  image-rendering: pixelated;
+}
 #rest > :not(button) {
   flex-basis: 100%;
 }

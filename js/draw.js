@@ -438,7 +438,7 @@ function addQuest(list, t, small) {
     });
 }
 function addItems(list, th, t) {
-  const wanted = [...new Set(seeking().map(x => x[1]))].join('');
+  const wanted = (clueDue() ? '🔎' : '') + [...new Set(seeking().map(x => x[1]))].join('');
   map.items.forEach((it, i) => {
     if (world.taken.includes(i)) return;
     const hop = Math.sin(t * 3 + i) * 1.5;

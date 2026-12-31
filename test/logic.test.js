@@ -58,6 +58,11 @@ const {
   talkDue,
   talkQuestion,
   CLOUD_SAYS,
+  CHEST,
+  HAIL,
+  HAIL_AGAIN,
+  hailFor,
+  bookQuestion,
   FIRST_PAGE,
   PAGE_TITLES,
   WET_NOTES,
@@ -449,20 +454,27 @@ for (const x of [...LETTERS.flat(), { text: SMALL_WISHES.find }, { text: ENDING.
 }
 // The Big Book: every page at three levels, with words the reader knows. A few words are learned from the story itself.
 const STORY_WORDS =
-  'book read puff end tell yell ask no yes dad mom b d again crew know look silly until out too friends how the we are them'.split(' ');
+  'book read puff end tell yell ask no yes dad mom b d again crew know look silly until out too friends how the we are them who why what when want her one think all off on where egg'.split(
+    ' ',
+  );
+const HAILS = [...HAIL.slice(0, 4), ...HAIL[4], ...HAIL.slice(5), ...HAIL_AGAIN];
 BOOK.forEach((pages, band) => {
   assert.strictEqual(pages.length, PAGE_TITLES.length);
   for (const p of pages) assert(p.text && p.ask && new Set(p.opts).size === 3, p.text);
   if (band < 2)
-    for (const p of [FIRST_PAGE, ...pages.map(x => x.text), ...[...WET_NOTES, ...CLOUD_SAYS.flat()].map(x => x[band])])
+    for (const p of [
+      FIRST_PAGE,
+      ...pages.flatMap(x => [x.text, x.ask, ...x.opts]),
+      ...[...WET_NOTES, ...CLOUD_SAYS.flat(), ...CHEST, ...HAILS].map(x => x[band]),
+    ])
       for (const word of p
         .toLowerCase()
         .replace(/mud blob|sand grump/g, '')
-        .match(/[a-z]+/g))
+        .match(/[a-z]+/g) || [])
         assert(STORY_WORDS.includes(word) || EASY[band][0].has(word) || EASY[band][1].test(word), `"${word}" is too hard in: ${p}`);
 });
 // Talks: two for each monster, four turns, three levels, three replies, and words the reader knows. The cloud's name is a secret.
-const TALK_WORDS = [...STORY_WORDS, ...'who why want her moon thank islands well'.split(' ')];
+const TALK_WORDS = [...STORY_WORDS, ...'moon thank islands well'.split(' ')];
 assert(TALKS.length === 6 && TALKS.every(two => two.length === 2 && two.every(bands => bands.length === 3)));
 TALKS.flat().forEach(bands =>
   bands.forEach((turns, band) => {
@@ -484,6 +496,18 @@ assert.deepStrictEqual(
 );
 assert.deepStrictEqual([talkDue(2, 0, 60), talkDue(0, 0, 60), talkDue(4, 1, 60)], [true, false, false], 'a slower friend can finish');
 assert(talkQuestion(77, 3, 2, 'X').opts.length === 3);
+// The mystery plays fair: a clue and a line for each page, nobody is named too early, and what you think of Fig is remembered.
+assert(CHEST.length === 11 && HAIL.length === 11 && [...CHEST, ...HAILS].every(x => x.length === 3 && x.every(Boolean)));
+for (const x of [...CHEST.slice(0, 10), ...HAIL.slice(0, 10).flat(2), ...BOOK.flatMap(b => b.slice(0, 8).map(p => p.text))])
+  assert(!/puff/i.test(x), x);
+assert.deepStrictEqual(
+  BOOK.map(b => b.flatMap((p, i) => (p.vote ? [i + 1] : []))),
+  [[4], [4], [4]],
+);
+assert(bookQuestion(4, 0).vote.length === 3 && !bookQuestion(5, 0).vote);
+assert.strictEqual(hailFor(5, ['v-1'], 0), HAIL[4][1]);
+assert.strictEqual(hailFor(5, [], 0), HAIL[4][2]);
+assert.strictEqual(hailFor(0, [], 5), HAIL_AGAIN[1]);
 // Pages come in order. The first 11 wait for nothing, and then there is one for each round won.
 const readTo = n => Array.from({ length: n }, (_, i) => pageId(i + 1));
 assert.deepStrictEqual(

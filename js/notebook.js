@@ -8,8 +8,8 @@ const CLUES = [
   ...LOOT.map(([thing]) => `m-${thing}`),
   ...ADVENTURES.map((_, i) => `r-${i + 1}`),
 ];
-const everyNote = [...PAGE_TITLES.map((_, i) => pageId(i + 1)), ...CLUES];
-const clues = () => notes.filter(n => n[0] !== 'b');
+const everyNote = [...PAGE_TITLES.map((_, i) => pageId(i + 1)), ...CHEST.map((_, i) => clueId(i + 1)), ...VOTES, ...CLUES];
+const clues = () => notes.filter(n => CLUES.includes(n));
 const cleanNotes = list => (Array.isArray(list) ? everyNote.filter(n => list.includes(n)) : []);
 const chapterOf = id => id.split('-')[0]; // 's0', 'm', 'r', or 'b' for the Big Book
 // After a puzzle or a secret room. Returns the news, if this is a new page.
@@ -36,7 +36,7 @@ function addNote(id) {
 // ---------- the story ----------
 // The page that was just read goes back in the book. Some pages change home, and the world.
 function turnBookPage(n) {
-  notes = [...notes, pageId(n)];
+  notes = [...new Set([...notes, pageId(n), ...(n <= FIRST_READ ? [clueId(n)] : [])])]; // a clue nobody dug up comes with the page
   session.page = 0; // the book opens at the newest page
   addGems(n === FIRST_READ || n === PAGE_TITLES.length ? 30 : 5);
   $('say').textContent += ` 📖 Page ${n} is back in the Big Book!`;
@@ -75,6 +75,54 @@ function storyRows() {
             read.length < FIRST_READ ? `${FIRST_READ - read.length} pages to go!` : '☁️ Puff wants more! Win a round for the next page.',
           ),
         ]),
+  ];
+}
+// ---------- who did it? ----------
+// Somebody has something to say. It stays until it is put away, because reading has no clock.
+const asking = () => !$('rest').hidden && !$('rest').querySelector('.said'); // the box holds a question, not just somebody talking
+function speakUp(who, text, img) {
+  if (asking()) return tellNews(text); // a question is open there, and it comes first
+  const face = img ? Object.assign(new Image(), { src: img.toDataURL(), alt: '', className: 'face' }) : '🔎';
+  $('rest').replaceChildren(
+    face,
+    Object.assign(document.createElement('b'), { textContent: who }),
+    para(text),
+    Object.assign(
+      button('👍 OK', () => ($('rest').hidden = true)),
+      { className: 'said' },
+    ),
+    button('🔊', () => speak(text), 'Hear it'),
+  );
+  $('rest').hidden = false;
+  if (listening()) speak(text);
+}
+const clueDue = () => {
+  const n = nextPage(notes, wins);
+  return n && n <= FIRST_READ && !notes.includes(clueId(n)) && !inRoom() ? n : 0;
+};
+function foundClue() {
+  const n = clueDue();
+  if (!n) return;
+  notes = [...notes, clueId(n)];
+  save();
+  speakUp('A clue!', CHEST[n - 1][letterBand()]);
+}
+function hail() {
+  const n = nextPage(notes, wins);
+  speakUp(n === 1 ? 'Pip' : 'Captain Fig', hailFor(n, notes, trips)[letterBand()], n === 1 ? pip(true) : fig());
+}
+function caseRows() {
+  const found = CHEST.map((_, i) => i).filter(i => notes.includes(clueId(i + 1)));
+  if (!found.length || metPuff()) return [];
+  return [
+    wide('🔎 Who did it? What we know:'),
+    ...found.map(i => {
+      const words = CHEST[i][letterBand()];
+      return Object.assign(
+        button(words, () => speak(words)),
+        { className: 'page' },
+      );
+    }),
   ];
 }
 // Notes someone left in the secret rooms, in the order they were found.
@@ -193,6 +241,7 @@ function notebookRows() {
   return [
     ...(partying() ? [wide(`🎉 ${THANKS[session.partyFor]}`), button('🔊', () => speak(THANKS[session.partyFor]), 'Hear it')] : []),
     ...storyRows(),
+    ...caseRows(),
     ...wetNoteRows(),
     ...(found.length ? [wide(`📓 Clues: ${found.length} of ${CLUES.length}`)] : []),
     ...(found.length && left > 0

@@ -19,7 +19,7 @@ A cozy valley of islands. Toadstool cottages, warm light, old trees, pirates who
 | Who | What they are for |
 | --- | --- |
 | **Pip**, a giant toadstool | Keeps the Big Book at home. Grows with every page. |
-| **Captain Fig**, a fox pirate | Sails you between islands. Reading is hard for her too. |
+| **Captain Fig**, a fox pirate | Sails you between islands, and talks to you when you land. Everyone thinks she did it. A terrible baker. |
 | **The six monsters and their families** | Blown out of the book. They live with you and write letters. |
 | **A small cloud** | Keeps turning up at the edge of things. |
 
@@ -34,6 +34,7 @@ How the story explains the game:
 | Science, world and math | Things they love in the real world (`FANS` in `js/questions.js`) |
 | 11 islands | 11 pages |
 | Playing again, with a twist each round | Somebody says "Again!", and has ideas |
+| The chest on each island | It holds a clue for the next page (`CHEST` in `js/book.js`) |
 | Secret rooms | Where the best bits were hidden |
 | Storms | See the story |
 | Home, letters, building | Everyone the storm blew away needs a home |
@@ -49,6 +50,14 @@ How the story explains the game:
 | An evening | A letter answered, something built, a heart won |
 | Weeks | Reading levels, five letters from each friend, the mystery |
 | After the end | A new round with a twist, one more page each round, secret rooms |
+
+## Telling the story
+
+- The mystery plays fair. Every clue is found before it is explained, and readers can work it out.
+- Someone is only in trouble if we had time to like them first.
+- Each page has one thing that is funny and one thing that matters. The easy version tells the same story, not a smaller one.
+- What a reader thinks is never marked wrong, and somebody remembers it.
+- Things people say wait to be put away. Reading has no clock.
 
 ## Real facts
 

@@ -48,6 +48,7 @@ function enterIsland(from, sailed, won) {
       ? `🏝️ Welcome to ${theme().name}!`
       : '🌪️ A storm blew the Big Book apart! Each monster has a page. Talk to it, and make it laugh!';
   const greet = () => {
+    if (!inRoom() && !portalOpen()) hail();
     tellNews(hello);
     const things = seeking().map(x => x[1]);
     if (things.length) tellNews(`🎁 Look in the chest for ${things.join(' ')}!`);
@@ -76,7 +77,10 @@ const MOOD_NEWS = {
 function celebrate(before) {
   for (const c of world.cut) if (map.blocked.delete(c)) burst(X(c), Y(c) - 8, 16, ['#8a5a34', '#4d9e3f', '#a3a7b5']);
   const chest = map.items.findIndex(t => t.kind === 'chest');
-  if (world.taken.includes(chest) && !before.taken.includes(chest)) tellNews(`🎁 ${foundWishes()}${treasure('')}`.replace('  ', ' ')); // something for everyone, whoever opened it
+  if (world.taken.includes(chest) && !before.taken.includes(chest)) {
+    tellNews(`🎁 ${foundWishes()}${treasure('')}`.replace('  ', ' ')); // something for everyone, whoever opened it
+    foundClue();
+  }
   for (const i of world.taken)
     if (!before.taken.includes(i) && map.items[i])
       burst(X(map.items[i].cell), Y(map.items[i].cell) - 8, 14, [theme().gem, '#fff', '#ffe14d']);
