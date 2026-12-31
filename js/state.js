@@ -47,6 +47,7 @@ function save() {
     gave,
     castleSeen,
     jobsPaid,
+    savedPlans,
     friends: rememberFriends(),
     points,
     passed,
@@ -235,6 +236,7 @@ let levels = cleanLevels(),
   floors = 0, // floors in my tower
   decor = me.decor, // how I have arranged my island, and gifts from friends
   powers = 0, // kept from rounds won, one bit for each
+  savedPlans = [], // lists of steps to use again
   jobsPaid = [0, 0], // the day, and how many plan jobs were done on it
   gave = 0, // my stones in the family castle, one for each right answer
   castleSeen = 0, // how much of the castle I have had a treasure for

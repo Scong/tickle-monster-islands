@@ -93,7 +93,7 @@ function tapHome(px, py) {
   if (moving >= 0) return moveTo(px, py + 8); // things stand on the spot, so aim for their middle
   const gift = d.gifts.findIndex((_, i) => Math.hypot(px - giftX(i), py - 36) < 10);
   if (gift >= 0) return toast(giftText(d.gifts[gift]));
-  if (visit === 'me' && planning && palsOf(myHome()).length) return setPlan({ at: placeAt(px, py + 6) });
+  if (visit === 'me' && planning && palsOf(myHome()).length) return tapPal(px, py) || setPlan({ at: placeAt(px, py + 6) });
   if (visit !== 'me' || decorating || planning) return;
   // tapping something you own picks it, the nearest in front first
   const hit = HOME.map(([, , , , w, h], i) => ({ i, w, h, at: spotOf(d, i) }))
@@ -409,6 +409,7 @@ function saveHome() {
     gild,
     decor,
     jobsPaid,
+    savedPlans,
     gave,
     floors,
     points,

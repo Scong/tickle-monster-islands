@@ -308,6 +308,29 @@ async function main() {
         $('name').value = mine; $('name').oninput(); ({ world, map, q, me, purse, peer, hostConn } = keep); return out`),
       [true, 10, 'Zoe', 1],
     );
+    // Tapping a friend at home picks it, tapping the ground moves its start, and a saved plan goes to anyone.
+    assert.deepEqual(
+      await ann.run(`
+        const was = [decor, savedPlans, me, visit, pal, planning], out = [];
+        decor = cleanDecor({}); savedPlans = []; me = { ...me, best: 4 }; visit = 'me'; planning = true; pal = 0;
+        const all = palsOf(myHome()), last = all[all.length - 1];
+        for (const x of all) drawnAt[x.who] = [40, 60];
+        drawnAt[last.who] = [200, 160];
+        tapHome(200, 150); out.push(myPal().who === last.who, (decor.plans || []).length);
+        tapHome(100, 100); out.push(decor.plans[0].at);
+        savePlan([[5, 3], [32, 5]]); pal = 0; setPlan({ steps: savedPlans[0] }); out.push(stepsOf(myHome(), all[0].who), saves[me.name].savedPlans.length);
+        [decor, savedPlans, me, visit, pal, planning] = was; beforeAll = null; saveHome(); return out`),
+      [
+        true,
+        0,
+        106100,
+        [
+          [5, 3],
+          [32, 5],
+        ],
+        1,
+      ],
+    );
     // A new name typed after a saved one starts at level 1, with nothing left of the other reader's choices.
     assert.deepEqual(
       await ann.run(`

@@ -15,6 +15,7 @@ const ACTIONS = {
   9: { say: 'cheer', icon: '🎉', shout: 'Hooray!' },
   30: { say: 'roar', icon: '🦖', shout: 'ROAR!' },
   31: { say: 'blow a kiss', icon: '❤️', shout: '❤️' },
+  32: { say: 'wait', icon: '✋' },
 };
 const PLACE_ICONS = { tent: '⛺', treehouse: '🌳', castle: '🏰', swing: '🎠', slide: '🛝', pond: '🦆', boat: '⛵', 'book nook': '📖' };
 const iconOf = what => ACTIONS[what]?.icon || PLACE_ICONS[HOME[what - GO][0]];
@@ -26,10 +27,16 @@ const WALK = 0,
 const TIMES = [1, 2, 3, 5, 10, 20], // seconds
   MAX_STEPS = 8,
   MAX_PLANS = 14,
+  MAX_SAVED = 6,
   TRAVEL = 1.5, // seconds to get to a place
   JOB_GEMS = 3,
   PAID_JOBS = 5; // a day
 const isStep = n => !!ACTIONS[n] || !!SEATS[HOME[n - GO]?.[0]];
+const cleanSteps = list =>
+  (Array.isArray(list) ? list.slice(0, MAX_STEPS) : [])
+    .map(s => [int(s?.[0], 32), TIMES.includes(s?.[1]) ? s[1] : 2])
+    .filter(([what]) => isStep(what));
+const cleanSaved = list => (Array.isArray(list) ? list.slice(0, MAX_SAVED).map(cleanSteps) : []).filter(x => x.length);
 // A plan is { who, at, steps: [[what, seconds]] }. who: a pet's number, or 100 and up for a monster. at: the start spot, or 0.
 const cleanPlans = list =>
   (Array.isArray(list) ? list.slice(0, MAX_PLANS) : []).map(p => {
@@ -37,9 +44,7 @@ const cleanPlans = list =>
     return {
       who: int(p?.who, 105),
       at: at && placeAt(at % 1000, Math.floor(at / 1000)),
-      steps: (Array.isArray(p?.steps) ? p.steps.slice(0, MAX_STEPS) : [])
-        .map(s => [int(s?.[0], 31), TIMES.includes(s?.[1]) ? s[1] : 2])
-        .filter(([what]) => isStep(what)),
+      steps: cleanSteps(p?.steps),
     };
   });
 const planOf = (p, who) => (p.decor.plans || []).find(x => x.who === who);
@@ -168,13 +173,53 @@ function restart() {
   note();
   band = setInterval(note, 500);
 }
-let beforeAll = null; // everyone's plans before "All do this", to undo it
-function setPlan(change, whos = [myPal().who]) {
-  beforeAll = whos.length > 1 ? decor.plans || [] : null;
+let beforeAll = null; // everyone's plans before "All do this" or a saved plan, to undo it
+function setPlan(change, whos = [myPal().who], undo = whos.length > 1) {
+  beforeAll = undo ? decor.plans || [] : null;
   restart();
   const plans = whos.map(who => ({ who, at: 0, steps: [], ...planOf({ decor }, who), ...change }));
   setDecor({ plans: [...(decor.plans || []).filter(x => !whos.includes(x.who)), ...plans.filter(x => x.at || x.steps.length)] });
 }
+// Tap a friend to plan for it. Where a few stand together, each tap picks the next one.
+function tapPal(px, py) {
+  const all = palsOf(myHome()),
+    hit = all.flatMap(({ who }, i) => {
+      const [x, y] = drawnAt[who] || [];
+      return Math.abs(px - x) < 12 && py > y - 26 && py < y + 4 ? [i] : [];
+    });
+  if (!hit.length) return false;
+  pal = hit[(hit.indexOf(pal % all.length) + 1) % hit.length];
+  drawShop();
+  return true;
+}
+// Plans to use again, for any friend. Their pictures are their names.
+function savePlan(steps) {
+  if (savedPlans.some(x => String(x) === String(steps))) return toast('💾 You have this one!');
+  if (savedPlans.length >= MAX_SAVED) return toast('💾 That is a lot of plans! Take one off with ✖ first.');
+  savedPlans = [...savedPlans, steps];
+  saveHome();
+  toast('💾 Saved! Any friend can use it now.');
+  drawShop();
+}
+const savedRows = () =>
+  savedPlans.map((steps, i) =>
+    rowOf(
+      button(
+        `${i + 1}. ${steps.map(x => iconOf(x[0])).join('')}`,
+        () => setPlan({ steps }, undefined, true),
+        `Use saved plan ${i + 1}: ${steps.map(sayStep).join(', ')}`,
+      ),
+      button(
+        '✖',
+        () => {
+          savedPlans = savedPlans.filter((_, n) => n !== i);
+          saveHome();
+          drawShop();
+        },
+        `Take off saved plan ${i + 1}`,
+      ),
+    ),
+  );
 // Jobs grow with reading: two steps, then three, then a time to set, then steps that are not told in order.
 function newJob(level = levels.read) {
   const n = level < 3 ? 2 : 3,
@@ -182,7 +227,7 @@ function newJob(level = levels.read) {
       (level < 3
         ? /^(jump|nap|spin|go to the (tent|pond))$/
         : level < 5
-          ? /^(?!walk|laugh|blow|cheer|roar|go to the (tree|castle|book))/
+          ? /^(?!walk|wait|laugh|blow|cheer|roar|go to the (tree|castle|book))/
           : /^(?!walk)/
       ).test(stepText(what)),
     steps = shuffle(canDo().filter(easy)) // words they can read
@@ -261,7 +306,9 @@ function planRows() {
     });
   add.hidden = steps.length >= MAX_STEPS;
   less.hidden = !steps.length;
-  crowd.hidden = !steps.length || all.length < 2;
+  crowd.hidden = !beforeAll && (!steps.length || all.length < 2);
+  const keep = button('💾 Save plan', () => savePlan(steps));
+  keep.hidden = !steps.length;
   return [
     rowOf(button('◀', turn(-1), 'Friend before'), text(`📋 ${capital(name)}`), button('▶', turn(1), 'Next friend')),
     ...steps.map(([what, secs], i) => {
@@ -278,7 +325,7 @@ function planRows() {
           `How long for step ${i + 1}`,
           TIMES,
           secs,
-          x => amount(what, x).replace(/ seconds?/, ' sec'), // short, to fit a phone
+          x => (ACTIONS[what]?.move ? amount(what, x) : `${x} sec`), // short, to fit a phone
           x => change(i, [what, x]),
         ),
       );
@@ -286,9 +333,10 @@ function planRows() {
       return row;
     }),
     wide(steps.length ? '🔁 After the last step, it starts again.' : 'Add steps, and your friend will do them again and again!'),
-    wide(`👆 Tap the island to pick where ${capital(name)} starts.`),
+    wide(`👆 Tap a friend to pick it. Tap the ground to pick where ${capital(name)} starts.`),
     rowOf(add, less),
     rowOf(
+      keep,
       crowd,
       button(music ? '🔇 Stop music' : '🎵 Music', () => {
         music = !music;
@@ -296,6 +344,7 @@ function planRows() {
         drawShop();
       }),
     ),
+    ...(savedPlans.length ? [wide(`💾 Tap a saved plan to give it to ${capital(name)}:`), ...savedRows()] : []),
     wide(`🧩 Job: ${palJob.text}`),
     rowOf(
       button('✅ Check it', checkJob),

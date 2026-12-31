@@ -1,6 +1,6 @@
 // Run: node test/logic.test.js
 const assert = require('assert');
-const { startOf, likeWord, legAt, legsOf, wrongStep, HOME, SEATS } = require('./load.js');
+const { startOf, likeWord, legAt, legsOf, cleanSaved, wrongStep, HOME, SEATS } = require('./load.js');
 const {
   ownQuestion,
   cleanWords,
@@ -430,7 +430,7 @@ const there = dance([
 assert.deepEqual([there[0].to.x, there[1].to.y, there[2].to.x, there[2].to.y], [122, 82, 80, 100]);
 const POND = HOME.findIndex(x => x[0] === 'pond');
 assert.deepEqual([dance([[10 + POND, 3]])[0].to.x, dance([[10 + POND, 3]], 2 ** POND)[0].to.place], [80, POND]);
-const every = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 30, 31, ...HOME.flatMap((x, i) => (SEATS[x[0]] ? [10 + i] : []))];
+const every = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 30, 31, 32, ...HOME.flatMap((x, i) => (SEATS[x[0]] ? [10 + i] : []))];
 for (const a of every)
   for (const b of every)
     for (const home of [0, 2 ** HOME.length - 1])
@@ -446,6 +446,38 @@ for (const a of every)
             [leg.from, leg.to].every(s => s.walk || s.place !== undefined || (s.x >= 26 && s.x <= 246 && s.y >= 56 && s.y <= 182)),
           `${a} then ${b}`,
         );
+assert.deepEqual(
+  [
+    dance([
+      [5, 3],
+      [32, 5],
+    ])[1].long,
+    dance([
+      [5, 3],
+      [32, 5],
+    ])[1].to.x,
+  ],
+  [5, 122],
+); // a wait stays put
+assert.deepEqual(
+  cleanSaved([
+    [
+      [32, 5],
+      [99, 4],
+      [1, 7],
+    ],
+    [],
+    'junk',
+    null,
+  ]),
+  [
+    [
+      [32, 5],
+      [0, 2],
+      [1, 2],
+    ],
+  ],
+);
 const want = [
   [12, 5],
   [1, 0],

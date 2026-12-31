@@ -277,6 +277,7 @@ $('name').oninput = () => {
   wins = int(s?.wins, 1e5) || (hasGoldAxe() ? 1 : 0); // the axe is older than the trophies
   powers = int(s?.powers, 2 ** POWERS.length - 1);
   gave = int(s?.gave, 1e6);
+  savedPlans = cleanSaved(s?.savedPlans);
   jobsPaid = [int(s?.jobsPaid?.[0], 1e6), int(s?.jobsPaid?.[1], 1e6)];
   castleSeen = int(s?.castleSeen, OUR_CASTLE.length);
   friends = cleanKin(s?.friends);
