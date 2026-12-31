@@ -489,6 +489,27 @@ header button {
   font-size: 1.05rem;
   letter-spacing: 0.05em;
 }
+.line {
+  font-weight: normal;
+}
+.line svg {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}
+.line path {
+  fill: none;
+  stroke: #2b2140;
+  stroke-width: 2;
+}
+.line text {
+  font:
+    bold 14px Verdana,
+    sans-serif;
+  text-anchor: middle;
+  fill: #2b2140;
+}
 #prompt.story {
   font-size: 1.1rem;
   line-height: 1.8;

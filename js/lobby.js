@@ -51,13 +51,28 @@ const PART_NAMES = {
   hat: 'Hat',
   pet: 'Pet',
   hand: 'Holding',
+  glow: 'Glow',
+  extra: 'Pet extra',
+  cape: 'Cape',
 };
 const canWear = (k, i) =>
-  owned.includes(`${k}:${i}`) || (k === 'hat' ? i < FREE_HATS : k === 'pet' ? i === 0 : k === 'hand' ? i !== GOLD_AXE : true);
+  owned.includes(`${k}:${i}`) ||
+  (k === 'hat'
+    ? i < FREE_HATS
+    : k === 'pet'
+      ? i === 0
+      : k === 'hand'
+        ? i !== GOLD_AXE
+        : k === 'cape'
+          ? i === 0
+          : ['glow', 'extra'].includes(k)
+            ? i === 0 || hasGift(k, i)
+            : true);
 function drawParts() {
   $('parts').replaceChildren(
     ...Object.entries(PART_NAMES)
       .filter(([k]) => !k.startsWith('hair') || PARTS.kind[me.look.kind] === 'kid')
+      .filter(([k]) => PARTS[k].some((_, i) => i && canWear(k, i))) // no empty rows for things not found yet
       .map(([k, title]) => {
         const row = document.createElement('div'),
           mid = document.createElement('span'),
@@ -215,7 +230,7 @@ $('name').oninput = () => {
     me.look = cleanLook(s.look);
     $('voice').value = s.voice === 'any' ? 'any' : 'try';
     chooseAdventure(SUBS.includes(s.subject) ? s.subject : 'read');
-  } else for (const k of ['hat', 'pet']) if (!canWear(k, me.look[k])) me.look = { ...me.look, [k]: 0 };
+  }
   listens = int(s?.listens ?? 1, MAX_LISTENS);
   purse = int(s?.purse, 9999);
   tale = cleanTale(s?.tale) || null;
@@ -224,6 +239,9 @@ $('name').oninput = () => {
   stats = cleanStats(s?.stats);
   home = int(s?.home, 2 ** HOME.length - 1);
   points = cleanPoints(s?.points || pointsFrom(stats));
+  passed = cleanPoints(s?.passed);
+  if (unlocked.read > 8) giveCape(1);
+  for (const k in PARTS) if (!canWear(k, me.look[k])) me.look = { ...me.look, [k]: 0 };
   drawParts();
 };
 $('host').onclick = () => {

@@ -9,6 +9,9 @@ const {
   practice,
   readQuestion,
   SUBJECTS,
+  PASSAGES,
+  sumStory,
+  hops,
   TALES,
   nextTale,
   turnPage,
@@ -281,6 +284,34 @@ assert.deepEqual([1, 2, 3, 6, 8, 9, 13].map(taleBand), [0, 0, 1, 2, 3, 4, 4]);
   assert.deepEqual(cleanTale({ band: 99, n: 'x', page: 77, read: 3 }), { band: 0, n: 0, page: 0, read: [] });
 }
 assert.deepEqual([1, 3, 4, 5, 6, 7, 11].map(moodOf), ['bubble', 'bubble', 'bubble', 'shy', 'sleepy', 'thief', 'thief']);
+// Passages: six for each level, one right answer each. Jumps on the number line land on the answer.
+for (const s of ['science', 'world']) {
+  assert.equal(PASSAGES[s].length, SUBJECTS[s].levels.length);
+  for (const l of PASSAGES[s]) {
+    assert.equal(l.length, 6);
+    for (const p of l) assert(p.text.split(' # ').length === 2 && p.text.endsWith('?') && new Set(p.opts).size === 3, p.text);
+  }
+}
+for (let i = 0; i < 3000; i++) {
+  const [sum, n] = SUBJECTS.math.levels[i % 8].make(),
+    [start, jumps] = hops(sum) || [n, []];
+  assert.equal(/÷|___/.test(sum) ? jumps.length : start + jumps.reduce((a, b) => a + b, 0), n, sum);
+  const told = sumStory(sum);
+  if (told)
+    assert(told.split(' # ')[1].endsWith('?') && sum.match(/\d+/g).every(x => told.includes(x)) && !/fishs|\b1 \w+s\b/.test(told), told);
+}
+// A fact missed today comes back on another day, in its own subject.
+{
+  const fact = SUBJECTS.world.levels[1].facts[3].text,
+    [t] = practice({}, { key: fact, level: 2, subject: 'world', fact: true }, 1, false, 100);
+  assert.deepEqual(t[fact], { sub: 'world', level: 2, box: 0, due: 101 });
+  let back = 0;
+  for (let i = 0; i < 300; i++) {
+    back += makeQuestion('world', 3, null, [], [{ key: fact, level: 2, sub: 'world' }]).key === fact;
+    assert.notEqual(makeQuestion('read', 3, null, [], [{ key: fact, level: 2, sub: 'world' }]).key, fact);
+  }
+  assert(back > 50);
+}
 // Star jobs for children who are not reading yet can always be made easier, and always have one right answer.
 for (let level = 1; level <= 4; level++)
   for (let ease = 0; ease < 7; ease++)

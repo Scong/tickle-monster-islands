@@ -193,7 +193,8 @@ function sync() {
   me = {
     ...me,
     home,
-    pets: petBits(),
+    pets: bitsOf('pet'),
+    titles: bitsOf('cape'),
     sub: SUBS.indexOf(subject),
     at: levels[subject],
     climb: (hist[subject] || []).slice(-10).filter(Boolean).length,
@@ -242,6 +243,7 @@ const cleanPlayer = p => ({
   climb: int(p?.climb, 10),
   home: int(p?.home, 2 ** HOME.length - 1),
   pets: int(p?.pets, 2 ** PARTS.pet.length - 1),
+  titles: int(p?.titles, 2 ** PARTS.cape.length - 1),
   acts: int(p?.acts, 1e6),
   right: int(p?.right, 1e6),
   top: int(p?.top, 1e6),

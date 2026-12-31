@@ -25,6 +25,8 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | File | Job |
 | --- | --- |
 | `js/words.js` | Extra words, riddles and stories. **Start here to add your own.** |
+| `js/passages.js` | Science and world reading passages, number stories and number lines |
+| `js/wear.js` | Glows, pet extras and master capes |
 | `js/tales.js` | Chapter stories, one page after each monster |
 | `js/home.js` | Home islands: spending gems and visiting friends |
 | `js/sounds.js` | Rhymes, first sounds and letters, for children who are not reading yet |

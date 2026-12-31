@@ -8,7 +8,13 @@ function ask() {
     tale = tale || nextTale(sub === 'read' ? levels.read : puzzleLevel());
     q = { ...taleQuestion(tale), talk: listening() };
     taleDue = false;
-  } else q = makeQuestion(sub, levels[sub], q, review, dueNow(), bossAwake(), own);
+  } else {
+    // Now and then a question from an earlier level, so old learning stays fresh. It never moves the level up or down.
+    const more = q?.next && q.subject === sub && q.back, // the second half of a story
+      back = more || (!q?.next && levels[sub] > 1 && Math.random() < 0.15),
+      level = more ? q.level : back ? 1 + Math.floor(Math.random() * (levels[sub] - 1)) : levels[sub];
+    q = { ...makeQuestion(sub, level, q, review, dueNow(), bossAwake(), own), back };
+  }
   clean = true;
   listened = helped = false;
   misses = 0;
@@ -154,6 +160,7 @@ function miss(text, e) {
   lockVoice();
   beep(220);
   $('say').textContent = text;
+  if (q.subject === 'math') $('say').append(numberLine(q.key) || ''); // show how it works, then try again
   if (e) {
     e.classList.remove('oops');
     void e.offsetWidth;
@@ -213,12 +220,12 @@ function correct() {
   for (const x of $('opts').querySelectorAll('button')) x.disabled = true;
   // A question that was read aloud is not a sign of reading, so it doesn't move the level up or down.
   const heard = listened || helped;
-  if (!q.own && !q.tale && !heard) hist[sub] = [...(hist[sub] || []), clean]; // a grown-up's words can be any difficulty, so they never move the level
+  if (!q.own && !q.tale && !q.back && !heard) hist[sub] = [...(hist[sub] || []), clean]; // a grown-up's words can be any difficulty, so they never move the level
   record(sub, q.own || q.tale || heard ? 0 : q.level, clean);
   if (clean) streak++;
   else if (misses) streak = Math.floor(streak / 2); // a slip costs half, not everything
   review = review.filter(r => r.key !== q.key);
-  if (sub === 'read' && !q.story) {
+  if ((sub === 'read' || q.fact) && !q.story) {
     const [list, learned] = practice(tricky, q, misses, clean && !listened, today());
     tricky = list;
     if (learned) toast(`💪 You learned it! No more practice for "${q.key}"`);
@@ -264,7 +271,7 @@ function correct() {
   }
   if (bossAwake()) giveTickles(tickles(clean, streak) + (q.hard ? 1 : 0));
   else sync();
-  if (!clean && !done.own && !done.tale && !heard) slipped[sub] = true;
+  if (!clean && !done.own && !done.tale && !done.back && !heard) slipped[sub] = true;
   const L = SUBJECTS[sub].levels,
     next = nextLevel(levels[sub], hist[sub], L.length, !slipped[sub]);
   if (next > levels[sub]) {
@@ -286,6 +293,7 @@ function correct() {
     sync();
   }
   if (next !== levels[sub]) setLevel(sub, next);
+  else checkTitles(sub);
   save();
   hud();
   showLevel();

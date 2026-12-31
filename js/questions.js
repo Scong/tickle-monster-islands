@@ -497,7 +497,7 @@ const WORLD = [
     What is the capital of Slovenia? = Ljubljana|Bratislava|Zagreb
     What is the capital of Myanmar? = Naypyidaw|Yangon|Mandalay
     Which country is completely surrounded by South Africa? = Lesotho|Botswana|Namibia
-    What is the driest hot or cold desert outside the poles? = Atacama|Sahara|Gobi
+    Which desert is the driest place outside the poles? = Atacama|Sahara|Gobi
     Which canal joins the Red Sea and the Mediterranean? = Suez|Panama|Kiel`),
   },
 ];
@@ -917,6 +917,22 @@ function mathQuestion(level, last) {
       .replace('%', ' percent');
   const base = { key: text, sum: String(n), say: aloud(text), free: true },
     others = sums.filter(x => x[1] !== n && !x[0].includes('=')).slice(0, 2);
+  const told = Math.random() < 0.3 && sumStory(text);
+  if (told) {
+    const [story, question] = told.split(' # ');
+    return {
+      ...base,
+      ask: '🔢 Read the number story.',
+      prompt: story,
+      question,
+      style: 'story',
+      say: `${story} ${question}`,
+      answer: String(n),
+      opts: [n, ...wrong].map(x => ({ word: String(x) })),
+      after: aloud(out(text, n)),
+      hard: true,
+    };
+  }
   const kind = Math.random();
   if (kind < 0.2) return yesNo({ ...base, prompt: out(text, n), after: aloud(out(text, n)) }, out(text, wrong[0]));
   if (kind < 0.45 && others.length === 2 && !text.includes('='))
@@ -938,14 +954,17 @@ function mathQuestion(level, last) {
     after: String(n),
   };
 }
-function factQuestion(levels, level, last) {
-  const i = rested(
-    levels[level - 1].facts.filter(x => x.text !== last?.key),
-    x => x.text,
-  );
+function factQuestion(levels, level, last, key) {
+  const all = levels[level - 1].facts,
+    i =
+      all.find(x => x.text === key) ||
+      rested(
+        all.filter(x => x.text !== last?.key),
+        x => x.text,
+      );
   const claim = x => `${i.text} Is it ${x}?`;
   if (Math.random() < 0.3)
-    return yesNo({ key: i.text, prompt: claim(i.word), say: i.text, after: i.word, free: true }, claim(pick(i.opts.slice(1))));
+    return yesNo({ key: i.text, prompt: claim(i.word), say: i.text, after: i.word, free: true, fact: true }, claim(pick(i.opts.slice(1))));
   return {
     key: i.text,
     ask: 'Tap the answer.',
@@ -956,14 +975,20 @@ function factQuestion(levels, level, last) {
     say: i.text,
     after: i.word,
     free: true,
+    fact: true,
   };
 }
 // due: words this reader missed on another day, as { key, level }. boss: a monster is awake, so stories come up more.
 function makeQuestion(subject, level, last, review = [], due = [], boss = false, own = []) {
   if (last?.next && last.subject === subject && last.level === level) return { ...last.next, subject, level };
-  const again = subject === 'read' && Math.random() < 0.4 ? shuffle(due.filter(d => d.key !== last?.key))[0] : null;
+  const again = Math.random() < 0.4 ? shuffle(due.filter(d => (d.sub || 'read') === subject && d.key !== last?.key))[0] : null;
   if (again) {
-    const q = own.includes(again.key) ? ownQuestion(again.key, own) : readQuestion(again.level, last, again.key);
+    const q =
+      subject !== 'read'
+        ? factQuestion(SUBJECTS[subject].levels, again.level, last, again.key)
+        : own.includes(again.key)
+          ? ownQuestion(again.key, own)
+          : readQuestion(again.level, last, again.key);
     return { ...q, subject, level: again.level, comeback: true, opts: q.opts && shuffle(q.opts) };
   }
   const next = () =>
@@ -973,7 +998,9 @@ function makeQuestion(subject, level, last, review = [], due = [], boss = false,
         ? soundQuestion(level, last)
         : subject === 'math'
           ? mathQuestion(level, last)
-          : factQuestion(SUBJECTS[subject].levels, level, last);
+          : Math.random() < 0.35
+            ? passageQuestion(subject, level, last)
+            : factQuestion(SUBJECTS[subject].levels, level, last);
   const mine = own.filter(x => x !== last?.key);
   if (subject === 'read' && mine.length && Math.random() < 0.25) {
     const q = ownQuestion(rested(mine), own);
@@ -1000,7 +1027,7 @@ function practice(tricky, q, misses, clean, today) {
   // returns [new list, learned?]
   const old = tricky[q.key],
     next = { ...tricky };
-  if (misses) next[q.key] = { level: q.level, box: 0, due: today + GAPS[0] };
+  if (misses) next[q.key] = { ...(q.fact && { sub: q.subject }), level: q.level, box: 0, due: today + GAPS[0] };
   else if (old && clean && old.due <= today) {
     if (old.box + 1 >= GAPS.length) {
       delete next[q.key];

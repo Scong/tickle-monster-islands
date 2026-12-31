@@ -321,7 +321,7 @@ const coin = i => {
     : { icon: '💎', have: purse, how: 'Tickle monsters to get more!' };
 };
 const has = (built, i) => ((built >> i) & 1) === 1;
-const petBits = () => owned.reduce((n, x) => (x.startsWith('pet:') ? n | (1 << Number(x.slice(4))) : n), 0);
+const bitsOf = kind => owned.reduce((n, x) => (x.startsWith(kind + ':') ? n | (1 << Number(x.split(':')[1])) : n), 0); // which pets or capes I have
 const addGems = n => (purse = Math.min(purse + n, 9999));
 function openHome(id = 'me') {
   setZoom(1);
@@ -350,6 +350,7 @@ function closeHome() {
     $('game').classList.remove('visiting');
     $('game').hidden = true;
     $('lobby').hidden = false;
+    drawParts();
   } else {
     noteKey = '';
     drawNote();
@@ -373,19 +374,38 @@ function drawShop() {
     });
   $('home').hidden = false;
   if (visit !== 'me') return $('home').replaceChildren(text(`🏠 This is ${players[visit]?.name}'s home!`), cross, back);
-  const buy = button(mine ? '✅ Yours' : `Get it: ${money.icon} ${price}`, () => {
+  const gift = giftOf(choice),
+    worn = me.look[gift.slot] === gift.n,
+    what = gift.slot === 'glow' ? `✨ ${gift.name} around you` : `🐾 ${gift.name} for your pet`;
+  const buy = button(mine ? (worn ? 'Take it off' : 'Wear it') : `Get it: ${money.icon} ${price}`, () => {
+    if (mine) {
+      me = { ...me, look: { ...me.look, [gift.slot]: worn ? 0 : gift.n } };
+      saveHome();
+      return drawShop();
+    }
     if (money.have < price) return toast(`You need ${price - money.have} more ${money.icon}. ${money.how}`);
     if (HOME[choice][7]) points[HOME[choice][7]] -= price;
     else purse -= price;
     home |= 1 << choice;
+    me = { ...me, look: { ...me.look, [gift.slot]: gift.n } }; // put it on straight away
     beep(523, 659, 784, 1047);
     saveHome();
     drawShop();
   });
-  buy.disabled = mine;
+  const extra = text(mine ? what : `You also get: ${what}`);
+  extra.className = 'wallet';
   const wallet = text(['💎 ' + purse, ...Object.entries(points).map(([k, n]) => `${SUBJECTS[k].icon} ${n}`)].join('  '));
   wallet.className = 'wallet';
-  $('home').replaceChildren(wallet, button('◀', turn(-1), 'Back one'), text(name), button('▶', turn(1), 'Next one'), buy, cross, back);
+  $('home').replaceChildren(
+    wallet,
+    button('◀', turn(-1), 'Back one'),
+    text(name),
+    button('▶', turn(1), 'Next one'),
+    buy,
+    extra,
+    cross,
+    back,
+  );
 }
 function saveHome() {
   if (world) {
@@ -394,13 +414,13 @@ function saveHome() {
   }
   const name = $('name').value.trim();
   if (!name) return;
-  saves[name] = { ...(Object.keys(saves).includes(name) ? saves[name] : { v: 2, slipped: {} }), purse, home, points };
+  saves[name] = { ...(Object.keys(saves).includes(name) ? saves[name] : { v: 2, slipped: {} }), purse, home, points, look: me.look };
   persist();
 }
 $('goHome').onclick = () => openHome();
 $('myHome').onclick = () => openHome();
 function drawHome(t) {
-  const p = visit === 'me' ? { ...me, home, pets: petBits() } : players[visit];
+  const p = visit === 'me' ? { ...me, home, pets: bitsOf('pet') } : players[visit];
   if (!p) return closeHome(); // they left
   cam.x = cam.y = 0;
   const box = (x, y, w, h, c) => {
@@ -439,9 +459,25 @@ function drawHome(t) {
   PARTS.pet.forEach((_, i) => {
     if (!i || !has(p.pets, i)) return;
     const [x, y] = roam(i, calm ? 0 : 0.3 + (i % 3) * 0.08);
-    list.push([y, () => (shadow(x, y, 8), put(pet(i), x, y - (calm ? 0 : Math.abs(Math.sin(t * 5 + i)) * 2)))]);
+    list.push([
+      y,
+      () => (
+        shadow(x, y, 8),
+        drawPet(put, { pet: i, extra: i === p.look.pet ? p.look.extra : 0 }, x, y - (calm ? 0 : Math.abs(Math.sin(t * 5 + i)) * 2), t)
+      ),
+    ]);
   });
-  list.push([128, () => (shadow(136, 128, 12), put(hero(p.look), 136, 128 - (calm ? 0 : Math.abs(Math.sin(t * 2.5)))))]);
+  list.push([
+    128,
+    () => {
+      const y = 128 - (calm ? 0 : Math.abs(Math.sin(t * 2.5)));
+      shadow(136, 128, 12);
+      drawGlow(put, p.look, 136, y, t, false);
+      drawCape(put, p.look, 136, y);
+      put(hero(p.look), 136, y);
+      drawGlow(put, p.look, 136, y, t, true);
+    },
+  ]);
   list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
   label(
     `🏠 ${p.name || $('name').value.trim() || 'My home'}`,

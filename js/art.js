@@ -62,6 +62,10 @@ const PARTS = {
   hat: ['none', 'cap', 'bow', 'party', 'crown', 'wizard', 'pirate', 'viking', 'headphones', 'chef'],
   pet: ['none', 'chick', 'slime', 'ghost', 'kitten', 'dragon', 'bee', 'penguin', 'unicorn'],
   hand: ['none', 'axe', 'magnet', 'feather', 'light', 'book', 'golden axe'],
+  // from building at home, and from mastering subjects: see wear.js
+  glow: ['none', 'petals', 'bubbles', 'sparks', 'leaves', 'letters', 'numbers', 'snow', 'moons', 'stars', 'golden'],
+  extra: ['none', 'bow', 'scarf', 'flower', 'big', 'jumpy', 'sailor', 'crown', 'glasses', 'backpack', 'wings'],
+  cape: ['none', 'star reader', 'reading', 'math', 'science', 'world', 'grand master'],
 };
 const FREE_HATS = 4; // the first four hats are free, the rest are treasure
 const HATS = {

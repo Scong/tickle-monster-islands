@@ -81,7 +81,7 @@ function readerPanels(name) {
     el('p', 'About 80% is a good fit. Below 60% may be too hard for now.'),
   );
   const mixes = mixUps(st.mix).slice(0, 5),
-    hard = Object.keys(cleanTricky(s.tricky, words));
+    hard = Object.entries(cleanTricky(s.tricky, words)).flatMap(([k, x]) => (x.sub ? [] : [k]));
   const practice = panel(
     '💪 What to practice',
     ...(mixes.length
@@ -201,3 +201,5 @@ function loadBackup(text, ask = names => confirm(`Replace the progress on this d
   return list.map(([n]) => n);
 }
 $('grown').onclick = () => showReport($('name').value.trim() in saves ? $('name').value.trim() : Object.keys(saves)[0]);
+// This is the last file, so everything the pictures need has loaded.
+requestAnimationFrame(frame);

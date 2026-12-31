@@ -555,7 +555,7 @@ function addPlayers(list, t, dt, small) {
         a.py - 0.5,
         () => {
           shadow(a.px, a.py, 8);
-          put(pet(p.look.pet), a.px, a.py - Math.abs(Math.sin(t * 6)) * 2, fx < 0);
+          drawPet(put, p.look, a.px, a.py - Math.abs(Math.sin(t * 6)) * 2, t, fx < 0);
         },
       ]);
     list.push([
@@ -571,7 +571,10 @@ function addPlayers(list, t, dt, small) {
           a.y -
           (moving ? Math.abs(Math.sin(t * 14)) * 2 : Math.sin(t * 2.5) > 0.6 ? 1 : 0) -
           (calm ? 0 : Math.sin(a.jump * 2 * Math.PI) * 12);
+        drawGlow(put, p.look, x, y, t, false);
+        drawCape(put, p.look, x, y);
         put(hero(p.look, moving ? 1 + (Math.floor(t * 8) % 2) : 0), x, y, a.flip);
+        drawGlow(put, p.look, x, y, t, true);
         if (p.look.hand) drawHeld(p, x, y, a.flip, a.until - t);
       },
     ]);
@@ -653,15 +656,19 @@ function drawBits(dt) {
   }
   bits = bits.filter(b => b.life > 0);
 }
-function portrait(c, look, frame, bob) {
+function portrait(c, look, frame, bob, t = 0) {
   const g = c.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.clearRect(0, 0, c.width, c.height);
+  const draw = (img, x, y) => g.drawImage(img, Math.round(x - img.width / 2), Math.round(y - img.height));
+  drawGlow(draw, look, 21, 35, t, false);
+  drawCape(draw, look, 21, 35);
   g.drawImage(hero(look, frame), 11, 9);
-  if (look.pet) g.drawImage(pet(look.pet), 43, 19 - bob);
+  drawGlow(draw, look, 21, 35, t, true);
+  if (look.pet) drawPet(draw, look, 49, 36 - bob, t);
   if (look.hand) g.drawImage(held(PARTS.hand[look.hand]), 24, 7, 20, 24);
 }
-const drawPreview = t => portrait($('preview'), me.look, calm ? 0 : [0, 1, 0, 2][Math.floor(t * 4) % 4], Math.floor(t * 3) % 2);
+const drawPreview = t => portrait($('preview'), me.look, calm ? 0 : [0, 1, 0, 2][Math.floor(t * 4) % 4], Math.floor(t * 3) % 2, t);
 // Tap a player to see how they are doing. It only shows good news: misses are nobody else's business.
 let inspecting = null;
 const playerAt = (x, y) => {
@@ -682,6 +689,8 @@ function showScore(id) {
     line = (t, tag = 'p') => text.append(Object.assign(document.createElement(tag), { textContent: t }));
   portrait(c, p.look, 0, 0);
   line(p.name, 'b');
+  const titles = id === 'me' ? bitsOf('cape') : p.titles;
+  TITLES.forEach((x, i) => x && has(titles, i) && line(x[0]));
   line(`⭐ ${p.right} right`);
   line(`🔥 Best: ${p.top} in a row`);
   line(`🎁 ${p.loot} ${p.loot === 1 ? 'treasure' : 'treasures'}`);
@@ -705,7 +714,6 @@ function showScore(id) {
     button('OK', () => showScore(null)),
   );
 }
-requestAnimationFrame(frame);
 
 function hud() {
   $('emotes')

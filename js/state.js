@@ -36,6 +36,7 @@ function save() {
     purse,
     home,
     points,
+    passed,
     tale,
     look: me.look,
     fits: saves[me.name]?.fits,
@@ -70,12 +71,16 @@ const cleanTricky = (t, own) =>
     Object.entries(t && typeof t === 'object' ? t : {})
       .filter(([k, x]) => {
         const l = LEVELS[int(x?.level, LEVELS.length) - 1];
+        if (['science', 'world'].includes(x?.sub)) return SUBJECTS[x.sub].levels[int(x.level, 8) - 1]?.facts.some(f => f.text === k);
         return (
           own.includes(k) ||
           (l && ['words', 'more', 'heart', 'fill', 'silly', 'riddles'].some(p => l[p]?.some(i => (i.text || i.word) === k)))
         );
       })
-      .map(([k, x]) => [k, { level: Math.max(1, int(x.level, LEVELS.length)), box: int(x.box, 3), due: int(x.due, 1e6) }]),
+      .map(([k, x]) => [
+        k,
+        { ...(x.sub && { sub: x.sub }), level: Math.max(1, int(x.level, LEVELS.length)), box: int(x.box, 3), due: int(x.due, 1e6) },
+      ]),
   );
 // For the grown-up page. days: answers per day. levels: [right first time, all] per level. mix: words picked by mistake.
 const cleanStats = s => ({
@@ -128,6 +133,7 @@ let me = {
   climb: 0,
   home: 0, // what I have built and the pets I have, for visitors
   pets: 0,
+  titles: 0,
   right: 0,
   top: 0,
   loot: 0,
@@ -159,6 +165,7 @@ let levels = cleanLevels(),
   purse = 0, // gems to spend at home
   home = 0, // what I have built, one bit for each item
   visit = null, // whose home is on screen: 'me', a friend's id, or null
+  passed = {}, // the day I first passed each subject's top level
   points = cleanPoints(), // earned in each subject, to build with. Sounds counts as reading.
   tale = null, // my place in a chapter story
   taleDue = false,
@@ -175,7 +182,7 @@ const today = () => {
 const dueNow = () =>
   Object.entries(tricky)
     .filter(([, t]) => t.due <= today())
-    .map(([key, t]) => ({ key, level: t.level }));
+    .map(([key, t]) => ({ key, level: t.level, sub: t.sub || 'read' }));
 let steps = 0,
   streak = 0,
   review = [],
