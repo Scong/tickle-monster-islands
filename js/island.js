@@ -480,6 +480,9 @@ const tickles = (clean, streak) => (!clean ? 1 : streak >= 3 ? 3 : 2);
 const bossSize = (players, island) => players * (10 + 2 * Math.min(island, 20));
 
 // What each island's monster can do. Tricks build up, and none of them ever takes anything away.
+// How a monster acts when tickling has to stop for a moment: it blows a bubble, hides, naps, or runs off with a gem.
+const MOODS = ['bubble', 'shy', 'sleepy', 'thief'];
+const moodOf = island => (island < 4 ? 'bubble' : MOODS[island % 4]);
 const tricks = island => ({ splats: island >= 2, dash: island >= 3, bubbles: island < 4 ? 0 : island % 6 === 0 ? 2 : 1 });
 // Tickling stops at the next bubble point until someone pops the bubble.
 function tickled(w, n) {

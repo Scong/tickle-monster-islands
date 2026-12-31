@@ -33,6 +33,10 @@ function save() {
     own,
     stats,
     listens,
+    purse,
+    home,
+    points,
+    tale,
     look: me.look,
     fits: saves[me.name]?.fits,
     owned,
@@ -90,6 +94,12 @@ const cleanStats = s => ({
     .map(m => m.slice(0, 2).map(x => String(x).slice(0, 20)))
     .slice(-80),
 });
+// Points from before points existed: one for each question that was right first time.
+function pointsFrom(stats) {
+  const p = {};
+  for (const [k, [right]] of Object.entries(stats.levels)) p[pointsFor(k.split(':')[0])] = (p[pointsFor(k.split(':')[0])] || 0) + right;
+  return p;
+}
 function record(sub, level, clean) {
   const k = `${sub}:${level}`,
     [r, n] = stats.levels[k] || [0, 0];
@@ -116,6 +126,8 @@ let me = {
   sub: 0, // what I am playing: its place in SUBS, my level, and right answers in my last 10
   at: 1,
   climb: 0,
+  home: 0, // what I have built and the pets I have, for visitors
+  pets: 0,
   right: 0,
   top: 0,
   loot: 0,
@@ -128,6 +140,8 @@ let map = null,
   peer = null,
   hostConn = null,
   guests = new Map();
+const pointsFor = sub => (sub === 'sounds' ? 'read' : sub);
+const cleanPoints = p => Object.fromEntries(['read', 'math', 'science', 'world'].map(k => [k, int(p?.[k], 1e5)]));
 // Each subject keeps its own level.
 const SUBS = Object.keys(SUBJECTS),
   cleanLevels = l => Object.fromEntries(SUBS.map(k => [k, Math.max(1, int(l?.[k], SUBJECTS[k].levels.length))]));
@@ -142,6 +156,12 @@ let levels = cleanLevels(),
   voice = 'try',
   tricky = {},
   listens = 1, // times the voice may read a question for free
+  purse = 0, // gems to spend at home
+  home = 0, // what I have built, one bit for each item
+  visit = null, // whose home is on screen: 'me', a friend's id, or null
+  points = cleanPoints(), // earned in each subject, to build with. Sounds counts as reading.
+  tale = null, // my place in a chapter story
+  taleDue = false,
   own = [], // extra words from a grown-up
   stats = cleanStats(),
   misses = 0;

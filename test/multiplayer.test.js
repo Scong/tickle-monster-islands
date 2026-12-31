@@ -111,6 +111,21 @@ async function main() {
     await ann.run("$('emotes').querySelector('[aria-label=\"Roar\"]').click()");
     await sleep(400);
     assert.equal(await bo.run("return EMOTES[Object.values(players).find(p => p.name === 'Ann').emote]"), '🦖', 'friends see a roar');
+    // Two friends right at about the same time make a team move, once, and everyone sees it.
+    const right = 'me = { ...me, right: me.right + 1, streak: me.streak + 1 }; sync()';
+    await sleep(200);
+    await Promise.all([ann.run(right), bo.run(right)]);
+    await sleep(400);
+    assert.deepEqual(await Promise.all(pages.map(p => p.run('return world.combo'))), [1, 1, 1], 'a team move');
+    // Friends can visit each other's homes.
+    await ann.run('owned = [...new Set([...owned, "pet:3"])]; home = 5; sync()');
+    await sleep(400);
+    assert.deepEqual(
+      await bo.run(
+        "const id = Object.keys(players).find(id => players[id].name === 'Ann'); openHome(id); const t = $('home').innerText; closeHome(); return [players[id].home, has(players[id].pets, 3), /Ann/.test(t)]",
+      ),
+      [5, true, true],
+    );
     // Befriending the last monster gives everyone the golden axe, once, and it never runs out.
     await host.run('setWorld(newWorld(11)); sync()');
     await sleep(250);

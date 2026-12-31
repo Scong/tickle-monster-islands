@@ -9,6 +9,13 @@ const {
   practice,
   readQuestion,
   SUBJECTS,
+  TALES,
+  nextTale,
+  turnPage,
+  taleQuestion,
+  cleanTale,
+  taleBand,
+  moodOf,
   soundJob,
   picFor,
   meaning,
@@ -254,6 +261,26 @@ for (const [i, L] of LEVELS.slice(0, 5).entries())
         assert(new Set(q.opts.map(o => o.word)).size === 3 && !q.opts.some(o => o.word !== x.word && alike(o.word, x.word)), x.word);
     }
   }
+// Chapter stories: every page has one right answer, both stories get read before one repeats, and bad saves are safe.
+for (const band of TALES)
+  for (const t of band) {
+    assert.equal(t.pages.length, 5, t.title);
+    for (const p of t.pages) assert(p.ask.endsWith('?') && p.opts.length === 3 && new Set(p.opts).size === 3, p.text);
+  }
+assert.deepEqual([1, 2, 3, 6, 8, 9, 13].map(taleBand), [0, 0, 1, 2, 3, 4, 4]);
+{
+  let t = nextTale(3);
+  const seen = [];
+  for (let i = 0; i < 20; i++) {
+    seen.push(taleQuestion(t).prompt);
+    const [next, end] = turnPage(t, 3);
+    assert.equal(end, i % 5 === 4);
+    t = next;
+  }
+  assert.equal(new Set(seen).size, 10);
+  assert.deepEqual(cleanTale({ band: 99, n: 'x', page: 77, read: 3 }), { band: 0, n: 0, page: 0, read: [] });
+}
+assert.deepEqual([1, 3, 4, 5, 6, 7, 11].map(moodOf), ['bubble', 'bubble', 'bubble', 'shy', 'sleepy', 'thief', 'thief']);
 // Star jobs for children who are not reading yet can always be made easier, and always have one right answer.
 for (let level = 1; level <= 4; level++)
   for (let ease = 0; ease < 7; ease++)

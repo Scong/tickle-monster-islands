@@ -3,7 +3,12 @@
 // ---------- questions ----------
 function ask() {
   const sub = subject;
-  q = makeQuestion(sub, levels[sub], q, review, dueNow(), bossAwake(), own);
+  if (taleDue) {
+    // a page of the story comes after each monster
+    tale = tale || nextTale(sub === 'read' ? levels.read : puzzleLevel());
+    q = { ...taleQuestion(tale), talk: listening() };
+    taleDue = false;
+  } else q = makeQuestion(sub, levels[sub], q, review, dueNow(), bossAwake(), own);
   clean = true;
   listened = helped = false;
   misses = 0;
@@ -208,8 +213,8 @@ function correct() {
   for (const x of $('opts').querySelectorAll('button')) x.disabled = true;
   // A question that was read aloud is not a sign of reading, so it doesn't move the level up or down.
   const heard = listened || helped;
-  if (!q.own && !heard) hist[sub] = [...(hist[sub] || []), clean]; // a grown-up's words can be any difficulty, so they never move the level
-  record(sub, q.own || heard ? 0 : q.level, clean);
+  if (!q.own && !q.tale && !heard) hist[sub] = [...(hist[sub] || []), clean]; // a grown-up's words can be any difficulty, so they never move the level
+  record(sub, q.own || q.tale || heard ? 0 : q.level, clean);
   if (clean) streak++;
   else if (misses) streak = Math.floor(streak / 2); // a slip costs half, not everything
   review = review.filter(r => r.key !== q.key);
@@ -228,7 +233,14 @@ function correct() {
   const base = Math.min(streak, 10) * 30; // the tune climbs with the streak
   beep(523 + base, 659 + base, 784 + base);
   $('say').textContent = `${clean && streak >= 3 ? '🔥 On a roll! ' : 'Yes! '}+${won} ${won === 1 ? 'step' : 'steps'}`;
-  if (bossAwake() && world.shield) $('say').textContent += '. Now walk to the bubble and pop it!';
+  if (bossAwake() && world.shield) $('say').textContent += `. ${moodTip()}`;
+  if (clean && !listened) points[pointsFor(sub)] += 1;
+  if (q.tale) {
+    const [next, end] = turnPage(tale, listening() ? 1 : levels.read);
+    tale = next;
+    addGems(end ? 10 : 3);
+    $('say').textContent += end ? ' 📖 The end! +10 💎' : ' 📖 +3 💎 Read on after the next monster!';
+  }
   if (clean && !listened && listens < MAX_LISTENS && ++toListen >= LISTEN_EVERY) {
     toListen = 0;
     listens++;
@@ -252,10 +264,11 @@ function correct() {
   }
   if (bossAwake()) giveTickles(tickles(clean, streak) + (q.hard ? 1 : 0));
   else sync();
-  if (!clean && !done.own && !heard) slipped[sub] = true;
+  if (!clean && !done.own && !done.tale && !heard) slipped[sub] = true;
   const L = SUBJECTS[sub].levels,
     next = nextLevel(levels[sub], hist[sub], L.length, !slipped[sub]);
   if (next > levels[sub]) {
+    if (next > unlocked[sub]) points[pointsFor(sub)] += 10; // only the first time, so going down and up again earns nothing
     unlocked[sub] = Math.max(unlocked[sub], next);
     toast(`${slipped[sub] ? '🎉' : '🚀'} Level up! Level ${next}: ${L[next - 1].name}`);
     beep(523, 659, 784, 1047, 1319);
@@ -283,7 +296,7 @@ function correct() {
     () => {
       if (world && q === done) ask();
     },
-    q.means ? 3500 : q.lead || q.heart || (q.style === 'sentence' && q.ask !== 'Read the riddle. What is it?') ? 2400 : 1200,
+    q.means ? 3500 : q.lead || q.heart || q.tale || (q.style === 'sentence' && q.ask !== 'Read the riddle. What is it?') ? 2400 : 1200,
   );
 }
 function giveTickles(n) {
@@ -435,15 +448,23 @@ function walk(cells) {
   };
   go();
 }
+// What to do about a monster that can't be tickled right now.
+const moodTip = () =>
+  ({
+    bubble: `Pop ${theme().boss}'s bubble!`,
+    shy: `Find ${theme().boss}! Look for a wiggle!`,
+    sleepy: `🦖 ROAR to wake ${theme().boss} up!`,
+    thief: `Catch ${theme().boss}!`,
+  })[moodOf(world.island)];
 // Tapping the monster says what to do about it.
 const monsterTip = () =>
   world.shield
-    ? `🫧 Walk close to pop the bubble!`
+    ? moodTip()
     : bossAwake()
       ? `😈 Answer questions to tickle ${theme().boss}!`
       : `💤 ${theme().boss} is asleep. ${stage() ? 'Solve the puzzle' : 'Get all the gems'} to wake it up!`;
 $('map').onclick = e => {
-  if (!map) return;
+  if (visit || !map) return;
   if (atlas) return closeMap();
   const r = $('map').getBoundingClientRect(); // includes the 4px border
   const x = Math.floor((((e.clientX - r.left - 4) / (r.width - 8)) * VIEW_W + cam.x) / T) - 1,
@@ -464,7 +485,7 @@ $('map').onclick = e => {
 let lastKey = 0;
 addEventListener('keydown', e => {
   const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -W, ArrowDown: W }[e.key];
-  if (!d || !map || /INPUT|SELECT/.test(e.target.tagName)) return;
+  if (!d || !map || visit || /INPUT|SELECT/.test(e.target.tagName)) return;
   e.preventDefault();
   if (Date.now() - lastKey < 150) return; // key repeat walks at normal speed
   lastKey = Date.now();

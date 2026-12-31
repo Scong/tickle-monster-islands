@@ -388,6 +388,37 @@ header button {
   min-height: 44px;
   padding: 2px 14px;
 }
+#game.visiting header,
+#game.visiting #card > :not(#home) {
+  display: none;
+}
+#home,
+#goHome {
+  pointer-events: auto;
+}
+#home {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+#home .wallet {
+  flex-basis: 100%;
+  white-space: pre-wrap;
+}
+#home[hidden] {
+  display: none;
+}
+#home button {
+  min-height: 44px;
+  padding: 2px 12px;
+}
+#emotes button.pulse {
+  background: #ffe14d;
+  outline: 4px solid #e8483f;
+}
 #over {
   position: absolute;
   inset: auto 10px 10px;

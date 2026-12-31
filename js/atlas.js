@@ -9,14 +9,20 @@ function openMap(from = world.island, seconds = Infinity, sail = false) {
   $('toast').hidden = true; // it would cover the last row
   atlas = { from, start: mapNow() + (sail ? SAIL : 0), end: mapNow() + seconds, sail };
   $('atlas').setAttribute('aria-pressed', true);
+  $('goHome').hidden = seconds !== Infinity;
   $('map').setAttribute('aria-label', `Sea map. You are on island ${world.island} of ${ADVENTURES.length}.`);
 }
 function closeMap() {
   atlas = null;
+  $('goHome').hidden = true;
   $('atlas').setAttribute('aria-pressed', false);
   $('map').setAttribute('aria-label', 'Island map. Move with the arrow keys or tap a place.');
 }
-$('atlas').onclick = () => (atlas ? closeMap() : openMap());
+$('atlas').onclick = () => {
+  if (visit) closeHome();
+  if (atlas) closeMap();
+  else openMap();
+};
 
 // Three rows that wind back and forth. The last stop, after all the islands, is the golden axe.
 const stop = n => {

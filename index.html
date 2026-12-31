@@ -19,6 +19,7 @@
           <div id="stage"><canvas id="preview" width="60" height="39"></canvas></div>
           <div id="parts"></div>
           <button id="dice">🎲 Surprise me</button>
+          <button id="myHome">🏠 My home island</button>
           <button id="keep">⭐ Save outfit</button>
           <div id="fits" role="group" aria-label="Saved outfits"></div>
         </div>
@@ -72,9 +73,11 @@
           <div id="score" class="panel" hidden></div>
           <div id="toast" class="panel" role="status" hidden></div>
           <div id="note" class="panel" hidden></div>
+          <button id="goHome" hidden>🏠 Home</button>
         </div>
       </div>
       <section id="card" class="panel">
+        <div id="home" hidden></div>
         <div id="top">
           <div id="steps" role="status"></div>
           <div id="fire"></div>
@@ -96,13 +99,14 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 23;
+      const VERSION = 24;
       for (const file of [
         'lib/peerjs.min',
         'js/util',
         'js/words',
         'js/sounds',
         'js/questions',
+        'js/tales',
         'js/codes',
         'js/island',
         'js/art',
@@ -111,6 +115,7 @@
         'js/quests',
         'js/draw',
         'js/atlas',
+        'js/home',
         'js/world',
         'js/net',
         'js/lobby',

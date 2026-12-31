@@ -217,9 +217,13 @@ $('name').oninput = () => {
     chooseAdventure(SUBS.includes(s.subject) ? s.subject : 'read');
   } else for (const k of ['hat', 'pet']) if (!canWear(k, me.look[k])) me.look = { ...me.look, [k]: 0 };
   listens = int(s?.listens ?? 1, MAX_LISTENS);
+  purse = int(s?.purse, 9999);
+  tale = cleanTale(s?.tale) || null;
   own = cleanWords(s?.own);
   tricky = cleanTricky(s?.tricky, own);
   stats = cleanStats(s?.stats);
+  home = int(s?.home, 2 ** HOME.length - 1);
+  points = cleanPoints(s?.points || pointsFrom(stats));
   drawParts();
 };
 $('host').onclick = () => {

@@ -213,8 +213,13 @@ function frame(now) {
   const t = now / 1000,
     dt = Math.min(t - lastT, 0.1);
   lastT = t;
-  if (!world) return drawPreview(t);
+  if (!world && !visit) return drawPreview(t);
   if ($('game').hidden) return;
+  if (visit) {
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    return drawHome(t);
+  }
   const th = theme(),
     small = Math.max(5 / zoom, (11 * VIEW_W) / $('map').clientWidth); // names stay readable on phones
   ctx.setTransform(SCALE * zoom, 0, 0, SCALE * zoom, 0, 0);
@@ -420,7 +425,8 @@ function addBoss(list, th, t, dt, small) {
     B.y += ((goal.y - B.y) / bd) * bs;
   }
   const big = 0.9 + Math.min(world.island, 15) * 0.03,
-    mood = world.hp === 0 ? 'happy' : bossAwake() ? 'awake' : 'sleep',
+    act = world.shield ? moodOf(world.island) : '',
+    mood = world.hp === 0 ? 'happy' : bossAwake() && act !== 'sleepy' ? 'awake' : 'sleep',
     bi = (world.island - 1) % THEMES.length;
   list.push([
     Y(map.portal) - 1,
@@ -430,7 +436,18 @@ function addBoss(list, th, t, dt, small) {
   ]);
   if (portalOpen()) {
     if (Math.random() < dt * 14) burst(X(map.portal), Y(map.portal) - 8, 1, PARTY, 30);
-  } else
+  } else if (act === 'shy')
+    // dressed up as a tree or a rock, and not very good at keeping still
+    list.push([
+      B.y,
+      () => {
+        const giggle = Math.sin(t * 1.6) > 0.3;
+        shadow(B.x, B.y - 1, 16);
+        put(block(th.blocks[0]), B.x + (giggle ? Math.sin(t * 40) * (calm ? 0.6 : 1.5) : 0), B.y);
+        if (giggle) label('hee hee', B.x, B.y - 34, small * 0.9);
+      },
+    ]);
+  else
     list.push([
       B.y + 1,
       () => {
@@ -444,7 +461,8 @@ function addBoss(list, th, t, dt, small) {
         put(boss(bi, bossHit ? 'happy' : mood), bossHit ? Math.sin(t * 60) : 0, 0);
         if (royal()) put(crown(), 0, -36);
         ctx.restore();
-        if (world.shield) {
+        if (world.shield && moodOf(world.island) === 'thief') put(gem(th.gem), B.x, B.y - 44 * big - wob);
+        if (world.shield && moodOf(world.island) === 'bubble') {
           // a wobbly bubble
           ctx.beginPath();
           ctx.ellipse(B.x, B.y - 19 * big - wob, 27 * big + Math.sin(t * 3), 25 * big - Math.sin(t * 3), 0, 0, 7);
@@ -456,7 +474,8 @@ function addBoss(list, th, t, dt, small) {
           ctx.fillStyle = '#fff';
           ctx.fillRect(B.x - 14, B.y - 34 * big, 5, 3);
         }
-        if (mood === 'sleep') label('z'.repeat(1 + (Math.floor(t) % 3)), B.x + 14, B.y - 42, small);
+        if (act === 'sleepy') label('Zzz… ROAR!', B.x, B.y - 42 * big, small, '#ff8a5c', true);
+        else if (mood === 'sleep') label('z'.repeat(1 + (Math.floor(t) % 3)), B.x + 14, B.y - 42, small);
         else {
           ctx.fillStyle = INK;
           ctx.fillRect(B.x - 21, B.y + 2, 42, 6);
@@ -465,7 +484,7 @@ function addBoss(list, th, t, dt, small) {
           ctx.fillStyle = '#ff5d8f';
           ctx.fillRect(B.x - 20, B.y + 3, 40 * (1 - world.hp / world.max), 4);
           label(
-            world.shield ? 'Pop me!' : bossHit ? 'Hee hee!' : th.boss,
+            act === 'thief' ? 'Catch me!' : world.shield ? 'Pop me!' : bossHit ? 'Hee hee!' : th.boss,
             B.x,
             B.y - 42 * big - (royal() ? 10 : 2),
             small,
@@ -682,12 +701,16 @@ function showScore(id) {
   $('score').replaceChildren(
     c,
     text,
+    button(id === 'me' ? '🏠 Home' : '🏠 Visit', () => openHome(id)),
     button('OK', () => showScore(null)),
   );
 }
 requestAnimationFrame(frame);
 
 function hud() {
+  $('emotes')
+    .querySelector('[aria-label="Roar"]')
+    ?.classList.toggle('pulse', world.shield && moodOf(world.island) === 'sleepy');
   if (inspecting) showScore(inspecting);
   const total = map.items.filter(t => t.kind === 'gem').length,
     left = gemsLeft();
@@ -709,7 +732,7 @@ function hud() {
       ? left
         ? `💎 ${total - left} of ${total}`
         : world.shield
-          ? `Pop ${theme().boss}'s bubble!`
+          ? moodTip()
           : world.hp
             ? `Tickle ${theme().boss}!`
             : '🌈 Go to the rainbow!'
