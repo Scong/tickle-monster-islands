@@ -21,12 +21,14 @@ function tellNews(text, still) {
   news(text, still);
   if (listening()) speakNews(text.replace(/\p{Extended_Pictographic}/gu, '') + (stage()?.type === 'sort' ? ` ${stage().ask}.` : ''));
 }
+const GUS_SISTER = 10; // the island where the one from the letters turns up
 function enterIsland(from, sailed, won) {
   // from: the island we just left, if any
   map = makeMap(world.seed, world.gems, world.layout);
   for (const c of world.cut) map.blocked.delete(c);
   me = { ...me, cell: map.start, seed: world.seed, tickles: 0 };
   $('rest').hidden = true;
+  if (won) trips++;
   if (!from || won) steps += Math.max(0, Math.round((W * H - 150) / 20)); // big islands need more walking
   walking++;
   zaps = [];
@@ -43,10 +45,13 @@ function enterIsland(from, sailed, won) {
     ? (LAYOUTS[world.layout].hello || '') + QUEST_NEWS[stage().type](stage())
     : from || hasGoldAxe()
       ? `🏝️ Welcome to ${theme().name}!`
-      : `🏆 Befriend all ${ADVENTURES.length} monsters to win the golden axe!`;
+      : '🌪️ A storm blew the Big Book apart! Each monster has a page. Make it laugh to get it back!';
   const greet = () => {
     tellNews(hello);
-    if (stormy()) tellNews(`${snowy() ? '🌨️ A snow storm' : '⛈️ A storm'}! Befriend ${theme().boss} to make it stop!`, stormy);
+    const things = seeking().map(x => x[1]);
+    if (things.length) tellNews(`🎁 Look in the chest for ${things.join(' ')}!`);
+    else if (stormy()) tellNews(`${snowy() ? '🌨️ A snow storm' : '⛈️ A storm'}! Befriend ${bossName()} to make it stop!`, stormy);
+    else if (from && hasMail()) tellNews('💌 A letter came! Tap 🏠 to read it.');
   };
   if (portalOpen()) offerRoom(); // back after a reload
   if (!from || inRoom()) return greet();
@@ -70,7 +75,7 @@ const MOOD_NEWS = {
 function celebrate(before) {
   for (const c of world.cut) if (map.blocked.delete(c)) burst(X(c), Y(c) - 8, 16, ['#8a5a34', '#4d9e3f', '#a3a7b5']);
   const chest = map.items.findIndex(t => t.kind === 'chest');
-  if (world.taken.includes(chest) && !before.taken.includes(chest)) tellNews(treasure('🎁')); // something for everyone, whoever opened it
+  if (world.taken.includes(chest) && !before.taken.includes(chest)) tellNews(`🎁 ${foundWishes()}${treasure('')}`.replace('  ', ' ')); // something for everyone, whoever opened it
   for (const i of world.taken)
     if (!before.taken.includes(i) && map.items[i])
       burst(X(map.items[i].cell), Y(map.items[i].cell) - 8, 14, [theme().gem, '#fff', '#ffe14d']);
@@ -87,7 +92,7 @@ function celebrate(before) {
   }
   if (!before.awake && bossAwake()) {
     const was = world.quest[before.stage];
-    tellNews(`${was ? solvedNews(was) : ''}😈 ${theme().boss} woke up! Answer to tickle it!`);
+    tellNews(`${was ? solvedNews(was) : ''}😈 ${bossName()} woke up! Answer to tickle it!`);
     beep(196, 165, 131, 196);
     shake = 0.6;
   }
@@ -105,14 +110,14 @@ function celebrate(before) {
   }
   if (!before.shield && world.shield) {
     const { seed, pops } = world; // old news once it has been solved
-    tellNews(MOOD_NEWS[moodNow()][0].replace('*', theme().boss), () => world?.seed === seed && world.shield && world.pops === pops);
+    tellNews(MOOD_NEWS[moodNow()][0].replace('*', bossName()), () => world?.seed === seed && world.shield && world.pops === pops);
     beep(262, 330, 392);
   }
   if (before.shield && !world.shield) {
     const b = bossAt || bossSpot();
     burst(b.x, b.y - 20, 40, ['#d5f6ff', '#fff', '#9fe3ff'], 100);
     const was = moodOf(world.island, before.pops);
-    tellNews(MOOD_NEWS[was][1].replace('*', theme().boss));
+    tellNews(MOOD_NEWS[was][1].replace('*', bossName()));
     if (was === 'tag') addGems(3);
     beep(988, 1319);
   }
@@ -128,7 +133,9 @@ function celebrate(before) {
     beep(523, 659, 784, 1047, 1319);
     addGems(5 + (twistOf(world.island)?.gems || 0) + (hasPower('coin') ? 5 : 0));
     taleDue = true; // the next question is a page of the story
-    const gift = treasure(`💖 ${theme().boss} is your friend!`);
+    const gift = treasure(
+      `💖 ${bossName()} is your friend!${world.island === GUS_SISTER ? ' It is the little sister of Gum Gus! 💞' : ''}`,
+    );
     tellNews((royal() ? treasure(gift) : gift) + (sailing() ? ' ⛵ Ride the rainbow to set sail!' : ' 🌈 Go to the rainbow!')); // a crowned monster gives two
     if (hasStorm()) tellNews('☀️ The storm is over!');
     if (world.island % ROUND === 0) winRound();

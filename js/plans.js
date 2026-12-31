@@ -1,5 +1,5 @@
 // Plans: a first taste of programming. A child gives a friend at home a list of steps, each with a time, and the friend does
-// them over and over: a day at the pond, or a dance. Jobs are plans to read and build, so this is reading practice too.
+// them over and over: a day at the pond, or a dance. Some letters ask for a plan, so this is reading practice too.
 
 // What a step can be. For one that moves, the number is how many steps to take, one each second. 10 to 29 are free here, as they mean "go to" a place: 10 + its number in HOME.
 const ACTIONS = {
@@ -28,9 +28,7 @@ const TIMES = [1, 2, 3, 5, 10, 20], // seconds
   MAX_STEPS = 8,
   MAX_PLANS = 14,
   MAX_SAVED = 6,
-  TRAVEL = 1.5, // seconds to get to a place
-  JOB_GEMS = 3,
-  PAID_JOBS = 5; // a day
+  TRAVEL = 1.5; // seconds to get to a place
 const isStep = n => !!ACTIONS[n] || !!SEATS[HOME[n - GO]?.[0]];
 const cleanSteps = list =>
   (Array.isArray(list) ? list.slice(0, MAX_STEPS) : [])
@@ -132,11 +130,10 @@ function drawPal(x, y, turn, shout, who, draw) {
   draw();
   ctx.restore();
   // words for the friend you are planning, and a small picture for the rest, so a crowd stays easy to see
-  if (shout) label(planning && myPal()?.who === who ? shout : ICON_OF[shout], x, y - 30, 6.5);
+  if (shout) label(homeTab === 'plans' && myPal()?.who === who ? shout : ICON_OF[shout], x, y - 30, 6.5);
 }
 
 // ---------- making a plan ----------
-let planning = false;
 const stepText = what => ACTIONS[what]?.say || `go to the ${HOME[what - GO][0]}`;
 const count = (n, thing) => `${n} ${thing}${n === 1 ? '' : 's'}`;
 const amount = (what, n) => count(n, ACTIONS[what]?.move ? 'step' : 'second');
@@ -161,7 +158,7 @@ function restart() {
   planFrom = performance.now() / 1000;
   clearInterval(band);
   let beat = 0;
-  const note = () => planning && visit === 'me' && !document.hidden && beep(TUNE[beat++ % TUNE.length]);
+  const note = () => homeTab === 'plans' && visit === 'me' && !document.hidden && beep(TUNE[beat++ % TUNE.length]);
   if (!music) return;
   note();
   band = setInterval(note, 500);
@@ -212,7 +209,7 @@ const savedRows = () =>
       ),
     ),
   );
-// Jobs grow with reading: two steps, then three, then a time to set, then steps that are not told in order.
+// A plan that a friend asks for. It grows with reading: two steps, then three, then a time to set, then steps that are not told in order.
 function newJob(level = levels.read) {
   const n = level < 3 ? 2 : 3,
     easy = what =>
@@ -246,23 +243,6 @@ function wrongStep(plan, want) {
     if (plan[i]?.[0] !== want[i]?.[0] || (want[i][1] && plan[i][1] !== want[i][1])) return i + 1;
   return 0;
 }
-function checkJob() {
-  const wrong = wrongStep(stepsOf(myHome(), myPal().who), session.palJob.steps);
-  if (wrong) {
-    beep(220);
-    return toast(`🔎 Not yet. Read the job again, and look at step ${wrong}.`);
-  }
-  if (jobsPaid[0] !== today()) jobsPaid = [today(), 0];
-  const won = jobsPaid[1] < PAID_JOBS ? JOB_GEMS : 0; // after a few it is just for fun
-  jobsPaid[1]++;
-  addGems(won);
-  saveHome();
-  toast(`🎉 You did it! ${capital(myPal().name)} has a great plan!${won ? ` +${won} 💎` : ''}`);
-  beep(523, 659, 784, 1047);
-  const plan = stepsOf(myHome(), myPal().who);
-  for (let i = 0; i < 20 && !wrongStep(plan, session.palJob.steps); i++) session.palJob = newJob(); // not one that is done already
-  drawShop();
-}
 // A list to pick from.
 function pickList(name, all, now, say, then) {
   const e = document.createElement('select');
@@ -281,7 +261,6 @@ function planRows() {
       session.pal = ((session.pal % all.length) + d + all.length) % all.length;
       drawShop();
     };
-  session.palJob = session.palJob || newJob();
   const add = button('➕ Add a step', () => setPlan({ steps: [...steps, [steps.length % 2 ? SPIN : JUMP, 2]] })),
     less = button('➖ Take one off', () => setPlan({ steps: steps.slice(0, -1) })),
     crowd = button(session.beforeAll ? '↩ Undo' : '👯 All do this', () => {
@@ -303,6 +282,7 @@ function planRows() {
   keep.hidden = !steps.length;
   return [
     rowOf(button('◀', turn(-1), 'Friend before'), text(`📋 ${capital(name)}`), button('▶', turn(1), 'Next friend')),
+    ...lessonRows(who),
     ...steps.map(([what, secs], i) => {
       const row = rowOf(
         text(`${i + 1}.`),
@@ -341,15 +321,6 @@ function planRows() {
       }),
     ),
     ...(savedPlans.length ? [wide(`💾 Tap a saved plan to give it to ${capital(name)}:`), ...savedRows()] : []),
-    wide(`🧩 Job: ${session.palJob.text}`),
-    rowOf(
-      button('✅ Check it', checkJob),
-      button('🔊', () => speak(session.palJob.text), 'Hear the job'),
-      button('🔄 New job', () => {
-        session.palJob = newJob();
-        drawShop();
-      }),
-    ),
   ];
 }
 // Every frame while planning: light up the step that is running, and point at the friend.

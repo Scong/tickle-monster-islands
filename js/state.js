@@ -46,11 +46,11 @@ function save() {
     powers,
     gave,
     castleSeen,
-    jobsPaid,
     savedPlans,
     notes,
     friends: rememberFriends(),
-    points,
+    bonds,
+    trips,
     passed,
     tale,
     taleDue,
@@ -72,7 +72,12 @@ function persist(name) {
 // What belongs to this reader but is not saved. Another reader starts with a fresh one.
 const freshSession = () => ({
   pal: 0, // which friend is picked for plans, in palsOf()
-  palJob: null,
+  friend: null, // the monster whose letter is on show, or null for one with news
+  jobs: [], // a plan each friend asked for, once its story is told
+  page: 0, // of the Big Book on show, or 0 for the newest
+  stuck: -1, // the monster whose letter was read wrong, so the voice may help
+  thanks: null, // { who, text }
+  joy: { who: -1, end: 0 },
   beforeAll: null, // everyone's plans before "All do this" or a saved plan, to undo it
   played: 0, // minutes since the last rest
   shieldUsed: 0, // the island where the shield power has done its work
@@ -150,12 +155,6 @@ const cleanStats = s => ({
       .slice(-60),
   ),
 });
-// Points from before points existed: one for each question that was right first time.
-function pointsFrom(stats) {
-  const p = {};
-  for (const [k, [right]] of Object.entries(stats.levels)) p[pointsFor(k.split(':')[0])] = (p[pointsFor(k.split(':')[0])] || 0) + right;
-  return p;
-}
 function record(sub, level, clean) {
   const k = `${sub}:${level}`,
     [r, n] = stats.levels[k] || [0, 0];
@@ -209,8 +208,7 @@ let map = null,
   peer = null,
   hostConn = null,
   guests = new Map();
-const pointsFor = sub => (sub === 'sounds' ? 'read' : sub);
-const cleanPoints = p => Object.fromEntries(['read', 'math', 'science', 'world'].map(k => [k, int(p?.[k], 1e5)]));
+const cleanPassed = p => Object.fromEntries(['read', 'math', 'science', 'world'].map(k => [k, int(p?.[k], 1e5)]));
 // Each subject keeps its own level.
 const SUBS = Object.keys(SUBJECTS),
   cleanLevels = l => Object.fromEntries(SUBS.map(k => [k, Math.max(1, int(l?.[k], SUBJECTS[k].levels.length))]));
@@ -235,7 +233,8 @@ let levels = cleanLevels(),
   powers = 0, // kept from rounds won, one bit for each
   savedPlans = [], // lists of steps to use again
   notes = [], // pages of my detective notebook
-  jobsPaid = [0, 0], // the day, and how many plan jobs were done on it
+  bonds = cleanBonds(), // how it goes with each monster at home
+  trips = 0, // islands won, so letters and plants know when time has passed
   gave = 0, // my stones in the family castle, one for each right answer
   castleSeen = 0, // how much of the castle I have had a treasure for
   friends = [], // islands of people I have played with, newest first
@@ -243,7 +242,6 @@ let levels = cleanLevels(),
   gild = 0, // which of those are golden
   visit = null, // whose home is on screen: 'me', a friend's id, or null
   passed = {}, // the day I first passed each subject's top level
-  points = cleanPoints(), // earned in each subject, to build with. Sounds counts as reading.
   tale = null, // my place in a chapter story
   taleDue = false,
   own = [], // extra words from a grown-up
@@ -273,6 +271,12 @@ let steps = 0,
   clean = true,
   walking = 0;
 const theme = () => THEMES[(world.island - 1) % THEMES.length];
+// After the first six come their families, whom the storm blew away too.
+const KIN = ['Baby', 'Grandpa', 'Aunt', 'Cousin', 'Uncle', 'Grandma'];
+const bossName = () => {
+  const lap = Math.floor((world.island - 1) / THEMES.length);
+  return (lap ? KIN[(lap - 1) % KIN.length] + ' ' : '') + theme().boss;
+};
 const gemsLeft = () => map.items.filter((t, i) => t.kind === 'gem' && !world.taken.includes(i)).length;
 const stage = () => world.quest[world.stage]; // the puzzle to solve now, if any
 const solved = () => gemsLeft() === 0 && !stage();

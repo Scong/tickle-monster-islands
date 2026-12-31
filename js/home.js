@@ -1,21 +1,14 @@
-// The home island: everyone has their own, builds it with gems, and can visit friends' homes.
+// The home island: everyone has their own, where their monsters live. Gems build it, and friends can visit.
 
 let choice = 0;
-// What an item costs: gems, or points from one subject.
-const coin = i => {
-  const sub = HOME[i][7];
-  return sub
-    ? { icon: SUBJECTS[sub].icon, have: points[sub], how: `Play ${SUBJECTS[sub].name} to get more!` }
-    : { icon: '💎', have: purse, how: 'Tickle monsters to get more!' };
-};
 // ---------- making it yours ----------
 const LANDS = [
-  // name, icon, edge, beach, ground, specks
-  ['Grass', '🌱', '#c9b273', '#f2dc9b', '#8ccf5f', '#6db044'],
-  ['Sand', '🏖️', '#b8905a', '#e3bf78', '#f7e3a8', '#d9b877'],
-  ['Snow', '❄️', '#8fb4d6', '#cfe6f7', '#f4fbff', '#b9d6ea'],
-  ['Moon', '🌙', '#5a5a86', '#8c8cb5', '#b9b7dd', '#908dc4'],
-  ['Candy', '🍭', '#c9568a', '#ffb3d1', '#ffe3ef', '#f593bb'],
+  // name, icon, edge, beach, ground, specks, what is on it
+  ['Grass', '🌱', '#c9b273', '#ecd7a2', '#93c25b', '#5f9440', 'tuft'],
+  ['Sand', '🏖️', '#b8905a', '#e3bf78', '#f0d592', '#d3ae62', 'ripple'],
+  ['Snow', '❄️', '#8fb4d6', '#cfe6f7', '#eef6fc', '#c6dcef', 'glint'],
+  ['Moon', '🌙', '#5a5a86', '#8c8cb5', '#c3bfe0', '#a19bc8', 'crater'],
+  ['Candy', '🍭', '#c9568a', '#ffb3d1', '#ffcfdf', '#ee93b6', 'tuft'],
 ];
 const ISLE_1 = [
     'Happy',
@@ -65,8 +58,7 @@ const cleanDecor = d => ({
     : [],
 });
 let moving = -1, // the item being moved
-  decorating = false,
-  noting = false, // the notebook is open
+  homeTab = 'build', // or friends, look, plans, clues
   note = 0;
 const gaveAt = {}; // friend's id: the island we were on, so it is one gift each for every island
 function setDecor(change) {
@@ -94,8 +86,9 @@ function tapHome(px, py) {
   if (moving >= 0) return moveTo(px, py + 8); // things stand on the spot, so aim for their middle
   const gift = d.gifts.findIndex((_, i) => Math.hypot(px - giftX(i), py - 36) < 10);
   if (gift >= 0) return toast(giftText(d.gifts[gift]));
-  if (visit === 'me' && planning && palsOf(myHome()).length) return tapPal(px, py) || setPlan({ at: placeAt(px, py + 6) });
-  if (visit !== 'me' || decorating || planning) return;
+  if (visit === 'me' && homeTab === 'plans' && palsOf(myHome()).length) return tapPal(px, py) || setPlan({ at: placeAt(px, py + 6) });
+  if (visit !== 'me' || ['look', 'plans'].includes(homeTab)) return;
+  if (homeTab === 'friends' && (tapFriend(px, py) || tapStoryteller(px, py))) return;
   // tapping something you own picks it, the nearest in front first
   const hit = HOME.map(([, , , , w, h], i) => ({ i, w, h, at: spotOf(d, i) }))
     .filter(({ i, w, h, at: [x, y] }) => has(home, i) && Math.abs(px - x) <= (w / 2) * SMALL && py <= y && py >= y - h * SMALL)
@@ -103,11 +96,11 @@ function tapHome(px, py) {
   const [towerX, towerY] = spotOf(d, TOWER_AT);
   if (!hit && floors && Math.abs(px - towerX) < 14 && py <= towerY && py > towerY - 80 * SMALL) {
     choice = TOWER_AT;
-    return drawShop();
+    return toTab('build');
   }
-  if (!hit) return;
+  if (!hit) return tapFriend(px, py) || tapStoryteller(px, py);
   choice = hit.i;
-  drawShop();
+  toTab('build');
 }
 const giftText = g => `${GIFT_KINDS[g.kind]} ${g.from}: ${NOTES[g.note]}`;
 const giftX = i => 46 + i * 36;
@@ -187,7 +180,7 @@ function openHome(id = 'me') {
   $('over').classList.remove('tall');
   visit = id;
   moving = -1;
-  decorating = planning = noting = false;
+  homeTab = id !== 'me' ? 'build' : neighbors().length ? 'friends' : 'clues';
   if (!world) {
     // from the start screen
     $('lobby').hidden = true;
@@ -204,14 +197,14 @@ function openHome(id = 'me') {
 function leaveHome() {
   visit = null;
   moving = -1;
-  decorating = planning = noting = false;
+  homeTab = 'build';
   $('home').hidden = true;
   $('game').classList.remove('visiting');
 }
 function closeHome() {
   visit = null;
   moving = -1;
-  decorating = planning = noting = false;
+  homeTab = 'build';
   $('home').hidden = true;
   if (!world) {
     $('game').classList.remove('visiting');
@@ -225,38 +218,35 @@ function closeHome() {
 }
 const text = t => Object.assign(document.createElement('span'), { textContent: t });
 const wide = t => Object.assign(text(t), { className: 'wallet' }); // on a line of its own
-const myWallet = () => wide(['💎\u00a0' + purse, ...Object.entries(points).map(([k, n]) => `${SUBJECTS[k].icon}\u00a0${n}`)].join('  '));
 // The panel beside the island. It shows one page at a time: a friend's home, moving, my island, or one thing to build.
 function drawShop() {
   const back = button('◀\nBack', closeHome, world ? 'Back to the game' : 'Back'),
     show = (...rows) => $('home').replaceChildren(...rows);
   $('home').hidden = false;
-  $('home').classList.toggle('planning', planning);
+  $('home').classList.toggle('planning', homeTab === 'plans');
   if (moving >= 0) return show(...moveRows());
-  const page =
-      visit === 'kingdom' ? 'Kingdom' : visit !== 'me' ? '' : planning ? 'Plans' : decorating ? 'Island' : noting ? 'Clues' : 'Build',
-    tab = (icon, name) => {
+  const page = visit === 'kingdom' ? 'castle' : visit !== 'me' ? '' : homeTab,
+    tab = (icon, name, id, ...inside) => {
       const b = button(`${icon}\n${name}`, () => {
-        openHome(name === 'Kingdom' ? 'kingdom' : 'me');
-        planning = name === 'Plans';
-        decorating = name === 'Island';
-        noting = name === 'Clues';
+        openHome(id === 'castle' ? 'kingdom' : 'me');
+        homeTab = id;
         drawShop();
       });
-      b.setAttribute('aria-pressed', name === page);
+      b.setAttribute('aria-pressed', [id, ...inside].includes(page));
       return b;
     },
     tabs = Object.assign(
-      rowOf(tab('🔨', 'Build'), tab('🎨', 'Island'), tab('📋', 'Plans'), tab('📓', 'Clues'), tab('🌉', 'Kingdom'), back),
-      {
-        className: 'tabs',
-      },
+      rowOf(
+        tab(visit === 'me' && hasMail() ? '💌' : '💛', 'Friends', 'friends', 'clues'),
+        tab('🔨', 'Build', 'build', 'look'),
+        tab('📋', 'Plans', 'plans'),
+        tab('🏰', 'Castle', 'castle'),
+        back,
+      ),
+      { className: 'tabs' },
     );
-  if (page === 'Kingdom') return show(tabs, myWallet(), ...kingdomRows());
-  if (!page) return show(tabs, ...visitRows());
-  if (planning) return show(tabs, ...planRows());
-  if (decorating) return show(tabs, ...decorRows());
-  if (noting) return show(tabs, ...notebookRows());
+  const rows = { castle: kingdomRows, '': visitRows, friends: friendRows, plans: planRows, look: decorRows, clues: notebookRows }[page];
+  if (rows) return show(tabs, ...rows());
   const next = nextRank(),
     left = next && next[0] - countBits(home) - countBits(gild),
     isTower = choice === TOWER_AT,
@@ -267,27 +257,32 @@ function drawShop() {
   shift.hidden = isTower ? !floors : !has(home, choice);
   show(
     tabs,
-    wide(`👑 ${rankOf({ home, gild })}` + (next ? `. ${left} more to be a ${next[1]}!` : '. You did it all!')),
-    myWallet(),
+    wide(`💎\u00a0${purse}   👑 ${rankOf({ home, gild })}` + (next ? `. ${left} more to be a ${next[1]}!` : '. You did it all!')),
     shelf(),
     wide(capital(isTower ? 'tower' : HOME[choice][0])),
     ...(isTower ? towerRows() : itemRows()),
     shift,
+    button('🎨 Name and ground', () => toTab('look')),
   );
+}
+// A picture of thing i.
+function thing(i) {
+  const [name, , , , w, h, draw] = HOME[i],
+    c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }),
+    g = c.getContext('2d'),
+    k = 60 / Math.max(w, h);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(sprite('home-' + name, w, h, draw), 32 - (w * k) / 2, 62 - h * k, w * k, h * k);
+  return c;
 }
 // Everything there is to build, as pictures. Green is yours, gold is golden, and pale costs more than you have.
 function shelf() {
   const e = Object.assign(document.createElement('div'), { className: 'shelf' });
   e.append(
-    ...HOME.map(([name, price, , , w, h, draw], i) => {
-      const state = has(gild, i) ? 'golden' : has(home, i) ? 'mine' : coin(i).have < price ? 'later' : '',
-        b = button('', () => pickItem(i), `${name}${{ golden: ', golden', mine: ', yours', later: ', not enough yet' }[state] || ''}`),
-        c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }),
-        g = c.getContext('2d'),
-        k = 60 / Math.max(w, h);
-      g.imageSmoothingEnabled = false;
-      g.drawImage(sprite('home-' + name, w, h, draw), 32 - (w * k) / 2, 62 - h * k, w * k, h * k);
-      b.append(c);
+    ...HOME.map(([name, price], i) => {
+      const state = has(gild, i) ? 'golden' : has(home, i) ? 'mine' : purse < price ? 'later' : '',
+        b = button('', () => pickItem(i), `${name}${{ golden: ', golden', mine: ', yours', later: ', not enough yet' }[state] || ''}`);
+      b.append(thing(i));
       b.className = state;
       b.setAttribute('aria-pressed', i === choice);
       return b;
@@ -336,78 +331,68 @@ function moveRows() {
     }),
   ];
 }
-// One button for each thing you can pay with: gems, or any subject's points.
-function payRow(cost, then) {
-  return rowOf(
-    ...['gems', ...Object.keys(points)].map(k => {
-      const icon = SUBJECTS[k]?.icon || '💎',
-        have = SUBJECTS[k] ? points[k] : purse;
-      return button(
-        icon,
-        () => {
-          if (have < cost) return toast(`You need ${cost - have} more ${icon}.`);
-          SUBJECTS[k] ? (points[k] -= cost) : (purse -= cost);
-          then();
-          saveHome();
-          drawShop();
-        },
-        `Pay with ${SUBJECTS[k] ? SUBJECTS[k].name + ' points' : 'gems'}`,
-      );
-    }),
-  );
-}
 function towerRows() {
   const cost = floorPrice(),
     built = countBits(home),
-    tower = text(
-      built < TOWER_FROM ? `🗼 Build ${TOWER_FROM - built} more to start a tower!` : `🗼 Tower floor ${floors + 1}. Pay ${cost} with:`,
-    ),
-    coins = payRow(cost, () => {
+    tower = text(built < TOWER_FROM ? `🗼 Build ${TOWER_FROM - built} more to start a tower!` : `🗼 Tower floor ${floors + 1}`),
+    more = button(`Build it: 💎 ${cost}`, () => {
+      if (!pay(cost)) return;
       floors++;
       beep(440 + (floors % 12) * 40, 660 + (floors % 12) * 40);
       if (floors % 10 === 0) toast(`🗼 ${floors} floors! What a tower!`);
+      saveHome();
+      drawShop();
     });
-  coins.hidden = built < TOWER_FROM;
-  return [tower, coins, wide('It has no top. Each floor makes it taller for all to see!')];
+  more.hidden = built < TOWER_FROM;
+  return [tower, more, wide('It has no top. Each floor makes it taller for all to see!')];
+}
+// Spend gems, or say how many are missing.
+function pay(n) {
+  if (purse < n) toast(`You need ${n - purse} more 💎. Go on a trip to get more!`);
+  else {
+    purse -= n;
+    return true;
+  }
 }
 // One thing to build, wear and turn to gold.
 function itemRows() {
   const [, price] = HOME[choice],
     mine = has(home, choice),
-    money = coin(choice);
-  const pay = n => (HOME[choice][7] ? (points[HOME[choice][7]] -= n) : (purse -= n)),
-    grew = was => {
-      const now = rankOf({ home, gild });
-      if (now === was) return;
-      toast(`🎉 Your ${was} is now a ${now}!`);
-      beep(523, 659, 784, 1047, 1319);
-    };
+    fan = neighbors().find(i => moodAt(i) === 'open' && wishOf(i).want === HOME[choice][0]);
+  const grew = was => {
+    const now = rankOf({ home, gild });
+    if (now === was) return;
+    toast(`🎉 Your ${was} is now a ${now}!`);
+    beep(523, 659, 784, 1047, 1319);
+  };
   const gift = giftOf(choice),
     worn = me.look[gift.slot] === gift.n,
     what =
       { golden: '✨ gold stars around you', big: '🐾 a big pet', jumpy: '🐾 a jumpy pet' }[gift.name] ||
       (gift.slot === 'glow' ? `✨ ${gift.name} around you` : `🐾 ${gift.name} for your pet`),
     more = `👑 +1 for your kingdom${SEATS[HOME[choice][0]] ? ', 🎈 a place for friends to play' : ''}`;
-  const buy = button(mine ? `${worn ? 'Take off' : 'Put on'}: ${what}` : `Get it: ${money.icon} ${price}`, () => {
+  const buy = button(mine ? `${worn ? 'Take off' : 'Put on'}: ${what}` : `Get it: 💎 ${price}`, () => {
     if (mine) {
       me = { ...me, look: { ...me.look, [gift.slot]: worn ? 0 : gift.n } };
       saveHome();
       return drawShop();
     }
-    if (money.have < price) return toast(`You need ${price - money.have} more ${money.icon}. ${money.how}`);
     const was = rankOf({ home, gild });
-    pay(price);
+    if (!pay(price)) return;
     home |= 1 << choice;
     me = { ...me, look: { ...me.look, [gift.slot]: gift.n } }; // put it on straight away
     beep(523, 659, 784, 1047);
     saveHome();
     drawShop();
     grew(was);
+    if (fan !== undefined) {
+      session.friend = fan;
+      toTab('friends');
+    }
   });
-  const plate = button(`✨ Make it golden: ${money.icon} ${price * 2}`, () => {
-    if (money.have < price * 2) return toast(`You need ${price * 2 - money.have} more ${money.icon}. ${money.how}`);
+  const plate = button(`✨ Make it golden: 💎 ${price * 2}`, () => {
     const was = rankOf({ home, gild });
-    pay(price * 2);
+    if (!pay(price * 2)) return;
     gild |= 1 << choice;
     beep(659, 784, 988, 1319);
     saveHome();
@@ -421,7 +406,7 @@ function itemRows() {
       ? '🌟 Golden! You did it all here.'
       : `Golden gives: 🌟 a gold shine, 👑 +1 for your kingdom`
     : `It gives: ${what}, ${more}`;
-  return [buy, plate, wide(info)];
+  return [...(fan === undefined ? [] : [wide(`💌 ${nameOf(fan)} asked for this!`)]), buy, plate, wide(info)];
 }
 function saveHome() {
   if (world) {
@@ -436,12 +421,13 @@ function saveHome() {
     home,
     gild,
     decor,
-    jobsPaid,
     savedPlans,
     stats,
     gave,
     floors,
-    points,
+    points: undefined, // gems now
+    bonds,
+    trips,
     look: me.look,
   };
   persist(name);
@@ -541,9 +527,10 @@ $('myHome').onclick = () => {
   openHome();
 };
 $('homeNow').onclick = () => openHome();
+const SEA = '#3f9fb0';
 function drawSea(t) {
   cam.x = cam.y = 0;
-  ctx.fillStyle = '#4aa3df';
+  ctx.fillStyle = SEA;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   for (let i = 0; i < 40; i++)
     crest(
@@ -551,7 +538,7 @@ function drawSea(t) {
       ((i * 37) % VIEW_H) + (calm ? 0 : Math.sin(t * 2 + i) * 1.5),
       12,
       i % 3 ? 2 : 3,
-      '#8fd0f5',
+      '#8fcfd8',
     );
 }
 function drawHome(t) {
@@ -560,6 +547,8 @@ function drawHome(t) {
   if (!p) return closeHome(); // they left
   drawSea(t);
   drawIsland(p, t);
+  drawLight();
+  drawAir(THEMES[0].air, t);
   label(
     `👑 ${isleName(p.decor.isle) || p.name || 'My'}: ${rankOf(p)}`,
     VIEW_W / 2,
@@ -569,25 +558,25 @@ function drawHome(t) {
   );
 }
 // Anyone's island.
+const lands = {};
+// Painted once for each name. where: x, y, wide and tall, in pixels
+function landOf(name, [, , , sand, a, dot, detail], where) {
+  if (lands[name]) return lands[name];
+  const c = Object.assign(document.createElement('canvas'), { width: VIEW_W, height: VIEW_H }),
+    g = c.getContext('2d'),
+    r = (x, y, w, h, col) => {
+      g.fillStyle = col;
+      g.fillRect(x, y, w, h);
+    };
+  paintLand(r, 5, { water: SEA, sand, a, b: shade(a, -0.1), dot: [dot, '#ffe28a', '#f9a9ba'], detail }, ...where);
+  return (lands[name] = c);
+}
 function drawIsland(p, t) {
-  const [, , edge, beach, soil, specks] = LANDS[p.decor.land];
-  const box = (x, y, w, h, c) => {
-    ctx.fillStyle = c;
-    ctx.fillRect(x, y, w, h);
-  };
-  for (const [m, c] of [
-    [0, edge],
-    [3, beach],
-    [10, soil],
-  ]) {
-    box(14 + m, 26 + m, 236 - 2 * m, 148 - 2 * m, c);
-    box(22 + m, 20 + m, 220 - 2 * m, 160 - 2 * m, c);
-  }
-  for (let i = 0; i < 50; i++) box(34 + ((i * 47) % 200), 40 + ((i * 29) % 118), 2, 1, specks);
+  ctx.drawImage(landOf(p.decor.land, LANDS[p.decor.land], [24, 32, 216, 138]), 0, 0);
   const list = HOME.flatMap(([name, , , , w, h, draw], i) => {
     const [x, y] = spotOf(p.decor, i);
     const bob = name === 'balloon' && !calm ? Math.round(Math.sin(t) * 3) : 0;
-    const ghost = visit === 'me' && !decorating && !planning && i === choice && !has(p.home, i);
+    const ghost = visit === 'me' && homeTab === 'build' && i === choice && !has(p.home, i);
     return has(p.home, i) || ghost
       ? [
           [
@@ -629,6 +618,7 @@ function drawIsland(p, t) {
       },
     ]);
   });
+  addStorytellers(list, p, t);
   list.push([170, () => drawTrophies(p.wins)]);
   const [towerX, towerY] = spotOf(p.decor, TOWER_AT);
   if (p.floors) list.push([towerY, () => drawTower(p.floors, towerX, towerY, t)]);
@@ -641,13 +631,16 @@ function drawIsland(p, t) {
       walk = roam(i + 11, calm ? 0 : 0.16),
       { x, y, front, size, sat, shout, turn = 1 } = planned ? following(p, 100 + i, walk, t) : playing(p, found.length + i, crowd, walk, t),
       img = boss(i, 'happy'),
-      hop = calm || sat || planned ? 0 : Math.abs(Math.sin(t * (partying() ? 6 : 3) + i)) * (partying() ? 7 : 2);
+      glad = visit === 'me' && !miniature && isJoyful(i),
+      hop = calm || sat || planned ? 0 : Math.abs(Math.sin(t * (partying() || glad ? 6 : 3) + i)) * (partying() || glad ? 7 : 2);
     list.push([
       front,
       () => {
         if (!sat) shadow(x, y, 14);
         drawPal(x, y, turn, shout, 100 + i, () => {
           mini(img, x, y - hop, size / 2);
+          const news = visit === 'me' && !miniature && homeTab === 'friends' && (glad ? '❤️' : { new: '💌', ready: '💝' }[moodAt(i)]);
+          if (news) label(news, x, y - 28 - hop, 8);
           if (p.best - 1 > i + THEMES.length) mini(crown(), x, y - (img.height / 2) * size - hop + 3, 0.6);
         });
       },
@@ -670,7 +663,8 @@ function drawIsland(p, t) {
     },
   ]);
   list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
-  if (planning && visit === 'me' && !miniature) showStep(p, t); // on top of everything
+  if (visit === 'me' && !miniature) drawPlants(t);
+  if (homeTab === 'plans' && visit === 'me' && !miniature) showStep(p, t); // on top of everything
   if (visit === 'me' && moving >= 0) {
     // a ring under the thing being moved
     const [x, y] = spotOf(p.decor, moving);

@@ -43,43 +43,9 @@ function paintGround() {
     g.fillStyle = col;
     g.fillRect(x, y, w, h);
   };
-  const slab = (pad, dy, col) => {
-    // rounded island shape
-    const x = T - pad,
-      y = T - pad + dy,
-      w = W * T + 2 * pad,
-      h = H * T + 2 * pad;
-    r(x + 4, y, w - 8, h, col);
-    r(x + 2, y + 1, w - 4, h - 2, col);
-    r(x + 1, y + 2, w - 2, h - 4, col);
-    r(x, y + 4, w, h - 8, col);
-  };
   r(0, 0, c.width, c.height, t.water);
-  slab(9, 2, shade(t.water, 0.3));
-  slab(7, 4, shade(t.sand, -0.35));
-  slab(7, 0, t.sand);
-  slab(2, 0, shade(t.a, -0.12));
-  slab(1, 0, t.a);
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      const px = (x + 1) * T,
-        py = (y + 1) * T;
-      if ((x + y) % 2) r(px, py, T, T, t.b);
-      for (let i = 0; i < 2; i++) {
-        const dx = px + 2 + Math.floor(rnd() * 11),
-          dy = py + 2 + Math.floor(rnd() * 11);
-        r(dx, dy, 1, 2, t.dot[0]);
-        r(dx + 2, dy + 1, 1, 1, t.dot[0]);
-      }
-      if (rnd() < 0.14) {
-        const dx = px + 4 + Math.floor(rnd() * 7),
-          dy = py + 4 + Math.floor(rnd() * 7),
-          col = t.dot[1 + Math.floor(rnd() * 2)];
-        r(dx - 1, dy, 3, 1, col);
-        r(dx, dy - 1, 1, 3, col);
-        r(dx, dy, 1, 1, '#fff');
-      }
-    }
+  for (let i = 0; i < 60; i++) r(Math.floor(rnd() * c.width), Math.floor(rnd() * c.height), 9, 1, shade(t.water, 0.16));
+  paintLand(r, world.seed + 1, t, T, T, W * T, H * T);
   if (world.layout === 'castle') paintCastleFloor(r);
   if (inRoom()) paintRoom(r);
   // Water, with a shore, and wooden bridges.
@@ -99,6 +65,34 @@ function paintGround() {
       r((x + 1) * T, (y + 1) * T, T, T, t.water);
       r((x + 1) * T + 3, (y + 1) * T + 5, 5, 1, shade(t.water, 0.4));
     }
+  // round off the corners of ponds and rivers
+  const wet = (x, y) => map.blocked.get(y * W + x) === WATER || x < 0 || y < 0 || x >= W || y >= H;
+  if (world.layout !== 'ship')
+    for (const [cell, k] of map.blocked)
+      if (k === WATER) {
+        const [x, y] = xy(cell);
+        for (const [dx, dy] of [
+          [-1, -1],
+          [1, -1],
+          [-1, 1],
+          [1, 1],
+        ])
+          if (!wet(x + dx, y) && !wet(x, y + dy))
+            for (let i = 0; i < 9; i++) {
+              const long = [9, 6, 4, 3, 2, 2, 1, 1, 1][i];
+              for (const [skip, col] of [
+                [0, t.a],
+                [2, t.sand],
+                [4, shade(t.water, 0.3)],
+              ]) {
+                const w = long - skip + 2;
+                if (w < 1) continue;
+                const px = dx < 0 ? (x + 1) * T - 2 : (x + 2) * T + 2 - w,
+                  py = dy < 0 ? (y + 1) * T - 2 + i + skip / 2 : (y + 2) * T + 1 - i - skip / 2;
+                r(px + (dx < 0 ? skip / 2 : -skip / 2), py, w, 1, col);
+              }
+            }
+      }
   if (world.layout === 'ship') paintShip(r, t.water);
   for (const cell of map.bridges) {
     const [x, y] = xy(cell),
@@ -267,13 +261,17 @@ function frame(now) {
   if (world.layout === 'ship') drawShipSea(th, t);
   if (stormy()) drawStorm(t);
   drawSplats(th);
+  drawCloud(t); // under everything else, so it never hides a word
   const list = []; // [how far down the screen, draw function], drawn back to front
   addScenery(list, th);
   addQuest(list, t, small);
   addItems(list, th, t);
   addBoss(list, th, t, dt, small);
   addPlayers(list, t, dt, small);
+  if (world.layout === 'ship') addFig(list, small);
   list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
+  if (!stormy()) drawAir(inRoom() ? THEMES[5].air : th.air, t);
+  drawLight();
   drawStars(dt);
   drawBits(dt);
   if (twistOf(world.island)?.dark) drawNight(t);
@@ -363,8 +361,8 @@ function addScenery(list, th) {
       list.push([
         Y(c),
         () => {
-          shadow(X(c), Y(c) - 1, 16);
-          put(block(th.blocks[k]), X(c), Y(c));
+          shadow(X(c), Y(c) - 1, 18);
+          put(blockAt(th, k, c), X(c), Y(c));
         },
       ]);
   for (const c of map.doors.slice(world.stage)) list.push([Y(c), () => put(door(), X(c), Y(c) + 1)]);
@@ -440,6 +438,7 @@ function addQuest(list, t, small) {
     });
 }
 function addItems(list, th, t) {
+  const wanted = [...new Set(seeking().map(x => x[1]))].join('');
   map.items.forEach((it, i) => {
     if (world.taken.includes(i)) return;
     const hop = Math.sin(t * 3 + i) * 1.5;
@@ -448,6 +447,7 @@ function addItems(list, th, t) {
       () => {
         shadow(X(it.cell), Y(it.cell) - 2, 10);
         put(it.kind === 'gem' ? gem(th.gem) : chest(), X(it.cell), Y(it.cell) - 3 + (it.kind === 'gem' ? hop : 0));
+        if (it.kind === 'chest' && wanted) label(wanted, X(it.cell), Y(it.cell) - 24 + hop, 8); // what a friend at home asked for
         if ((t * 1.5 + i * 0.7) % 3 < 0.3) {
           ctx.fillStyle = '#fff';
           const sx = X(it.cell) + 4,
@@ -488,7 +488,7 @@ function addBoss(list, th, t, dt, small) {
       () => {
         const giggle = Math.sin(t * 1.6) > 0.3;
         shadow(B.x, B.y - 1, 16);
-        put(block(th.blocks[0]), B.x + (giggle ? Math.sin(t * 40) * (calm ? 0.6 : 1.5) : 0), B.y);
+        put(block(th.blocks[0][0]), B.x + (giggle ? Math.sin(t * 40) * (calm ? 0.6 : 1.5) : 0), B.y);
         if (giggle) label('hee hee', B.x, B.y - 34, small * 0.9);
       },
     ]);
@@ -784,6 +784,7 @@ function hud() {
   );
   $('fire').setAttribute('aria-label', `${streak} in a row${waits ? '. It waits here, as this is an easier level.' : ''}`);
   $('card').classList.toggle('hot', streak >= 3);
+  $('homeNow').classList.toggle('mail', hasMail());
   const [lit, all] = world.team;
   $('team').hidden = all < 2;
   $('team').replaceChildren(
@@ -800,7 +801,7 @@ function hud() {
         : world.shield
           ? moodTip()
           : world.hp
-            ? `Tickle ${theme().boss}!`
+            ? `Tickle ${bossName()}!`
             : world.door
               ? isHost
                 ? '🗝️ Secret door! Go in?'

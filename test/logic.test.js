@@ -51,6 +51,15 @@ const {
   makeQuestion,
   nextLevel,
   lastPart,
+  LETTERS,
+  BOOK,
+  FIRST_PAGE,
+  PAGE_TITLES,
+  WET_NOTES,
+  nextPage,
+  pageId,
+  ENDING,
+  SMALL_WISHES,
   partOf,
   levelAt,
   partMove,
@@ -412,6 +421,48 @@ for (let level = 1; level <= 4; level++)
       assert.equal(j.opts.length, ease < level ? 3 : 2);
     }
 assert.equal(picFor('cat'), '🐱');
+// Letters: five from each monster, and the easy ones can be sounded out with what has been taught by then.
+const heartsTo = n => LEVELS.slice(0, n).flatMap(L => L.heart.map(x => x.word.toLowerCase())),
+  EASY = [
+    [new Set([...heartsTo(1), ...'a i me my be so and hi some'.split(' ')]), /^[^aeiou]?[aeiou](?![rwy])[^aeiouq]s?$/],
+    [new Set([...heartsTo(3), ...'a i me my be so and hi some for rabbits thank'.split(' ')]), /^(qu|[^aeiou]*)[aeiou](?![rwy])[^aeiou]+$/],
+  ];
+assert(LETTERS.length === 6 && LETTERS.every(x => x.length === 5));
+for (const x of [...LETTERS.flat(), { text: SMALL_WISHES.find }, { text: ENDING.map(x => [x, '']) }]) {
+  assert(x.text.length === 3 && x.text.every(t => t.length === 2), x.want);
+  if (x.kind === 'build') assert([x.want, ...x.not].every(b => HOME.some(h => h[0] === b)));
+  if (x.kind === 'show') assert(x.steps.length === 3);
+  else if (x.kind) assert(!x.not.includes(x.want) && x.not.length === 2);
+  EASY.forEach(([known, easy], band) => {
+    for (const word of x.text[band]
+      .join(' ')
+      .toLowerCase()
+      .replace(/mud blob|sand grump/g, '')
+      .match(/[a-z]+('s)?/g))
+      assert(known.has(word) || easy.test(word.replace("'s", '')), `"${word}" is too hard in: ${x.text[band]}`);
+  });
+}
+// The Big Book: every page at three levels, with words the reader knows. A few words are learned from the story itself.
+const STORY_WORDS =
+  'book read puff end tell yell ask no yes dad mom b d again crew know look silly until out too friends how the we are them'.split(' ');
+BOOK.forEach((pages, band) => {
+  assert.strictEqual(pages.length, PAGE_TITLES.length);
+  for (const p of pages) assert(p.text && p.ask && new Set(p.opts).size === 3, p.text);
+  if (band < 2)
+    for (const p of [FIRST_PAGE, ...pages.map(x => x.text), ...WET_NOTES.map(x => x[band])])
+      for (const word of p
+        .toLowerCase()
+        .replace(/mud blob|sand grump/g, '')
+        .match(/[a-z]+/g))
+        assert(STORY_WORDS.includes(word) || EASY[band][0].has(word) || EASY[band][1].test(word), `"${word}" is too hard in: ${p}`);
+});
+// Pages come in order. The first 11 wait for nothing, and then there is one for each round won.
+const readTo = n => Array.from({ length: n }, (_, i) => pageId(i + 1));
+assert.deepStrictEqual(
+  [nextPage([], 0), nextPage(readTo(10), 0), nextPage(readTo(11), 0), nextPage(readTo(11), 1), nextPage(readTo(12), 1)],
+  [1, 11, 0, 12, 0],
+);
+assert.strictEqual(nextPage(readTo(PAGE_TITLES.length), 99), 0);
 const page = require('fs').readFileSync(require('path').join(__dirname, '../index.html'), 'utf8');
 assert.equal(page.match(/style\.css\?v=(\d+)/)[1], page.match(/VERSION = (\d+)/)[1], 'new styles come with each new version');
 assert.equal(LEVELS.length, 13);

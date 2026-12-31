@@ -29,6 +29,16 @@ for (let level = 1; level <= 13; level++)
   ...G.NAMES.map(n => `I am ${n}.`),
 ].forEach(add);
 G.THANKS.forEach(add);
+// The letters from the monsters at home.
+G.LETTERS.flat(2).forEach(x => x.text.flat().forEach(add));
+[...G.SMALL_WISHES.show, ...G.ENDING].forEach(add);
+for (const thing of Object.keys(G.SMALL_THINGS)) G.SMALL_WISHES.find.flat().forEach(x => add(x.replace('*', thing)));
+// The Big Book: each page with its question, and alone. Then the notes.
+for (const p of G.BOOK.flat()) [p.text, `${p.text} ${p.ask}`, ...p.opts].forEach(add);
+G.WET_NOTES.flat().forEach(add);
+add(G.FIRST_PAGE);
+add('Again! Again!');
+add('I will help you!');
 for (const x of G.SECRETS.flat()) [G.secretText(x), G.secretText(x, 'something'), '/sh/. /ch/. /th/.'].forEach(add);
 for (const band of G.FAKES) Object.keys(band).forEach(add);
 for (const band of G.UNTAUGHT) for (const x of band) add(x.word);

@@ -364,73 +364,93 @@ const pet = i =>
 // ---------- islands ----------
 const THEMES = [
   {
-    name: 'Green Island',
-    water: '#4aa3df',
-    sand: '#f2dc9b',
-    a: '#8ccf5f',
-    b: '#82c656',
-    dot: ['#6db044', '#ffe066', '#ff9bb5'],
-    blocks: ['tree', 'pine', 'rock'],
+    name: 'Pip Wood',
+    water: '#3f9fb0',
+    sand: '#ecd7a2',
+    a: '#93c25b',
+    b: '#80b04f',
+    dot: ['#5f9440', '#ffe28a', '#f9a9ba'],
+    detail: 'tuft',
+    air: { colors: ['#f0b04a', '#e07b3c', '#c9d36a'], rise: 9 },
+    blocks: [
+      ['oak', 'amber', 'russet'],
+      ['pine', 'toadstool', 'cottage'],
+      ['rock', 'stump'],
+    ],
     gem: '#ff4d6d',
     boss: 'Mud Blob',
     bossColor: '#9a6b45',
   },
   {
-    name: 'Sandy Island',
-    water: '#35b8c9',
-    sand: '#fff0c2',
-    a: '#f0d486',
-    b: '#eacb78',
-    dot: ['#d6b25c', '#fff3cf', '#ff9b76'],
-    blocks: ['palm', 'cactus', 'rock'],
+    name: 'Sandy Cove',
+    water: '#2fa9bd',
+    sand: '#fff0c9',
+    a: '#f0d592',
+    b: '#e6c67c',
+    dot: ['#d3ae62', '#fff6da', '#f79b7f'],
+    detail: 'ripple',
+    air: { colors: ['#fff3cf', '#ffffff'], rise: 2, drift: 14 },
+    blocks: [['palm'], ['cactus', 'palm'], ['rock', 'log']],
     gem: '#29c5f6',
     boss: 'Sand Grump',
     bossColor: '#e39a3b',
   },
   {
-    name: 'Snowy Island',
-    water: '#5b8fd6',
+    name: 'Snowy Pines',
+    water: '#5585c4',
     sand: '#c4dcf0',
     a: '#eef6fc',
     b: '#e3eff9',
     dot: ['#c6dcef', '#ffffff', '#b8d2ea'],
-    blocks: ['snowpine', 'snowman', 'ice'],
+    detail: 'glint',
+    air: { colors: ['#ffffff', '#dcebf8'], rise: 12, drift: 4 },
+    blocks: [
+      ['snowpine', 'snowpine', 'snowcottage'],
+      ['snowpine', 'snowman'],
+      ['ice', 'snowrock'],
+    ],
     gem: '#8a6cff',
     boss: 'Frost Chomp',
     bossColor: '#6fb7e8',
   },
   {
-    name: 'Candy Island',
-    water: '#b884e0',
+    name: 'Candy Hill',
+    water: '#a97fd6',
     sand: '#fff2dc',
-    a: '#ffc9dd',
-    b: '#ffbfd6',
-    dot: ['#ff9cc2', '#fff', '#9be0d0'],
-    blocks: ['lolly', 'gumdrop', 'candytree'],
+    a: '#ffcfdf',
+    b: '#fbbcd1',
+    dot: ['#ee93b6', '#ffffff', '#9be0d0'],
+    detail: 'tuft',
+    air: { colors: ['#ffffff', '#ff9cc2', '#ffe07a'], rise: 8 },
+    blocks: [['lolly'], ['gumdrop', 'cake'], ['candytree']],
     gem: '#34d1a5',
     boss: 'Gum Gus',
     bossColor: '#f0649c',
   },
   {
-    name: 'Lava Island',
+    name: 'Lava Hill',
     water: '#ef6a35',
     sand: '#8a6a62',
     a: '#a89287',
     b: '#9f887d',
     dot: ['#85695f', '#ffb347', '#c7b2a6'],
-    blocks: ['volcano', 'rock', 'deadtree'],
+    detail: 'crack',
+    air: { colors: ['#ffb347', '#ff7a3d'], rise: -14, drift: 3, glow: true },
+    blocks: [['volcano'], ['rock', 'embers'], ['deadtree']],
     gem: '#ffd23f',
     boss: 'Lava Lump',
     bossColor: '#d9432f',
   },
   {
-    name: 'Moon Island',
+    name: 'Moon Hollow',
     water: '#2a2352',
     sand: '#8a84b8',
     a: '#c3bfe0',
     b: '#bab5da',
     dot: ['#a19bc8', '#e2dff5', '#fff3a8'],
-    blocks: ['crystal', 'mushroom', 'rock'],
+    detail: 'crater',
+    air: { colors: ['#fff3a8', '#ffffff', '#c9b8ff'], rise: -3, drift: 2, glow: true },
+    blocks: [['crystal'], ['moonstool', 'glowstools'], ['rock']],
     gem: '#ff7ae0',
     boss: 'Moon Munch',
     bossColor: '#6a58c9',
@@ -441,44 +461,178 @@ const ball = (d, x, y, rad, c) => {
   d(x - 0.5, y - 1, rad - 1, c);
   d(x - rad * 0.35, y - rad * 0.4, rad * 0.35, shade(c, 0.35));
 };
+// A round top, lit from the left, as for a toadstool. y is the top, and it is ry rows high.
+const dome = (r, cx, y, rx, ry, c) => {
+  for (let i = 0; i < ry; i++) {
+    const half = rx * Math.sqrt(1 - (1 - (i + 1) / ry) ** 2),
+      left = Math.round(cx - half),
+      wide = Math.round(half * 2);
+    r(left, y + i, wide, 1, i > ry * 0.78 ? shade(c, -0.24) : c);
+    r(left + 1, y + i, Math.max(0, Math.round(half * 0.5) - 1), i > ry * 0.6 ? 0 : 1, shade(c, 0.2));
+    r(left + Math.round(wide * 0.82), y + i, Math.round(wide * 0.18), 1, shade(c, -0.18));
+  }
+};
 const cone = (r, c, snow) => {
-  for (let k = 0; k < 3; k++)
-    for (let i = 0; i < 6; i++) {
-      r((10 - i - k * 0.5) | 0, 3 + k * 5 + i, 2 + 2 * i + k, 1, snow && i < 2 + (k % 2) ? '#fff' : i > 4 ? shade(c, -0.2) : c);
+  for (let k = 0; k < 4; k++)
+    for (let i = 0; i < 7; i++) {
+      const wide = 2 + 2 * i + k * 2,
+        left = 11 - (wide >> 1),
+        y = -3 + k * 5 + i;
+      r(left, y, wide, 1, i > 4 ? shade(c, -0.25) : c);
+      r(left, y, Math.max(1, wide >> 2), 1, i > 4 ? c : shade(c, 0.22));
+      if (snow && i < 3) r(left, y, wide - (i > 1 ? 3 : 0), 1, '#fff');
     }
 };
+const trunk = r => {
+  r(9, 15, 4, 8, '#8a5a34');
+  r(9, 15, 1, 8, '#a8764a');
+  r(12, 15, 1, 8, '#6b4226');
+  r(8, 22, 6, 1, '#6b4226');
+};
+// Leaves in clumps, with light on the top left and loose leaves around.
+const leafy = (r, d, c) => {
+  const clumps = [
+    [4.5, 11, 4.6],
+    [16.5, 11, 4.6],
+    [10.5, 13, 5],
+    [6.5, 5, 5],
+    [14.5, 4.5, 5],
+    [10.5, 1.5, 4.6],
+  ];
+  for (const [x, y, s] of clumps) d(x, y + 1, s, shade(c, -0.3));
+  for (const [x, y, s] of clumps) d(x - 0.4, y - 0.4, s - 0.9, c);
+  for (const [x, y, s] of clumps) d(x - 1.4, y - 1.6, s * 0.42, shade(c, 0.2));
+  for (let i = 0; i < 16; i++) r(2 + ((i * 7) % 17), -1 + ((i * 5) % 16), 2, 1, shade(c, i % 3 ? -0.16 : 0.34));
+};
+const stool = (r, d, x, y, rx, ry, tall, c) => {
+  r(x - 1.5 - (rx > 6), y + ry, 3 + (rx > 6) * 2, tall, '#f4e6c8');
+  r(x + 0.5 + (rx > 6), y + ry, 1, tall, '#d9c6a0');
+  dome(r, x, y, rx, ry, c);
+  r(x - rx * 0.45, y + ry * 0.35, 2, 2, '#fff6e0');
+  r(x + rx * 0.2, y + ry * 0.2, 2, 1, '#fff6e0');
+  if (rx > 6) r(x + rx * 0.45, y + ry * 0.55, 2, 2, '#fff6e0');
+};
+// A home in a toadstool, with a light on.
+const cottage = (r, d, c, snow) => {
+  r(4, 10, 14, 13, '#f4e6c8');
+  r(15, 10, 3, 13, '#d9c6a0');
+  r(15, -4, 3, 6, '#9a8f8a');
+  dome(r, 10.5, -2, 12, 13, c);
+  if (snow) dome(r, 10.5, -3, 9, 6, '#ffffff');
+  else
+    for (const [x, y, w] of [
+      [4, 4, 3],
+      [11, 1, 3],
+      [16, 6, 3],
+      [9, 7, 2],
+    ])
+      r(x, y, w, w - 1, '#fff6e0');
+  r(6, 15, 4, 8, '#7a4a2a');
+  r(7, 14, 2, 1, '#7a4a2a');
+  r(9, 19, 1, 1, '#ffd447');
+  r(12, 14, 4, 4, '#ffd76a');
+  r(12, 16, 4, 1, '#a8713d');
+  r(14, 14, 1, 4, '#a8713d');
+  r(3, 22, 16, 1, snow ? '#ffffff' : '#6f9d45');
+};
+const boulder = (r, d, c, top) => {
+  ball(d, 9.5, 17, 6, c);
+  ball(d, 15.5, 19, 3.4, shade(c, -0.08));
+  r(7, 18, 4, 1, shade(c, -0.35));
+  r(10, 19, 1, 2, shade(c, -0.35));
+  r(6, 11, 6, 2, top);
+  r(5, 13, 3, 1, top);
+  r(14, 15, 3, 1, top);
+};
 const BLOCKS = {
-  tree(r, d) {
-    r(9, 17, 4, 6, '#8a5a34');
-    ball(d, 6, 13, 5, '#4d9e3f');
-    ball(d, 15, 13, 5, '#4d9e3f');
-    ball(d, 10.5, 9, 7, '#5cb34a');
+  oak: (r, d) => (trunk(r), leafy(r, d, '#5a9e48')),
+  amber: (r, d) => (trunk(r), leafy(r, d, '#e0a63c')),
+  russet: (r, d) => (trunk(r), leafy(r, d, '#cf6a3a')),
+  toadstool(r, d) {
+    stool(r, d, 9.5, 3, 9, 10, 10, '#d8573f');
+    stool(r, d, 18, 13, 4, 4, 6, '#e2a13d');
+    r(3, 22, 16, 1, '#6f9d45');
+  },
+  cottage: (r, d) => cottage(r, d, '#c9503c'),
+  snowcottage: (r, d) => cottage(r, d, '#5e7fb5', true),
+  stump(r) {
+    r(4, 13, 13, 9, '#8a5a34');
+    r(3, 20, 15, 3, '#7a4c2a');
+    r(4, 11, 13, 4, '#dcb27c');
+    r(6, 12, 9, 2, '#b98a55');
+    r(8, 12, 5, 1, '#dcb27c');
+    r(6, 16, 1, 5, '#6b4226');
+    r(12, 15, 1, 6, '#6b4226');
+    dome(r, 17, 13, 3.4, 3, '#e2a13d');
+    r(16, 16, 2, 3, '#f4e6c8');
+  },
+  log(r, d) {
+    r(3, 14, 15, 7, '#b99a72');
+    r(3, 14, 15, 1, '#d8bd94');
+    r(3, 19, 15, 2, '#94754f');
+    d(17, 17, 3, '#e2caa0');
+    d(17, 17, 1.4, '#b99a72');
+    r(8, 10, 2, 4, '#b99a72');
   },
   candytree(r, d) {
-    r(9, 17, 4, 6, '#fff');
-    r(9, 19, 4, 1, '#ff6f91');
-    r(9, 21, 4, 1, '#ff6f91');
-    ball(d, 6, 13, 5, '#7fd6e8');
-    ball(d, 15, 13, 5, '#ffe07a');
-    ball(d, 10.5, 9, 7, '#ff9cc8');
+    r(9, 15, 4, 8, '#fff');
+    for (const y of [16, 19, 22]) r(9, y, 4, 1, '#ff6f91');
+    leafy(r, d, '#ff9cc8');
+    for (const [x, y] of [
+      [4, 9],
+      [14, 3],
+      [16, 12],
+      [8, 1],
+    ])
+      d(x, y, 1.4, '#fff6b8');
+  },
+  cake(r, d) {
+    r(4, 13, 13, 9, '#c98f55');
+    for (let x = 5; x < 17; x += 3) r(x, 14, 1, 8, '#a8713d');
+    dome(r, 10.5, 4, 8, 10, '#fff1f6');
+    r(3, 12, 15, 2, '#f7c4d8');
+    d(10.5, 3, 1.8, '#e8483f');
+    r(6, 9, 1, 1, '#4aa8f0');
+    r(12, 8, 1, 1, '#ffb347');
+    r(14, 11, 1, 1, '#5fd070');
   },
   pine(r) {
-    r(9, 19, 4, 4, '#8a5a34');
-    cone(r, '#2f8a56');
+    r(9, 18, 4, 5, '#8a5a34');
+    r(12, 18, 1, 5, '#6b4226');
+    cone(r, '#3c8557');
   },
   snowpine(r) {
-    r(9, 19, 4, 4, '#7a5a4a');
-    cone(r, '#3f8f86', true);
+    r(9, 18, 4, 5, '#7a5a4a');
+    cone(r, '#3f8580', true);
   },
-  rock(r, d) {
-    ball(d, 10, 17, 6, '#a3a7b5');
-    ball(d, 15, 19, 3, '#8d91a3');
-    r(8, 18, 3, 1, '#767a8c');
+  rock: (r, d) => boulder(r, d, '#a3a4ae', '#86a862'),
+  snowrock: (r, d) => boulder(r, d, '#8f9ab0', '#ffffff'),
+  embers(r, d) {
+    boulder(r, d, '#6d5458', '#8a6a68');
+    r(6, 16, 5, 1, '#ff8a3c');
+    r(10, 17, 1, 3, '#ff8a3c');
+    r(14, 19, 3, 1, '#ffc24a');
   },
   ice(r, d) {
     ball(d, 10, 17, 6, '#a5dcf5');
-    r(6, 13, 2, 3, '#fff');
-    r(12, 15, 1, 4, '#fff');
+    for (const [x, y, w, h] of [
+      [5, 9, 4, 13],
+      [9, 4, 5, 18],
+      [14, 11, 4, 11],
+    ]) {
+      r(x, y + 2, w, h - 2, '#a5dcf5');
+      r(x + 1, y, w - 2, 2, '#a5dcf5');
+      r(x + 1, y + 2, 1, h - 4, '#ffffff');
+      r(x + w - 1, y + 3, 1, h - 3, '#7db8dc');
+    }
+  },
+  moonstool(r, d) {
+    stool(r, d, 10, 3, 9, 9, 11, '#4bb8a4');
+  },
+  glowstools(r, d) {
+    stool(r, d, 6, 9, 5, 6, 8, '#e08ad8');
+    stool(r, d, 15, 5, 5, 6, 12, '#4bb8a4');
+    stool(r, d, 11, 14, 3.4, 4, 5, '#ffd76a');
   },
   palm(r, d) {
     for (let i = 0; i < 13; i++) r(9 + (i < 6 ? 1 : 0), 10 + i, 3, 1, i % 3 ? '#b07a45' : '#8d5c30');
@@ -559,17 +713,17 @@ const BLOCKS = {
     c(13, 11, 5, 10, '#f07ae0');
     c(7, 4, 6, 17, '#8f7bf0');
   },
-  mushroom(r, d) {
-    r(8, 14, 6, 9, '#f4ead6');
-    d(10.5, 11, 7, '#53c9b0');
-    r(8, 15, 6, 2, '#d8c9ab');
-    r(3, 15, 5, 5, 'rgba(0,0,0,0)');
-    d(7, 8, 1.5, '#e5fff6');
-    d(13, 7, 1.8, '#e5fff6');
-    d(15, 12, 1.2, '#e5fff6');
-  },
 };
-const block = name => sprite('block' + name, 22, 25, BLOCKS[name]);
+// Taller than its square, so the drawings can reach up to 5 above the top and 2 past each side.
+const block = name =>
+  sprite('block' + name, 26, 30, (r, d) =>
+    BLOCKS[name](
+      (x, y, w, h, c) => r(Math.round(x) + 2, Math.round(y) + 5, w, h, c),
+      (x, y, s, c) => d(x + 2, y + 5, s, c),
+    ),
+  );
+// What stands on a square: k is its kind, and the place decides between the ones that look alike.
+const blockAt = (th, k, cell) => block(th.blocks[k][(cell * 7 + (cell >> 3)) % th.blocks[k].length]);
 // Things to hold. The bottom middle is where the hand grips.
 const held = name =>
   sprite('held' + name, 13, 16, (r, d) => {
@@ -763,10 +917,17 @@ const boss = (themeIndex, mood) =>
     d(14, 36, 4, shade(c, -0.3));
     d(31, 36, 4, shade(c, -0.3));
     ball(d, cx, 23, 16, c);
+    for (let i = 0; i < 46; i++) {
+      // fur
+      const turn = i * 2.4,
+        far = 4 + ((i * 7) % 11);
+      r(Math.round(cx + Math.cos(turn) * far), Math.round(23 + Math.sin(turn) * far), 1, 2, shade(c, i % 3 ? -0.13 : 0.2));
+    }
+    for (let i = 0; i < 9; i++) r(9 + i * 3, 37 + (i % 2), 2, 2, shade(c, -0.22));
     d(cx, 29, 8, shade(c, 0.3));
     const xs = themeIndex % 3 === 1 ? [22] : themeIndex % 3 === 2 ? [13, 22, 31] : [15, 29];
     for (const x of xs) {
-      if (mood === 'sleep') r(x - 3, 18, 7, 1, INK);
+      if (mood === 'sleep') r(x - 2, 18, 5, 1, INK);
       else if (mood === 'happy') {
         r(x - 3, 18, 2, 1, INK);
         r(x - 1, 16, 3, 1, INK);

@@ -51,6 +51,7 @@ const myHome = () => ({
   gave,
   best: Math.max(me.best, reached(myName())),
   pets: bitsOf('pet'),
+  notes,
 });
 // Me first, then friends playing now, friends from before, and other readers on this device. One island for each name.
 function family() {
@@ -107,7 +108,7 @@ function kingdomRows() {
         : '🏰 Our castle is done! It is the best in the land!',
     ),
     ...(helpers.length ? [wide(`Built by ${helpers.join(', ')}`)] : []),
-    ...(next ? [text('🧱 Every right answer adds a stone, for free!')] : []),
+    ...(next ? [text('🧱 The storm broke our castle. Every right answer mends it!')] : []),
     wide(kin.length > 1 ? '👆 Tap an island to visit it.' : '👆 Tap your island. Friends you play with will be here too!'),
   ];
 }
@@ -213,15 +214,7 @@ function drawKingdom(t) {
       ctx.fillRect(bx - 3, by - 2, 7, 5);
     }
   });
-  for (const [m, c] of [
-    [0, '#c9b273'],
-    [2, '#f2dc9b'],
-    [6, '#8ccf5f'],
-  ]) {
-    ctx.fillStyle = c;
-    ctx.fillRect(74 + m, 74 + m, 124 - 2 * m, 62 - 2 * m);
-    ctx.fillRect(80 + m, 68 + m, 112 - 2 * m, 74 - 2 * m);
-  }
+  ctx.drawImage(landOf('castle', LANDS[0], [84, 76, 104, 58]), 0, 0);
   put(castleArt(level), 136, 131);
   miniature = true;
   kin.forEach((p, i) => {

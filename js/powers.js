@@ -9,7 +9,7 @@ const POWERS = [
   ['ear', '👂', 'A free listen on each new island'],
   ['bag', '🎒', 'A tool on each new island'],
   ['fire', '🔥', 'On a roll after just 2'],
-  ['star', '⭐', '2 points when you are right'],
+  ['star', '⭐', '2 💎 when you are right'],
   ['heart', '❤️', '3 more steps when you fix a miss'],
   ['gold', '✨', 'More gold questions'],
 ];

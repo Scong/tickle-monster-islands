@@ -1,0 +1,79 @@
+# What this game is for
+
+The working document for every decision. If a change does not serve one of these, leave it out.
+
+## The directives
+
+1. **Kids become good readers.** Reading is the way to do things, never a toll to pay first. Words are taught before they are used. Made with dyslexic readers in mind.
+2. **It is fun first.** Just enough game to keep them coming back, and learning itself should be the fun part: secrets, letters, clues, a story worth finishing.
+3. **The family plays together.** 1 to 6 players on one island, each at their own level. A six year old and a grown-up both matter.
+4. **One world, one story.** Everything has a reason inside the story. Cohesion beats features.
+5. **Kind.** No violence, no clocks on reading, nothing is lost by being away, and a miss is never punished. Everyone who seems bad has a reason.
+6. **Sensible progression.** Everyone starts at level 1 and climbs in small steps. There is always a next thing, and it is clear what it is.
+7. **Simple to use, simple to keep up.** No server, no accounts, plain files. Progress is never lost by an update.
+
+## The world
+
+A cozy valley of islands. Toadstool cottages, warm light, old trees, pirates who bake.
+
+| Who | What they are for |
+| --- | --- |
+| **Pip**, a giant toadstool | Keeps the Big Book at home. Grows with every page. |
+| **Captain Fig**, a fox pirate | Sails you between islands. Reading is hard for her too. |
+| **The six monsters and their families** | Blown out of the book. They live with you and write letters. |
+| **A small cloud** | Keeps turning up at the edge of things. |
+
+The whole story, with its twist, is at the top of `js/book.js`. **It is a spoiler. Do not tell the kids.**
+
+How the story explains the game:
+
+| In the game | In the story |
+| --- | --- |
+| Tickling | The ink got wet, so the monsters forgot who they are. A laugh brings it back. |
+| 11 islands | 11 pages |
+| Playing again, with a twist each round | Somebody says "Again!", and has ideas |
+| Secret rooms | Where the best bits were hidden |
+| Storms | See the story |
+| Home, letters, building | Everyone the storm blew away needs a home |
+
+## The loop
+
+**Read a letter → take a trip → bring something home → a friend is happy and home grows → the next letter.**
+
+| How long | What pulls you on |
+| --- | --- |
+| A minute | A right answer gives steps, and steps reach the next clue |
+| 10 minutes | An island: a puzzle to solve, a monster to make laugh, a page of the book |
+| An evening | A letter answered, something built, a heart won |
+| Weeks | Reading levels, five letters from each friend, the mystery |
+| After the end | A new round with a twist, one more page each round, secret rooms |
+
+## Before adding something
+
+1. Does someone in the story have a reason to want it?
+2. Is reading how you do it?
+3. Can a careful, slow reader win at it?
+4. Can it use a part that is here already? One kind of money, one chest on each island, four pages at home.
+5. What can be taken out to make room?
+
+## Words
+
+- Text for levels 1 and 2 uses short words that can be sounded out, plus the few heart words taught by then. Levels 3 to 5 add blends and pairs of letters. `test/logic.test.js` checks each letter and page.
+- The mystery words (`UNTAUGHT` in `js/progress.js`) may not appear anywhere else. They show whether reading is really growing, so "mushroom" is not in the game: say "toadstool" or "Pip".
+- A miss brings help. It never brings a punishment.
+
+## The report card
+
+Grade each from A to F, with a reason and proof (a test, a screenshot, something a child did). Fix the lowest first.
+
+| Factor | An A means |
+| --- | --- |
+| Learning | Decodable text at every level, spaced review, meaning as well as sounding out |
+| Progression | A next step at every time scale above, and no walls |
+| Story and cohesion | You can say why each thing exists in one sentence of story |
+| Fun | A child asks to play again |
+| Family | Three players of very different levels finish an island together |
+| Heart | A moment that makes somebody smile or go quiet |
+| Look | Every screen looks like the same place |
+| Ease of use | A six year old gets from the start page to playing alone, on a phone or a computer |
+| Easy to keep up | One job for each file, all checks pass, nothing left over |

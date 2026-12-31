@@ -5,8 +5,9 @@ function ask() {
   const sub = subject;
   if (taleDue) {
     // a page of the story comes after each monster
-    tale = tale || nextTale(puzzleLevel());
-    q = { ...taleQuestion(tale), talk: listening() };
+    const n = nextPage(notes, wins);
+    if (!n) tale = tale || nextTale(puzzleLevel()); // the Big Book has to wait for the next round, so another story
+    q = { ...(n ? bookQuestion(n, letterBand()) : taleQuestion(tale)), talk: listening() };
     taleDue = false;
   } else if (mysteryDue()) q = mysteryQuestion(levels.read, stats.asked);
   else {
@@ -312,7 +313,7 @@ function moveLevel(sub, at) {
     return toast(`💪 Let's practice a bit more. ${partName(levels.read, rung)}`);
   }
   if (next > levels[sub]) {
-    if (next > unlocked[sub]) points[pointsFor(sub)] += 10; // only the first time, so going down and up again earns nothing
+    if (next > unlocked[sub]) addGems(10); // only the first time, so going down and up again earns nothing
     unlocked[sub] = Math.max(unlocked[sub], next);
     toast(`${slipped[sub] ? '🎉' : '🚀'} Level up! Level ${next}: ${L[next - 1].name}`);
     beep(523, 659, 784, 1047, 1319);
@@ -366,8 +367,9 @@ function correct() {
   beep(523 + base, 659 + base, 784 + base);
   $('say').textContent = `${clean && roll >= 3 ? '🔥 On a roll! ' : 'Yes! '}+${won} ${won === 1 ? 'step' : 'steps'}`;
   if (bossAwake() && world.shield) $('say').textContent += `. ${moodTip()}`;
-  if (clean && !listened) points[pointsFor(sub)] += hasPower('star') ? 2 : 1;
-  if (q.tale) {
+  if (clean && !listened) addGems(hasPower('star') ? 2 : 1);
+  if (q.page) turnBookPage(q.page);
+  else if (q.tale) {
     const [next, end] = turnPage(tale, puzzleLevel());
     tale = next;
     addGems(end ? 10 : 3);
@@ -503,7 +505,7 @@ function winRound() {
   addGems(ROUND_GEMS);
   toast(
     first
-      ? `🏆 YOU BEAT TICKLE MONSTER ISLANDS! You win the GOLDEN AXE and ${ROUND_GEMS} 💎! Now pick a power!`
+      ? `🏆 Everyone is home! You win the GOLDEN AXE and ${ROUND_GEMS} 💎! Now pick a power!`
       : `🏆 You beat round ${roundOf(world.island)}! You win a trophy and ${ROUND_GEMS} 💎! ${powerOffer().length ? 'Now pick a power!' : `Next is the ${next.icon} ${next.name}!`}`,
   );
   for (const [c, n] of [
@@ -606,10 +608,10 @@ function walk(cells) {
 // What to do about a monster that can't be tickled right now.
 const moodTip = () =>
   ({
-    bubble: `Pop ${theme().boss}'s bubble!`,
-    shy: `Find ${theme().boss}! Look for a wiggle!`,
-    sleepy: `🦖 ROAR to wake ${theme().boss} up!`,
-    tag: `Tag! Catch ${theme().boss}!`,
+    bubble: `Pop ${bossName()}'s bubble!`,
+    shy: `Find ${bossName()}! Look for a wiggle!`,
+    sleepy: `🦖 ROAR to wake ${bossName()} up!`,
+    tag: `Tag! Catch ${bossName()}!`,
   })[moodNow()];
 // Tapping the monster says what to do about it, or wakes it from a nap.
 function tapMonster() {
@@ -620,8 +622,8 @@ const monsterTip = () =>
   world.shield
     ? moodTip()
     : bossAwake()
-      ? `😈 Answer questions to tickle ${theme().boss}!`
-      : `💤 ${theme().boss} is asleep. ${stage() ? 'Solve the puzzle' : 'Get all the gems'} to wake it up!`;
+      ? `😈 Answer questions to tickle ${bossName()}!`
+      : `💤 ${bossName()} is asleep. ${stage() ? 'Solve the puzzle' : 'Get all the gems'} to wake it up!`;
 $('map').onclick = e => {
   const r = $('map').getBoundingClientRect(), // includes the 4px border
     px = ((e.clientX - r.left - 4) / (r.width - 8)) * VIEW_W + cam.x,

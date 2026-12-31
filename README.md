@@ -3,9 +3,11 @@
 A co-op pixel-art learning game for 1 to 6 players, made with dyslexic readers in mind. Answer questions to earn steps, solve the island's puzzle (gems, giant spelling, word hunts, mixed-up stories, riddle trails, codes, mysteries, big castles and a pirate ship), then tickle the monster together. Everyone plays the same island at their own level.
 
 - **Subjects:** reading and spelling (13 levels, with levels 1 to 6 in 36 small parts), sounds (4), math (12), science (8) and world, with history (8), as separate adventures.
-- **Goal:** befriend the monsters on 11 islands to win the golden axe. Then come more rounds of 11, each with a twist (surprise moods, night, giants, gem rain, tiny monsters, extra puzzles, then two at a time) and a trophy. Each win also gives a power to keep, one of three, and monsters get a little tougher.
-- **Secret rooms:** secret messages, solved mysteries and rooms fill a detective notebook. Tap a finished island on the sea map and finish it again to find the escape room under it, with locks that ask about the notebook. With friends, each clue there is for one player to read out loud. The secret messages plan a party, which happens at home once a chapter is full.
-- **Home:** gems and subject points build an island that grows from a camp to a kingdom, with a tower that never ends. Move things, name it, pick the ground, and leave gifts on friends' islands.
+- **The story:** Pip keeps the Big Book, and everyone in the valley lives in it. A storm blew it apart. Each monster you make laugh gives back a page, over 11 islands, with a mystery to solve: who made the storm? (Spoilers are in `js/book.js`.)
+- **Friends:** each monster at home writes letters, and they tell its story in five parts. Reading the letter is how you find out what it wants: something from the chest on your next trip, something built, grown, or taught as a plan. Then it writes back. The next letter comes after the next trip.
+- **More rounds:** all 11 win the golden axe. Then somebody says "Again!", and there are more rounds of 11, each with a twist (surprise moods, night, giants, gem rain, tiny monsters, extra puzzles, then two at a time) and a trophy. Each win also gives a power to keep, one of three, and monsters get a little tougher.
+- **Secret rooms:** tap a finished island on the sea map and finish it again to find the escape room under it, with a wet note from someone. Its locks ask about secret messages you have read. With friends, each clue there is for one player to read out loud. Pages, notes, secret messages and solved mysteries are all kept in the Big Book at home.
+- **Home:** gems build an island that grows from a camp to a kingdom, with a tower that never ends. Move things, name it, pick the ground, and leave gifts on friends' islands.
 - **Play:** one player starts a game. The others type its 3 secret words. Keep the starter's page open, because that browser runs the world.
 - **Voice help:** the reader stays hidden until a miss. After 15 seconds, "Help me start" sounds out a short word or reads most of a sentence. Tap again to hear it all. Choose "Any time" for a child who needs more.
 
@@ -22,6 +24,10 @@ These are plain files with nothing to build. Fork this repo and turn on GitHub P
 - `lib/peerjs.min.js` is PeerJS 1.5.5 (MIT license, included in the file).
 - The letter sounds in `tools/sounds` (and their copies in `audio/`) are from [Ramble Hollow Phonics Sounds](https://github.com/mdostal/ramble-hollow-phonics-sounds) (MIT license, included there). The other clips were made with [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0).
 
+## How it fits together
+
+One loop: **read a letter → take a trip → bring something home → a friend is happy and home grows → the next letter.** [DIRECTIVES.md](DIRECTIVES.md) says what the game is for, how to decide what belongs in it, and how to grade it.
+
 ## Changing the code
 
 Plain scripts, loaded in the order listed at the bottom of `index.html`. They share one set of names, so there are no imports.
@@ -29,19 +35,23 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | File | Job |
 | --- | --- |
 | `js/words.js` | Extra words, riddles and stories. **Start here to add your own.** |
+| `js/book.js` | The Big Book: the story of the whole game, and the wet notes. **Spoilers.** |
+| `js/scene.js` | The land, the light, and Pip, Fig and Puff |
+| `js/letters.js` | The monsters' letters, each at three reading levels |
+| `js/neighbors.js` | Friends at home: what they want, giving it, and their page |
 | `js/passages.js` | Science and world reading passages, number stories and number lines |
 | `js/wear.js` | Glows, pet extras and master capes |
 | `js/tales.js` | Chapter stories, one page after each monster |
 | `js/buildings.js` | Everything you can build at home: art, prices, places |
 | `js/progress.js` | Mystery words that show if the skill is growing |
 | `js/say.js`, `js/clips.js`, `audio/` | The recorded voice. After changing words, run `tools/lines.js` and `tools/voice.py` to record the new ones |
-| `js/home.js` | Home islands: spending gems and visiting friends |
+| `js/home.js` | Home islands: the four pages, spending gems and visiting friends |
 | `js/powers.js` | Powers to keep, one for each round won |
 | `js/streak.js` | Streaks, when they grow, and their prizes |
 | `js/weather.js` | Waves and storms |
 | `js/playhouse.js` | Friends playing on what you build |
 | `js/rest.js` | A gentle place to stop |
-| `js/secrets.js`, `js/notebook.js` | Secret messages, and the detective notebook that keeps them and opens secret rooms |
+| `js/secrets.js`, `js/notebook.js` | Secret messages, the Big Book page at home, and secret rooms |
 | `js/start.js` | "Help me start" hints |
 | `js/plans.js` | Plans: steps, loops and saved plans for friends at home |
 | `js/kingdom.js` | The family kingdom: everyone's islands and the shared castle |

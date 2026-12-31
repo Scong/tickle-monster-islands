@@ -108,6 +108,7 @@ function drawSail(t, k) {
     for (let i = 0; i < n; i++) box(wrap(i * 67 - go * speed, 14), from + ((i * 23) % (to - from)), 8 + (i % 3) * 3, 1, col);
   };
   wave(sky + 4, 150, 22, 50, '#7cc0ec');
+  mini(puff(metPuff() ? 'glad' : 'shy'), VIEW_W - 60 + Math.sin(go * 0.7) * 12, 66 + Math.sin(go * 1.6) * 2, 0.9); // it follows the ship
   // in from the left, a while at sea, then off to the right
   const ease = x => x * x * (3 - 2 * x),
     x = calm ? 136 : -110 + 246 * ease(Math.min(1, k / 0.25)) + 260 * ease(Math.max(0, (k - 0.8) / 0.2)),
@@ -119,6 +120,7 @@ function drawSail(t, k) {
     const px = x - 68 + (i * 92) / Math.max(crew.length - 1, 3);
     mini(hero(p.look), px, y + 2 - (calm ? 0 : Math.abs(Math.sin(t * 3 + i)) * 2), 1);
   });
+  mini(fig(), x - 84, y - 10, 0.9); // the captain, up at the back
   // the hull: a high back, a long deck and a pointed front
   box(x - 88, y - 12, 12, 14, '#6b3c18');
   box(x - 90, y - 14, 16, 3, '#ffc93c');
@@ -142,10 +144,21 @@ function drawAtlas(t) {
   if (t > atlas.end) return closeMap();
   cam.x = cam.y = 0;
   if (atlas.sail && t < atlas.start) return drawSail(t, 1 - (atlas.start - t) / SAIL);
-  ctx.fillStyle = '#3f97d6';
-  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-  ctx.fillStyle = '#7cc0ec';
-  for (let i = 0; i < 46; i++) ctx.fillRect((i * 71 + (calm ? 0 : t * 2)) % VIEW_W, (i * 37) % VIEW_H, 6, 1);
+  // an open page of the Big Book, with the sea painted on it
+  for (const [m, col] of [
+    [0, '#7a4a2a'],
+    [3, '#d9c08c'],
+    [5, '#f6e8c6'],
+    [11, '#a5d3d4'],
+    [13, '#8cc6cc'],
+  ]) {
+    ctx.fillStyle = col;
+    ctx.fillRect(m, m, VIEW_W - 2 * m, VIEW_H - 2 * m);
+  }
+  ctx.fillStyle = '#bfe2df';
+  for (let i = 0; i < 46; i++) ctx.fillRect(16 + ((i * 71 + (calm ? 0 : t * 2)) % (VIEW_W - 40)), 16 + ((i * 37) % (VIEW_H - 32)), 6, 1);
+  ctx.fillStyle = '#5a3a2018';
+  for (const w of [14, 8, 3]) ctx.fillRect(VIEW_W / 2 - w / 2, 5, w, VIEW_H - 10); // the fold
   // Leaving the last island of a round means hopping to the trophy.
   const round = roundOnMap(),
     now = roundOf(world.island),
@@ -188,6 +201,8 @@ function drawAtlas(t) {
     }
     label(n === last ? '🏆' : n < here ? `✓ ${n}` : String(n), x, y + 15, small, n < here ? '#9be3a5' : n === here ? '#ffe14d' : '#ffffff');
   }
+  const n = nextPage(notes, wins);
+  if (!canSail() && n) label(`📖 Find page ${n}: ${PAGE_TITLES[n - 1]}`, VIEW_W / 2, round > 1 || done ? 29 : 14, small * 1.1, '#fff6da');
   if (canSail() && furthest() > 1) label('Tap an island to go there', VIEW_W / 2, round > 1 || done ? 29 : 14, small, '#ffe89a');
   // Everyone hops along together.
   const go = calm ? 1 : Math.min(1, Math.max(0, (t - atlas.start - 0.4) / 1.5)),
@@ -200,7 +215,7 @@ function drawAtlas(t) {
   });
   if (round > 1 || done)
     label(
-      done ? `🏆 Round ${round} done!` : `Round ${round}: ${twistOf(base + 1).icon} ${twistOf(base + 1).name}`,
+      done ? `🏆 Round ${round} done!` : `☁️ Puff's ${twistOf(base + 1).icon} ${twistOf(base + 1).name}`,
       VIEW_W / 2,
       12,
       small * 1.2,

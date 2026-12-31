@@ -9,12 +9,12 @@
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐸</text></svg>"
     />
     <!-- the same number as VERSION below, or browsers keep the old styles -->
-    <link rel="stylesheet" href="style.css?v=56" />
+    <link rel="stylesheet" href="style.css?v=58" />
   </head>
   <body>
     <main id="lobby">
       <h1>Tickle Monster Islands</h1>
-      <p>Answer. Get steps. Tickle monsters!</p>
+      <p>A storm blew the Big Book apart. Bring the pages home!</p>
       <div id="who" class="panel" hidden>
         <b>Who is playing?</b>
         <div id="readers" role="group" aria-label="Who is playing?"></div>
@@ -124,7 +124,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 56;
+      const VERSION = 58;
       let lost = false;
       addEventListener('load', () => {
         try {
@@ -142,8 +142,10 @@
         'js/parts',
         'js/passages',
         'js/tales',
+        'js/book',
         'js/codes',
         'js/secrets',
+        'js/letters',
         'js/island',
         'js/art',
         'js/state',
@@ -151,6 +153,7 @@
         'js/play',
         'js/quests',
         'js/draw',
+        'js/scene',
         'js/atlas',
         'js/buildings',
         'js/home',
@@ -162,6 +165,7 @@
         'js/weather',
         'js/playhouse',
         'js/plans',
+        'js/neighbors',
         'js/progress',
         'js/rest',
         'js/world',

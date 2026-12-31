@@ -295,8 +295,7 @@ async function main() {
     // Both give to the castle: it adds up the same for each of them.
     // Every right answer adds a stone to the family castle, and nothing is taken from anyone's home.
     await host.run('gave = 0');
-    const stone =
-      'gave = 9; points.math = 50; q = { ...makeQuestion("read", 1, null), done: false }; clean = true; misses = 0; correct(); save(); sync()';
+    const stone = 'gave = 9; q = { ...makeQuestion("read", 1, null), done: false }; clean = true; misses = 0; correct(); save(); sync()';
     await bo.run(stone);
     await ann.run(stone);
     await sleep(700);
@@ -309,7 +308,7 @@ async function main() {
         [20, 3],
       ],
     );
-    assert.deepEqual(await bo.run('return [points.math, gave]'), [50, 10]);
+    assert.deepEqual(await bo.run('return gave'), 10);
     // Island 6: splats do nothing while the monster sleeps, so they are out of sight. A tap on it roars, and then they work.
     assert.deepEqual(
       await host.run(`
@@ -379,15 +378,15 @@ async function main() {
     // Tapping a friend at home picks it, tapping the ground moves its start, and a saved plan goes to anyone.
     assert.deepEqual(
       await ann.run(`
-        const was = [decor, savedPlans, me, visit, session.pal, planning], out = [];
-        decor = cleanDecor({}); savedPlans = []; me = { ...me, best: 4 }; visit = 'me'; planning = true; session.pal = 0;
+        const was = [decor, savedPlans, me, visit, session.pal, homeTab], out = [];
+        decor = cleanDecor({}); savedPlans = []; me = { ...me, best: 4 }; visit = 'me'; homeTab = 'plans'; session.pal = 0;
         const all = palsOf(myHome()), last = all[all.length - 1];
         for (const x of all) drawnAt[x.who] = [40, 60];
         drawnAt[last.who] = [200, 160];
         tapHome(200, 150); out.push(myPal().who === last.who, (decor.plans || []).length);
         tapHome(100, 100); out.push(decor.plans[0].at);
         savePlan([[5, 3], [32, 5]]); session.pal = 0; setPlan({ steps: savedPlans[0] }); out.push(stepsOf(myHome(), all[0].who), saves[me.name].savedPlans.length);
-        [decor, savedPlans, me, visit, session.pal, planning] = was; session.beforeAll = null; saveHome(); return out`),
+        [decor, savedPlans, me, visit, session.pal, homeTab] = was; session.beforeAll = null; saveHome(); return out`),
       [
         true,
         0,
@@ -553,7 +552,7 @@ async function main() {
     // The notebook opens with no game running.
     assert.equal(
       await ann.run(
-        "world = null; notes = ['s0-0']; voice = 'any'; openHome(); noting = true; drawShop(); $('home').querySelector('.page').click(); return $('home').querySelectorAll('.page').length",
+        "world = null; notes = ['s0-0']; voice = 'any'; openHome(); homeTab = 'clues'; drawShop(); $('home').querySelector('.page').click(); return $('home').querySelectorAll('.page').length",
       ),
       1,
     );

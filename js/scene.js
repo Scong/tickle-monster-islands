@@ -1,0 +1,371 @@
+// How the valley feels: the land, the light, what drifts on the wind, and the three who tell the story: Pip, Fig and Puff.
+
+// ---------- the land ----------
+// Soft patches instead of squares: a number from 0 to 1 that changes slowly from place to place.
+function patches(seed, size) {
+  const rnd = rng(seed),
+    grid = Array.from({ length: 1024 }, rnd),
+    at = (x, y) => grid[((y & 31) << 5) | (x & 31)],
+    ease = v => v * v * (3 - 2 * v);
+  return (x, y) => {
+    const i = Math.floor(x / size),
+      j = Math.floor(y / size),
+      u = ease(x / size - i),
+      v = ease(y / size - j),
+      mix = (a, b, k) => a + (b - a) * k;
+    return mix(mix(at(i, j), at(i + 1, j), u), mix(at(i, j + 1), at(i + 1, j + 1), u), v);
+  };
+}
+// Land with a wavy coast. x, y, w, h: where the ground is, in pixels. look: { water, sand, a, b, dot, detail }
+function paintLand(r, seed, { water, sand, a, b, dot, detail }, x, y, w, h) {
+  const rnd = rng(seed),
+    some = (from, to) => from + Math.floor(rnd() * (to - from + 1)),
+    bumps = Array.from({ length: Math.round((w + h) / 9) }, () => [some(0, 3), rnd(), some(9, 26), some(1, 3)]);
+  const shore = (pad, dy, col) => {
+    const X0 = x - pad,
+      Y0 = y - pad + dy,
+      wide = w + 2 * pad,
+      tall = h + 2 * pad;
+    for (const [i, k] of [
+      [9, 0],
+      [6, 1],
+      [4, 2],
+      [2, 4],
+      [1, 6],
+      [0, 9],
+    ])
+      r(X0 + i, Y0 + k, wide - 2 * i, tall - 2 * k, col);
+    for (const [side, along, long, deep] of bumps) {
+      const room = (side < 2 ? wide : tall) - long - 24,
+        at = 12 + Math.round(along * room);
+      for (let n = 1; n <= deep; n++) {
+        const len = long - n * 3;
+        if (side === 0) r(X0 + at + n, Y0 - n, len, 1, col);
+        if (side === 1) r(X0 + at + n, Y0 + tall + n - 1, len, 1, col);
+        if (side === 2) r(X0 - n, Y0 + at + n, 1, len, col);
+        if (side === 3) r(X0 + wide + n - 1, Y0 + at + n, 1, len, col);
+      }
+    }
+  };
+  shore(10, 2, shade(water, 0.22));
+  shore(8, 3, shade(water, 0.5));
+  shore(7, 3, shade(sand, -0.32));
+  shore(7, 0, sand);
+  shore(4, 0, shade(sand, 0.3));
+  shore(2, 1, shade(b, -0.25));
+  shore(2, 0, a);
+  const at = patches(seed + 7, 26),
+    fine = patches(seed + 8, 7),
+    pale = shade(a, 0.13);
+  for (let py = y - 1; py < y + h + 1; py += 2)
+    for (let px = x - 1; px < x + w + 1; px += 2) {
+      const n = at(px, py) * 0.75 + fine(px, py) * 0.25;
+      if (n > 0.57) r(px, py, 2, 2, b);
+      else if (n < 0.36) r(px, py, 2, 2, pale);
+    }
+  const spots = Math.round((w * h) / 210);
+  for (let i = 0; i < spots; i++) {
+    const px = some(x + 2, x + w - 8),
+      py = some(y + 3, y + h - 6);
+    LAND_DETAILS[detail](r, px, py, dot, rnd);
+  }
+}
+const flower = (r, x, y, col) => {
+  r(x - 1, y, 3, 1, col);
+  r(x, y - 1, 1, 3, col);
+  r(x, y, 1, 1, '#fff8dc');
+};
+const LAND_DETAILS = {
+  tuft(r, x, y, dot, rnd) {
+    const k = rnd();
+    if (k < 0.72) {
+      r(x, y, 1, 3, dot[0]);
+      r(x + 2, y - 1, 1, 4, dot[0]);
+      r(x + 4, y, 1, 3, dot[0]);
+      if (k < 0.3) r(x + 2, y - 1, 1, 1, shade(dot[0], 0.4));
+    } else if (k < 0.9) {
+      const col = dot[1 + (k > 0.81)];
+      flower(r, x, y, col);
+      flower(r, x + 5, y + 2, col);
+      if (k > 0.77) flower(r, x + 2, y + 5, col);
+    } else {
+      r(x, y, 3, 2, '#b9b6a8'); // a pebble
+      r(x, y + 1, 3, 1, '#8f8d86');
+    }
+  },
+  ripple(r, x, y, dot, rnd) {
+    const k = rnd();
+    if (k < 0.7) {
+      r(x, y, 5, 1, dot[0]);
+      r(x + 4, y + 1, 4, 1, dot[0]);
+    } else if (k < 0.85) {
+      r(x, y, 3, 2, dot[2]); // a shell
+      r(x + 1, y - 1, 1, 1, dot[2]);
+      r(x + 1, y, 1, 2, dot[1]);
+    } else r(x, y, 2, 1, dot[1]);
+  },
+  glint(r, x, y, dot, rnd) {
+    if (rnd() < 0.6) {
+      r(x, y, 6, 1, dot[0]);
+      r(x + 1, y + 1, 3, 1, dot[0]);
+    } else flower(r, x, y, '#ffffff');
+  },
+  crack(r, x, y, dot, rnd) {
+    const k = rnd(),
+      col = k < 0.2 ? dot[1] : dot[0];
+    r(x, y, 4, 1, col);
+    r(x + 3, y + 1, 1, 2, col);
+    r(x + 4, y + 3, 3, 1, col);
+    if (k > 0.8) r(x + 1, y + 4, 2, 1, dot[2]);
+  },
+  crater(r, x, y, dot, rnd) {
+    const k = rnd();
+    if (k < 0.35) {
+      r(x + 1, y, 4, 1, dot[0]);
+      r(x, y + 1, 6, 2, dot[0]);
+      r(x + 1, y + 3, 4, 1, dot[1]);
+    } else if (k < 0.5) flower(r, x, y, dot[2]);
+    else r(x, y, 2, 1, dot[k < 0.75 ? 0 : 1]);
+  },
+};
+
+// ---------- light and air ----------
+// Warm light from one corner and soft shade in the others. Painted once, small, as it covers the whole view on every frame.
+const light = Object.assign(document.createElement('canvas'), { width: VIEW_W, height: VIEW_H });
+{
+  const g = light.getContext('2d'),
+    sun = g.createRadialGradient(VIEW_W * 0.2, 0, 0, VIEW_W * 0.2, 0, VIEW_W * 0.9);
+  sun.addColorStop(0, '#ffeeb04a');
+  sun.addColorStop(0.55, '#ffeeb000');
+  sun.addColorStop(1, '#1d1a4a38');
+  g.fillStyle = sun;
+  g.fillRect(0, 0, VIEW_W, VIEW_H);
+}
+const drawLight = () => ctx.drawImage(light, cam.x, cam.y, VIEW_W / zoom, VIEW_H / zoom);
+
+// Leaves, petals, snow or sparks on the wind. rise: pixels a second, up if it is below 0.
+function drawAir({ colors, rise, drift = 6, glow }, t) {
+  if (calm) return;
+  for (let i = 0; i < 18; i++) {
+    const speed = 0.7 + (i % 5) * 0.15,
+      wrap = (v, max) => ((v % max) + max) % max,
+      x = cam.x + wrap(i * 61 + t * drift * speed + Math.sin(t * 0.9 + i) * 9, VIEW_W / zoom),
+      y = cam.y + wrap(i * 43 + t * rise * speed, VIEW_H / zoom);
+    if (glow && Math.sin(t * 1.7 + i * 2.1) < 0) continue; // it blinks
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fillRect(Math.round(x), Math.round(y), glow || Math.sin(t * 3 + i) > 0 ? 2 : 1, glow ? 2 : 1);
+  }
+}
+
+// ---------- the storytellers ----------
+const pagesRead = (list = notes) => PAGE_TITLES.filter((_, i) => list.includes(pageId(i + 1))).length;
+const metPuff = () => notes.includes(pageId(10)); // until then nobody knows who the little cloud is
+const metFig = () => notes.includes(pageId(2));
+// Pip keeps the book, and gets taller with every page.
+const pip = open =>
+  sprite('pip' + open, 58, 62, (r, d) => {
+    const cap = '#d8573f',
+      stem = '#f6e7c8';
+    for (let i = 0; i < 30; i++) r(20 - (i > 20 ? (i - 20) >> 1 : 0), 30 + i, 18 + (i > 20 ? i - 20 : 0), 1, stem);
+    r(34, 31, 4, 29, shade(stem, -0.14));
+    dome(r, 28.5, 4, 26, 25, cap);
+    r(8, 29, 42, 3, shade(stem, -0.22)); // under the cap
+    for (let x = 10; x < 49; x += 4) r(x, 29, 1, 3, shade(stem, -0.4));
+    for (const [x, y, s] of [
+      [17, 14, 4],
+      [31, 9, 3],
+      [42, 18, 4],
+      [28, 21, 2.4],
+      [9, 23, 2],
+    ]) {
+      d(x, y, s, '#fff3da');
+      d(x, y + 1, s - 1.4, '#f3dcb4');
+    }
+    // a kind old face
+    for (const x of [22, 32]) {
+      if (open) {
+        r(x, 38, 3, 4, INK);
+        r(x, 38, 1, 2, '#fff');
+      } else r(x - 1, 40, 4, 1, INK);
+      r(x - 1, 35, 5, 1, '#a08a5e');
+    }
+    r(24, 46, 9, 1, INK);
+    r(23, 45, 1, 1, INK);
+    r(33, 45, 1, 1, INK);
+    r(19, 43, 3, 2, '#f4a99a');
+    r(35, 43, 3, 2, '#f4a99a');
+    // moss, a small door and grass
+    r(15, 57, 27, 3, '#6f9d45');
+    for (const x of [13, 18, 38, 43]) r(x, 54, 1, 6, '#5b8a3a');
+    r(8, 52, 6, 8, stem); // the little one next to Pip
+    dome(r, 10.5, 46, 6, 7, '#e2a13d');
+  });
+const fig = () =>
+  sprite('fig', 26, 32, (r, d) => {
+    const fur = '#e0813a',
+      cream = '#fff0d8',
+      coat = '#2f4a78';
+    d(21, 22, 3.4, fur); // tail
+    d(22, 18, 2.4, cream);
+    r(8, 27, 3, 3, INK);
+    r(14, 27, 3, 3, INK);
+    r(7, 18, 11, 10, coat);
+    r(11, 18, 3, 10, '#d8483f');
+    r(12, 20, 1, 1, '#ffd447');
+    r(12, 23, 1, 1, '#ffd447');
+    r(5, 19, 2, 6, coat);
+    r(18, 19, 2, 6, coat);
+    r(5, 25, 2, 1, fur);
+    r(18, 25, 2, 1, fur);
+    r(6, 9, 13, 8, fur);
+    r(7, 8, 11, 10, fur);
+    r(5, 5, 3, 5, fur);
+    r(17, 5, 3, 5, fur);
+    r(6, 13, 4, 4, cream);
+    r(15, 13, 4, 4, cream);
+    r(9, 14, 7, 4, cream);
+    r(11, 14, 3, 2, INK);
+    r(9, 11, 2, 2, INK);
+    r(14, 11, 2, 2, INK);
+    r(9, 11, 1, 1, '#fff');
+    r(14, 11, 1, 1, '#fff');
+    r(4, 6, 17, 3, '#33304a'); // the hat
+    r(7, 3, 11, 4, '#33304a');
+    r(5, 5, 15, 1, '#ffd447');
+    r(11, 3, 3, 2, cream);
+  });
+// mood: shy, sad (a storm) or glad
+const puff = mood =>
+  sprite('puff' + mood, 34, 24, (r, d) => {
+    const c = { shy: '#cfd8ea', sad: '#8490b4', glad: '#ffffff' }[mood];
+    for (const [x, y, s] of [
+      [8, 15, 5],
+      [25, 15, 5],
+      [16.5, 11, 8],
+      [16.5, 16, 5],
+    ])
+      d(x, y + 1, s, shade(c, -0.16));
+    for (const [x, y, s] of [
+      [8, 14, 4.4],
+      [25, 14, 4.4],
+      [16.5, 10, 7.4],
+      [16.5, 14, 5],
+    ])
+      d(x, y, s, c);
+    for (const x of [12, 19]) {
+      if (mood === 'glad') {
+        r(x, 11, 3, 1, INK);
+        r(x, 12, 1, 1, INK);
+        r(x + 2, 12, 1, 1, INK);
+      } else {
+        r(x, 11, 2, 3, INK);
+        r(x, 11, 1, 1, '#fff');
+      }
+    }
+    if (mood === 'glad') {
+      r(15, 14, 4, 2, INK);
+      r(16, 15, 2, 1, '#ff8f9d');
+    } else r(15, 15, 4, 1, INK);
+    r(9, 14, 2, 1, '#f7b3c2');
+    r(22, 14, 2, 1, '#f7b3c2');
+    if (mood === 'sad') for (const x of [8, 15, 23]) r(x, 20, 1, 3, '#7cc0ec');
+  });
+// A small cloud keeps turning up at the edge of things. It is the storm, in plain sight, long before anyone says so.
+function drawCloud(t) {
+  if (inRoom()) return;
+  const wide = VIEW_W / zoom,
+    go = calm ? 0 : t;
+  if (metPuff()) {
+    put(puff('glad'), cam.x + wide - 24 + Math.sin(go * 0.5) * 6, cam.y + 30 + Math.sin(go * 1.4) * 2);
+    return;
+  }
+  if (stormy()) return put(puff('sad'), cam.x + wide / 2 + Math.sin(go * 0.3) * wide * 0.32, cam.y + 26 + Math.sin(go * 1.2) * 2);
+  const beat = (go + (world.seed % 20)) % 24, // it peeks out, sees you looking, and is gone
+    out = calm ? 1 : Math.min(1, Math.max(0, beat - 12), Math.max(0, 22 - beat));
+  if (out) put(puff('shy'), cam.x + wide + 12 - out * 24, cam.y + 40);
+}
+// The captain, on her own deck.
+function addFig(list, small) {
+  const x = X(map.portal) - 34,
+    y = Y(map.portal) - 38;
+  list.push([
+    y,
+    () => {
+      shadow(x, y - 1, 16);
+      put(fig(), x, y);
+      label('Captain Fig', x, y - 38, small);
+    },
+  ]);
+}
+// Who is at home: Pip from the start, Fig once you have met, and Puff at the end of the first read.
+const PIP_AT = [186, 88],
+  FIG_AT = [212, 166];
+function addStorytellers(list, p, t) {
+  const read = p.notes ? pagesRead(p.notes) : Math.min(FIRST_READ, p.best - 1), // friends do not send their books
+    [px, py] = PIP_AT,
+    [fx, fy] = FIG_AT,
+    go = calm ? 0 : t,
+    size = 0.5 + 0.35 * Math.min(1, read / FIRST_READ);
+  list.push([
+    py,
+    () => {
+      shadow(px, py - 1, 34 * size);
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.scale(size * (1 + Math.sin(go * 1.3) * 0.012), size * (1 - Math.sin(go * 1.3) * 0.012));
+      put(pip(go % 5 > 0.18), 0, 0);
+      ctx.restore();
+    },
+  ]);
+  if (read >= 2)
+    list.push([
+      fy,
+      () => {
+        shadow(fx, fy - 1, 14);
+        mini(fig(), fx, fy - Math.abs(Math.sin(go * 1.6)), 0.85);
+      },
+    ]);
+  if (read >= 10 && metPuff())
+    list.push([997, () => mini(puff('glad'), px - 34 + Math.sin(go * 0.6) * 9, py - 34 + Math.sin(go * 1.5) * 3, 0.8)]);
+}
+// Tapping one of them. Pip opens the book.
+function tapStoryteller(px, py) {
+  const near = ([x, y], w, h) => Math.abs(px - x) < w && py < y + 3 && py > y - h,
+    say = (icon, t) => {
+      toast(`${icon} ${t}`);
+      speak(t);
+      return true;
+    };
+  if (metPuff() && near([PIP_AT[0] - 34, PIP_AT[1] - 32], 20, 24)) return say('☁️', 'Again! Again!');
+  if (near(PIP_AT, 20, 50)) {
+    openNotebook();
+    return true;
+  }
+  return metFig() && near(FIG_AT, 13, 30) && say('🦊', 'I will help you!');
+}
+// A small view of the valley, behind you on the start screen.
+function valley(w, h) {
+  const view = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const g = view.getContext('2d'),
+    ground = h - 12,
+    at = (img, x, y, size) =>
+      g.drawImage(img, Math.round(x - (img.width * size) / 2), Math.round(y - img.height * size), img.width * size, img.height * size);
+  g.imageSmoothingEnabled = false;
+  ['#f7d9a8', '#f3e3bd', '#cfe3cf', '#a9d3cd'].forEach((col, i) => {
+    g.fillStyle = col;
+    g.fillRect(0, (i * ground) / 4, w, ground / 4 + 1);
+  });
+  g.fillStyle = '#7fb3a0'; // hills far away
+  for (let x = 0; x < w; x++) g.fillRect(x, Math.round(ground - 6 - 4 * Math.sin(x / 9) - 2 * Math.sin(x / 4)), 1, 14);
+  g.fillStyle = '#93c25b';
+  g.fillRect(0, ground, w, 12);
+  g.fillStyle = '#80b04f';
+  for (let i = 0; i < 14; i++) g.fillRect((i * 23) % w, ground + 2 + ((i * 5) % 9), 4, 1);
+  at(block('amber'), 8, ground + 4, 1);
+  at(block('oak'), 24, ground + 1, 0.7);
+  at(pip(true), 32, ground + 5, 0.36);
+  at(block('pine'), 102, ground + 1, 0.8);
+  at(block('cottage'), 88, ground + 4, 0.9);
+  return view.toDataURL();
+}
+$('stage').style.backgroundImage = `url(${valley(110, 39)})`;

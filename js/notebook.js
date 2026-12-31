@@ -1,25 +1,28 @@
-// The detective notebook: a page for each secret message, each kind of mystery and each secret room. It opens from home.
+// The Big Book at home: the story so far, the wet notes from the secret rooms, and the detective pages
+// (a page for each secret message and each kind of mystery).
 
 const HAT_PAGES = 5,
   DETECTIVE = PARTS.hat.indexOf('detective');
-const everyNote = [
+const CLUES = [
   ...SECRETS.flatMap((c, b) => c.map((_, i) => `s${b}-${i}`)),
   ...LOOT.map(([thing]) => `m-${thing}`),
   ...ADVENTURES.map((_, i) => `r-${i + 1}`),
 ];
+const everyNote = [...PAGE_TITLES.map((_, i) => pageId(i + 1)), ...CLUES];
+const clues = () => notes.filter(n => n[0] !== 'b');
 const cleanNotes = list => (Array.isArray(list) ? everyNote.filter(n => list.includes(n)) : []);
-const chapterOf = id => id.split('-')[0]; // 's0', 'm' or 'r'
+const chapterOf = id => id.split('-')[0]; // 's0', 'm', 'r', or 'b' for the Big Book
 // After a puzzle or a secret room. Returns the news, if this is a new page.
 function addNote(id) {
   if (!everyNote.includes(id) || notes.includes(id)) return '';
   notes = [...notes, id];
-  let news = '📓 A new page for your notebook!';
-  if (notes.length >= HAT_PAGES && !owned.includes(`hat:${DETECTIVE}`)) {
+  let news = id[0] === 'r' ? '☁️ You found a wet note! Read it in the Big Book at home.' : '📓 A new clue for your Big Book!';
+  if (clues().length >= HAT_PAGES && !owned.includes(`hat:${DETECTIVE}`)) {
     owned.push(`hat:${DETECTIVE}`);
     me.look = { ...me.look, hat: DETECTIVE };
     news += ' 🕵️ You are a real detective! You got the hat!';
   }
-  if (everyNote.every(n => chapterOf(n) !== chapterOf(id) || notes.includes(n))) {
+  if (CLUES.every(n => chapterOf(n) !== chapterOf(id) || notes.includes(n))) {
     addGems(30);
     news += ' You filled a chapter! +30 💎';
     if (id[0] === 's') {
@@ -30,6 +33,66 @@ function addNote(id) {
   save();
   return news;
 }
+// ---------- the story ----------
+// The page that was just read goes back in the book. Some pages change home, and the world.
+function turnBookPage(n) {
+  notes = [...notes, pageId(n)];
+  session.page = 0; // the book opens at the newest page
+  addGems(n === FIRST_READ || n === PAGE_TITLES.length ? 30 : 5);
+  $('say').textContent += ` 📖 Page ${n} is back in the Big Book!`;
+  const news = {
+    2: '🦊 Captain Fig moved to your home island!',
+    10: '☁️ Puff can come home with us!',
+    [FIRST_READ]: '📖 You read the Big Book! ☁️ "Again!" says Puff.',
+    [PAGE_TITLES.length]: `📖 The Big Book, by ${me.name}!`,
+  }[n];
+  if (news) tellNews(news);
+  if (n >= FIRST_READ) for (const cell of [me.cell, map.portal]) burst(X(cell), Y(cell) - 12, 80, PARTY, 120);
+  save();
+}
+// One page at a time, the newest first, with buttons to turn them. Reading a page again is how reading gets smooth.
+function storyRows() {
+  const read = PAGE_TITLES.map((_, i) => i + 1).filter(n => notes.includes(pageId(n))),
+    whole = read.length === PAGE_TITLES.length;
+  if (!read.length) return [wide('📖 The Big Book'), paper(FIRST_PAGE), button('🔊 Read it to me', () => speak(FIRST_PAGE))];
+  const at = Math.min(session.page || read.length, read.length),
+    n = read[at - 1],
+    words = BOOK[letterBand()][n - 1].text,
+    turn = (icon, to, name) => {
+      const b = button(icon, () => ((session.page = to), drawShop()), name);
+      b.disabled = to < 1 || to > read.length;
+      return b;
+    };
+  return [
+    wide(`📖 The Big Book${whole ? `, by ${myName()}` : ''}`),
+    rowOf(turn('◀', at - 1, 'Page before'), text(`${n}. ${PAGE_TITLES[n - 1]}`), turn('▶', at + 1, 'Next page')),
+    paper(words),
+    button('🔊 Read it to me', () => speak(words)),
+    ...(whole
+      ? []
+      : [
+          wide(
+            read.length < FIRST_READ ? `${FIRST_READ - read.length} pages to go!` : '☁️ Puff wants more! Win a round for the next page.',
+          ),
+        ]),
+  ];
+}
+// Notes someone left in the secret rooms, in the order they were found.
+function wetNoteRows() {
+  const found = clues().filter(n => n[0] === 'r').length,
+    kind = Math.min(1, letterBand());
+  if (!found && furthest() < 3) return []; // first things first
+  if (!found) return [wide('🗝️ There are secret rooms! Go back to an island with 🗺️ and finish it again.')];
+  return [
+    wide(`☁️ ${metPuff() ? "Puff's notes" : 'Wet notes. Who is it from?'} (${found} of ${WET_NOTES.length})`),
+    ...WET_NOTES.slice(0, found).map(x =>
+      Object.assign(
+        button(x[kind], () => speak(x[kind])),
+        { className: 'page' },
+      ),
+    ),
+  ];
+}
 // ---------- the party ----------
 // The secret messages plan a party for the reader. Each full chapter brings one, and the last one is the biggest.
 const fullChapters = () => SECRETS.map((_, b) => b).filter(b => SECRETS[b].every((_, i) => notes.includes(`s${b}-${i}`)));
@@ -38,7 +101,7 @@ function startParty(chapter) {
   session.partyDue = -1;
   session.partyFor = chapter;
   session.partyEnd = performance.now() + 30000;
-  noting = true;
+  homeTab = 'clues';
   beep(523, 523, 659, 784, 659, 784, 1047);
   drawShop();
   if (listening()) speak(THANKS[chapter]);
@@ -119,18 +182,22 @@ function leaveRoom(solved) {
 }
 function openNotebook() {
   openHome();
-  noting = true;
+  homeTab = 'clues';
   drawShop();
 }
 function notebookRows() {
-  const left = HAT_PAGES - notes.length,
+  const left = HAT_PAGES - clues().length,
     cases = LOOT.filter(([thing]) => notes.includes(`m-${thing}`)),
-    rooms = ADVENTURES.map((_, i) => i + 1).filter(n => notes.includes(`r-${n}`));
+    found = clues();
   const again = b => button('🎉 Party!', () => startParty(b));
   return [
     ...(partying() ? [wide(`🎉 ${THANKS[session.partyFor]}`), button('🔊', () => speak(THANKS[session.partyFor]), 'Hear it')] : []),
-    wide(`📓 Detective notebook: ${notes.length} of ${everyNote.length} pages`),
-    ...(left > 0 ? [wide(`Read secret messages and solve mysteries. ${left} more and you get a detective hat!`)] : []),
+    ...storyRows(),
+    ...wetNoteRows(),
+    ...(found.length ? [wide(`📓 Clues: ${found.length} of ${CLUES.length}`)] : []),
+    ...(found.length && left > 0
+      ? [wide(`The monsters have a secret plan! Read their messages. ${left} more and you get a detective hat!`)]
+      : []),
     ...SECRETS.flatMap((all, b) => {
       const mine = all.map((x, i) => [x, i]).filter(([, i]) => notes.includes(`s${b}-${i}`));
       if (!mine.length) return [];
@@ -148,10 +215,5 @@ function notebookRows() {
       ];
     }),
     ...(cases.length ? [wide(`🔎 Found: ${cases.map(([, pic]) => pic).join(' ')} (${cases.length} of ${LOOT.length})`)] : []),
-    wide(
-      rooms.length
-        ? `🗝️ Secret rooms: ${rooms.join(', ')} (${rooms.length} of ${ROUND})`
-        : '🗝️ Go back to an island with 🗺️ or from the start screen. Finish it again to find its secret room!',
-    ),
   ];
 }

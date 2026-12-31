@@ -122,6 +122,7 @@ function drawParts() {
       }),
   );
   drawFits();
+  $('myHome').textContent = `🏠 My home island${readerName() && hasMail() ? ' 💌' : ''}`;
 }
 // Saved outfits: tap one to wear it.
 const MAX_FITS = 8;
@@ -306,7 +307,8 @@ $('name').oninput = () => {
   }
   fromSave = !!s;
   listens = int(s?.listens ?? 1, MAX_LISTENS);
-  purse = int(s?.purse, 9999);
+  // Points from each subject used to be money too. They are gems now.
+  purse = Math.min(9999, int(s?.purse, 9999) + Object.values(s?.points || {}).reduce((n, x) => n + int(x, 1e5), 0));
   tale = cleanTale(s?.tale) || null;
   taleDue = s?.taleDue === true;
   own = cleanWords(s?.own);
@@ -320,12 +322,12 @@ $('name').oninput = () => {
   gave = int(s?.gave, 1e6);
   savedPlans = cleanSaved(s?.savedPlans);
   notes = cleanNotes(s?.notes);
-  jobsPaid = [int(s?.jobsPaid?.[0], 1e6), int(s?.jobsPaid?.[1], 1e6)];
+  trips = int(s?.trips, 1e6);
+  bonds = cleanBonds(s?.bonds);
   castleSeen = int(s?.castleSeen, OUR_CASTLE.length);
   friends = cleanKin(s?.friends);
   gild = int(s?.gild, 2 ** HOME.length - 1) & home;
-  points = cleanPoints(s?.points || pointsFrom(stats));
-  passed = cleanPoints(s?.passed);
+  passed = cleanPassed(s?.passed);
   if (unlocked.read > 8) giveCape(1);
   for (const k in PARTS) if (!canWear(k, me.look[k])) me.look = { ...me.look, [k]: 0 };
   drawParts();

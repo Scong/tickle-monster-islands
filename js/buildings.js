@@ -133,7 +133,7 @@ const HOME = [
     40,
     r => (r(4, 28, 36, 5, PLANK), r(8, 33, 28, 4, WOOD), r(20, 3, 2, 25, WOOD), r(23, 5, 13, 18, '#fff6da'), r(23, 11, 13, 4, CLOTH)),
   ],
-  // From here on: each subject's points build its own things. Reading has the most.
+  // Things to read, count, test and explore with.
   [
     'castle',
     100,
@@ -152,7 +152,6 @@ const HOME = [
       for (let i = 0; i < 4; i++) r(19 + i * 8, 24, 4, 4, '#b3abc2');
       r(27, 40, 12, 17, '#5d3a22');
     },
-    'read',
   ],
   [
     'bookshelf',
@@ -168,7 +167,6 @@ const HOME = [
       ),
       [13, 23, 33].forEach(y => r(5, y, 28, 1, '#5d3a22'))
     ),
-    'read',
   ],
   [
     'book nook',
@@ -188,7 +186,6 @@ const HOME = [
       r(36, 9, 2, 22, WOOD),
       r(31, 3, 12, 7, '#ffe14d')
     ),
-    'read',
   ],
   [
     'bridge',
@@ -203,7 +200,6 @@ const HOME = [
       r(3, 3, 44, 2, WOOD),
       [3, 14, 24, 34, 45].forEach(x => r(x, 3, 2, 15, WOOD))
     ),
-    'math',
   ],
   [
     'clock tower',
@@ -222,7 +218,6 @@ const HOME = [
       r(14, 30, 4, 1, INK),
       r(11, 52, 8, 13, '#5d3a22')
     ),
-    'math',
   ],
   [
     'lab',
@@ -240,7 +235,6 @@ const HOME = [
       r(6, 23, 6, 8, LEAF),
       r(33, 21, 5, 10, LEAF)
     ),
-    'science',
   ],
   [
     'telescope',
@@ -254,7 +248,6 @@ const HOME = [
       r(15, 17, 3, 5, '#3b3f58'),
       [0, 1, 2, 3].forEach(i => (r(14 - i * 2, 21 + i * 2, 2, 3, WOOD), r(17 + i * 2, 21 + i * 2, 2, 3, WOOD)))
     ),
-    'science',
   ],
   [
     'rocket',
@@ -272,7 +265,6 @@ const HOME = [
       r(11, 45, 8, 4, '#3b3f58'),
       r(12, 49, 6, 5, '#ffb347')
     ),
-    'science',
   ],
   [
     'globe',
@@ -289,7 +281,6 @@ const HOME = [
       r(12, 24, 4, 4, WOOD),
       r(7, 27, 14, 3, WOOD)
     ),
-    'world',
   ],
   [
     'balloon',
@@ -306,7 +297,6 @@ const HOME = [
       r(12, 40, 13, 9, PLANK),
       r(12, 40, 13, 2, WOOD)
     ),
-    'world',
   ],
 ];
 const SMALL = 0.7; // things are drawn at this size, so that all of them fit on one island

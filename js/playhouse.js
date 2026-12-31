@@ -49,7 +49,7 @@ let standing = { ...START };
 function heroSpot(p, t) {
   if (visit !== 'me' || miniature) return START;
   let to = START;
-  if (!decorating && !planning && moving < 0 && choice < HOME.length && has(p.home, choice)) {
+  if (homeTab === 'build' && moving < 0 && choice < HOME.length && has(p.home, choice)) {
     const [x, y] = spotOf(p.decor, choice);
     if (SEATS[HOME[choice][0]]) {
       const [sx, sy, front] = seatOf(p, choice, (t / 6) % 1, calm ? 0 : t);
