@@ -1,5 +1,6 @@
 // Run: node test/logic.test.js
 const assert = require('assert');
+const { startOf, likeWord, legAt, legsOf, wrongStep, HOME, SEATS } = require('./load.js');
 const {
   ownQuestion,
   cleanWords,
@@ -406,6 +407,53 @@ assert(alike('there', 'their') && alike('egg', 'leg') && !alike('ship', 'chip'))
     got = list.map(() => rested(list));
   got.forEach((x, n) => assert(!got.slice(Math.max(0, n - 18), n).includes(x)));
 }
+// "Help me start" says a true start, and stays quiet when the letters do not say their usual sound.
+assert.deepEqual(
+  ['van', 'knee', 'city', 'the', "they're", 'chip', 'chorus', 'phone', 'queen'].map(w => likeWord(w)),
+  ['vest', '', 'sun', 'that', 'that', 'chin', '', 'fish', 'quick'],
+);
+assert.equal(startOf({ say: ', something, has my hat?' }), 'It starts: has…');
+assert.equal(startOf({ say: 'I , something, my bike to the lake.' }), 'It starts: I…');
+assert.equal(startOf({ say: 'The red hen sat down.' }), 'It starts: The red…');
+// Plans: legs run in order and loop. The first step that does not match a job is the one to look at.
+const legs = [{ long: 3 }, { long: 5 }];
+assert.deepEqual(
+  [0, 2.9, 3.1, 7.9, 8.1].map(at => legs.indexOf(legAt(legs, at).leg)),
+  [0, 0, 1, 1, 0],
+);
+// A dance ends where it began, a place that is not built is skipped, and no plan can make a leg with no time or a broken spot.
+const dance = (steps, home = 0) => legsOf({ home, best: 2, pets: 0, decor: { spots: [], plans: [{ who: 100, at: 100080, steps }] } }, 100);
+const there = dance([
+  [5, 3],
+  [6, 2],
+]);
+assert.deepEqual([there[0].to.x, there[1].to.y, there[2].to.x, there[2].to.y], [122, 82, 80, 100]);
+const POND = HOME.findIndex(x => x[0] === 'pond');
+assert.deepEqual([dance([[10 + POND, 3]])[0].to.x, dance([[10 + POND, 3]], 2 ** POND)[0].to.place], [80, POND]);
+const every = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 30, 31, ...HOME.flatMap((x, i) => (SEATS[x[0]] ? [10 + i] : []))];
+for (const a of every)
+  for (const b of every)
+    for (const home of [0, 2 ** HOME.length - 1])
+      for (const leg of dance(
+        [
+          [a, 1],
+          [b, 20],
+        ],
+        home,
+      ))
+        assert(
+          leg.long > 0 &&
+            [leg.from, leg.to].every(s => s.walk || s.place !== undefined || (s.x >= 26 && s.x <= 246 && s.y >= 56 && s.y <= 182)),
+          `${a} then ${b}`,
+        );
+const want = [
+  [12, 5],
+  [1, 0],
+];
+assert.deepEqual(
+  [want, [[12, 5]], [[12, 3]], [...want, [2, 1]], []].map(plan => wrongStep(plan, want)),
+  [0, 2, 1, 3, 1],
+);
 console.log('ok');
 
 // The files share one set of names, so two of them must never use the same one. This only reads them, in page order.

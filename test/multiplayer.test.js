@@ -267,8 +267,8 @@ async function main() {
     // After 20 minutes, a new monster friend brings a place to stop. Playing on puts it away.
     assert.deepEqual(
       await ann.run(`
-        const r = $('rest'); played = 19; offerRest(); const early = r.hidden; played = 20; offerRest(); const shown = !r.hidden;
-        [...r.querySelectorAll('button')].find(b => /Play on/.test(b.textContent)).click(); return [early, shown, r.hidden, played]`),
+        const r = $('rest'), won = world; world = { ...world, stage: world.quest.length, hp: 0, done: [], taken: map.items.map((_, i) => i) }; powers = 2 ** POWERS.length - 1; played = 19; offerRest(); const early = r.hidden; played = 20; offerRest(); const shown = !r.hidden;
+        [...r.querySelectorAll('button')].find(b => /Play on/.test(b.textContent)).click(); world = won; powers = 0; return [early, shown, r.hidden, played]`),
       [true, true, true, 0],
     );
     // Waiting brings help to start, which still counts. The whole voice comes after a try.
@@ -283,19 +283,55 @@ async function main() {
         return [first, then, heard, still, after, startOf({ say: 'The red hen sat down.' }), likeWord('knee'), likeWord('city'), likeWord('the'), likeWord('chip'), likeWord('chorus')]`),
       ['hidden', '👄 Help me start', '👄 It starts like desk.', true, '🔊 Hear it', 'It starts: The red…', '', 'sun', 'that', 'chin', ''],
     );
-    // Plans: steps run in order and loop, a junk step is only a walk, friends get them, and a job is only done by the right plan.
+    // Plans: steps run in order and loop, a dance ends where it began, friends get them, and a job is only done by the right plan.
     const pond = await ann.run('return GO + HOME.findIndex(h => h[0] === "pond")');
     assert.deepEqual(
       await ann.run(`
-        const steps = [[${pond}, 3], [NAP, 5]], at = t => stepAt(steps, t).i;
-        decor = cleanDecor({ ...decor, plans: [{ who: 100, steps: [...steps, [999, 5], ['x']] }, 7] }); sync();
-        const three = newJob(6);
-        return [at(0), at(4.4), at(4.6), at(10.9), at(11.1), planOf({ decor }, 100).length, decor.plans[1].steps.length,
+        const steps = [[${pond}, 3], [NAP, 5]], plans = [{ who: 100, at: 100080, steps: [...steps, [999, 5]] }, 7];
+        decor = cleanDecor({ ...decor, plans }); sync();
+        const p = { decor: { ...decor, plans: [{ who: 100, at: 100080, steps }] }, home: 2 ** (${pond} - GO), best: 2, pets: 0 }, at = t => legAt(legsOf(p, 100), t).leg.i;
+        const dance = { ...p, decor: { ...p.decor, plans: [{ who: 100, at: 100080, steps: [[5, 3], [4, 3], [30, 2]] }] } }, d = legsOf(dance, 100), three = newJob(6);
+        return [at(0), at(4.4), at(4.6), at(9.4), at(11.1), decor.plans[0].at, decor.plans[1].steps.length,
+          d.length, d[0].to.x, d[1].to.x, following(dance, 100, [0, 0], planFrom + 7).shout,
           wrongStep(steps, steps), wrongStep([steps[0]], steps), wrongStep([[${pond}, 5], steps[1]], steps), wrongStep(three.steps, three.steps), wrongStep([], steps)]`),
-      [0, 0, 1, 1, 0, 4, 0, 0, 2, 1, 0, 1],
+      [0, 0, 1, 1, 0, 100080, 0, 3, 122, 80, 'ROAR!', 0, 2, 1, 0, 1],
     );
     await sleep(500);
     assert.deepEqual(await host.run(`return Object.values(players).find(p => p.decor.plans.length)?.decor.plans[0].steps[0]`), [pond, 3]);
+    // A brother types his name on the same page while a lost game is looked for: nothing is written over hers.
+    assert.deepEqual(
+      await ann.run(`
+        const keep = { world, map, q, me, purse, peer, hostConn, name: $('name').value }, mine = me.name; save(); const before = localStorage.wordhop;
+        world = peer = null; $('name').value = 'Zoe'; $('name').oninput(); purse = 7; addGems(3); saveHome();
+        const all = JSON.parse(localStorage.wordhop), out = [JSON.stringify(all[mine]) === JSON.stringify(JSON.parse(before)[mine]), all.Zoe.purse, myHome().name, myHome().best];
+        delete all.Zoe; delete saves.Zoe; localStorage.wordhop = JSON.stringify(all);
+        $('name').value = mine; $('name').oninput(); ({ world, map, q, me, purse, peer, hostConn } = keep); return out`),
+      [true, 10, 'Zoe', 1],
+    );
+    // A new name typed after a saved one starts at level 1, with nothing left of the other reader's choices.
+    assert.deepEqual(
+      await ann.run(`
+        const mine = me.name, was = me; saves.Sam = { v: 3, levels: { math: 5 }, open: { math: 6 }, voice: 'any', subject: 'math' };
+        const see = n => { $('name').value = n; $('name').oninput(); return [chosen, Number($('level').value), $('voice').value]; };
+        const out = [see('Sam'), see('Sammy')]; delete saves.Sam; see(mine); me = was; return out`),
+      [
+        ['math', 5, 'any'],
+        ['read', 1, 'try'],
+      ],
+    );
+    assert.equal(await ann.run('return cleanWorld({ ...world, seed: 1.5 }).seed'), 1);
+    // The 25 prize comes from a real answer. The shield saves one miss on each island. A won island counts as done.
+    assert.deepEqual(
+      await ann.run(`
+        const was = q, one = makeQuestion('read', 1, null), lv = levels.read;
+        powers = 0; gave = 9; streak = 24; prized = 0; purse = 0; q = { ...one, level: lv, done: false }; clean = true; misses = 0; correct(); const paid = purse;
+        powers = 1 << POWERS.findIndex(x => x[0] === 'shield'); shieldUsed = 0; streak = 40;
+        countStreak('read', false, 1); const saved = streak; countStreak('read', false, 1); const half = streak;
+        powers = 0; q = was;
+        const now = islandNow(), won = world; world = { ...world, stage: world.quest.length, hp: 0, done: [], taken: map.items.map((_, i) => i) }; const next = islandNow(); world = won;
+        return [paid > 0, saved, half, next - world.island, startOf({ say: ', something, has my hat?' }), startOf({ say: 'I , something, my bike to the lake.' })]`),
+      [true, 40, 20, 1, 'It starts: has…', 'It starts: I…'],
+    );
     // Someone leaves: the monster gets smaller for those who stay.
     const big = await host.run('return world.max');
     await bo.run('peer.destroy()');

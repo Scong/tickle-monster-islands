@@ -361,7 +361,8 @@ const JOBS = {
     const lines = (L.silly || [])
       .filter(x => x.word === 'true')
       .map(x => x.text)
-      .concat(L.fill.map(x => x.text.replace('___', x.word)));
+      .concat(L.fill.map(x => x.text.replace('___', x.word)))
+      .filter(x => !/\b(the|a)\b.*\b\1\b|\band\b/i.test(x)); // "The cat ran at the rat" works both ways round
     const short = lines.sort((a, b) => a.split(' ').length - b.split(' ').length),
       text = shuffle(few ? short.slice(0, 3) : short)[0];
     return { mode: 'order', title: '🐸 Hop on the words to make a sentence!', answer: text.split(' '), joiner: ' ' };

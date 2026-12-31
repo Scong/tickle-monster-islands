@@ -240,9 +240,17 @@ function drawIslands() {
   $('wherebox').hidden = best < 2;
 }
 $('names').append(...Object.keys(saves).map(n => new Option(n)));
+// Another child on this device. Whatever is not in a save, and is about the last reader, is forgotten here.
+function newReader() {
+  giveUp();
+  me = { ...me, name: '', best: 1 };
+  palJob = beforeAll = null;
+  pal = played = shieldUsed = 0;
+}
+let fromSave = false; // the start panel shows someone's saved choices
 $('name').oninput = () => {
   // Someone else's name while a game is still being looked for: stop, or their progress would be saved under the wrong name.
-  if (readerName() !== me.name) giveUp();
+  if (readerName() !== me.name) newReader();
   drawIslands();
   const name = readerName(),
     s = Object.keys(saves).includes(name) ? (saves[name] = upgrade(saves[name] || {})) : null;
@@ -250,11 +258,12 @@ $('name').oninput = () => {
   levels = cleanLevels(s?.levels);
   unlocked = cleanUnlocked(s?.open);
   slipped = Object.fromEntries(SUBS.map(k => [k, s ? !s.slipped || !!s.slipped[k] : false])); // older saves have already found their level
-  if (s) {
-    me.look = cleanLook(s.look);
-    $('voice').value = s.voice === 'any' ? 'any' : 'try';
-    chooseAdventure(SUBS.includes(s.subject) ? s.subject : 'read');
+  if (s) me.look = cleanLook(s.look);
+  if (s || fromSave) {
+    $('voice').value = s?.voice === 'any' ? 'any' : 'try';
+    chooseAdventure(SUBS.includes(s?.subject) ? s.subject : 'read');
   }
+  fromSave = !!s;
   listens = int(s?.listens ?? 1, MAX_LISTENS);
   purse = int(s?.purse, 9999);
   tale = cleanTale(s?.tale) || null;
@@ -268,6 +277,7 @@ $('name').oninput = () => {
   wins = int(s?.wins, 1e5) || (hasGoldAxe() ? 1 : 0); // the axe is older than the trophies
   powers = int(s?.powers, 2 ** POWERS.length - 1);
   gave = int(s?.gave, 1e6);
+  jobsPaid = [int(s?.jobsPaid?.[0], 1e6), int(s?.jobsPaid?.[1], 1e6)];
   castleSeen = int(s?.castleSeen, OUR_CASTLE.length);
   friends = cleanKin(s?.friends);
   gild = int(s?.gild, 2 ** HOME.length - 1) & home;

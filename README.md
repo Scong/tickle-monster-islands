@@ -16,7 +16,7 @@ These are plain files with nothing to build. Fork this repo and turn on GitHub P
 
 - Players connect directly (WebRTC). The free PeerJS service only introduces them. VPNs and some strict networks block direct links.
 - Names, characters and progress are saved only in each player's browser. Players in the same game see each other's name and character.
-- Missed words come back after 1, 3, 7 and 16 days. Everyone starts at level 1 and opens levels by playing: 8 of the last 10 right moves up. Going back up to a level you slipped from takes 19 of 20, so nobody bounces. Some questions come from earlier levels to keep them fresh.
+- Missed words come back after 1, 3, 7 and 16 days. Everyone starts at level 1 and opens levels by playing: 8 of the last 10 right moves up. Going back up to a level you slipped from takes 18 of 20, so nobody bounces. Some questions come from earlier levels to keep them fresh.
 - `lib/peerjs.min.js` is PeerJS 1.5.5 (MIT license, included in the file).
 
 ## Changing the code
@@ -29,6 +29,7 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | `js/passages.js` | Science and world reading passages, number stories and number lines |
 | `js/wear.js` | Glows, pet extras and master capes |
 | `js/tales.js` | Chapter stories, one page after each monster |
+| `js/buildings.js` | Everything you can build at home: art, prices, places |
 | `js/home.js` | Home islands: spending gems and visiting friends |
 | `js/powers.js` | Powers to keep, one for each round won |
 | `js/streak.js` | Streaks, when they grow, and their prizes |

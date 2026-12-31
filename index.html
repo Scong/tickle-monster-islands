@@ -31,13 +31,6 @@
             >How hard?
             <select id="level"></select
           ></label>
-          <label
-            >Voice help
-            <select id="voice">
-              <option value="try">When stuck</option>
-              <option value="any">Any time</option>
-            </select></label
-          >
           <label id="wherebox" hidden
             >Start on island
             <select id="where"></select
@@ -51,6 +44,13 @@
           /></label>
           <button id="join" class="main">Join the game</button>
           <p id="msg" role="status" style="margin: 0"></p>
+          <label
+            >Voice help
+            <select id="voice">
+              <option value="try">When stuck</option>
+              <option value="any">Any time</option>
+            </select></label
+          >
           <button id="grown">👪 For grown-ups</button>
         </div>
       </div>
@@ -79,6 +79,7 @@
       <section id="card" class="panel">
         <div id="home" hidden></div>
         <div id="top">
+          <button id="homeNow" aria-label="My home island">🏠</button>
           <div id="steps" role="status"></div>
           <div id="fire"></div>
         </div>
@@ -103,7 +104,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 37;
+      const VERSION = 40;
       let lost = false;
       addEventListener('load', () => {
         try {
@@ -127,6 +128,7 @@
         'js/quests',
         'js/draw',
         'js/atlas',
+        'js/buildings',
         'js/home',
         'js/kingdom',
         'js/wear',
@@ -145,12 +147,18 @@
         s.src = `${file}.js?v=${VERSION}`;
         s.async = false; // keep this order
         s.onerror = () => {
-          // a file got lost on the way: try the page again, up to three times
-          const tries = Number(sessionStorage.tries) || 0;
-          sessionStorage.tries = tries + 1;
-          if (tries < 3) setTimeout(() => location.reload(), 1000);
-          else document.getElementById('msg').textContent = 'The game did not load. Check the internet, then reload the page.';
+          // a file got lost on the way: load the page again, up to three times
+          if (lost) return;
           lost = true;
+          let tries = 3;
+          try {
+            tries = Number(sessionStorage.tries) || 0;
+            sessionStorage.tries = tries + 1;
+          } catch {} // with no storage to count in, it could go on for ever
+          if (tries < 3) setTimeout(() => location.reload(), 1000);
+          else
+            document.getElementById('msg').textContent = document.querySelector('#lobby > p').textContent =
+              'The game did not load. Check the internet, then reload the page.';
         };
         document.head.append(s);
       }

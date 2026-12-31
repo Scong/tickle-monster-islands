@@ -746,6 +746,82 @@ header button {
   }
 }
 
-#home .step.now button {
+#home .step {
+  flex-wrap: nowrap;
+}
+#home .step select {
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  word-spacing: 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px 4px;
+}
+#home .step.now select {
   background: #ffe14d;
+}
+
+#homeNow {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.3rem;
+}
+@media (orientation: portrait) {
+  /* the island stays in sight while making a plan, as the page is long */
+  #game:has(#home.planning:not([hidden])) {
+    display: block;
+  }
+  #home.planning {
+    margin-top: 4px;
+  }
+  #game:has(#home.planning:not([hidden])) #screen {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 0 auto 10px;
+  }
+}
+@media (max-width: 700px) {
+  /* on a phone, the name and the start button come before dressing up */
+  #cols .panel:last-child {
+    order: -1;
+  }
+}
+
+#home .step select:first-of-type {
+  flex: 2 1 0;
+}
+#home .step select:last-of-type {
+  flex: 1 1 0;
+}
+#rest:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#rest > :not(button) {
+  flex-basis: 100%;
+}
+@media (min-width: 600px) and (max-height: 500px) and (orientation: landscape) {
+  /* a phone on its side: island and questions side by side */
+  #game {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 330px);
+  }
+  header {
+    grid-column: 1 / -1;
+    font-size: 0.75rem;
+    gap: 2px 8px;
+  }
+  #island {
+    display: none; /* one line for the goal and the buttons */
+  }
+  #goal {
+    flex: 1 1 0;
+  }
+  #screen {
+    position: sticky;
+    top: 0;
+    max-width: calc(94dvh * 17 / 12);
+  }
 }

@@ -135,7 +135,7 @@ function sumStory(sum) {
       '+': [
         `Max has ${many(x, 'shell')}. He digs up ${y} more. # How many shells does Max have now?`,
         `${many(x, 'red fish').replace('fishs', 'fish')} and ${y} blue fish swim in a pond. # How many fish are in the pond?`,
-        `Meg has ${many(x, 'gem')}. Ben has ${y} more gems than Meg. # How many gems does Ben have?`,
+        `Meg has ${many(x, 'gem')}. Ben has ${many(y, 'more gem')} than Meg. # How many gems does Ben have?`,
         `Kim gave away ${many(x, 'card')}. She still has ${y}. # How many cards did Kim have at the start?`,
       ],
       '−': [

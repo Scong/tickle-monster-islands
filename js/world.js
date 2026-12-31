@@ -123,9 +123,9 @@ function celebrate(before) {
     taleDue = true; // the next question is a page of the story
     const gift = treasure(`💖 ${theme().boss} is your friend!`);
     tellNews((royal() ? treasure(gift) : gift) + (sailing() ? ' ⛵ Ride the rainbow to set sail!' : ' 🌈 Go to the rainbow!')); // a crowned monster gives two
-    offerRest();
     if (hasStorm()) tellNews('☀️ The storm is over!');
     if (world.island % ROUND === 0) winRound();
+    offerRest();
   }
 }
 function announceQuest(before) {
@@ -249,7 +249,7 @@ function sync() {
     wins,
     powers,
     gave,
-    best: Math.max(world?.island || 1, reached(me.name)),
+    best: Math.max(islandNow(), reached(me.name)),
     pets: bitsOf('pet'),
     titles: bitsOf('cape'),
     sub: SUBS.indexOf(subject),
@@ -338,7 +338,7 @@ function cleanStage(q) {
 function cleanWorld(w) {
   const max = Math.max(1, int(w.max, 1000));
   return {
-    seed: Number(w.seed) || 1,
+    seed: int(w.seed, 2 ** 31) || 1, // a map is never finished for half a number
     island: Math.max(1, int(w.island, 1e6)),
     gems: int(w.gems, 50),
     taken: Array.isArray(w.taken) ? w.taken.filter(Number.isInteger).slice(0, 50) : [],

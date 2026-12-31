@@ -5,7 +5,7 @@ const POWERS = [
   ['boots', '🥾', '2 more steps when you are right'],
   ['feather', '🪶', '1 more tickle when you are right'],
   ['coin', '🪙', '5 more gems from each monster'],
-  ['shield', '🛡️', 'A miss does not hurt your streak'],
+  ['shield', '🛡️', 'One miss an island does not hurt your streak'],
   ['ear', '👂', 'A free listen on each new island'],
   ['bag', '🎒', 'A tool on each new island'],
   ['fire', '🔥', 'On a roll after just 2'],
@@ -47,6 +47,7 @@ function takePower(i) {
   beep(523, 659, 784, 1047, 1319);
   save();
   drawPowers();
+  offerRest(); // it waited for this
   sync();
 }
 // What some powers give on arriving at a new island.

@@ -46,6 +46,7 @@ function save() {
     powers,
     gave,
     castleSeen,
+    jobsPaid,
     friends: rememberFriends(),
     points,
     passed,
@@ -54,8 +55,8 @@ function save() {
     look: me.look,
     fits: saves[me.name]?.fits,
     owned,
-    island: world?.island || saves[me.name]?.island || 1,
-    best: Math.max(world?.island || 1, reached(me.name)),
+    island: islandNow() || saves[me.name]?.island || 1,
+    best: Math.max(islandNow(), reached(me.name)),
   };
   persist(me.name);
 }
@@ -234,6 +235,7 @@ let levels = cleanLevels(),
   floors = 0, // floors in my tower
   decor = me.decor, // how I have arranged my island, and gifts from friends
   powers = 0, // kept from rounds won, one bit for each
+  jobsPaid = [0, 0], // the day, and how many plan jobs were done on it
   gave = 0, // my stones in the family castle, one for each right answer
   castleSeen = 0, // how much of the castle I have had a treasure for
   friends = [], // islands of people I have played with, newest first
@@ -271,6 +273,8 @@ const stage = () => world.quest[world.stage]; // the puzzle to solve now, if any
 const solved = () => gemsLeft() === 0 && !stage();
 const bossAwake = () => solved() && world.hp > 0;
 const portalOpen = () => solved() && world.hp === 0;
+// The furthest island this game has opened: once the monster is a friend, the next one.
+const islandNow = () => (world ? world.island + portalOpen() : 0);
 
 // ---------- sound ----------
 let audio;

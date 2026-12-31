@@ -337,8 +337,8 @@ function correct() {
     tools[t] = Math.min(9, tools[t] + 1);
     toast(`🔥 ${streak} in a row! You got ${t ? 'a' : 'an'} ${TOOLS[t].name}! ${TOOLS[t].does}`);
     beep(659, 880, 1047, 1319);
-    streakPrize(sub);
   }
+  if (grew) streakPrize(sub);
   if (bossAwake()) giveTickles(tickles(clean, roll) + (q.hard ? 1 : 0) + (clean && hasPower('feather') ? 1 : 0));
   else sync();
   if (!clean && counts) slipped[sub] = true;

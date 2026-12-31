@@ -9,7 +9,7 @@ const LIKE = {
 // Words whose first letters do not say their usual sound. For these the voice reads the word, as no hint beats a wrong one.
 const ODD_START =
   /^([^a-z]|[aeioux]|kn|gn|wr|ps|pn|pt|mn|ts|cz|who|hour|hono|hones|heir|herb|sure|sugar|g[eiy]|ch(o[ir]|ef|aos|arac|asm|ame|au|em|r|ut|l))/;
-const SOFT_TH = /^(the|this|that|than|then|them|they|there|their|these|those|though|thus)$/;
+const SOFT_TH = /^(the|this|that|than|then|them|they|there|their|these|those|though|thus)('|$)/;
 function likeWord(word, seen = []) {
   const w = word.toLowerCase();
   if (ODD_START.test(w)) return '';
@@ -18,7 +18,14 @@ function likeWord(word, seen = []) {
 }
 function startOf(q) {
   const words = q.say.trim().split(/\s+/);
-  if (words.length > 1) return `It starts: ${words.slice(0, Math.min(3, Math.floor(words.length / 2))).join(' ')}…`;
+  if (words.length > 1) {
+    // the first run of words, or the one after the gap when a sentence starts with it
+    const run = q.say
+      .split(/,? something, /)
+      .map(x => x.match(/[^\s,]\S*/g) || [])
+      .find(x => x.length);
+    return `It starts: ${run.slice(0, Math.max(1, Math.min(3, Math.floor(run.length / 2)))).join(' ')}…`;
+  }
   const like = likeWord(
     words[0],
     (q.opts || []).map(o => o.word),

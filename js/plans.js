@@ -1,100 +1,195 @@
 // Plans: a first taste of programming. A child gives a friend at home a list of steps, each with a time, and the friend does
-// them over and over. Jobs are plans to read and build, so this is reading practice too.
+// them over and over: a day at the pond, or a dance. Jobs are plans to read and build, so this is reading practice too.
 
-const ACTIONS = ['walk around', 'jump', 'nap']; // a step is one of these, or 10 + the place in HOME to go to
+// What a step can be. For one that moves, the number is how many steps to take, one each second. 10 to 29 are free here, as they mean "go to" a place: 10 + its number in HOME.
+const ACTIONS = {
+  0: { say: 'walk around', icon: '🚶' },
+  1: { say: 'jump', icon: '🦘' },
+  2: { say: 'nap', icon: '💤', shout: 'zzz' },
+  3: { say: 'spin', icon: '🌀' },
+  4: { say: 'step left', icon: '⬅️', move: [-14, 0] },
+  5: { say: 'step right', icon: '➡️', move: [14, 0] },
+  6: { say: 'step up', icon: '⬆️', move: [0, -9] },
+  7: { say: 'step down', icon: '⬇️', move: [0, 9] },
+  8: { say: 'laugh', icon: '😂', shout: 'Ha ha!' },
+  9: { say: 'cheer', icon: '🎉', shout: 'Hooray!' },
+  30: { say: 'roar', icon: '🦖', shout: 'ROAR!' },
+  31: { say: 'blow a kiss', icon: '❤️', shout: '❤️' },
+};
+const PLACE_ICONS = { tent: '⛺', treehouse: '🌳', castle: '🏰', swing: '🎠', slide: '🛝', pond: '🦆', boat: '⛵', 'book nook': '📖' };
+const iconOf = what => ACTIONS[what]?.icon || PLACE_ICONS[HOME[what - GO][0]];
 const WALK = 0,
   JUMP = 1,
   NAP = 2,
+  SPIN = 3,
   GO = 10;
-const TIMES = [3, 5, 10, 20], // seconds
-  MAX_STEPS = 6,
+const TIMES = [1, 2, 3, 5, 10, 20], // seconds
+  MAX_STEPS = 8,
   MAX_PLANS = 14,
-  TRAVEL = 1.5, // seconds to get to the next place
-  JOB_GEMS = 3;
-const isStep = n => n < ACTIONS.length || !!SEATS[HOME[n - GO]?.[0]];
-// A plan is { who, steps: [[what, seconds]] }. who: a pet's number, or 100 and up for a monster.
+  TRAVEL = 1.5, // seconds to get to a place
+  JOB_GEMS = 3,
+  PAID_JOBS = 5; // a day
+const isStep = n => !!ACTIONS[n] || !!SEATS[HOME[n - GO]?.[0]];
+// A plan is { who, at, steps: [[what, seconds]] }. who: a pet's number, or 100 and up for a monster. at: the start spot, or 0.
 const cleanPlans = list =>
-  (Array.isArray(list) ? list.slice(0, MAX_PLANS) : []).map(p => ({
-    who: int(p?.who, 105),
-    steps: (Array.isArray(p?.steps) ? p.steps.slice(0, MAX_STEPS) : [])
-      .map(s => [int(s?.[0], GO + HOME.length), TIMES.includes(s?.[1]) ? s[1] : 5])
-      .filter(([what]) => isStep(what)),
-  }));
-const planOf = (p, who) => (p.decor.plans || []).find(x => x.who === who && x.steps.length)?.steps;
+  (Array.isArray(list) ? list.slice(0, MAX_PLANS) : []).map(p => {
+    const at = int(p?.at, 999999);
+    return {
+      who: int(p?.who, 105),
+      at: at && placeAt(at % 1000, Math.floor(at / 1000)),
+      steps: (Array.isArray(p?.steps) ? p.steps.slice(0, MAX_STEPS) : [])
+        .map(s => [int(s?.[0], 31), TIMES.includes(s?.[1]) ? s[1] : 2])
+        .filter(([what]) => isStep(what)),
+    };
+  });
+const planOf = (p, who) => (p.decor.plans || []).find(x => x.who === who);
+const stepsOf = (p, who) => planOf(p, who)?.steps || [];
 const petsOf = p => [...PARTS.pet.keys()].filter(i => i && has(p.pets, i));
 const monstersOf = p => Math.max(0, Math.min(6, p.best - 1));
 const palsOf = p => [
   ...petsOf(p).map(i => ({ who: i, name: PARTS.pet[i] })),
   ...Array.from({ length: monstersOf(p) }, (_, i) => ({ who: 100 + i, name: THEMES[i].boss })),
 ];
-// Which step is running, and for how long it has been.
-function stepAt(steps, t) {
-  let left = t % steps.reduce((n, [, secs]) => n + secs + TRAVEL, 0);
-  for (let i = 0; i < steps.length; i++) {
-    const long = steps[i][1] + TRAVEL;
-    if (left < long) return { i, since: left };
-    left -= long;
-  }
-  return { i: 0, since: 0 };
+// Where a friend starts: the spot that was picked, or a place in line.
+function startAt(p, who) {
+  const at = planOf(p, who)?.at;
+  if (at) return { x: at % 1000, y: Math.floor(at / 1000) };
+  const n = palsOf(p).findIndex(x => x.who === who);
+  return { x: 52 + (n % 6) * 34, y: 138 + Math.floor(n / 6) * 18 };
 }
-let planFrom = 0; // my plans start again from here after each change, so a child sees step 1 first
+// The steps as legs: from where, to where, and for how long. A spot is { x, y }, { place } or { walk }.
+function legsOf(p, who) {
+  const start = startAt(p, who);
+  let at = start;
+  const legs = stepsOf(p, who).map(([what, secs], i) => {
+    const from = at,
+      move = ACTIONS[what]?.move;
+    if (what === WALK) at = { walk: true };
+    else if (what >= GO && !ACTIONS[what]) at = has(p.home, what - GO) ? { place: what - GO } : from;
+    else if (from.walk) at = start;
+    if (move) {
+      const [x, y] = at.place === undefined ? [at.x, at.y] : spotOf(p.decor, at.place),
+        to = placeAt(x + move[0] * secs, y + move[1] * secs);
+      at = { x: to % 1000, y: Math.floor(to / 1000) };
+    }
+    const travel = move || at === from ? 0 : TRAVEL;
+    return { i, what, from, to: at, go: travel || secs, long: secs + travel };
+  });
+  // back to the start spot, so every time round is the same
+  if (at.x !== start.x || at.y !== start.y) legs.push({ i: legs.length - 1, from: at, to: start, go: TRAVEL, long: TRAVEL });
+  return legs;
+}
+// Which leg is running, and for how long it has been.
+function legAt(legs, t) {
+  let left = t % legs.reduce((n, x) => n + x.long, 0);
+  for (const leg of legs) {
+    if (left < leg.long) return { leg, since: left };
+    left -= leg.long;
+  }
+  return { leg: legs[0], since: 0 };
+}
+let planFrom = 0; // my plans all start again from here after a change, so friends dance together
 const planClock = t => (visit === 'me' ? Math.max(0, t - planFrom) : t);
-// Where a friend with a plan is now. Same answer as playing().
-function following(p, steps, [x, y], t) {
-  const { i, since } = stepAt(steps, planClock(t)),
-    what = steps[i][0],
-    spot = n => {
-      // a jump or a nap happens wherever the last step ended
-      for (let back = 0; back < steps.length; back++) {
-        const to = steps[(n - back + steps.length) % steps.length][0];
-        if (to === WALK) break;
-        if (to >= GO && has(p.home, to - GO)) {
-          const [sx, sy, front] = seatOf(p, to - GO, Math.min(0.99, since / (steps[n][1] + TRAVEL)), calm ? 0 : t);
-          return { x: sx, y: sy, front, size: SEAT_SIZE };
-        }
-      }
-      return { x, y, front: y, size: 1 };
+// Where a friend with a plan is now. Same answer as playing(), and what they are doing.
+function following(p, who, [x, y], t) {
+  const legs = legsOf(p, who);
+  if (!legs.length) {
+    const at = startAt(p, who); // no steps yet: wait on the start spot
+    return { ...at, front: at.y, size: 1 };
+  }
+  const { leg, since } = legAt(legs, planClock(t)),
+    spot = at => {
+      if (at.walk) return { x, y, front: y, size: 1 };
+      if (at.place === undefined) return { x: at.x, y: at.y, front: at.y, size: 1 };
+      const [sx, sy, front] = seatOf(p, at.place, Math.min(0.99, since / leg.long), calm ? 0 : t);
+      return { x: sx, y: sy, front, size: SEAT_SIZE };
     },
-    from = spot((i - 1 + steps.length) % steps.length),
-    to = spot(i),
-    near = calm ? 1 : Math.min(1, since / TRAVEL),
-    mix = k => from[k] + (to[k] - from[k]) * near;
-  const there = near === 1;
+    from = spot(leg.from),
+    to = spot(leg.to),
+    near = calm ? 1 : Math.min(1, since / leg.go),
+    mix = k => from[k] + (to[k] - from[k]) * near,
+    still = leg.from === leg.to || near === 1,
+    hop = (still && leg.what === JUMP) || ACTIONS[leg.what]?.move || leg.what === 9; // cheering is jumping too
   return {
     x: mix('x'),
-    y: mix('y') - (there && what === JUMP && !calm ? Math.abs(Math.sin(t * 6)) * 14 : 0),
+    y: mix('y') - (hop && !calm ? Math.abs(Math.sin(since * Math.PI * 2)) * (leg.what === JUMP ? 14 : 5) : 0),
     front: to.front,
     size: mix('size'),
-    sat: there && (to.size < 1 || what === NAP),
-    nap: there && what === NAP,
+    sat: still && (to.size < 1 || leg.what === NAP),
+    shout: still && ACTIONS[leg.what]?.shout,
+    turn: still && leg.what === SPIN && !calm ? Math.cos(since * Math.PI * 2) : 1,
   };
+}
+const drawnAt = {}, // who: where they were last drawn, to point at them
+  ICON_OF = Object.fromEntries(Object.values(ACTIONS).map(x => [x.shout, x.icon]));
+// Draw a friend, turned as far as a spin has got, with what they shout above.
+function drawPal(x, y, turn, shout, who, draw) {
+  drawnAt[who] = [x, y];
+  ctx.save();
+  ctx.translate(x, 0);
+  ctx.scale(Math.abs(turn) < 0.15 ? 0.15 : turn, 1);
+  ctx.translate(-x, 0);
+  draw();
+  ctx.restore();
+  // words for the friend you are planning, and a small picture for the rest, so a crowd stays easy to see
+  if (shout) label(planning && myPal()?.who === who ? shout : ICON_OF[shout], x, y - 30, 6.5);
 }
 
 // ---------- making a plan ----------
 let planning = false,
   pal = 0, // which friend, in palsOf()
   palJob = null;
-const stepText = what => (what < GO ? ACTIONS[what] : `go to the ${HOME[what - GO][0]}`);
+const stepText = what => ACTIONS[what]?.say || `go to the ${HOME[what - GO][0]}`;
+const count = (n, thing) => `${n} ${thing}${n === 1 ? '' : 's'}`;
+const amount = (what, n) => count(n, ACTIONS[what]?.move ? 'step' : 'second');
+// A step in a sentence: "jump for 3 seconds", "take 5 steps left".
+const sayStep = ([what, n]) =>
+  !n
+    ? stepText(what)
+    : ACTIONS[what]?.move
+      ? `take ${count(n, 'step')} ${stepText(what).slice(5)}`
+      : `${stepText(what)} for ${count(n, 'second')}`;
 const capital = s => s[0].toUpperCase() + s.slice(1);
-const canDo = () => [WALK, JUMP, NAP, ...HOME.flatMap(([name], i) => (SEATS[name] && has(home, i) ? [GO + i] : []))];
+const canDo = () => [...Object.keys(ACTIONS).map(Number), ...HOME.flatMap(([name], i) => (SEATS[name] && has(home, i) ? [GO + i] : []))];
 const myPal = () => {
   const all = palsOf(myHome());
   return all[pal % all.length];
 };
-function setPlan(steps) {
-  const { who } = myPal();
+// A tune to dance to. Two notes a second, from the moment the plans start, so every step begins on the beat.
+const TUNE = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1047, 880, 784, 659, 587];
+let music = false,
+  band;
+function restart() {
   planFrom = performance.now() / 1000;
-  setDecor({ plans: [...(decor.plans || []).filter(x => x.who !== who), ...(steps.length ? [{ who, steps }] : [])] });
+  clearInterval(band);
+  let beat = 0;
+  const note = () => planning && visit === 'me' && !document.hidden && beep(TUNE[beat++ % TUNE.length]);
+  if (!music) return;
+  note();
+  band = setInterval(note, 500);
+}
+let beforeAll = null; // everyone's plans before "All do this", to undo it
+function setPlan(change, whos = [myPal().who]) {
+  beforeAll = whos.length > 1 ? decor.plans || [] : null;
+  restart();
+  const plans = whos.map(who => ({ who, at: 0, steps: [], ...planOf({ decor }, who), ...change }));
+  setDecor({ plans: [...(decor.plans || []).filter(x => !whos.includes(x.who)), ...plans.filter(x => x.at || x.steps.length)] });
 }
 // Jobs grow with reading: two steps, then three, then a time to set, then steps that are not told in order.
 function newJob(level = levels.read) {
   const n = level < 3 ? 2 : 3,
-    steps = shuffle(canDo().filter(x => x !== WALK))
+    easy = what =>
+      (level < 3
+        ? /^(jump|nap|spin|go to the (tent|pond))$/
+        : level < 5
+          ? /^(?!walk|laugh|blow|cheer|roar|go to the (tree|castle|book))/
+          : /^(?!walk)/
+      ).test(stepText(what)),
+    steps = shuffle(canDo().filter(easy)) // words they can read
       .slice(0, n)
       .map(what => [what, 0]);
-  while (steps.length < n) steps.push([WALK, 0]); // a new home has only a few things to do
-  if (level >= 4) steps[1][1] = pick(TIMES);
-  const say = steps.map(([what, secs]) => stepText(what) + (secs ? ` for ${secs} seconds` : ''));
+  if (level >= 4) steps[1][1] = pick(TIMES.filter(n => n <= 5));
+  const say = steps.map(sayStep);
   return {
     steps,
     text:
@@ -115,50 +210,92 @@ function wrongStep(plan, want) {
   return 0;
 }
 function checkJob() {
-  const wrong = wrongStep(planOf(myHome(), myPal().who) || [], palJob.steps);
+  const wrong = wrongStep(stepsOf(myHome(), myPal().who), palJob.steps);
   if (wrong) {
     beep(220);
     return toast(`🔎 Not yet. Read the job again, and look at step ${wrong}.`);
   }
-  addGems(JOB_GEMS);
+  if (jobsPaid[0] !== today()) jobsPaid = [today(), 0];
+  const won = jobsPaid[1] < PAID_JOBS ? JOB_GEMS : 0; // after a few it is just for fun
+  jobsPaid[1]++;
+  addGems(won);
   saveHome();
-  toast(`🎉 You did it! ${capital(myPal().name)} has a great plan! +${JOB_GEMS} 💎`);
+  toast(`🎉 You did it! ${capital(myPal().name)} has a great plan!${won ? ` +${won} 💎` : ''}`);
   beep(523, 659, 784, 1047);
-  palJob = newJob();
+  const plan = stepsOf(myHome(), myPal().who);
+  for (let i = 0; i < 20 && !wrongStep(plan, palJob.steps); i++) palJob = newJob(); // not one that is done already
   drawShop();
+}
+// A list to pick from.
+function pickList(name, all, now, say, then) {
+  const e = document.createElement('select');
+  e.setAttribute('aria-label', name);
+  e.append(...all.map(x => new Option(say(x), x, false, x === now)));
+  e.onchange = () => then(Number(e.value));
+  return e;
 }
 function planRows() {
   const all = palsOf(myHome());
   if (!all.length) return [text('📋 Make a friend first! Then you can give it a plan.')];
-  const steps = planOf(myHome(), myPal().who) || [],
-    does = canDo(),
-    change = (i, step) => setPlan(steps.map((s, n) => (n === i ? step : s))),
+  const { who, name } = myPal(),
+    steps = stepsOf(myHome(), who),
+    change = (i, step) => setPlan({ steps: steps.map((s, n) => (n === i ? step : s)) }),
     turn = d => () => {
       pal = ((pal % all.length) + d + all.length) % all.length;
-      planFrom = performance.now() / 1000;
       drawShop();
     };
   palJob = palJob || newJob();
-  const add = button('➕ Add a step', () => setPlan([...steps, [does[(steps.length + 1) % does.length], 5]])),
-    less = button('➖ Take one off', () => setPlan(steps.slice(0, -1)));
+  const add = button('➕ Add a step', () => setPlan({ steps: [...steps, [steps.length % 2 ? SPIN : JUMP, 2]] })),
+    less = button('➖ Take one off', () => setPlan({ steps: steps.slice(0, -1) })),
+    crowd = button(beforeAll ? '↩ Undo' : '👯 All do this', () => {
+      if (beforeAll) {
+        const plans = beforeAll;
+        beforeAll = null;
+        return setDecor({ plans });
+      }
+      setPlan(
+        { steps },
+        all.map(x => x.who),
+      ); // everyone keeps their own start spot
+      toast('👯 Now everyone does it together!');
+    });
   add.hidden = steps.length >= MAX_STEPS;
   less.hidden = !steps.length;
+  crowd.hidden = !steps.length || all.length < 2;
   return [
-    rowOf(button('◀', turn(-1), 'Friend before'), text(`📋 ${capital(myPal().name)}`), button('▶', turn(1), 'Next friend')),
+    rowOf(button('◀', turn(-1), 'Friend before'), text(`📋 ${capital(name)}`), button('▶', turn(1), 'Next friend')),
     ...steps.map(([what, secs], i) => {
       const row = rowOf(
-        button(`${i + 1}. ${capital(stepText(what))}`, () => change(i, [does[(does.indexOf(what) + 1) % does.length], secs])),
-        button(`${secs} seconds`, () => change(i, [what, TIMES[(TIMES.indexOf(secs) + 1) % TIMES.length]])),
+        text(`${i + 1}.`),
+        pickList(
+          `Step ${i + 1}`,
+          canDo(),
+          what,
+          x => `${iconOf(x)} ${capital(stepText(x))}`,
+          x => change(i, [x, secs]),
+        ),
+        pickList(
+          `How long for step ${i + 1}`,
+          TIMES,
+          secs,
+          x => amount(what, x).replace(/ seconds?/, ' sec'), // short, to fit a phone
+          x => change(i, [what, x]),
+        ),
       );
       row.classList.add('step');
       return row;
     }),
-    wide(
-      steps.length
-        ? '👆 Tap a step to change it. 🔁 After the last step, it starts again.'
-        : 'Add steps, and your friend will do them again and again!',
-    ),
+    wide(steps.length ? '🔁 After the last step, it starts again.' : 'Add steps, and your friend will do them again and again!'),
+    wide(`👆 Tap the island to pick where ${capital(name)} starts.`),
     rowOf(add, less),
+    rowOf(
+      crowd,
+      button(music ? '🔇 Stop music' : '🎵 Music', () => {
+        music = !music;
+        restart();
+        drawShop();
+      }),
+    ),
     wide(`🧩 Job: ${palJob.text}`),
     rowOf(
       button('✅ Check it', checkJob),
@@ -171,12 +308,19 @@ function planRows() {
   ];
 }
 // Every frame while planning: light up the step that is running, and point at the friend.
-function showStep(p, x, y, who, t) {
-  if (!planning || visit !== 'me' || miniature || myPal()?.who !== who) return;
+function showStep(p, t) {
+  const who = myPal()?.who,
+    [x, y] = drawnAt[who] || [];
+  if (x === undefined) return;
   ctx.fillStyle = '#e8483f';
   for (let i = 0; i < 5; i++)
     ctx.fillRect(Math.round(x) - i, Math.round(y) - 34 - i + (calm ? 0 : Math.round(Math.sin(t * 5) * 2)), i * 2 + 1, 1);
-  const steps = planOf(p, who),
-    now = steps ? stepAt(steps, planClock(t)).i : -1;
+  const start = startAt(p, who); // a cross on the start spot
+  for (const d of [-3, -2, -1, 0, 1, 2, 3]) {
+    ctx.fillRect(Math.round(start.x) + d, Math.round(start.y) + d, 2, 1);
+    ctx.fillRect(Math.round(start.x) + d, Math.round(start.y) - d, 2, 1);
+  }
+  const legs = legsOf(p, who),
+    now = legs.length ? legAt(legs, planClock(t)).leg.i : -1;
   document.querySelectorAll('#home .step').forEach((e, i) => e.classList.toggle('now', i === now));
 }

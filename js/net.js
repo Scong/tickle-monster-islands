@@ -175,6 +175,7 @@ function join(code, again = false) {
     $('game').hidden = true;
     $('lobby').hidden = false;
     $('msg').textContent = text;
+    if (!again) $('msg').scrollIntoView({ block: 'center' }); // not on every try to rejoin
     checkVersion();
     if (started) waitUntil = Date.now() + 90000;
     if (Date.now() < waitUntil) {
@@ -190,6 +191,13 @@ function join(code, again = false) {
     c.on('data', d => {
       if (peer !== mine) return;
       if (d?.full) return fail('That game is full.');
+      if (d?.bye && started) {
+        save();
+        started = false; // so nobody waits for it to come back
+        fail('');
+        $('name').oninput();
+        return ($('msg').textContent = '🌙 The game is over for today. All saved!'); // last, or it would be written over
+      }
       if (!d?.world) return;
       clearTimeout(timer);
       seenHost = Date.now();
