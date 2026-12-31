@@ -117,7 +117,6 @@ function paintGround() {
 function paintShip(r, water) {
   const at = c => (c + 1) * T;
   r(at(5) + 3, 0, at(W) + T, at(H) + T, water); // open sea, past the beach
-  for (let i = 0; i < 60; i++) r(at(6) + ((i * 97) % ((W - 6) * T)), (i * 41) % ((H + 2) * T), 6, 1, shade(water, 0.35));
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++)
       if (onShip(x, y)) {
@@ -246,11 +245,14 @@ function frame(now) {
     if (!calm) ctx.translate(Math.round(Math.sin(t * 90) * 2), 0);
   }
   moveCamera();
-  if (sailing() && !calm) ctx.translate(0, Math.round(Math.sin(t * 2) * 1.5)); // the ship rocks, ready to go
+  if (sailing() && !calm)
+    ctx.translate(0, Math.round(Math.sin(t * 2) * 1.5)); // the ship rocks, ready to go
+  else if (world.layout === 'ship' && !calm) ctx.translate(0, Math.round(Math.sin(t))); // and a little in the storm
   ctx.translate(-cam.x, -cam.y);
   ctx.drawImage(ground, 0, 0);
   drawWaves(th, t);
-  if (sailing()) drawWake(t);
+  if (world.layout === 'ship') drawShipSea(th, t);
+  if (stormy()) drawStorm(t);
   drawSplats(th);
   const list = []; // [how far down the screen, draw function], drawn back to front
   addScenery(list, th);
@@ -293,32 +295,6 @@ function drawNight(t) {
 }
 // Once its monster is a friend, the pirate ship is ready to sail: the sea rushes past it.
 const sailing = () => world.layout === 'ship' && portalOpen();
-function drawWake(t) {
-  ctx.fillStyle = '#ffffffb0';
-  const sea = (W - 5) * T;
-  for (let i = 0; i < 60; i++) {
-    const x = 6.5 * T + sea - ((i * 97 + (calm ? 0 : t * 70)) % sea),
-      y = (i * 41) % ((H + 2) * T),
-      deck = dy =>
-        onShip(Math.round(x / T - 1), Math.floor((y + dy) / T) - 1) || onShip(Math.round(x / T - 0.4), Math.floor((y + dy) / T) - 1);
-    if (!deck(0) && !deck(-14)) ctx.fillRect(Math.round(x), y, 9, 1);
-  }
-}
-function drawWaves(th, t) {
-  ctx.fillStyle = shade(th.water, 0.45); // little waves
-  for (let i = 0; i < 34; i++) {
-    const edge = i % 4,
-      along = (i * 53 + t * 3) % (edge < 2 ? (W + 2) * T : (H + 2) * T),
-      off = 1 + (i % 3);
-    const [x, y] = [
-      [along, off],
-      [along, (H + 2) * T - off - 1],
-      [off, along],
-      [(W + 2) * T - off - 5, along],
-    ][edge];
-    ctx.fillRect(Math.round(x), Math.round(y), 5, 1);
-  }
-}
 const SPLAT = [
   [-6, -3, 12, 6],
   [-4, -5, 8, 10],

@@ -815,8 +815,14 @@ function drawSea(t) {
   cam.x = cam.y = 0;
   ctx.fillStyle = '#4aa3df';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-  ctx.fillStyle = '#8fd0f5';
-  for (let i = 0; i < 40; i++) ctx.fillRect(Math.round((i * 71 + (calm ? 0 : t * 3)) % VIEW_W), (i * 37) % VIEW_H, 6, 1);
+  for (let i = 0; i < 40; i++)
+    crest(
+      ((i * 71 + (calm ? 0 : t * 6)) % (VIEW_W + 14)) - 14,
+      ((i * 37) % VIEW_H) + (calm ? 0 : Math.sin(t * 2 + i) * 1.5),
+      12,
+      i % 3 ? 2 : 3,
+      '#8fd0f5',
+    );
 }
 function drawHome(t) {
   if (visit === 'kingdom') return drawKingdom(t);

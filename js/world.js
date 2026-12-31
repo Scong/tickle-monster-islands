@@ -42,14 +42,18 @@ function enterIsland(from, sailed) {
     : from || hasGoldAxe()
       ? `🏝️ Welcome to ${theme().name}!`
       : `🏆 Befriend all ${ADVENTURES.length} monsters to win the golden axe!`;
-  if (!from) return tellNews(hello);
+  const greet = () => {
+    tellNews(hello);
+    if (stormy()) tellNews(`${snowy() ? '🌨️ A snow storm' : '⛈️ A storm'}! Befriend ${theme().boss} to make it stop!`, stormy);
+  };
+  if (!from) return greet();
   powersOnIsland();
   drawTools();
   beep(523, 659, 784, 1047);
   const trip = TRIP + (sailed ? SAIL : 0);
   openMap(from, trip, sailed);
   const { seed } = world;
-  setTimeout(() => world?.seed === seed && tellNews(hello), trip * 1000); // once the map is out of the way
+  setTimeout(() => world?.seed === seed && greet(), trip * 1000); // once the map is out of the way
 }
 // What everyone reads when a monster stops being tickled, and when it can be tickled again.
 const MOOD_NEWS = {
@@ -118,6 +122,7 @@ function celebrate(before) {
     taleDue = true; // the next question is a page of the story
     const gift = treasure(`💖 ${theme().boss} is your friend!`);
     tellNews((royal() ? treasure(gift) : gift) + (sailing() ? ' ⛵ Ride the rainbow to set sail!' : ' 🌈 Go to the rainbow!')); // a crowned monster gives two
+    if (hasStorm()) tellNews('☀️ The storm is over!');
     if (world.island % ROUND === 0) winRound();
   }
 }
