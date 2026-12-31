@@ -185,6 +185,20 @@ const shadow = (x, y, w) => {
   ctx.fillRect(Math.round(x - w / 2 + 2), Math.round(y - 3), w - 4, 5);
 };
 // pin: when it is off the screen, show it at the edge with an arrow.
+// How much the monster has been tickled. It hangs under its name, so it stays in sight when the monster is off the screen.
+function tickleBar({ x, y, w, h }) {
+  const wide = Math.max(w, 40),
+    tall = Math.max(4, h * 0.45),
+    left = Math.min(Math.max(x - wide / 2, cam.x + 1), cam.x + VIEW_W - wide - 1),
+    under = y + h / 2 + 1,
+    top = under + tall + 2 > cam.y + VIEW_H ? y - h / 2 - tall - 1 : under; // at the bottom edge it goes on top
+  ctx.fillStyle = INK;
+  ctx.fillRect(left - 1, top - 1, wide + 2, tall + 2);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(left, top, wide, tall);
+  ctx.fillStyle = '#ff5d8f';
+  ctx.fillRect(left, top, wide * (1 - world.hp / world.max), tall);
+}
 function label(text, x, y, size, bg = '#fffdf7', pin = false) {
   if (miniature) return;
   const right = cam.x + VIEW_W,
@@ -207,6 +221,7 @@ function label(text, x, y, size, bg = '#fffdf7', pin = false) {
   ctx.fillRect(x - w / 2, y - h / 2, w, h);
   ctx.fillStyle = INK;
   ctx.fillText(text, x, y + size * 0.05);
+  return { x, y, w, h };
 }
 let lastT = 0;
 function frame(now) {
@@ -516,20 +531,15 @@ function addBoss(list, th, t, dt, small) {
         if (act === 'sleepy') label('Zzz… ROAR!', B.x, B.y - 42 * big, small, '#ff8a5c', true);
         else if (mood === 'sleep') label('z'.repeat(1 + (Math.floor(t) % 3)), B.x + 14, B.y - 42, small);
         else {
-          ctx.fillStyle = INK;
-          ctx.fillRect(B.x - 21, B.y + 2, 42, 6);
-          ctx.fillStyle = '#fff';
-          ctx.fillRect(B.x - 20, B.y + 3, 40, 4);
-          ctx.fillStyle = '#ff5d8f';
-          ctx.fillRect(B.x - 20, B.y + 3, 40 * (1 - world.hp / world.max), 4);
-          label(
+          const tag = label(
             act === 'tag' ? 'Catch me!' : world.shield ? 'Pop me!' : bossHit ? 'Hee hee!' : th.boss,
             B.x,
-            B.y - 42 * big - (royal() ? 10 : 2),
+            B.y - 42 * big - (royal() ? 16 : 8),
             small,
             undefined,
             true,
           );
+          tickleBar(tag);
         }
       },
     ]);
