@@ -198,7 +198,7 @@ let me = {
   top: 0, // best streak, and the subject and level it was at
   topSub: 0,
   topAt: 1,
-  firsts: 0, // right first time, for team moves
+  firsts: 0, // right first time, for the team combo
   loot: 0,
 };
 let owned = []; // treasure this reader has found, such as 'hat:4' or 'pet:2'

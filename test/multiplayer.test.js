@@ -179,12 +179,27 @@ async function main() {
     await ann.run("$('emotes').querySelector('[aria-label=\"Roar\"]').click()");
     await sleep(400);
     assert.equal(await bo.run("return EMOTES[Object.values(players).find(p => p.name === 'Ann').emote]"), '🦖', 'friends see a roar');
-    // Two friends right at about the same time make a team move, once, and everyone sees it.
-    const right = 'me = { ...me, right: me.right + 1, firsts: me.firsts + 1 }; sync()';
-    await sleep(200);
-    await Promise.all([ann.run(right), bo.run(right)]);
-    await sleep(400);
-    assert.deepEqual(await Promise.all(pages.map(p => p.run('return world.combo'))), [1, 1, 1], 'a team move');
+    // The team combo grows once everyone has got one right. Nobody has to be fast, a miss costs nothing, and nobody waits for a friend who is away.
+    const right = 'me = { ...me, right: me.right + 1, firsts: me.firsts + 1 }; sync()',
+      miss = 'me = { ...me, right: me.right + 1 }; sync()',
+      combo = async () => (await sleep(400), await Promise.all(pages.map(p => p.run('return [world.combo, ...world.team].join()'))));
+    await host.run(
+      'for (const x of scored.values()) Object.assign(x, { lit: false, at: Date.now() }); setWorld({ ...world, combo: 0 }); sync()',
+    );
+    assert.deepEqual(await combo(), ['0,0,3', '0,0,3', '0,0,3']);
+    await ann.run(`${right}; ${right}`); // two from one player count once
+    await bo.run(miss);
+    assert.deepEqual(await combo(), ['0,1,3', '0,1,3', '0,1,3']);
+    await bo.run(right);
+    const stepsWere = await ann.run('return steps');
+    await host.run(right);
+    assert.deepEqual(await combo(), ['1,0,3', '1,0,3', '1,0,3']);
+    assert.equal(await ann.run('return steps'), stepsWere + 3);
+    assert.match(await ann.run("return $('team').textContent + $('team').hidden"), /x1false/);
+    await host.run('for (const p of Object.keys(players)) if (players[p].name === "Bo") scored.get(p).at = 0; sync()');
+    await ann.run(right);
+    await host.run(right);
+    assert.deepEqual(await combo(), ['2,0,2', '2,0,2', '2,0,2'], 'Bo is away');
     // Friends can visit each other's homes.
     await ann.run('owned = [...new Set([...owned, "pet:3"])]; home = 5; sync()');
     await sleep(400);

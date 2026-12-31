@@ -99,6 +99,7 @@
           <button id="homeNow" aria-label="My home island">🏠</button>
           <div id="steps" role="status"></div>
           <div id="fire"></div>
+          <div id="team" role="img" hidden></div>
         </div>
         <div id="powers" hidden></div>
         <div id="rest" hidden></div>
@@ -122,7 +123,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 54;
+      const VERSION = 55;
       let lost = false;
       addEventListener('load', () => {
         try {

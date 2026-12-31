@@ -78,10 +78,12 @@ function celebrate(before) {
   addGems(world.taken.filter(i => !before.taken.includes(i) && map.items[i]?.kind === 'gem').length); // gems are for everyone
   if (world.combo > before.combo) {
     const b = bossAt || bossSpot();
-    burst(b.x, b.y - 20, 50, PARTY, 120);
-    steps += 3;
-    toast('🤝 TEAM MOVE! Right at the same time! +3 steps');
-    beep(659, 784, 988, 1319);
+    const pay = comboPay(world.combo);
+    burst(b.x, b.y - 20, 30 + pay * 15, PARTY, 120);
+    steps += 2 + pay;
+    toast(`🤝 TEAM COMBO x${world.combo}! You all got one right! +${2 + pay} steps`);
+    beep(...[523, 659, 784, 988, 1319].map(n => n * (1 + pay / 20)));
+    pop($('team'));
   }
   if (!before.awake && bossAwake()) {
     const was = world.quest[before.stage];
@@ -190,6 +192,7 @@ function newWorld(island, plan = adventure(island)) {
     shield: false,
     pops: 0,
     combo: world?.combo || 0,
+    team: world?.team || [0, 0], // how many have got one right for the next combo, out of how many
     go: false,
     hp: layout === 'room' ? 0 : max, // the monster is a friend already
     max,
@@ -208,25 +211,31 @@ function farCell() {
   const gap = c => Math.min(...here.map(h => apart(h, c)));
   return cells.sort((a, b) => gap(b) - gap(a))[Math.floor(Math.random() * 8)];
 }
-// Two or more players right first time within a few seconds make a team move. Everyone answers at their own level, so all count the same.
-const heardFrom = new Map(), // emotes seen from each player, to notice a new roar
-  scored = new Map(); // id: { firsts, at }
-const TEAM_TIME = 6000,
-  TEAM_REST = 15000;
-let lastTeam = 0;
-function teamMove(here) {
+const heardFrom = new Map(); // emotes seen from each player, to notice a new roar
+// The team combo grows each time everyone has got one right first time. There is no clock and a miss costs nothing,
+// so it never hurries a careful reader. Everyone answers at their own level, so all count the same.
+const scored = new Map(), // id: { firsts, right, at, lit }
+  TEAM_WAIT = 90000, // nobody waits for a friend who has stopped answering
+  comboPay = n => Math.min(n, 5);
+function teamCombo(here) {
   // host only
   const now = Date.now();
   for (const p of here) {
-    const old = scored.get(p.id);
-    scored.set(p.id, { firsts: p.firsts, at: old && p.firsts > old.firsts ? now : old?.at || 0 });
+    const old = scored.get(p.id) || { ...p, at: now, lit: false };
+    scored.set(p.id, {
+      firsts: p.firsts,
+      right: p.right,
+      at: p.right > old.right ? now : old.at,
+      lit: old.lit || p.firsts > old.firsts,
+    });
   }
-  const team = here.filter(p => now - scored.get(p.id).at < TEAM_TIME);
-  if (team.length < 2 || now - lastTeam < TEAM_REST) return;
-  lastTeam = now;
-  for (const x of scored.values()) x.at = 0;
-  setWorld({ ...world, combo: world.combo + 1 });
-  tickle(team.length * 2);
+  const team = here.map(p => scored.get(p.id)).filter(x => now - x.at < TEAM_WAIT),
+    lit = team.filter(x => x.lit).length;
+  if (team.length > 1 && lit === team.length) {
+    for (const x of scored.values()) x.lit = false;
+    setWorld({ ...world, combo: world.combo + 1, team: [0, team.length] });
+    tickle(team.length + comboPay(world.combo));
+  } else if (String(world.team) !== String([lit, team.length])) setWorld({ ...world, team: [lit, team.length] });
 }
 // The first one on the rainbow calls the others. It goes once everyone is there, or after a short wait.
 const LEAVE_WAIT = 12000;
@@ -287,7 +296,7 @@ function sync() {
     setWorld({ ...world, splats: world.splats.filter(c => !stomped.includes(c)) });
     tickle(stomped.length);
   }
-  teamMove(here);
+  teamCombo(here);
   const roared = here.filter(p => p.emotes > (heardFrom.get(p.id) ?? p.emotes) && p.emote === ROAR).length > 0;
   for (const p of here) heardFrom.set(p.id, p.emotes);
   if (world.shield && (moodNow() === 'sleepy' ? roared : here.some(p => apart(p.cell, bossCell()) <= 2)))
@@ -376,6 +385,7 @@ function cleanWorld(w) {
     shield: w.shield === true,
     pops: int(w.pops, 9),
     combo: int(w.combo, 1e6),
+    team: [int(w.team?.[0], 9), int(w.team?.[1], 9)],
     go: w.go === true,
     layout: Object.keys(LAYOUTS).includes(w.layout) ? w.layout : 'meadow',
     stage: int(w.stage, 9),

@@ -784,6 +784,13 @@ function hud() {
   );
   $('fire').setAttribute('aria-label', `${streak} in a row${waits ? '. It waits here, as this is an easier level.' : ''}`);
   $('card').classList.toggle('hot', streak >= 3);
+  const [lit, all] = world.team;
+  $('team').hidden = all < 2;
+  $('team').replaceChildren(
+    `🤝 x${world.combo}`,
+    ...[...Array(all).keys()].map(i => Object.assign(document.createElement('i'), { className: i < lit ? 'on' : '' })),
+  );
+  $('team').setAttribute('aria-label', `Team combo ${world.combo}. ${lit} of ${all} have got one right for the next one.`);
   $('steps').textContent = `👣 ${steps} ${steps === 1 ? 'step' : 'steps'}`;
   $('island').textContent = `${islandName(world.island)}: ${twistOf(world.island)?.icon || ''} ${theme().name}`.replace('  ', ' ');
   $('goal').textContent =
