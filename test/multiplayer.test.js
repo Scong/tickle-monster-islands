@@ -115,6 +115,13 @@ async function main() {
     );
     await sleep(300);
     assert.deepEqual(await Promise.all(pages.map(p => p.run('return [world.layout, stage().type]'))), Array(3).fill(['room', 'secret']));
+    // Each clue in the room is for one player only.
+    const readers = await Promise.all(pages.map(p => p.run('return [0, 1, 2].filter(i => !signFor(stage(), i))')));
+    assert.deepEqual(
+      readers.map(r => r.length),
+      [1, 1, 1],
+    );
+    assert.deepEqual(readers.flat().sort(), [0, 1, 2]);
     // Tapping a friend shows their score card, and progress to the next level survives a new game.
     const card = await host.run("showScore(Object.keys(players).find(id => players[id].name === 'Ann')); return $('score').innerText");
     assert.match(card, /Ann[^]*[1-9]\d* right/);

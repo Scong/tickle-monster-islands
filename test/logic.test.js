@@ -65,6 +65,7 @@ const {
   SECRETS,
   secretText,
   secretRoom,
+  THANKS,
   makeJob,
   JOBS,
   WALL,
@@ -444,6 +445,7 @@ for (let i = 0; i < 400; i++) {
     );
   });
 }
+assert.equal(THANKS.length, SECRETS.length);
 for (const band of SECRETS) assert(band.length === 8 && band.every(x => new Set(x.parts).size === x.parts.length && x.parts.length > 1));
 for (const band of ORDERS)
   assert(band.length >= 8 && band.every(s => s.length === 4 && new Set(s).size === 4 && s.every(x => x.length <= 80)));
@@ -574,7 +576,7 @@ for (const sub of ['sounds', 'read', 'science', 'world'])
 // Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.
 const taught = ['words', 'sounds', 'passages', 'tales', 'questions', 'plans', 'buildings']
   .map(f => require('fs').readFileSync(`${__dirname}/../js/${f}.js`, 'utf8').toLowerCase())
-  .concat(JSON.stringify([SORTS, HINTS, SECRETS.flat().map(x => secretText(x))]).toLowerCase())
+  .concat(JSON.stringify([SORTS, HINTS, SECRETS.flat().map(x => secretText(x)), THANKS]).toLowerCase())
   .join(' ');
 for (const band of UNTAUGHT) for (const x of band) assert(!new RegExp(`\\b${x.word}s?\\b`).test(taught), `${x.word} is taught`);
 for (const [word, foils] of FAKES.flatMap(Object.entries)) {

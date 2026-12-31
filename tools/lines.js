@@ -27,6 +27,7 @@ for (let level = 1; level <= 13; level++)
   'Did I hide it?',
   ...G.NAMES.map(n => `I am ${n}.`),
 ].forEach(add);
+G.THANKS.forEach(add);
 for (const x of G.SECRETS.flat()) [G.secretText(x), G.secretText(x, 'something'), '/sh/. /ch/.'].forEach(add);
 for (const band of G.FAKES) Object.keys(band).forEach(add);
 for (const band of G.UNTAUGHT) for (const x of band) add(x.word);

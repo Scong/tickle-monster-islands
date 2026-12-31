@@ -58,6 +58,15 @@ const SECRETS = [
     Your reading has become ___. | un-beat-able
     Come at sunset. Your ___ is our gift to you. | friend-ship`),
 ];
+// What the monsters say at the party after each chapter.
+const THANKS = [
+  'Ta-da! We got a fan, a big bun and a pot of jam. It is all for you. You are a top pal!',
+  'Ta-da! The bell rang, so we all jumped up! Six chicks hit the big red drum for you. Thanks for the fun!',
+  'Surprise! We came by boat to see you. There is meat, bread and a cake as white as snow. The goat ate one note, but we saved you a seat!',
+  'Surprise! You followed the silver star and found our door. The corn is hot and the porch lamps are lit. Thank you for being so kind to us!',
+  'Surprise! Our new cake is not tasteless at all. You were playful and fearless, and you were never unkind. Thank you for rereading every note!',
+  'Surprise! It is sunset, and the whole island is here. Once we were unfriendly, and you answered with laughter. Every word you read brought us closer. Thank you for your friendship!',
+];
 const SYMBOLS = ['🌙', '⭐', '🔥', '🍄', '🐚', '🌵', '⚡', '🍀', '🔔', '🧊'];
 const secretBand = level => (level < 2 ? 0 : level < 8 ? level >> 1 : level < 9 ? 4 : 5);
 const secretText = ({ ask, parts }, gap = parts.join('')) => ask.replace('___', gap);

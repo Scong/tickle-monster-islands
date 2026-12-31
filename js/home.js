@@ -197,6 +197,7 @@ function openHome(id = 'me') {
   const next = HOME.findIndex((_, i) => !has(home, i));
   choice = next < 0 ? TOWER_AT : next; // the first thing still to build
   drawShop();
+  if (partyDue >= 0 && id === 'me') startParty(partyDue);
 }
 // A game started or stopped while a home was on screen.
 function leaveHome() {
@@ -630,6 +631,8 @@ function drawIsland(p, t) {
   list.push([170, () => drawTrophies(p.wins)]);
   const [towerX, towerY] = spotOf(p.decor, TOWER_AT);
   if (p.floors) list.push([towerY, () => drawTower(p.floors, towerX, towerY, t)]);
+  list.push([998, () => drawParty(t)]);
+  if (partying()) list.push([CAKE_Y, () => drawCake(t)]);
   list.push([999, () => p.decor.gifts.forEach((g, i) => drawGift(g, giftX(i), 42, t + i))]);
   // monsters you have befriended move in, up to six. Befriend one again and it gets a crown.
   for (let i = 0; i < monsters; i++) {
@@ -637,7 +640,7 @@ function drawIsland(p, t) {
       walk = roam(i + 11, calm ? 0 : 0.16),
       { x, y, front, size, sat, shout, turn = 1 } = planned ? following(p, 100 + i, walk, t) : playing(p, found.length + i, crowd, walk, t),
       img = boss(i, 'happy'),
-      hop = calm || sat || planned ? 0 : Math.abs(Math.sin(t * 3 + i)) * 2;
+      hop = calm || sat || planned ? 0 : Math.abs(Math.sin(t * (partying() ? 6 : 3) + i)) * (partying() ? 7 : 2);
     list.push([
       front,
       () => {

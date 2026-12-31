@@ -432,7 +432,7 @@ function addQuest(list, t, small) {
           () => {
             shadow(x, y - 1, 12);
             put(i === 3 || st.type === 'lock' ? vault() : sign(), x, y - 1);
-            if (i < 3 && !used && !found.has(i)) label('?', x, y - 25 + hop, small, '#ffe14d', true);
+            if (i < 3 && !used && !found.has(i)) label(signFor(st, i)?.name || '?', x, y - 25 + hop, small, '#ffe14d', true);
           },
         ]);
     });

@@ -86,7 +86,8 @@ function drawNote() {
     i = st ? st.cells.indexOf(me.cell) : -1,
     box = $('note');
   const show = i >= 0 && st.type !== 'spell' && !world.done.includes(st.type === 'mystery' ? i - 3 : i);
-  const key = show ? `${world.seed}/${world.stage}/${i}/${IN_TURN.includes(st.type) ? world.done.length : ''}` : '';
+  const reader = show && i < 3 ? signFor(st, i) : null;
+  const key = show ? `${reader?.name || ''}/${world.seed}/${world.stage}/${i}/${IN_TURN.includes(st.type) ? world.done.length : ''}` : '';
   if (key === noteKey) return;
   noteKey = key;
   box.hidden = !show;
@@ -102,6 +103,10 @@ function drawNote() {
   };
   const notebook = st => [...found].sort().map(n => p('📓 ' + st.texts[n], 'clue')); // what I have read so far
   const tell = Object.keys(players).length ? ' Tell your friends!' : '';
+  if (reader) {
+    box.replaceChildren(p(`🤫 This one is for ${reader.name}. Ask them to read it out loud!`), later());
+    return;
+  }
   if (listening() && IN_TURN.includes(st.type)) speak(st.type === 'order' ? st.texts[i] : `${st.words[i]}. ${st.texts[world.done.length]}`);
   else if (listening() && st.type !== 'jobs')
     speak(
@@ -162,11 +167,13 @@ function drawNote() {
       p(st.texts[i]),
       ...(listening() && st.type === 'code' ? [p([0, 1, 2].map(k => (k === i ? String(st.code)[k] : '_')).join(' '))] : []),
       p(
-        (st.type === 'code'
-          ? 'Remember it!'
-          : st.type === 'secret'
-            ? 'This helps you read the secret message.'
-            : `Clue ${found.size} of 3.`) + tell,
+        (shared()
+          ? '🤫 Only you can see this. Read it out loud!'
+          : st.type === 'code'
+            ? 'Remember it!'
+            : st.type === 'secret'
+              ? 'This helps you read the secret message.'
+              : `Clue ${found.size} of 3.`) + (shared() ? '' : tell),
         'clue',
       ),
       ...(st.type !== 'secret' ? [hear(st.texts[i])] : keySounds(st.texts[i]) ? [hear(keySounds(st.texts[i]))] : []),
@@ -233,6 +240,16 @@ function drawNote() {
   }
   box.append(later());
 }
+// In a secret room with friends, each clue is for one player only, who reads it out loud.
+const shared = () => inRoom() && Object.keys(players).length > 0;
+// The friend who has to read this sign, or null when I can.
+function signFor(st, i) {
+  if (!shared() || !['secret', 'code', 'mystery'].includes(st.type)) return null;
+  const mine = isHost ? 'host' : peer?.id,
+    all = [mine, ...Object.keys(players)].sort(),
+    id = all[(i + world.stage * 3) % all.length];
+  return id === mine ? null : players[id];
+}
 // Puts the note away, so it never blocks the map. Step off and back on to see it again.
 const later = () =>
   button('Later', () => {
@@ -246,6 +263,15 @@ const oops = b => {
   void b.offsetWidth;
   b.classList.add('oops');
 };
+// After a wrong tap the tiles mix and rest for a moment, so reading is faster than guessing.
+const GUESS_REST = 3000;
+function tooSoon(row, b) {
+  oops(b);
+  const open = [...row.children].filter(x => !x.disabled);
+  row.append(...shuffle([...row.children]));
+  for (const x of open) x.disabled = true;
+  setTimeout(() => open.forEach(x => (x.disabled = !!x.dataset.no)), GUESS_REST);
+}
 // Tiles to tap in the right order, and the line they make.
 function tileRow(tiles, answer, joiner, done) {
   const line = document.createElement('div'),
@@ -255,7 +281,7 @@ function tileRow(tiles, answer, joiner, done) {
   row.append(
     ...tiles.map(c => {
       const b = button(c, () => {
-        if (c !== answer[got]) return oops(b);
+        if (c !== answer[got]) return tooSoon(row, b);
         b.disabled = true;
         beep(440 + ++got * 50);
         line.textContent = answer.slice(0, got).join(joiner);
@@ -291,8 +317,8 @@ function drawJob(spot, p, hear, ease = 0) {
       ...job.opts.map(o => {
         const b = button(o, () => {
           if (o === job.answer) return done();
-          oops(b);
-          b.disabled = true;
+          tooSoon(row, b);
+          b.dataset.no = 1; // this one stays off
         });
         return b;
       }),

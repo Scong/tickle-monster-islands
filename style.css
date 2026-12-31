@@ -333,6 +333,7 @@ header button {
 #opts button.right {
   background: #a9e2b8;
 }
+#note button:disabled,
 #opts button:disabled:not(.right) {
   opacity: 0.4;
 }
