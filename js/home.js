@@ -372,6 +372,7 @@ const cleanDecor = d => ({
     : [],
   land: int(d?.land, LANDS.length - 1),
   isle: int(d?.isle, ISLE_1.length * ISLE_2.length),
+  plans: cleanPlans(d?.plans),
   gifts: Array.isArray(d?.gifts)
     ? d.gifts.slice(0, MAX_GIFTS).map(g => ({ from: String(g?.from ?? '').slice(0, 12), ...cleanGift(g) }))
     : [],
@@ -407,7 +408,7 @@ function tapHome(px, py) {
   if (moving >= 0) return moveTo(px, py + 8); // things stand on the spot, so aim for their middle
   const gift = d.gifts.findIndex((_, i) => Math.hypot(px - giftX(i), py - 36) < 10);
   if (gift >= 0) return toast(giftText(d.gifts[gift]));
-  if (visit !== 'me' || decorating) return;
+  if (visit !== 'me' || decorating || planning) return;
   // tapping something you own picks it, the nearest in front first
   const hit = HOME.map(([, , , , w, h], i) => ({ i, w, h, at: spotOf(d, i) }))
     .filter(({ i, w, h, at: [x, y] }) => has(home, i) && Math.abs(px - x) <= (w / 2) * SMALL && py <= y && py >= y - h * SMALL)
@@ -499,7 +500,7 @@ function openHome(id = 'me') {
   $('toast').hidden = $('note').hidden = true;
   visit = id;
   moving = -1;
-  decorating = false;
+  decorating = planning = false;
   if (!world) {
     // from the start screen
     $('lobby').hidden = true;
@@ -515,14 +516,14 @@ function openHome(id = 'me') {
 function leaveHome() {
   visit = null;
   moving = -1;
-  decorating = false;
+  decorating = planning = false;
   $('home').hidden = true;
   $('game').classList.remove('visiting');
 }
 function closeHome() {
   visit = null;
   moving = -1;
-  decorating = false;
+  decorating = planning = false;
   $('home').hidden = true;
   if (!world) {
     $('game').classList.remove('visiting');
@@ -556,9 +557,16 @@ function drawShop() {
   if (moving >= 0) return show(...moveRows());
   const swap = button(decorating ? '🔨 Build' : '🎨 My island', () => {
       decorating = !decorating;
+      planning = false;
       drawShop();
     }),
-    foot = rowOf(swap, kingdom, back);
+    plans = button(planning ? '🔨 Build' : '📋 Plans', () => {
+      planning = !planning;
+      decorating = false;
+      drawShop();
+    }),
+    foot = rowOf(swap, plans, kingdom, back);
+  if (planning) return show(...planRows(), foot);
   if (decorating) return show(...decorRows(), foot);
   const turn = d => () => {
       choice = (choice + d + HOME.length + 1) % (HOME.length + 1);
@@ -857,7 +865,7 @@ function drawIsland(p, t) {
   const list = HOME.flatMap(([name, , , , w, h, draw], i) => {
     const [x, y] = spotOf(p.decor, i);
     const bob = name === 'balloon' && !calm ? Math.round(Math.sin(t) * 3) : 0;
-    const ghost = visit === 'me' && !decorating && i === choice && !has(p.home, i);
+    const ghost = visit === 'me' && !decorating && !planning && i === choice && !has(p.home, i);
     return has(p.home, i) || ghost
       ? [
           [
@@ -883,11 +891,13 @@ function drawIsland(p, t) {
   });
   // the owner and every pet they have found wander about
   const roam = (i, speed) => [136 + Math.sin(t * speed + i * 2.3) * (46 + ((i * 17) % 40)), 118 + Math.cos(t * speed * 0.8 + i * 1.7) * 30];
-  const found = [...PARTS.pet.keys()].filter(i => i && has(p.pets, i)),
-    monsters = Math.max(0, Math.min(6, p.best - 1)),
+  const found = petsOf(p),
+    monsters = monstersOf(p),
     crowd = found.length + monsters;
   found.forEach((i, n) => {
-    const { x, y, front, sat } = playing(p, n, crowd, roam(i, calm ? 0 : 0.3 + (i % 3) * 0.08), t);
+    const steps = planOf(p, i),
+      walk = roam(i, calm ? 0 : 0.3 + (i % 3) * 0.08),
+      { x, y, front, sat, nap } = steps ? following(p, steps, walk, t) : playing(p, n, crowd, walk, t);
     list.push([
       front,
       () => {
@@ -899,6 +909,8 @@ function drawIsland(p, t) {
           y - (calm || sat ? 0 : Math.abs(Math.sin(t * 5 + i)) * 2),
           t,
         );
+        if (nap) label('zzz', x + 8, y - 18, 6);
+        showStep(p, x, y, i, t);
       },
     ]);
   });
@@ -908,7 +920,9 @@ function drawIsland(p, t) {
   list.push([999, () => p.decor.gifts.forEach((g, i) => drawGift(g, giftX(i), 42, t + i))]);
   // monsters you have befriended move in, up to six. Befriend one again and it gets a crown.
   for (let i = 0; i < monsters; i++) {
-    const { x, y, front, size, sat } = playing(p, found.length + i, crowd, roam(i + 11, calm ? 0 : 0.16), t),
+    const steps = planOf(p, 100 + i),
+      walk = roam(i + 11, calm ? 0 : 0.16),
+      { x, y, front, size, sat, nap } = steps ? following(p, steps, walk, t) : playing(p, found.length + i, crowd, walk, t),
       img = boss(i, 'happy'),
       hop = calm || sat ? 0 : Math.abs(Math.sin(t * 3 + i)) * 2;
     list.push([
@@ -917,6 +931,8 @@ function drawIsland(p, t) {
         if (!sat) shadow(x, y, 14);
         mini(img, x, y - hop, size / 2);
         if (p.best - 1 > i + THEMES.length) mini(crown(), x, y - (img.height / 2) * size - hop + 3, 0.6);
+        if (nap) label('zzz', x + 10, y - 26, 6);
+        showStep(p, x, y, 100 + i, t);
       },
     ]);
   }

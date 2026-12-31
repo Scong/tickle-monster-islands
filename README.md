@@ -36,6 +36,7 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | `js/playhouse.js` | Friends playing on what you build |
 | `js/rest.js` | A gentle place to stop |
 | `js/start.js` | "Help me start" hints |
+| `js/plans.js` | Plans: steps and loops for friends at home |
 | `js/kingdom.js` | The family kingdom: everyone's islands and the shared castle |
 | `js/sounds.js` | Rhymes, first sounds and letters, for children who are not reading yet |
 | `js/questions.js` | Levels, subjects, choosing questions, moving up, repeating missed words |

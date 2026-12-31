@@ -24,7 +24,8 @@ const seatOf = (p, i, k, t) => {
 // Friend i of n, who would be at [x, y] on their walk. Each turn everyone gets a different thing to play on.
 // Returns where to draw them, how far down the screen they count as, and their size.
 function playing(p, i, n, [x, y], t) {
-  const places = HOME.flatMap(([name], k) => (SEATS[name] && has(p.home, k) ? [k] : [])),
+  const busy = new Set((p.decor.plans || []).flatMap(x => x.steps.map(([what]) => what - GO))), // kept free for friends with a plan
+    places = HOME.flatMap(([name], k) => (SEATS[name] && has(p.home, k) && !busy.has(k) ? [k] : [])),
     clock = calm ? 0.7 : t / TURN,
     turn = Math.floor(clock),
     slot = (((i - turn * 3) % n) + n) % n;
@@ -48,7 +49,7 @@ let standing = { ...START };
 function heroSpot(p, t) {
   if (visit !== 'me' || miniature) return START;
   let to = START;
-  if (!decorating && moving < 0 && choice < HOME.length && has(p.home, choice)) {
+  if (!decorating && !planning && moving < 0 && choice < HOME.length && has(p.home, choice)) {
     const [x, y] = spotOf(p.decor, choice);
     if (SEATS[HOME[choice][0]]) {
       const [sx, sy, front] = seatOf(p, choice, (t / 6) % 1, calm ? 0 : t);

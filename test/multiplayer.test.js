@@ -283,6 +283,19 @@ async function main() {
         return [first, then, heard, still, after, startOf({ say: 'The red hen sat down.' }), likeWord('knee'), likeWord('city'), likeWord('the'), likeWord('chip'), likeWord('chorus')]`),
       ['hidden', '👄 Help me start', '👄 It starts like desk.', true, '🔊 Hear it', 'It starts: The red…', '', 'sun', 'that', 'chin', ''],
     );
+    // Plans: steps run in order and loop, a junk step is only a walk, friends get them, and a job is only done by the right plan.
+    const pond = await ann.run('return GO + HOME.findIndex(h => h[0] === "pond")');
+    assert.deepEqual(
+      await ann.run(`
+        const steps = [[${pond}, 3], [NAP, 5]], at = t => stepAt(steps, t).i;
+        decor = cleanDecor({ ...decor, plans: [{ who: 100, steps: [...steps, [999, 5], ['x']] }, 7] }); sync();
+        const three = newJob(6);
+        return [at(0), at(4.4), at(4.6), at(10.9), at(11.1), planOf({ decor }, 100).length, decor.plans[1].steps.length,
+          wrongStep(steps, steps), wrongStep([steps[0]], steps), wrongStep([[${pond}, 5], steps[1]], steps), wrongStep(three.steps, three.steps), wrongStep([], steps)]`),
+      [0, 0, 1, 1, 0, 4, 0, 0, 2, 1, 0, 1],
+    );
+    await sleep(500);
+    assert.deepEqual(await host.run(`return Object.values(players).find(p => p.decor.plans.length)?.decor.plans[0].steps[0]`), [pond, 3]);
     // Someone leaves: the monster gets smaller for those who stay.
     const big = await host.run('return world.max');
     await bo.run('peer.destroy()');

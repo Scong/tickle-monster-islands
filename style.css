@@ -745,3 +745,7 @@ header button {
     animation: none !important;
   }
 }
+
+#home .step.now button {
+  background: #ffe14d;
+}

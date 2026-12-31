@@ -187,7 +187,7 @@ let me = {
   climb: 0,
   home: 0, // what I have built and the pets I have, for visitors
   gild: 0,
-  decor: { spots: [], land: 0, isle: 0, gifts: [] },
+  decor: { spots: [], land: 0, isle: 0, gifts: [], plans: [] },
   give: { to: '', n: 0, kind: 0, note: 0 }, // a gift for a friend's island
   floors: 0,
   wins: 0,
