@@ -18,6 +18,7 @@ These are plain files with nothing to build. Fork this repo and turn on GitHub P
 - Names, characters and progress are saved only in each player's browser. Players in the same game see each other's name and character.
 - Missed words come back after 1, 3, 7 and 16 days. Everyone starts at level 1 and opens levels by playing: 8 of the last 10 right moves up. Going back up to a level you slipped from takes 18 of 20, so nobody bounces. Some questions come from earlier levels to keep them fresh.
 - `lib/peerjs.min.js` is PeerJS 1.5.5 (MIT license, included in the file).
+- The letter sounds in `tools/sounds` (and their copies in `audio/`) are from [Ramble Hollow Phonics Sounds](https://github.com/mdostal/ramble-hollow-phonics-sounds) (MIT license, included there). The other clips were made with [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0).
 
 ## Changing the code
 
@@ -30,7 +31,8 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | `js/wear.js` | Glows, pet extras and master capes |
 | `js/tales.js` | Chapter stories, one page after each monster |
 | `js/buildings.js` | Everything you can build at home: art, prices, places |
-| `js/progress.js`, `audio/` | Mystery words that show if the skill is growing, and clips of the made-up ones |
+| `js/progress.js` | Mystery words that show if the skill is growing |
+| `js/say.js`, `js/clips.js`, `audio/` | The recorded voice. After changing words, run `tools/lines.js` and `tools/voice.py` to record the new ones |
 | `js/home.js` | Home islands: spending gems and visiting friends |
 | `js/powers.js` | Powers to keep, one for each round won |
 | `js/streak.js` | Streaks, when they grow, and their prizes |

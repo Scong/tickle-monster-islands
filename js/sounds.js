@@ -21,6 +21,8 @@ const SOUNDS = [{ name: 'Rhymes' }, { name: 'First sounds' }, { name: 'First let
 // Letters that sound or look too much alike to be fair choices together.
 const TWINS = ['ck', 'ckq', 'cs', 'sz', 'gj', 'bd', 'bp', 'dp', 'pq', 'ei', 'mn', 'vf', 'uv'];
 const twins = (a, b) => TWINS.some(t => t.includes(a) && t.includes(b));
+// The sound of a letter by itself, as /m/: a real person says these (see tools/sounds). Only for words that spell each sound the usual way.
+const soundOf = letter => `/${letter === 'c' ? 'k' : letter}/.`;
 const lettersFor = right => {
   const from = 'aeiou'.includes(right) ? 'aeiou' : 'bcdfghjklmnprstvw';
   const picked = [right];
@@ -51,7 +53,8 @@ function soundQuestion(level, last) {
       lead: ask,
       names: true,
       answer: right.word,
-      after: level === 1 ? `${it.word}, ${right.word}. They rhyme!` : `${it.word}, ${right.word}. They start the same!`,
+      after:
+        level === 1 ? `${it.word}, ${right.word}. They rhyme!` : `${soundOf(it.word[0])} ${it.word}, ${right.word}. They start the same!`,
       opts: [right, ...wrong].map(x => ({ word: x.word, label: x.pic })),
     };
   }
@@ -60,15 +63,16 @@ function soundQuestion(level, last) {
       STARTS.flat().filter(x => 'letter' + x.word !== last?.key),
       x => x.word,
     );
+    const like = pick(STARTS.flat().filter(x => x !== it && x.word[0] === it.word[0])); // key has none
     return {
       ...base,
       style: '',
       key: 'letter' + it.word,
       ask: '👂 What letter does it start with?',
       prompt: it.pic,
-      lead: `${it.word}. What letter does ${it.word} start with?`,
+      lead: `${it.word}. Can you hear the first sound? ${soundOf(it.word[0])} ${it.word}. What letter does ${it.word} start with?`,
       answer: it.word[0],
-      after: `${it.word} starts with ${it.word[0]}`,
+      after: `${like ? `${it.word}, ${like.word}. They start the same! ` : ''}${soundOf(it.word[0])} ${it.word} starts with ${it.word[0]}`,
       opts: lettersFor(it.word[0]),
     };
   }
@@ -86,7 +90,7 @@ function soundQuestion(level, last) {
     prompt: `${it.pic} ${it.word.slice(0, at)}_${it.word.slice(at + 1)}`,
     lead: `${it.word}. What letter is missing in ${it.word}?`,
     answer: it.word[at],
-    after: it.word,
+    after: `${[...it.word].map(soundOf).join(' ')} ${it.word}`,
     opts: lettersFor(it.word[at]),
   };
 }

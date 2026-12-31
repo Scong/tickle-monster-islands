@@ -1,0 +1,27 @@
+// Everything the game can say, one piece on each line, for tools/voice.py. Run: node tools/lines.js > lines.txt
+// Questions are made at random, so ask for many of each. Math is left out: its numbers never end.
+const G = require('../test/load.js');
+const lines = new Set(),
+  add = text => text && G.piecesOf(text).forEach(p => lines.add(p));
+const MANY = Number(process.argv[2]) || 12000;
+for (const sub of ['sounds', 'read', 'science', 'world'])
+  for (let level = 1; level <= G.SUBJECTS[sub].levels.length; level++)
+    for (let i = 0; i < MANY; i++)
+      for (let q = G.makeQuestion(sub, level, null); q; q = q.next) {
+        [q.say, q.after, q.lead, q.means].forEach(add);
+        if (!q.talk) add(G.startOf(q));
+        if (q.opts && !q.story) for (const o of q.opts) if (o.word.length > 1 && !/\s/.test(o.word)) add(o.word);
+      }
+for (const band of G.TALES) for (const { pages } of band) for (const p of pages) [p.text, p.ask, p.opts[0]].forEach(add);
+for (const band of G.FAKES) Object.keys(band).forEach(add);
+for (const band of G.UNTAUGHT) for (const x of band) add(x.word);
+[
+  'That says',
+  'That is',
+  'It starts like',
+  'Good try.',
+  'Try your best! Any answer is fine.',
+  'Answer to get more steps!',
+  'You know your sounds! Now you are ready to read!',
+].forEach(x => lines.add(x) && add(x));
+console.log([...lines].sort().join('\n'));

@@ -334,20 +334,37 @@ function roar() {
 // polite: wait for island news to finish. Anything else starts right away.
 let newsVoice = null,
   cutOff = false; // a question was being read out when the news came
-// A few things have a clip of their own, for sounds a device's voice would have to guess.
-const clip = new Audio();
-const hasClip = text => FAKES.some(band => Object.hasOwn(band, text));
+// The recorded voice says what it can, one clip after another. Anything else, such as a name, is said by the device's own voice.
+const clip = new Audio(); // only ever one, as a phone lets a page start sound by itself only where a tap has started it before
+let saying = 0,
+  talking = false; // clips are still to come
 function speak(text, polite = false) {
+  const mine = ++saying,
+    pieces = piecesOf(text || ''),
+    files = pieces.map(p => `audio/${codeOf(p)}.mp3`);
   clip.pause();
-  if (hasClip(text)) {
-    window.speechSynthesis?.cancel();
-    clip.src = `audio/${text}.mp3?v=${VERSION}`;
-    clip.play().catch(e => e.name === 'AbortError' || sayIt(text)); // the clip is lost: better the device's voice than none
-    return;
-  }
-  return sayIt(text, polite);
+  talking = false;
+  if ((polite && newsVoice) || !pieces.length || !pieces.every(p => CLIPS.has(codeOf(p)))) return sayIt(text, polite);
+  window.speechSynthesis?.cancel();
+  newsVoice = null;
+  cutOff = false;
+  for (const f of files.slice(1)) fetch(f).catch(() => {}); // so there is no wait in between
+  const play = i => {
+    if (mine !== saying) return;
+    talking = i < files.length;
+    if (!talking) return;
+    clip.src = files[i];
+    clip.onended = () => play(i + 1);
+    clip.play().catch(e => {
+      if (mine !== saying || e.name === 'AbortError') return;
+      talking = false; // a clip is lost: better the device's voice than none
+      sayIt(pieces.slice(i).join(' '));
+    });
+  };
+  play(0);
 }
 function sayIt(text, polite) {
+  text = text.replace(/\/[a-z]\/\.?/g, ''); // a device's voice can not say a letter sound
   if (!window.speechSynthesis) return;
   if (!(polite && newsVoice)) {
     newsVoice = null; // cut short, so it must not start anything when it ends
@@ -361,7 +378,7 @@ function sayIt(text, polite) {
   return u;
 }
 function speakNews(text) {
-  const cut = cutOff || (!!window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending));
+  const cut = cutOff || !(clip.paused || clip.ended) || (!!window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending));
   const u = speak(text);
   newsVoice = u || null;
   cutOff = cut;

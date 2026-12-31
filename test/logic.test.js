@@ -1,6 +1,21 @@
 // Run: node test/logic.test.js
 const assert = require('assert');
-const { startOf, likeWord, legAt, legsOf, cleanSaved, wrongStep, HOME, SEATS, FAKES, UNTAUGHT, mysteryQuestion } = require('./load.js');
+const {
+  startOf,
+  likeWord,
+  legAt,
+  legsOf,
+  cleanSaved,
+  wrongStep,
+  HOME,
+  SEATS,
+  FAKES,
+  UNTAUGHT,
+  mysteryQuestion,
+  piecesOf,
+  codeOf,
+} = require('./load.js');
+const CLIPS = new Function(require('fs').readFileSync(`${__dirname}/../js/clips.js`, 'utf8') + 'return CLIPS')();
 const {
   ownQuestion,
   cleanWords,
@@ -478,6 +493,23 @@ assert.deepEqual(
     ],
   ],
 );
+// The recorded voice: sentences and lists come apart into pieces, each listed clip is there, and all but math has one.
+assert.deepEqual(piecesOf('Which one rhymes with king? ring. moon.'), ['Which one rhymes with king?', 'ring', 'moon']);
+assert.deepEqual(piecesOf('/m/. moon, map.'), ['/m/', 'moon', 'map']);
+assert.deepEqual(piecesOf('That says ship'), ['That says', 'ship']);
+for (const t of ['Good try. That is king. Which one rhymes with king?', 'It starts like map.'])
+  for (const p of piecesOf(t)) assert(CLIPS.has(codeOf(p)), `Not recorded: "${p}"`);
+assert.deepEqual(piecesOf('king, ring. They rhyme!'), ['king', 'ring', 'They rhyme!']);
+const clipFiles = new Set(require('fs').readdirSync(`${__dirname}/../audio`));
+assert.equal(clipFiles.size, CLIPS.size);
+for (const c of CLIPS) assert(clipFiles.has(`${c}.mp3`), `clip ${c} is missing`);
+for (const sub of ['sounds', 'read', 'science', 'world'])
+  for (let level = 1; level <= SUBJECTS[sub].levels.length; level++)
+    for (let i = 0; i < 300; i++) {
+      const { say, after } = makeQuestion(sub, level, null);
+      for (const p of [say, after].flatMap(t => piecesOf(t || '')))
+        assert(CLIPS.has(codeOf(p)), `Not recorded: "${p}". See tools/voice.py`);
+    }
 // Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.
 const taught = ['words', 'sounds', 'passages', 'tales', 'questions', 'plans', 'buildings']
   .map(f => require('fs').readFileSync(`${__dirname}/../js/${f}.js`, 'utf8').toLowerCase())
@@ -486,7 +518,7 @@ for (const band of UNTAUGHT) for (const x of band) assert(!new RegExp(`\\b${x.wo
 for (const [word, foils] of FAKES.flatMap(Object.entries)) {
   assert.equal(new Set([word, ...foils]).size, 4, word);
   assert(!new RegExp(`\\b${word}\\b`).test(taught), `${word} is in the game`);
-  assert(require('fs').existsSync(`${__dirname}/../audio/${word}.mp3`), `no clip for ${word}`);
+  assert(CLIPS.has(codeOf(word)), `no clip for ${word}`);
 }
 for (let level = 1; level <= 8; level++)
   for (let i = 0; i < 300; i++) {

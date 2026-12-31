@@ -346,7 +346,7 @@ async function main() {
       await ann.run(`
         const was = q, h = hist.read.length, st = streak, old = stats; stats = cleanStats({}); subject = 'read'; const out = [];
         const go = right => {
-          q = null; sinceMystery = 99; const dice = Math.random; Math.random = () => 0.2; const lv = levels.read; levels.read = 1; const st2 = world;
+          q = null; taleDue = false; sinceMystery = 99; const dice = Math.random; Math.random = () => 0.2; const lv = levels.read; levels.read = 1; const st2 = world;
           world = { ...world, hp: 0 }; ask(); Math.random = dice; world = st2; levels.read = lv;
           const i = q.opts.findIndex(o => (o.word === q.answer) === right); out.push(!!q.mystery); choose(q.opts[i], $('opts').children[i]);
         };

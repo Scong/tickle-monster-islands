@@ -1,0 +1,17 @@
+// Text to clips. The voice was recorded ahead of time by tools/voice.py, one file in audio/ for each piece, named by codeOf().
+
+// A piece is a sentence, or a word in a list: "Which one rhymes with king? ring. moon." is three.
+// The word after "That says" is a piece too, so each word is recorded only once.
+const piecesOf = text =>
+  String(text)
+    .split(/(?<=[.?!…]["”’']?)\s+/)
+    .flatMap(s => s.match(/^(That says|That is|It starts like) (\S+)$/)?.slice(1) || [s])
+    .flatMap(s => (/^[\w' -]+(, [\w' -]+)+[.]?$/.test(s) && s.split(', ').every(x => !x.includes(' ')) ? s.split(', ') : [s]))
+    .map(s => (/\s/.test(s) ? s : s.replace(/[.,]$/, '')).trim())
+    .filter(s => /[a-z0-9]/i.test(s));
+// A short name for a piece: the same one here and in tools/voice.py (FNV-1a).
+function codeOf(piece) {
+  let h = 0x811c9dc5;
+  for (const c of piece) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0;
+  return h.toString(36);
+}

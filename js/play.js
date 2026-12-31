@@ -235,7 +235,7 @@ function choose(o, b) {
     q.lead
       ? `${q.names ? `That is ${o.word}` : 'Good try'}. ${q.lead}`
       : o.label || q.story || q.subject !== 'read' || o.word.length === 1 || q.ask.includes('made up')
-        ? 'Good try'
+        ? 'Good try.'
         : `That says ${o.word}`,
   );
 }
@@ -363,10 +363,14 @@ function correct() {
   if (streak) pop($('fire'));
   const reading = !$('aloud').hidden; // still waiting for the grown-up to say it was read
   if (reading) $('opts').append(button('Next ▶', () => q === done && ask()));
+  let waits = 0;
+  const next = () => {
+    if (!world || q !== done) return;
+    if (talking && waits++ < 25) return setTimeout(next, 250); // let the voice finish
+    ask();
+  };
   setTimeout(
-    () => {
-      if (world && q === done) ask();
-    },
+    next,
     reading
       ? ALOUD_WAIT
       : q.means

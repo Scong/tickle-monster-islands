@@ -119,7 +119,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 43;
+      const VERSION = 44;
       let lost = false;
       addEventListener('load', () => {
         try {
@@ -129,6 +129,8 @@
       for (const file of [
         'lib/peerjs.min',
         'js/util',
+        'js/say',
+        'js/clips',
         'js/words',
         'js/sounds',
         'js/questions',
