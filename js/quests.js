@@ -85,7 +85,7 @@ function drawNote() {
   const st = stage(),
     i = st ? st.cells.indexOf(me.cell) : -1,
     box = $('note');
-  const show = i >= 0 && st.type !== 'spell' && !world.done.includes(st.type === 'mystery' ? i - 3 : i);
+  const show = i >= 0 && st.type !== 'spell' && (st.type === 'order' || !world.done.includes(st.type === 'mystery' ? i - 3 : i));
   const reader = show && i < 3 && !found.has(i) ? signFor(st, i) : null;
   const key = show ? `${reader?.name || ''}/${world.seed}/${world.stage}/${i}/${IN_TURN.includes(st.type) ? world.done.length : ''}` : '';
   if (key === noteKey) return;
@@ -143,41 +143,75 @@ function signNote(st, i) {
     ...(say ? [hear(say)] : []),
   ];
 }
+// A pick that can be wrong. After a miss every pick in this puzzle rests, a little longer each time, and lines side by side mix.
+// Nothing is lost, but reading is faster than guessing.
+const GUESS_REST = 3000;
+let guesses = { at: '', wrong: 0, until: 0 };
+const guessAt = () => `${world.seed}/${world.stage}`;
+function restGuess(b) {
+  const wait = guesses.at === guessAt() ? guesses.until - Date.now() : 0;
+  b.disabled = wait > 0;
+  if (wait > 0) setTimeout(() => (b.disabled = false), wait);
+}
+function guess(text, right, then, miss) {
+  const b = button(text, () => {
+    if (right()) return then();
+    const wrong = guesses.at === guessAt() ? guesses.wrong + 1 : 1;
+    guesses = { at: guessAt(), wrong, until: Date.now() + GUESS_REST * Math.min(wrong, 4) };
+    oops(b);
+    toast(miss);
+    const row = b.parentElement;
+    if (row.className === 'long') row.append(...shuffle([...row.children]));
+    $('note').querySelectorAll('.guess').forEach(restGuess);
+  });
+  b.classList.add('guess');
+  restGuess(b);
+  return b;
+}
 const NOTE = {
+  // First find the signs. Then every line that is left stands side by side, so you read them all to pick the next one.
   order: (st, i) => {
-    const others = [...found].filter(n => n !== i && !world.done.includes(n)); // read before, still to be placed
     found.add(i);
-    return [
-      ...(world.done.length ? [para(world.done.map(n => st.texts[n]).join(' '), 'clue')] : []),
-      ...others.map(n => para('📓 ' + st.texts[n], 'clue')),
-      para(st.texts[i]),
-      hear(st.texts[i]),
-      button(`This comes ${world.done.length ? 'next' : 'first'}!`, () => {
-        if (alone() && new Set([...found, ...world.done]).size < 4) return toast('📖 Read all 4 signs first!');
-        if (st.good[world.done.length] === i) return answerQuest(i);
-        beep(220);
-        toast('Not yet! Read the other signs.');
-      }),
-    ];
+    const n = world.done.length,
+      need = (alone() ? 4 : 2) - new Set([...found, ...world.done]).size, // friends share the walking
+      so = n ? [para(world.done.map(x => st.texts[x]).join(' '), 'clue')] : [];
+    if (need > 0)
+      return [...so, para(st.texts[i]), hear(st.texts[i]), para(`📖 Find ${need} more ${need === 1 ? 'sign' : 'signs'}!`, 'clue')];
+    const left = shuffle([...st.texts.keys()].filter(x => !world.done.includes(x))),
+      row = document.createElement('div');
+    row.className = 'long';
+    row.append(
+      ...left.map(x =>
+        guess(
+          st.texts[x],
+          () => st.good[world.done.length] === x,
+          () => answerQuest(x),
+          'Not yet! Read them all again.',
+        ),
+      ),
+    );
+    return [...so, para(`What comes ${['first', 'next', 'next', 'last'][n]}?`), row, hear(left.map(x => st.texts[x]).join(' '))];
   },
   trail: (st, i) => [
     para(st.texts[world.done.length], 'clue'),
     para(`${listening() ? picFor(st.words[i]) : ''} ${st.words[i]}`.trim()),
     hear(st.words[i]),
-    button('This one!', () => {
-      if (st.good[world.done.length] === i) return answerQuest(i);
-      beep(220);
-      toast(`Not "${st.words[i]}". Read the riddle again!`);
-    }),
+    guess(
+      'This one!',
+      () => st.good[world.done.length] === i,
+      () => answerQuest(i),
+      `Not "${st.words[i]}". Read the riddle again!`,
+    ),
   ],
   sort: (st, i) => [
     para(`${listening() ? picFor(st.words[i]) : ''} ${st.words[i]}`.trim()),
     ...(listening() ? [hear(`${st.words[i]}. ${st.ask}.`)] : []),
-    button('This one!', () => {
-      if (st.good.includes(i)) return answerQuest(i);
-      beep(220);
-      toast(`Not "${st.words[i]}". ${st.ask}!`);
-    }),
+    guess(
+      'This one!',
+      () => st.good.includes(i),
+      () => answerQuest(i),
+      `Not "${st.words[i]}". ${st.ask}!`,
+    ),
   ],
   lock: (st, i) => [
     para(`🔒 ${st.texts[i]}`),
@@ -295,7 +329,6 @@ const oops = b => {
   b.classList.add('oops');
 };
 // After a wrong tap the tiles mix and rest, a little longer each time, so reading is faster than guessing.
-const GUESS_REST = 3000;
 function tooSoon(row, b) {
   oops(b);
   const open = [...row.children].filter(x => !x.disabled);
