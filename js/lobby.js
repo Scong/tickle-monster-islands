@@ -49,6 +49,10 @@ function ready() {
   voice = $('voice').value;
   const level = Number($('level').value);
   if (level !== levels[subject]) hist[subject] = []; // a new level starts fresh
+  if (subject === 'read' && level !== levels.read) {
+    levels.read = level;
+    rung = firstPart();
+  }
   levels[subject] = level;
   climbTo(subject, level);
   me.lvl = puzzleLevel();
@@ -294,6 +298,7 @@ $('name').oninput = () => {
   levels = cleanLevels(s?.levels);
   unlocked = cleanUnlocked(s?.open);
   slipped = Object.fromEntries(SUBS.map(k => [k, !!s?.slipped?.[k]]));
+  rung = cleanRung(s?.rung);
   if (s) me.look = cleanLook(s.look);
   if (s || fromSave) {
     $('voice').value = s?.voice === 'any' ? 'any' : 'try';

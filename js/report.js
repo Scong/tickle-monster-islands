@@ -46,6 +46,7 @@ function showReport(name) {
 
 function readerPanels(name) {
   const s = saves[name] || {},
+    at = cleanLevels(s.levels).read,
     st = cleanStats(s.stats),
     words = cleanWords(s.own),
     now = today(),
@@ -79,6 +80,7 @@ function readerPanels(name) {
   levelRows.sort((a, b) => SUBS.indexOf(a.sub) - SUBS.indexOf(b.sub) || a.n - b.n);
   const right = panel(
     '✅ Right first time, by level',
+    el('p', `📖 Reading now: ${partName(at, Math.min(lastPart(at), int(s.rung ?? (s.slipped?.read ? 0 : 9), 9)))}`),
     ...(levelRows.length
       ? levelRows.map(r => {
           const fill = el('i'),
@@ -145,17 +147,17 @@ function readerPanels(name) {
   );
   const start = button('Start over', () => {
     if (start.textContent === 'Start over') return (start.textContent = `Yes, move ${name} to level 1`);
-    const { levels, open, hist, slipped, marks, streak } = s,
+    const { levels, open, hist, rung, slipped, marks, streak } = s,
       put = x => {
         Object.assign(saves[name], x);
         persist(name);
       };
-    put({ levels: {}, open: {}, hist: {}, slipped: {}, marks: {}, streak: 0 }); // a new climb gets a new streak
+    put({ levels: {}, open: {}, hist: {}, rung: undefined, slipped: {}, marks: {}, streak: 0 }); // a new climb gets a new streak
     again.replaceChildren(
       again.firstChild,
       el('p', `✅ ${name} starts at level 1 next game.`),
       button('Undo', () => {
-        put({ levels, open, hist, slipped, marks, streak });
+        put({ levels, open, hist, rung, slipped, marks, streak });
         showReport(name);
       }),
     );

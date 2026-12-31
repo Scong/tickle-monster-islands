@@ -617,7 +617,7 @@ function drawIsland(p, t) {
     monsters = monstersOf(p),
     crowd = found.length + monsters;
   found.forEach((i, n) => {
-    const planned = planOf(p, i),
+    const planned = stepsOf(p, i).length,
       walk = roam(i, calm ? 0 : 0.3 + (i % 3) * 0.08),
       { x, y, front, sat, shout, turn = 1 } = planned ? following(p, i, walk, t) : playing(p, n, crowd, walk, t);
     list.push([
@@ -637,7 +637,7 @@ function drawIsland(p, t) {
   list.push([999, () => p.decor.gifts.forEach((g, i) => drawGift(g, giftX(i), 42, t + i))]);
   // monsters you have befriended move in, up to six. Befriend one again and it gets a crown.
   for (let i = 0; i < monsters; i++) {
-    const planned = planOf(p, 100 + i),
+    const planned = stepsOf(p, 100 + i).length,
       walk = roam(i + 11, calm ? 0 : 0.16),
       { x, y, front, size, sat, shout, turn = 1 } = planned ? following(p, 100 + i, walk, t) : playing(p, found.length + i, crowd, walk, t),
       img = boss(i, 'happy'),

@@ -8,6 +8,7 @@ const files = [
   'words',
   'sounds',
   'questions',
+  'parts',
   'passages',
   'tales',
   'codes',
@@ -21,5 +22,5 @@ const files = [
 ];
 const code = files.map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
 const names =
-  'ORDERS, islandName, PASSAGES, sumStory, hops, TALES, nextTale, turnPage, taleQuestion, cleanTale, taleBand, moodOf, twistOf, soundJob, picFor, meaning, RHYMES, STARTS, twins, ownQuestion, cleanWords, mixUp, alike, LEVELS, practice, readQuestion, SUBJECTS, bossSize, makeMap, flood, path, makeQuestion, nextLevel, stepsFor, tickles, tricks, tickled, LAYOUTS, ADVENTURES, adventure, rested, SORTS, makeQuest, makeJob, JOBS, WALL, parseCode, startOf, likeWord, legAt, legsOf, cleanSaved, wrongStep, HOME, SEATS, FAKES, UNTAUGHT, mysteryQuestion, piecesOf, codeOf, NAMES, HINTS, SECRETS, SYMBOLS, secretText, keySounds, secretBand, THANKS, soundsIn, NEAR, lockStage, secretRoom';
+  'lastPart, partOf, levelAt, allText, partMove, partName, ORDERS, islandName, PASSAGES, sumStory, hops, TALES, nextTale, turnPage, taleQuestion, cleanTale, taleBand, moodOf, twistOf, soundJob, picFor, meaning, RHYMES, STARTS, twins, ownQuestion, cleanWords, mixUp, alike, LEVELS, practice, readQuestion, SUBJECTS, bossSize, makeMap, flood, path, makeQuestion, nextLevel, stepsFor, tickles, tricks, tickled, LAYOUTS, ADVENTURES, adventure, rested, SORTS, makeQuest, makeJob, JOBS, WALL, parseCode, startOf, likeWord, legAt, legsOf, cleanSaved, wrongStep, HOME, SEATS, FAKES, UNTAUGHT, mysteryQuestion, piecesOf, codeOf, NAMES, HINTS, SECRETS, SYMBOLS, secretText, keySounds, secretBand, THANKS, soundsIn, NEAR, lockStage, secretRoom';
 module.exports = new Function(`${code}\nreturn { ${names} };`)();

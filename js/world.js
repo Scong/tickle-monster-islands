@@ -253,7 +253,7 @@ function shrinkBoss() {
   if (max < world.max) setWorld({ ...world, max, hp: Math.ceil((world.hp * max) / world.max) });
 }
 function climbNow() {
-  const goal = goalFor(unlocked[subject] > levels[subject]);
+  const goal = goalNow(subject);
   return Math.floor((8 * (hist[subject] || []).slice(-goal.of).filter(Boolean).length) / goal.right);
 }
 function sync() {

@@ -327,7 +327,7 @@ function tileRow(tiles, answer, joiner, done) {
 // Your character's own puzzle. It's made here, at your level, so nobody else sees how hard yours is.
 let job = null;
 function drawJob(spot, ease = 0) {
-  job = listening() ? soundJob(levels.sounds, ease) : makeJob(PARTS.kind[me.look.kind], levels.read, ease);
+  job = listening() ? soundJob(levels.sounds, ease) : makeJob(PARTS.kind[me.look.kind], puzzleLevel(), ease);
   if (job.say) speak(job.say);
   const box = $('note'),
     row = document.createElement('div'),

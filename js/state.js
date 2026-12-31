@@ -28,6 +28,7 @@ function save() {
     voice,
     tricky,
     hist,
+    rung,
     slipped,
     marks,
     streak,
@@ -221,6 +222,7 @@ let levels = cleanLevels(),
   hist = {},
   marks = { ...levels }, // my own level in each subject, where a streak grows
   prized = 0, // the last streak prize in this run
+  rung = 0, // the part of my reading level
   slipped = {}, // subjects with a miss, where the fast climb is over
   tools = [],
   voice = 'try',
@@ -249,7 +251,12 @@ let levels = cleanLevels(),
   misses = 0;
 // Someone playing Sounds isn't reading yet: puzzles are spoken, with pictures, and shared ones stay at level 1.
 const listening = () => subject === 'sounds';
-const puzzleLevel = () => (listening() ? 1 : levels.read);
+// Puzzles and tales use words from the level before until every part of this one has been taught.
+const inPart = () => rung < lastPart(levels.read);
+const puzzleLevel = () => (listening() ? 1 : Math.max(1, levels.read - inPart()));
+// Someone new gets whole levels until their first miss, so a strong reader climbs fast. After that it goes part by part.
+const firstPart = () => (slipped.read ? 0 : lastPart(levels.read));
+const cleanRung = n => Math.min(lastPart(levels.read), int(n ?? firstPart(), 9));
 const today = () => {
   const d = new Date();
   return Math.floor((d - d.getTimezoneOffset() * 60000) / 864e5);

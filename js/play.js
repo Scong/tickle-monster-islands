@@ -5,7 +5,7 @@ function ask() {
   const sub = subject;
   if (taleDue) {
     // a page of the story comes after each monster
-    tale = tale || nextTale(sub === 'read' ? levels.read : puzzleLevel());
+    tale = tale || nextTale(puzzleLevel());
     q = { ...taleQuestion(tale), talk: listening() };
     taleDue = false;
   } else if (mysteryDue()) q = mysteryQuestion(levels.read, stats.asked);
@@ -14,7 +14,7 @@ function ask() {
     const more = q?.next && q.subject === sub && q.back, // the second half of a story
       back = more || (!q?.next && levels[sub] > 1 && Math.random() < 0.15),
       level = more ? q.level : back ? 1 + Math.floor(Math.random() * (levels[sub] - 1)) : levels[sub];
-    q = { ...makeQuestion(sub, level, q, review, dueNow(), bossAwake(), own), back };
+    q = { ...makeQuestion(sub, level, q, review, dueNow(), bossAwake(), own, back ? undefined : rung), back };
   }
   // Science and world questions use words that a new reader has not met yet, so the voice is there from the start.
   if (['science', 'world'].includes(q.subject) && levels.read < 5) q = { ...q, free: true, open: true };
@@ -148,9 +148,10 @@ function showLevel() {
   $('subject').textContent = `${SUBJECTS[subject].icon} Change`;
   const L = SUBJECTS[q.subject].levels,
     n = levels[q.subject];
-  $('lvlname').textContent = `Level ${n}: ${L[n - 1].name}`;
+  $('lvlname').textContent = q.subject === 'read' ? partName(n, rung) : `Level ${n}: ${L[n - 1].name}`;
   // The last answers here. Enough green ones move you up.
-  const goal = goalFor(unlocked[q.subject] > n),
+  const goal = goalNow(q.subject),
+    more = q.subject === 'read' && inPart(),
     last = (hist[q.subject] || []).slice(-goal.of);
   $('climb').replaceChildren(
     ...[...Array(goal.of).keys()].map(i =>
@@ -159,12 +160,22 @@ function showLevel() {
   );
   $('climb').setAttribute('aria-label', `${last.filter(Boolean).length} right first time. ${goal.right} of ${goal.of} moves you up.`);
   $('climbsay').textContent = n < L.length ? `⬆️ ${last.filter(Boolean).length} of ${goal.right} green to go up` : '';
-  $('easier').disabled = n === 1;
-  $('harder').disabled = n === L.length;
-  $('harder').textContent = n < L.length && n >= unlocked[q.subject] ? '🔒' : '+';
+  $('easier').disabled = n === 1 && !(q.subject === 'read' && rung);
+  $('harder').disabled = n === L.length && !more;
+  $('harder').textContent = !more && n < L.length && n >= unlocked[q.subject] ? '🔒' : '+';
+}
+// What it takes to move up from here.
+const goalNow = sub => (sub === 'read' && inPart() ? PART_GOAL : goalFor(unlocked[sub] > levels[sub]));
+function setRung(n) {
+  rung = n;
+  hist.read = [];
+  me = { ...me, lvl: puzzleLevel() };
+  save();
 }
 function setLevel(sub, n) {
+  const up = n > levels[sub];
   levels[sub] = n;
+  if (sub === 'read') rung = up ? firstPart() : lastPart(n);
   me = { ...me, lvl: puzzleLevel() };
   hist[sub] = [];
   review = review.filter(r => r.subject !== sub);
@@ -172,6 +183,10 @@ function setLevel(sub, n) {
 }
 $('easier').onclick = () => {
   if (!q.done) {
+    if (q.subject === 'read' && rung) {
+      setRung(rung - 1);
+      return ask();
+    }
     const was = atOwnLevel(q.subject);
     setLevel(q.subject, levels[q.subject] - 1);
     if (was && streak) toast(`🔥 Your streak waits at ${streak}. It grows at Level ${marks[q.subject]}.`);
@@ -179,6 +194,11 @@ $('easier').onclick = () => {
   }
 };
 $('harder').onclick = () => {
+  if (q.subject === 'read' && inPart()) {
+    if (q.done) return;
+    setRung(rung + 1);
+    return ask();
+  }
   if (levels[q.subject] >= unlocked[q.subject]) return toast(`🔒 Get 8 green boxes to open Level ${unlocked[q.subject] + 1}!`);
   if (!q.done) {
     climbTo(q.subject, levels[q.subject] + 1);
@@ -276,7 +296,21 @@ function pop(e) {
 // Up, down or on to the next subject, after the last few answers. at: where to throw confetti.
 function moveLevel(sub, at) {
   const L = SUBJECTS[sub].levels,
-    next = nextLevel(levels[sub], hist[sub], L.length, !slipped[sub], unlocked[sub] > levels[sub]);
+    by = sub === 'read' && inPart() ? partMove(hist.read) : 0;
+  if (by > 0) {
+    setRung(rung + 1);
+    toast(`👣 Next part! ${partName(levels.read, rung)}`);
+    if (at) burst(at.x, at.y - 10, 30, PARTY);
+    return beep(523, 659, 784);
+  }
+  const next =
+    sub === 'read' && inPart()
+      ? Math.max(1, levels.read + by)
+      : nextLevel(levels[sub], hist[sub], L.length, !slipped[sub], unlocked[sub] > levels[sub]);
+  if (sub === 'read' && rung && (by < 0 || next < levels.read)) {
+    setRung(rung - 1);
+    return toast(`💪 Let's practice a bit more. ${partName(levels.read, rung)}`);
+  }
   if (next > levels[sub]) {
     if (next > unlocked[sub]) points[pointsFor(sub)] += 10; // only the first time, so going down and up again earns nothing
     unlocked[sub] = Math.max(unlocked[sub], next);
@@ -334,7 +368,7 @@ function correct() {
   if (bossAwake() && world.shield) $('say').textContent += `. ${moodTip()}`;
   if (clean && !listened) points[pointsFor(sub)] += hasPower('star') ? 2 : 1;
   if (q.tale) {
-    const [next, end] = turnPage(tale, listening() ? 1 : levels.read);
+    const [next, end] = turnPage(tale, puzzleLevel());
     tale = next;
     addGems(end ? 10 : 3);
     $('say').textContent += end ? ' 📖 The end! +10 💎' : ' 📖 +3 💎 Read on after the next monster!';
@@ -363,7 +397,13 @@ function correct() {
   if (grew) streakPrize(sub);
   if (bossAwake()) giveTickles(tickles(clean, roll) + (q.hard ? 1 : 0) + (clean && hasPower('tickle') ? 1 : 0));
   else sync();
-  if (!clean && counts) slipped[sub] = true;
+  if (!clean && counts && !slipped[sub]) {
+    slipped[sub] = true;
+    if (sub === 'read' && rung) {
+      setRung(0);
+      toast(`👣 Now one part at a time! ${partName(levels.read, 0)}`);
+    }
+  }
   moveLevel(sub, at);
   save();
   hud();

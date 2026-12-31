@@ -157,6 +157,21 @@ async function main() {
     await bo.run('tools[3] = 1; if (!q || q.done) ask(); useTool(3)');
     await sleep(400);
     const hands = await host.run('return Object.values(players).map(p => [p.name, PARTS.hand[p.look.hand], EMOTES[p.emote]]).sort()');
+    // Reading goes part by part after a first miss, and the part is saved.
+    assert.deepEqual(
+      await ann.run(`
+        const was = [levels.read, unlocked.read, rung, slipped.read, hist.read, marks.read], turn = by => { hist.read = by; moveLevel('read'); return [levels.read, rung]; }, yes = Array(20).fill(true), no = Array(10).fill(false);
+        levels.read = 2; unlocked.read = 2; rung = 0; slipped.read = true;
+        const out = [turn(yes.slice(0, 3)), turn(yes.slice(0, 4)), turn(no.slice(0, 5)), turn(no.slice(0, 5)), turn(yes)];
+        rung = lastPart(2); out.push(turn(no)); save(); out.push(saves[me.name].rung);
+        [levels.read, unlocked.read, rung, slipped.read, hist.read, marks.read] = was; save(); return out`),
+      [[2, 0], [2, 1], [2, 0], [1, 5], [2, 0], [2, 5], 5],
+    );
+    // A friend at home with no steps wanders about, even if a start spot was picked.
+    const still = await ann.run(`
+      const was = decor; decor = cleanDecor({ ...decor, plans: [{ who: 100, at: 100080, steps: [] }] });
+      const p = { decor, home: 0, best: 2, pets: 0 }, out = stepsOf(p, 100).length; decor = was; return out`);
+    assert.equal(still, 0);
     assert.deepEqual(hands, [
       ['Ann', 'axe', '🎉'],
       ['Bo', 'light', '✨'],

@@ -95,14 +95,9 @@ function legAt(legs, t) {
 }
 let planFrom = 0; // my plans all start again from here after a change, so friends dance together
 const planClock = t => (visit === 'me' ? Math.max(0, t - planFrom) : t);
-// Where a friend with a plan is now. Same answer as playing(), and what they are doing.
+// Where a friend with steps to do is now. One without wanders about. Same answer as playing(), and what they are doing.
 function following(p, who, [x, y], t) {
-  const legs = legsOf(p, who);
-  if (!legs.length) {
-    const at = startAt(p, who); // no steps yet: wait on the start spot
-    return { ...at, front: at.y, size: 1 };
-  }
-  const { leg, since } = legAt(legs, planClock(t)),
+  const { leg, since } = legAt(legsOf(p, who), planClock(t)),
     spot = at => {
       if (at.walk) return { x, y, front: y, size: 1 };
       if (at.place === undefined) return { x: at.x, y: at.y, front: at.y, size: 1 };
@@ -329,7 +324,11 @@ function planRows() {
       row.classList.add('step');
       return row;
     }),
-    wide(steps.length ? '🔁 After the last step, it starts again.' : 'Add steps, and your friend will do them again and again!'),
+    wide(
+      steps.length
+        ? '🔁 After the last step, it starts again.'
+        : 'No steps, so your friend wanders about. Add some, and it will do them again and again!',
+    ),
     wide(`👆 Tap a friend to pick it. Tap the ground to pick where ${capital(name)} starts.`),
     rowOf(add, less),
     rowOf(

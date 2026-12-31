@@ -994,21 +994,26 @@ function typedQuestion(base, i, mode) {
     return { ...base, ask: 'Listen. Type the word.', prompt: '👂', style: 'big', input: true, free: true, hard: true, talk: true };
   if (mode === 'flash') return { ...base, ask: 'Look fast! Then type it.', prompt: i.word, input: true, flash: true, hard: true };
 }
-function readQuestion(level, last, want, boss) {
-  const L = LEVELS[level - 1],
+// part: how much of the level has been taught. All of it, if left out.
+function readQuestion(level, last, want, boss, part) {
+  const L = levelAt(level, want ? undefined : part),
+    newer = a => {
+      const some = L.newest?.(a) || [];
+      return some.length > 2 && Math.random() < 0.7 ? some : a; // mostly the new pattern, with the older ones mixed in
+    },
     fresh = a =>
       rested(
-        a.filter(i => (i.text || i.word) !== last?.key),
+        newer(a).filter(i => (i.text || i.word) !== last?.key),
         i => i.text || i.word,
       );
   const find = a => (want ? a?.find(i => (i.text || i.word) === want) : a && fresh(a)),
     dice = want ? 0 : Math.random();
   const kind = want
     ? ['fill', 'silly', 'riddles'].find(k => find(L[k])) || 'word'
-    : dice < (boss ? 0.3 : 0.12)
+    : dice < (boss ? 0.3 : 0.12) && L.stories.length > 2
       ? 'stories'
       : dice < (L.fillRate || 0.45)
-        ? shuffle(['fill', 'silly', 'riddles'].filter(k => L[k]))[0]
+        ? shuffle(['fill', 'silly', 'riddles'].filter(k => L[k]?.length > 2))[0]
         : 'word';
   if (kind === 'stories') return storyQuestion(fresh(L.stories));
   if (kind !== 'word') return sentenceQuestion(kind, find(L[kind]), level);
@@ -1017,12 +1022,11 @@ function readQuestion(level, last, want, boss) {
   const all = [...L.words, ...(L.more || [])],
     i = (want && find(all)) || fresh(Math.random() < 0.6 ? L.words : all),
     base = { key: i.word, answer: i.word, say: i.word, after: i.word, means: level >= 9 && !L.mode?.includes('def') && meaning(i.word) };
-  return typedQuestion(base, i, L.mode) || wordQuestion(base, i, level, all);
+  return typedQuestion(base, i, L.mode) || wordQuestion(base, i, level, all, L);
 }
 // Games with one word: read it, hear it, match it, spell it, rhyme it.
-function wordQuestion(base, i, level, all) {
-  const L = LEVELS[level - 1];
-  const near = shuffle((i.pic || L.mode ? L.words : all).filter(x => x !== i && !alike(x.word, i.word))).sort(
+function wordQuestion(base, i, level, all, L) {
+  const near = shuffle((i.pic || L.mode ? [...L.words, ...(L.before || [])] : all).filter(x => x !== i && !alike(x.word, i.word))).sort(
     (a, b) => looksLike(b.word, i.word) - looksLike(a.word, i.word),
   );
   const three = [i, ...shuffle(near.slice(0, 5)).slice(0, level >= 3 && level <= 8 ? 3 : 2)]; // four choices from level 3, so guessing pays less
@@ -1069,7 +1073,7 @@ function wordQuestion(base, i, level, all) {
       })),
     });
   }
-  if (L.fake?.length)
+  if (L.fake?.length > 1)
     games.push({
       ...base,
       ask: 'Tap the real word. The rest are made up!',
@@ -1225,7 +1229,7 @@ function factQuestion(levels, level, last, key) {
   };
 }
 // due: words this reader missed on another day, as { key, level }. boss: a monster is awake, so stories come up more.
-function makeQuestion(subject, level, last, review = [], due = [], boss = false, own = []) {
+function makeQuestion(subject, level, last, review = [], due = [], boss = false, own = [], part) {
   if (last?.next && last.subject === subject && last.level === level) return { ...last.next, subject, level };
   const again = Math.random() < 0.4 ? shuffle(due.filter(d => (d.sub || 'read') === subject && d.key !== last?.key))[0] : null;
   if (again) {
@@ -1239,7 +1243,7 @@ function makeQuestion(subject, level, last, review = [], due = [], boss = false,
   }
   const next = () =>
     subject === 'read'
-      ? readQuestion(level, last, null, boss)
+      ? readQuestion(level, last, null, boss, part)
       : subject === 'sounds'
         ? soundQuestion(level, last)
         : subject === 'math'

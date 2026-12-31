@@ -50,6 +50,11 @@ const {
   path,
   makeQuestion,
   nextLevel,
+  lastPart,
+  partOf,
+  levelAt,
+  partMove,
+  partName,
   stepsFor,
   tickles,
   parseCode,
@@ -408,6 +413,30 @@ for (let level = 1; level <= 4; level++)
     }
 assert.equal(picFor('cat'), '🐱');
 assert.equal(LEVELS.length, 13);
+// Parts: a new reader is never asked to read a pattern that has not been taught, and every part has enough to do.
+for (let level = 1; level <= 13; level++)
+  for (let part = 0; part < lastPart(level); part++) {
+    const L = levelAt(level, part);
+    assert(L.newest([...L.words, ...L.more]).length >= 5, partName(level, part) + ' has new words');
+    assert(L.newest(L.fill).length >= 5 && L.newest(L.silly).length >= 5, partName(level, part) + ' has new sentences');
+    for (let i = 0; i < 200; i++) {
+      const q = makeQuestion('read', level, null, [], [], false, [], part);
+      if (q.heart || q.ask.includes('missing letter')) continue;
+      const options = (q.opts || []).map(o => o.word),
+        read = [q.style === 'big' ? '' : q.prompt, ...options.filter(x => x !== 'true' && x !== 'silly')].join(' ');
+      assert(partOf(level, read) <= part, `${partName(level, part)}: ${read}`);
+      assert(!q.opts || (new Set(options).size === options.length && options.length > 1 && options.includes(q.answer)), read);
+    }
+  }
+assert.equal(levelAt(2), LEVELS[1], 'after the last part, the whole level');
+assert.equal(
+  LEVELS.reduce((n, _, i) => n + lastPart(i + 1) + 1, 0),
+  43,
+);
+assert.deepEqual(
+  [T(4), T(3), [...T(3), false, true], [...F(2), ...T(3)], F(5), [...F(4), true], F(4)].map(partMove),
+  [1, 0, 1, 0, -1, -1, 0],
+);
 for (const L of LEVELS.slice(8))
   for (const { word } of L.words) {
     assert(meaning(word), `${word} needs a meaning`);
