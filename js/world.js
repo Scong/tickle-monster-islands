@@ -323,7 +323,7 @@ function cleanStage(q) {
     type: Object.keys(STAGES).includes(q?.type) ? q.type : 'spell',
     cells: list(q?.cells, c => int(c, MAX_CELLS - 1)),
     word: text(q?.word, 12),
-    pic: text(q?.pic, 8),
+    pic: text(q?.pic),
     thing: text(q?.thing, 12),
     ask: text(q?.ask),
     letters: list(q?.letters, l => text(l, 1)),

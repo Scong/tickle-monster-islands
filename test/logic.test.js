@@ -61,6 +61,7 @@ const {
   rested,
   SORTS,
   makeQuest,
+  HINTS,
   makeJob,
   JOBS,
   WALL,
@@ -91,7 +92,7 @@ const surprises = Array.from({ length: 150 }, () => adventure(12)); // after the
 for (const { layout, stages } of [...ADVENTURES, ...surprises])
   for (let seed = 1; seed <= 40; seed++) {
     const m = makeMap(seed, stages.length ? 0 : 6, layout),
-      level = 1 + (seed % 11),
+      level = 1 + (seed % 13),
       n = 1 + (seed % 6),
       quest = makeQuest(stages, m, level, n);
     quest.forEach((q, i) => {
@@ -104,6 +105,14 @@ for (const { layout, stages } of [...ADVENTURES, ...surprises])
         `${layout} ${q.type} can be solved before its door opens`,
       );
       if (q.type === 'mystery') {
+        // the hard clues, put back into plain words
+        const KIND = ['kid', 'cat', 'bunny', 'frog', 'bear', 'dino', 'robot'],
+          TOP = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'black'];
+        q.texts = q.texts.map(t => {
+          const k = HINTS.kind.findIndex(h => t.endsWith(`not ${h}.`)),
+            c = HINTS.top.findIndex(h => t.endsWith(`color of ${h}.`));
+          return k >= 0 ? `not a ${KIND[k]}` : c >= 0 ? `a ${TOP[c]} top` : t.includes('bare head') ? 'no hat' : t;
+        });
         // check the clues really point to one suspect
         const L = q.suspects.map(x => x.look),
           COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'black'],
@@ -397,7 +406,22 @@ for (const L of LEVELS.slice(8))
     assert(meaning(word), `${word} needs a meaning`);
     assert(!meaning(word).toLowerCase().split(/\W+/).includes(word.toLowerCase()), `the meaning of ${word} gives it away`);
   }
-assert.equal(SORTS.length, 8);
+assert.equal(SORTS.length, 10);
+assert.equal(ORDERS.length, 8);
+for (const band of ORDERS)
+  assert(band.length >= 8 && band.every(s => s.length === 4 && new Set(s).size === 4 && s.every(x => x.length <= 80)));
+// Hard code clues lead from one sign to the next, and still give one code.
+for (let i = 0; i < 2000; i++) {
+  const { code, texts } = makeQuest(['code'], makeMap(1, 0, 'meadow'), 9 + (i % 5), 2)[0],
+    [a, b, c] = [...String(code)].map(Number),
+    NUM = 'zero one two three four five six seven eight nine ten'.split(' ');
+  const work = (t, was) => {
+    const [, n, way] = t.match(/is (\w+) (more|less) than/) || [];
+    return n ? was + (way === 'more' ? 1 : -1) * NUM.indexOf(n) : /double/.test(t) ? was * 2 : /same as/.test(t) ? was : a + b;
+  };
+  assert.deepEqual([work(texts[1], a), work(texts[2], b)], [b, c], texts.join(' '));
+  assert(texts.every(t => t.length <= 80));
+}
 assert.deepEqual(cleanWords(['Ship', 'ship', 'don’t', 'a', 'x y', '<b>', 'because']), ['ship', "don't", 'because']);
 assert.deepEqual(mixUp('ship', 'chip'), ['ch', 'sh']);
 assert.deepEqual(mixUp('bed', 'bad'), ['a', 'e']);
@@ -513,6 +537,7 @@ for (const sub of ['sounds', 'read', 'science', 'world'])
 // Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.
 const taught = ['words', 'sounds', 'passages', 'tales', 'questions', 'plans', 'buildings']
   .map(f => require('fs').readFileSync(`${__dirname}/../js/${f}.js`, 'utf8').toLowerCase())
+  .concat(JSON.stringify([SORTS, HINTS]).toLowerCase())
   .join(' ');
 for (const band of UNTAUGHT) for (const x of band) assert(!new RegExp(`\\b${x.word}s?\\b`).test(taught), `${x.word} is taught`);
 for (const [word, foils] of FAKES.flatMap(Object.entries)) {

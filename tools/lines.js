@@ -13,6 +13,14 @@ for (const sub of ['sounds', 'read', 'science', 'world'])
         if (q.opts && !q.story) for (const o of q.opts) if (o.word.length > 1 && !/\s/.test(o.word)) add(o.word);
       }
 for (const band of G.TALES) for (const { pages } of band) for (const p of pages) [p.text, p.ask, p.opts[0]].forEach(add);
+// The island puzzles, and what each suspect says.
+for (const band of G.ORDERS) band.flat().forEach(add);
+for (const band of G.SORTS) for (const { ask, good, bad } of band) [ask + '.', ...good, ...bad].forEach(add);
+const map = G.makeMap(1, 0, 'meadow');
+for (let level = 1; level <= 13; level++)
+  for (let i = 0; i < 1500; i++)
+    for (const st of G.makeQuest(['code', 'trail', 'mystery'], map, level)) [...st.texts, ...(st.words || [])].forEach(add);
+['What is the code?', 'Did I hide it?', ...G.NAMES.map(n => `I am ${n}.`)].forEach(add);
 for (const band of G.FAKES) Object.keys(band).forEach(add);
 for (const band of G.UNTAUGHT) for (const x of band) add(x.word);
 [

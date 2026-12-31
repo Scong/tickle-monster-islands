@@ -159,73 +159,183 @@ const SORTS = [
     Find the animals | pig hen fox dog | cup bed hat jet
     Find words that rhyme with pin | fin win bin tin | pan sun net bug
     Find words that rhyme with hop | mop top pop cop | map cup hip tap
-    Find things you can wear | hat cap wig bib | mud cup van log`),
+    Find things you can wear | hat cap wig bib | mud cup van log
+Find words that rhyme with red | bed fed led wed | rod rob bat rug
+Find words that rhyme with big | dig pig wig jig | bag bug leg bin
+Find words that rhyme with sun | run fun bun spun | sin ten pan mud
+Find words that start with m | mat mud mop map | net hat sun cup
+Find things that are alive | cat pig bug hen | cup bed hat van
+Find things for a kitchen | pan cup pot jug | dog sun bus log`),
   sorts(
     `Find words that start with sh | ship shell shop shed | chip shy? thin sock
     Find words that end with ck | duck sock kick back | dish bath much ring
     Find words that rhyme with ring | king sing wing thing | song rich pink rash
     Find words that start with ch | chip chin chat chop | ship thin shed sock
     Find words that end with sh | fish dish wish rash | fill duck bath sick
-    Find words that rhyme with sock | rock lock dock shock | sack luck sick shop`.replace('shy?', 'chat'),
+    Find words that rhyme with sock | rock lock dock shock | sack luck sick shop
+Find words that start with th | thin thick think thud | chin ship tin duck
+Find words that end with ng | ring sang long hung | rich wish duck path
+Find words that end with th | bath path moth with | back dish rang hat
+Find words that rhyme with back | sack rack pack tack | sick bank bath lock
+Find words that rhyme with dish | fish wish swish squish | dash chip rich thin
+Find the animals | duck chick fish moth | dish ship rock bath`.replace('shy?', 'chat'),
   ),
   sorts(`Find words that start with st | stop step stamp stick | slip spot snack trip
     Find words that end with nd | hand pond sand wind | tent milk jump nest
     Find the animals | frog crab skunk squid | drum flag tent plug
     Find words that start with cr | crab crash crust crisp | clap drum grab club
     Find words that end with mp | jump lamp stamp camp | hand sink desk lift
-    Find words that rhyme with best | nest test west chest | fast lost dust sent`),
+    Find words that rhyme with best | nest test west chest | fast lost dust sent
+Find words that start with fl | flag flat flip flop | frog plug slip clap
+Find words that start with tr | trip truck trap trot | drip twig crab step
+Find words that end with st | nest best lost fast | nets bend jump left
+Find words that rhyme with clap | snap trap map flap | clip stop drum plan
+Find ways to move | jump skip swim run | lamp drum nest milk
+Find words that end with nt | tent plant hunt mint | hand milk best lamp`),
   sorts(`Find words that rhyme with cake | lake snake bake shake | bike rock cape luck
     Find words with a long i sound | bike time slide five | bit rose lid fish
     Find words that rhyme with bone | cone stone phone zone | bun nose ton bus
     Find words with a long o sound | home rope nose joke | hop pot hot fox
     Find words that rhyme with bike | like hike strike spike | bake lake kite big
-    Find the animals | snake whale mole mice | kite cube plate stone`),
+    Find the animals | snake whale mole mice | kite cube plate stone
+Find words that rhyme with game | name same flame tame | gum time home mole
+Find words with a long a sound | cake gate name wave | cat bag five hope
+Find words with a long u sound | cube mule cute huge | cub mud bone kite
+Find words that rhyme with nine | line pine mine shine | nose pin cane time
+Find words that rhyme with nose | rose hose those chose | nice base tube ride
+Find things you can eat | grape cake rice lime | stone rope cube tire`),
   sorts(`Find words that rhyme with rain | train plane chain brain | run ran rail moon
     Find words that rhyme with bee | tree key sea three | bed boat they pie
     Find words that rhyme with boat | goat coat note float | boot out bat road
     Find words that rhyme with feet | meat sheet street heat | feed boat bait fit
     Find words with the ow sound in cow | house cloud brown mouse | snow boat coat rope
-    Find things you can eat | toast meat peach cream | road train cloud coat`),
+    Find things you can eat | toast meat peach cream | road train cloud coat
+Find words that rhyme with moon | spoon soon noon June | man cone moan foot
+Find words that rhyme with day | play gray weigh they | die key toy sea
+Find words that rhyme with snow | toe go grow though | now cow boo two
+Find words that rhyme with blue | shoe chew zoo two | blow bee toe pie
+Find the animals | goat sheep toad bee | coat sheet road tree
+Find words that rhyme with night | kite bright bite right | neat net nine gate`),
   sorts(`Find words with the ar sound in car | star farm shark garden | bird corn water fork
     Find the animals | tiger zebra monkey turtle | pencil rocket hammer guitar
     Find words that rhyme with sir | her fur stir blur | star for hair fire
     Find words with the or sound in corn | fork storm horse short | farm bird shark turn
     Find the people | farmer doctor teacher driver | carrot rocket garden winter
-    Find words with two beats | tiger pencil rabbit button | shark fork dinosaur banana`),
+    Find words with two beats | tiger pencil rabbit button | shark fork dinosaur banana
+Find things you can wear | jacket mitten sweater slipper | kitten ladder monkey pepper
+Find things you can eat | carrot butter pepper cookie | rocket ladder mitten tiger
+Find words that rhyme with car | star far jar guitar | care war fur door
+Find words that rhyme with door | four more store roar | car hour fur doctor
+Find words that rhyme with bird | word heard third herd | bark board beard cord
+Find words with a double letter | rabbit hammer kitten yellow | tiger robot camel lemon
+Find words where c says s | city cent pencil ice | cactus carrot picnic uncle`),
   sorts(`Find words where un means not | unhappy unfair unkind unlucky | uncle under until union
     Find words that end with less | fearless harmless useless endless | lesson careful blessing helpful
     Find the people | teacher farmer singer painter | water summer butter ladder
     Find words made from two words | rainbow cupcake snowman backpack | banana monkey pencil carrot
-    Find words that mean do it again | replay rewrite refill rebuild | really ready reason reptile`),
+    Find words that mean do it again | replay rewrite refill rebuild | really ready reason reptile
+Find words where pre means before | preheat preview preschool prepay | pretty press pretend present
+Find words that end with ful | joyful helpful hopeful powerful | fearless useless kindness lucky
+Find words where dis means not | dislike disagree dishonest disobey | dish distance discuss dinner
+Find words for more than one | foxes children mice geese | dress bus glass lens
+Find words that tell about the past | jumped ran slept went | jump sing running sleeps
+Find the weather words | snowstorm rainfall sunshine thunder | cupcake backpack toothbrush doorbell`),
   sorts(
     `Find words with three beats | banana dinosaur umbrella volcano | rabbit elephant's? helicopter rocket
     Find the foods | pineapple broccoli hamburger spaghetti | saxophone telescope ambulance calendar
     Find words that mean very big | enormous gigantic massive colossal | miniature invisible delicate narrow
     Find words with four beats | caterpillar helicopter alligator motorcycle | banana umbrella elephant octopus
     Find the animals | crocodile kangaroo butterfly chimpanzee | microscope hamburger umbrella tornado
-    Find words that mean happy | joyful delighted cheerful merry | miserable furious exhausted nervous`.replace("elephant's?", 'pencil'),
+    Find words that mean happy | joyful delighted cheerful merry | miserable furious exhausted nervous
+Find the jobs | astronaut librarian scientist engineer | telescope library science engine
+Find words that mean very small | tiny miniature microscopic teeny | enormous average ordinary gigantic
+Find words that mean sad | miserable gloomy sorrowful heartbroken | cheerful curious furious confident
+Find the science tools | microscope telescope thermometer magnet | saxophone hamburger umbrella elephant
+Find words with five beats | refrigerator hippopotamus imagination electricity | helicopter caterpillar dinosaur butterfly
+Find words for ways to walk | wander stroll march stride | whisper gobble shiver scribble
+Find the music words | violin orchestra melody guitar | volcano avocado medicine envelope`.replace("elephant's?", 'pencil'),
   ),
+  sorts(`Find words where gh is silent | though daughter thought light | laugh rough cough enough
+Find words where gh says f | laugh rough tough cough | though bought night dough
+Find words that rhyme with through | blue shoe knew two | though cough bough toe
+Find words that rhyme with cow | bough now plow allow | though cough rough low
+Find words that start with a silent letter | knee gnome wrist knight | king nose rest giant
+Find words that rhyme with caught | bought taught thought fought | count laugh through coat
+Find the family words | daughter aunt cousin niece | doubt ocean choir guess
+Find words where ch says k | choir chaos anchor echo | chair machine peach chef`),
+  sorts(`Find words that mean careful | cautious prudent wary vigilant | reckless hasty careless rash
+Find words that mean talkative | chatty garrulous loquacious gabby | laconic silent reserved mute
+Find words that mean brave | courageous valiant fearless daring | timid cowardly anxious meek
+Find words built from bio, meaning life | biology biography antibiotic biosphere | bicycle bishop binoculars billion
+Find words built from graph, meaning write | autograph paragraph biography calligraphy | grapes gravity gratitude grateful
+Find words built from port, meaning carry | transport export portable import | porridge porcupine portrait popular
+Find words that mean hard to understand | obscure cryptic baffling confusing | obvious plain lucid evident
+Find words that start with a silent letter | pneumonia psychology knowledge gnarled | perfume kettle gentle whistle
+Find words that mean stubborn | obstinate headstrong unyielding dogged | flexible agreeable obliging pliant`),
 ];
 const NUM = 'zero one two three four five six seven eight nine ten'.split(' ');
 const PLACE = ['first', 'second', 'last'];
-const RIDDLE = {
-  1: 'how many noses you have',
-  2: 'how many wings a bird has',
-  3: 'how many sides a triangle has',
-  4: 'how many legs a horse has',
-  5: 'how many toes are on one foot',
-  6: 'how many legs an insect has',
+// Clues to a number: one plain set for levels 3 and 4, more for level 5 up.
+const EASY_CLUE = {
+  1: 'how many noses a cat has',
+  2: 'how many legs a hen has',
+  3: 'one more than two',
+  4: 'how many legs a dog has',
+  5: 'how many toes are on a foot',
+  6: 'how many legs an ant has',
   7: 'how many days are in a week',
-  8: 'how many legs a spider has',
-  9: 'one less than ten',
+  8: 'two less than ten',
+  9: 'three more than six',
 };
+const RIDDLE = {
+  1: ['how many noses you have', 'how many horns a unicorn has', 'how many moons go around the Earth'],
+  2: ['how many wings a bird has', 'how many wheels a bike has', 'half of four', 'how many eyes an owl has'],
+  3: ['how many sides a triangle has', 'how many bears Goldilocks met', 'how many wheels a tricycle has'],
+  4: ['how many legs a horse has', 'how many seasons are in a year', 'how many sides a square has', 'half of eight'],
+  5: ['how many toes are on one foot', 'half of ten', 'how many cents are in a nickel', 'how many arms most starfish have'],
+  6: ['how many legs an insect has', 'half of a dozen', 'how many strings most guitars have', 'how many faces a cube has'],
+  7: ['how many days are in a week', 'how many dwarfs lived with Snow White', 'three less than ten'],
+  8: ['how many legs a spider has', 'how many arms an octopus has', 'how many sides a stop sign has', 'two fours added together'],
+  9: ['one less than ten', 'three threes added together', 'how many squares are in a tic-tac-toe grid', 'half of eighteen'],
+};
+// From level 9 only the first sign gives a number. The others lead on from it, so the signs must be put together.
+function chainClues([a, b, c]) {
+  const from = (n, m, place) =>
+    n === m
+      ? `the same as the ${place}`
+      : n === 2 * m
+        ? `double the ${place}`
+        : `${NUM[Math.abs(n - m)]} ${n > m ? 'more' : 'less'} than the ${place}`;
+  return [pick(RIDDLE[a]), from(b, a, 'first'), c === a + b ? 'the first two added together' : from(c, b, 'second')];
+}
 const SUSPECT = {
   // words for the parts of a character, matching PARTS in art.js
   kind: ['kid', 'cat', 'bunny', 'frog', 'bear', 'dino', 'robot'],
   top: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'black'],
   hat: ['no hat', 'cap', 'bow', 'party hat', 'crown'],
 };
+// Harder clues, from level 9: the reader works out the color or the animal.
+const HINTS = {
+  top: ['a ripe tomato', 'a carrot', 'a ripe banana', 'fresh grass', 'a clear sky', 'an eggplant', 'a flamingo', 'a lump of coal'],
+  kind: [
+    'an ordinary human being',
+    'an animal that purrs',
+    'an animal with long, floppy ears',
+    'an animal that began life as a tadpole',
+    'an animal that sleeps through the winter',
+    'a creature that died out long ago',
+    'a machine',
+  ],
+};
 const LOOT = [
+  ['kite', '🪁'],
+  ['crown', '👑'],
+  ['key', '🔑'],
+  ['robot', '🤖'],
+  ['teddy', '🧸'],
+  ['cookie', '🍪'],
+  ['book', '📕'],
+  ['ball', '⚽'],
   ['cake', '🎂'],
   ['gem', '💎'],
   ['drum', '🥁'],
@@ -233,7 +343,7 @@ const LOOT = [
   ['bell', '🔔'],
   ['ring', '💍'],
 ];
-const NAMES = ['Max', 'Kim', 'Peg', 'Ben', 'Dot', 'Gus', 'Jen', 'Zed'];
+const NAMES = ['Max', 'Kim', 'Peg', 'Ben', 'Dot', 'Gus', 'Jen', 'Zed', 'Ted', 'Nan', 'Rex', 'Viv', 'Tom', 'Fay', 'Lou', 'Ivy'];
 
 function spread(cells, n, gap) {
   // n cells that are not too close together
@@ -243,13 +353,22 @@ function spread(cells, n, gap) {
     if (out.length === n || gap < 1) return out;
   }
 }
+// Words from level 9 up that fit a puzzle, each with its meaning.
+const hardWords = (level, longest) =>
+  LEVELS[level - 1].words
+    .filter(x => /^[a-z]{4,}$/.test(x.word) && x.word.length <= longest)
+    .map(x => ({ word: x.word, means: meaning(x.word) }))
+    .filter(x => x.means.length <= 76);
 const STAGES = {
   jobs(cells, level, n) {
     return { type: 'jobs', cells: spread(cells, n, 3) };
   }, // one spot for each player
   spell(cells, level) {
+    // Hard words have no picture, so their meaning is the clue.
     const { word, pic } = rested(
-      LEVELS[Math.min(level, 8) - 1].words.filter(x => x.pic && x.word.length >= 3 && x.word.length <= 8),
+      level > 8
+        ? hardWords(level, 10).map(x => ({ word: x.word, pic: `"${x.means}"` }))
+        : LEVELS[level - 1].words.filter(x => x.pic && x.word.length >= 3 && x.word.length <= 8),
       x => x.word,
     );
     const extra = shuffle([...'aeioustmprln'].filter(c => !word.includes(c))).slice(0, 2);
@@ -263,24 +382,43 @@ const STAGES = {
   },
   code(cells, level) {
     const digits = [0, 0, 0].map(() => roll(1, 9));
-    const say = d => (level <= 2 ? NUM[d] : level <= 4 ? `one ${d > 4 ? 'less' : 'more'} than ${NUM[d > 4 ? d + 1 : d - 1]}` : RIDDLE[d]);
+    const say = d =>
+      level <= 2
+        ? NUM[d]
+        : level <= 4
+          ? pick([`one ${d > 4 ? 'less' : 'more'} than ${NUM[d > 4 ? d + 1 : d - 1]}`, EASY_CLUE[d]])
+          : pick(RIDDLE[d]);
+    const clues = level < 9 ? digits.map(say) : chainClues(digits);
     return {
       type: 'code',
       code: Number(digits.join('')),
-      texts: digits.map((d, i) => `The ${PLACE[i]} number is ${say(d)}.`),
+      texts: clues.map((x, i) => `The ${PLACE[i]} number is ${x}.`),
       cells: spread(cells, 4, 3),
     };
   },
   order(cells, level) {
     // a story in four parts, out of order. good: where each part is, in the right order.
-    const parts = rested(ORDERS[level < 4 ? level - 1 : Math.min(ORDERS.length - 1, (level >> 1) + 1)], x => x[0]),
+    const parts = rested(ORDERS[level < 4 ? level - 1 : level < 9 ? (level >> 1) + 1 : level < 11 ? 6 : 7], x => x[0]),
       texts = shuffle(parts);
     return { type: 'order', texts, good: parts.map(x => texts.indexOf(x)), cells: spread(cells, 4, 4) };
   },
   trail(cells, level) {
     // three riddles, one after another. texts: the riddles. good: where each answer is.
+    if (level > 8) {
+      // the riddle is what the word means
+      const nine = shuffle(hardWords(level, 10)).slice(0, 9),
+        words = shuffle(nine.map(x => x.word)),
+        picked = nine.slice(0, 3);
+      return {
+        type: 'trail',
+        texts: picked.map(x => x.means),
+        words,
+        good: picked.map(x => words.indexOf(x.word)),
+        cells: spread(cells, 9, 3),
+      };
+    }
     for (;;) {
-      const picked = shuffle(LEVELS[Math.min(level, 8) - 1].riddles).slice(0, 3),
+      const picked = shuffle(LEVELS[level - 1].riddles).slice(0, 3),
         words = shuffle(picked.flatMap(r => r.opts));
       if (new Set(words).size === 9)
         return {
@@ -309,26 +447,42 @@ const STAGES = {
       }));
       const who = roll(0, 4),
         me = suspects[who].look,
-        tricky = level >= 5;
+        how = level < 5 ? 0 : level < 9 ? 1 : 2; // how hard the clues are to read
       const facts = [
-        [`The hider has a ${SUSPECT.top[me.top]} top.`, `Someone saw the hider in a ${SUSPECT.top[me.top]} shirt.`, l => l.top === me.top],
+        [
+          `The hider has a ${SUSPECT.top[me.top]} top.`,
+          `Someone saw the hider in a ${SUSPECT.top[me.top]} shirt.`,
+          `The hider wore a shirt the color of ${HINTS.top[me.top]}.`,
+          l => l.top === me.top,
+        ],
         me.hat
-          ? ['The hider has a hat on.', 'The hider was wearing something on their head.', l => l.hat > 0]
-          : ['The hider has no hat.', "Nothing was on top of the hider's head.", l => l.hat === 0],
+          ? [
+              'The hider has a hat on.',
+              'The hider was wearing something on their head.',
+              'The wind nearly blew something off the head of the hider.',
+              l => l.hat > 0,
+            ]
+          : [
+              'The hider has no hat.',
+              "Nothing was on top of the hider's head.",
+              'The rain fell straight onto the bare head of the hider.',
+              l => l.hat === 0,
+            ],
         ...shuffle(SUSPECT.kind.keys ? [...SUSPECT.kind.keys()].filter(k => k !== me.kind) : []).map(k => [
           `The hider is not a ${SUSPECT.kind[k]}.`,
           `We are sure the hider is not a ${SUSPECT.kind[k]}.`,
+          `Whoever did it, it was not ${HINTS.kind[k]}.`,
           l => l.kind !== k,
         ]),
       ];
       let left = suspects.map(x => x.look);
       const texts = [],
         checks = [];
-      for (const [easy, hard, fits] of shuffle(facts)) {
+      for (const [fits, ...says] of shuffle(facts).map(f => [f[3], ...f])) {
         const next = left.filter(fits);
         if (next.length < left.length) {
           left = next;
-          texts.push(tricky ? hard : easy);
+          texts.push(says[how]);
           checks.push(fits);
         }
         if (left.length === 1) break;

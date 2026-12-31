@@ -351,7 +351,7 @@ function correct() {
     beep(659, 880, 1047, 1319);
   }
   if (grew) streakPrize(sub);
-  if (bossAwake()) giveTickles(tickles(clean, roll) + (q.hard ? 1 : 0) + (clean && hasPower('feather') ? 1 : 0));
+  if (bossAwake()) giveTickles(tickles(clean, roll) + (q.hard ? 1 : 0) + (clean && hasPower('tickle') ? 1 : 0));
   else sync();
   if (!clean && counts) slipped[sub] = true;
   moveLevel(sub, at);

@@ -1,29 +1,93 @@
-// Mixed-up stories for an island puzzle: four parts in the right order. One row each for levels 1, 2 and 3, then one for each pair of levels.
+// Mixed-up stories for an island puzzle: four parts in the right order. One band each for levels 1, 2 and 3, then 4 to 5, 6 to 7, 8, 9 to 10, and 11 up.
 const ORDERS = [
   `Ben gets an egg. / He hits it on the pan. / The egg gets hot. / Ben has it on a bun.
 Meg is in bed. / Meg gets up. / Meg runs to the bus. / The bus lets Meg off at the hut.
 Dan has ten nuts. / He puts the nuts in a bag. / The bag has a rip. / The nuts are on the rug!
-Max has mud on him. / He gets in the tub. / He rubs and rubs. / Max is not a mess!`,
+Max has mud on him. / He gets in the tub. / He rubs and rubs. / Max is not a mess!
+Sam has a cup. / He sips and sips. / The cup tips. / The mat is wet!
+The cat is in the mud. / Pam gets the cat. / The cat gets in the tub. / The cat is not a mess!
+Jim has a big bag. / He sets it on the rug. / A cat gets in it. / The cat naps in the bag.
+The hen is in a pen. / The pen has a gap. / The hen gets in the gap. / The hen runs and runs!
+Ken has a net. / He gets a big bug in it. / He lets the bug go. / The bug is up in the sun.
+Peg can not nap. / Mom gets up. / Mom hums and hums. / Peg can nap!
+The van is hot. / Dad gets a fan. / The fan hums. / The van is not hot!
+Dot has a jug. / A bug is in the jug! / Dot tips the jug. / The bug is in the mud.`,
   `A duck sat on a rock. / The rock was hot. / The duck ran to the bath. / The duck got wet.
 The bell rang. / Josh ran to the shop. / He got a fish in a dish. / The fish is in the tub at his hut.
 A hen sat on an egg. / Tap, tap! The egg had a cut in it. / A wet chick got out. / The chick ran to its mom.
-Beth had a cut on her leg. / Mom got a cloth. / Mom put it on the cut. / Then Beth ran to the shop.`,
+Beth had a cut on her leg. / Mom got a cloth. / Mom put it on the cut. / Then Beth ran to the shop.
+Rick had a sack. / He put six rocks in it. / The sack got a rip. / The rocks fell with a thud!
+The chick was lost. / It sat in a thick bush. / A duck met the chick. / The duck led it back to its mom.
+Beth got on a path. / The path led to a shack. / In the shack was a fox! / Beth ran back up the path.
+Jack ran in his socks. / His sock got a rip. / Mom got a patch. / Mom put it on the sock.
+Dad got a fish at the shop. / He put it in a hot pan. / He put it on a dish. / Josh had it with chips.
+The pot got hot. / The lid went bang! / Mom ran to the pot. / Mom shut it off.
+Kim got a chess set. / She set up the chess men. / Kim and Dad had a match. / Kim had a big win!
+Nash is hot. / He runs to the tap. / He fills a cup. / He sips it all up.`,
   `Fred got a big stick. / He dug in the sand with it. / The stick hit a chest. / The chest had a red ring in it.
 The ship hit a rock. / The rock left a crack in it. / The men got on a raft. / The raft got to land.
 Beth fell off a step. / She cut her leg. / Mom put a cloth on the cut. / Then Beth ran back to the swing.
-A hen sat on an egg. / Tap, tap! The egg had a crack. / A wet chick got out. / The chick ran to its mom.`,
+A hen sat on an egg. / Tap, tap! The egg had a crack. / A wet chick got out. / The chick ran to its mom.
+Grant lost his drum stick. / He spotted it under the bed. / He got it with a long stick. / Then he drummed and drummed.
+A frog sat on a log. / A truck went past with a crash. / The frog jumped in the pond. / It swam to a wet plant.
+Stan got a box of blocks. / He stacked them up and up. / The cat ran past and hit them. / The blocks fell with a crash.
+Glen set up a tent. / Wind hit the tent. / The tent fell flat. / Glen slept in the truck.
+Fran cracked six eggs. / She mixed them in a cup. / She tipped them in a hot pan. / She had them on a crisp bun.
+A crab was stuck in a net. / Brad cut the net. / The crab dropped on the sand. / It ran to its den.
+Scott was up at bat. / He hit it with a crack! / He ran and ran. / The kids jumped up and clapped for him.
+Trish had a gift for Gran. / She put it in a box. / She sent the box. / Gran got it and felt glad.`,
   `Jake dug a hole. / He dropped a seed in it. / A small stem came up. / Now it has a red rose on top.
 Snow fell all night. / Kate woke up and saw it. / She put on her hat and ran out. / She made a man with a stick nose.
 Pete got a flat tire. / He took the wheel off. / He put a patch on the hole. / Then he rode his bike home.
-Jane lit a lamp. / She crept into the cave. / She spotted a gold cup. / She ran home with the cup.`,
+Jane lit a lamp. / She crept into the cave. / She spotted a gold cup. / She ran home with the cup.
+Rose baked a cake. / She left it by the window to cool. / A goat stuck its nose in. / All that was left was the plate.
+Mike wrote a note. / He put it in a bottle. / The waves took it far away. / A girl on the next shore read it.
+The bees left the hive. / They flew to the roses. / They came home with sweet drops. / They made the drops into honey.
+Steve saw smoke. / He ran to wake his dad. / Dad called the fire truck. / The truck sprayed the flames until they died.
+The whale swam too close to shore. / It got stuck on the beach. / The whole town came to help. / At high tide it swam away.
+June broke the blue vase. / She hid the bits in a box. / Mom asked where the vase was. / June told the truth and felt better.
+Ray drew a plan of a tree house. / He and Dad cut the planks. / They nailed the planks in place. / That night Ray slept up in the tree.
+The mole dug a long tunnel. / It came up in a strange place. / It was under a queen's seat! / The queen jumped up and screamed.`,
   `The baker mixed flour and water. / He left the dough to rise. / He baked it in a hot oven. / The bread cooled on the shelf.
 Dark clouds rolled in. / Rain began to pour. / The river rose over the road. / Boats had to rescue the farmers.
 Rosa found a torn map. / She taped it back together. / It led her to an old oak tree. / Under its roots was a silver box.
-The egg cracked open. / A tiny turtle crawled out. / It raced across the sand. / At last it reached the waves.`,
+The egg cracked open. / A tiny turtle crawled out. / It raced across the sand. / At last it reached the waves.
+Carter found a puppy in the garden. / He made posters with its picture. / A farmer called the number. / The puppy ran into the farmer's arms.
+The class set off for the harbor. / The bus broke down on the way. / The children sang while it was fixed. / They got there just before sunset.
+Nina entered the baking contest. / She mixed up the salt and the sugar. / The judge made a terrible face. / Nina laughed and put labels on her jars.
+A spider spun a web across the gate. / Morning dew covered it in drops. / The gardener stopped to look at it. / She used the other gate all summer.
+Marcus wanted a skateboard. / He washed cars every Saturday. / By summer his money jar was full. / He rode home from the store.
+A storm knocked over the old oak. / The squirrels lost their home. / Ivy hung a wooden box in a pine. / By winter, the squirrels had moved in.
+The robot's battery was low. / It rolled slowly toward the charger. / It stopped one inch too short. / Kenji pushed it the last inch.
+The river froze in January. / Children skated on it for weeks. / In March the ice began to crack. / A sign went up: no more skating.`,
   `The inventor sketched a flying machine. / She built it from wood and cloth. / On its first test, it crashed. / She fixed the wings, and it soared.
 A letter arrived with no name on it. / Theo held it up to the light. / Hidden writing slowly appeared. / It told him where to meet the stranger.
 The explorers packed their ship. / A storm snapped the mast at sea. / They drifted until they saw land. / They repaired the ship and sailed home.
-The museum alarm rang at midnight. / Guards found an empty case. / A trail of glitter led to the kitchen. / There sat a raccoon, wearing the crown.`,
+The museum alarm rang at midnight. / Guards found an empty case. / A trail of glitter led to the kitchen. / There sat a raccoon, wearing the crown.
+The scientist noticed a strange glow in the sea. / She scooped some water into a jar. / Under the microscope, tiny creatures flashed. / She named them after her daughter.
+The magician asked for a volunteer. / Grandpa climbed onto the stage. / With a puff of smoke, he disappeared. / He was discovered eating popcorn in the lobby.
+The village well ran dry. / Engineers searched for water underground. / They drilled for eleven days. / On the twelfth, cool water burst upward.
+An elephant refused to leave the station. / Passengers tried bananas and music. / A small boy scratched behind its ear. / It followed him home like a puppy.
+The photographer waited three freezing nights. / At dawn, a snow leopard appeared. / Her camera battery died instantly. / She drew the leopard from memory instead.
+The orchestra was ready to begin. / The conductor opened an empty case. / He remembered leaving his baton in a taxi. / He led the concert with a chopstick.
+A volcano erupted beneath the ocean. / Lava cooled and piled up for years. / One day the pile rose above the waves. / Birds arrived, and the new island had life.
+Amira practiced her speech for weeks. / On stage, her mind went blank. / Her friend held up a funny drawing. / Amira laughed, and the words came back.`,
+  `Though the forecast was clear, the captain distrusted the sky. / He ordered the sails taken down early. / An hour later, the wind tore through the harbor. / His was the only ship left undamaged.
+The baker noticed that a loaf vanished every night. / She dusted the floor with flour before going home. / By morning, tiny tracks crossed the kitchen. / They ended at a family of drowsy, well-fed mice.
+The museum bought a painting of a quiet harbor. / While cleaning it, an expert saw a second signature. / X-rays revealed an older picture beneath the paint. / The hidden picture was worth far more.
+Leila's grandmother handed her a rusty key. / It fitted none of the doors in the house. / Years later, Leila moved the heavy clock. / Behind it was a small cupboard with a keyhole.
+The town planned to cut down its ancient oak. / Students measured it and wrote to the mayor. / The mayor came to see the tree for himself. / The new road now curves politely around it.
+The team had not won a single match. / Their new coach had them practice only passing. / At first, they lost by even more. / By spring, nobody could take the ball from them.
+The explorers followed the river upstream. / Their food ran out on the ninth day. / They turned back, marking the trees as they went. / The next explorers followed those marks.
+A rescue dog refused to go near water. / Each day, his owner sat beside the lake with him. / One day he dipped in a single paw. / By autumn he was swimming after sticks.`,
+  `The novice studied one chess opening for a year. / Her opponents soon learned to expect it. / She began the final with something else entirely. / The champion was rattled and never recovered.
+The historian believed the letter was a forgery. / She tested the ink, expecting to prove it. / The ink was four hundred years old. / She rewrote the chapter she had just published.
+A factory poured its waste into the stream. / Downstream, the fish began to disappear. / A fisherman collected samples for a year. / His evidence persuaded the court to act.
+The inventor's new glue barely stuck to anything. / For years, no one found a use for it. / A colleague grew tired of losing his bookmarks. / Weak glue, he realized, was precisely what he needed.
+The wolves were removed from the valley. / Without them, the deer multiplied. / The deer ate the young trees to the ground. / With no roots to hold the soil, the riverbanks collapsed.
+The ambassador received an insulting gift. / She thanked her hosts with elaborate courtesy. / The next day she returned it, beautifully wrapped. / Both sides laughed, and the talks finally began.
+Astronomers saw a planet drift off its expected path. / Something unseen, they reasoned, must be pulling it. / They calculated where that something should be. / A telescope aimed at the spot revealed Neptune.
+The lighthouse was going to run by machine. / Its keeper trained the engineer who would replace him. / On the first foggy night, the machine failed. / The keeper, still packing, climbed the stairs once more.`,
 ].map(b => b.split('\n').map(s => s.split(' / ')));
 // Extra reading for levels 1 to 8: words without pictures, made-up words, riddles, sentences and short stories.
 // Each line follows that level's spelling patterns, plus a few very common words.
@@ -171,7 +235,15 @@ const MORE = [
       It runs on tracks. | train tree cloud
       It says moo and gives us milk. | cow bee toad
       You open the door with it. | key pie leaf
-      It falls from clouds and makes you wet. | rain soap green`,
+      It falls from clouds and makes you wet. | rain soap green
+      It gives milk and has a beard. | goat bee snail
+      You see it in your head when you sleep. | dream cream team
+      It floats and has a sail. | boat leaf seed
+      It hoots at night. | owl toad sheep
+      It is white and cold, and you can roll it in a ball. | snow tea beak
+      A bird has it in place of lips. | beak tail road
+      It is on the end of a dog, and it can wag. | tail beak queen
+      You wear it when it is cold. | coat tree boat`,
     fill: `I had a bad ___ last night. | dream drain dread
       The ___ made us laugh at the show. | clown cloud crown
       Please ___ your teeth. | clean clear cream
@@ -195,7 +267,15 @@ const MORE = [
       You write with it and it has an eraser on top. | pencil ladder camel
       It has stripes and looks like a horse. | zebra panda lobster
       You climb it to reach high places. | ladder button basket
-      It has six strings and makes music. | guitar hammer dragon`,
+      It has six strings and makes music. | guitar hammer dragon
+      It lives in the sea and has sharp teeth. | shark horse robin
+      It says neigh and you can ride it. | horse corn river
+      It grows in rows and you can pop it. | corn fork star
+      You eat with it, and it has sharp points. | fork barn button
+      It shines in the sky at night. | star fork shark
+      It is a baby cat. | kitten mitten puppet
+      You wear it to keep your hand warm. | mitten kitten button
+      It helps to close your shirt. | button basket lemon`,
     fill: `The nurse was kind to the ___ girl. | hurt hunt hut
       We ate our ___ on the grass. | picnic picture pocket
       In ___ it can snow. | winter dinner sister
@@ -220,7 +300,15 @@ const MORE = [
       It has a handle, and you pack it for a trip. | suitcase mailbox snowman
       It pops when it gets hot. | popcorn bathtub football
       It has a carrot nose and melts in spring. | snowman keyboard ladybug
-      It needs wind to go. | sailboat pancake handshake`,
+      It needs wind to go. | sailboat pancake handshake
+      You kick it and try to score. | football doorbell airplane
+      It flies people over the sea. | airplane snowball raincoat
+      You press it when you visit a friend. | doorbell bathtub starfish
+      You wear it when the clouds are gray and wet. | raincoat sandbox popcorn
+      It has five arms and lives in the sea. | starfish ladybug sunflower
+      It is tall and yellow and turns to the sun. | sunflower backpack airplane
+      You use it on your teeth. | toothbrush football starfish
+      Children dig and build in it. | sandbox doorbell toothbrush`,
     fill: `If you are not happy, you are ___. | unhappy happily happen
       Please ___ the door with this key. | unlock unpack untie
       I spelled it wrong, so I will ___ it. | rewrite refill replay
@@ -254,7 +342,15 @@ const MORE = [
       It has a siren and drives sick people to the hospital. | ambulance motorcycle volcano
       It shows the days and months. | calendar avocado basketball
       It is pink and often stands on one leg. | flamingo butterfly dinosaur
-      It can erupt with hot lava. | volcano watermelon umbrella`,
+      It can erupt with hot lava. | volcano watermelon umbrella
+      It has a trunk but never packs it. | elephant helicopter broccoli
+      It flies with spinning blades on top. | helicopter elephant envelope
+      It was a caterpillar once. | butterfly crocodile hamburger
+      It lived long before there were people. | dinosaur astronaut butterfly
+      You put a letter in it and seal it. | envelope broccoli thermometer
+      It tells you if you have a fever. | thermometer envelope spaghetti
+      This person works far above the Earth. | astronaut dinosaur alligator
+      It is long and thin, and slides off your fork. | spaghetti thermometer kangaroo`,
     fill: `We will ___ your birthday tomorrow. | celebrate calculate decorate
       No one could see the ___ hero. | invisible invincible interesting
       I can't ___ where I left my umbrella. | remember remind remove
