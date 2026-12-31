@@ -9,6 +9,10 @@ const {
   practice,
   readQuestion,
   SUBJECTS,
+  meaning,
+  RHYMES,
+  STARTS,
+  twins,
   bossSize,
   makeMap,
   flood,
@@ -113,6 +117,24 @@ for (const [name, S] of Object.entries(SUBJECTS))
       } else if (q.tiles) assert.equal([...q.tiles].sort().join(), [...q.answer].sort().join());
       else assert(q.input);
       assert.notEqual(q.key, last?.key);
+      if (name === 'sounds') {
+        // exactly one picture fits, and the voice names the pictures in order
+        const word = q.key.replace(/^(sound\d|letter|gap)/, ''),
+          mine = [RHYMES, STARTS][i]?.find(g => g.some(x => x.word === word));
+        if (mine) {
+          assert.deepEqual(
+            q.opts.filter(o => mine.some(x => x.word === o.word)).map(o => o.word),
+            [q.answer],
+            q.key,
+          );
+          assert(q.say.endsWith(q.opts.map(o => o.word).join('. ') + '.') && q.answer !== word, q.say);
+          assert(q.opts.length === 3 && (i === 0 || !q.opts.some(o => o.word !== q.answer && twins(o.word[0], word[0]))), q.say);
+        } else
+          assert(
+            q.opts.every(a => q.opts.every(b => a === b || !twins(a.word, b.word))),
+            q.key,
+          );
+      }
       if (name === 'math') {
         // check the sums with real arithmetic
         const e = q.key
@@ -220,7 +242,22 @@ SUBJECTS.read.levels.slice(0, 8).forEach((L, i) => {
   assert(learned && !t.ship);
   assert(makeQuestion('read', 5, null, [], [{ key: 'ship', level: 2 }]));
 }
+for (const [i, L] of LEVELS.slice(0, 5).entries())
+  for (const x of L.heart) {
+    assert(x.parts.length === 3 && x.parts.join('') === x.word && x.parts[1], x.word);
+    for (let n = 0; n < 40; n++) {
+      const q = readQuestion(i + 1, null, x.word); // a missed one can come back
+      assert(q.heart && q.answer === x.word, x.word);
+      if (q.opts)
+        assert(new Set(q.opts.map(o => o.word)).size === 3 && !q.opts.some(o => o.word !== x.word && alike(o.word, x.word)), x.word);
+    }
+  }
 assert.equal(LEVELS.length, 13);
+for (const L of LEVELS.slice(8))
+  for (const { word } of L.words) {
+    assert(meaning(word), `${word} needs a meaning`);
+    assert(!meaning(word).toLowerCase().split(/\W+/).includes(word.toLowerCase()), `the meaning of ${word} gives it away`);
+  }
 assert.equal(SORTS.length, 8);
 assert.deepEqual(cleanWords(['Ship', 'ship', 'don’t', 'a', 'x y', '<b>', 'because']), ['ship', "don't", 'because']);
 assert.deepEqual(mixUp('ship', 'chip'), ['ch', 'sh']);

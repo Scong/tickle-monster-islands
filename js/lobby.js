@@ -6,9 +6,16 @@ function startGame() {
   $('game').hidden = false;
   $('msg').textContent = '';
   scrollTo(0, 0);
+  if (history.state !== 'play') history.pushState('play', ''); // something for the back button to use up
   hud();
   ask();
 }
+// The back button, or a swipe, must not throw a child out of the game.
+addEventListener('popstate', () => {
+  if ($('game').hidden) return;
+  history.pushState('play', '');
+  toast('🐸 Still playing! To stop, close this page.');
+});
 function ready() {
   const name = $('name').value.trim();
   if (!name) {
@@ -16,6 +23,9 @@ function ready() {
     $('name').focus();
     return false;
   }
+  try {
+    sessionStorage.who = name; // if this page is reloaded, the name is already filled in
+  } catch {}
   me = { ...me, name, streak: 0, lvl: 1, right: 0, top: 0, loot: owned.length };
   streak = 0;
   steps = 6;
@@ -225,4 +235,8 @@ $('join').onclick = () => {
   if (ready()) join(code);
 };
 surprise();
+try {
+  $('name').value = sessionStorage.who || '';
+} catch {}
+if ($('name').value) $('name').oninput();
 $('code').value = parseCode(location.hash).replaceAll('-', ' ');

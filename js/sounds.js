@@ -1,0 +1,94 @@
+// Sounds: before reading. Hearing rhymes and first sounds, then matching sounds to letters.
+// The voice says everything, and the answers are pictures or single letters.
+const groups = text => text.split('|').map(g => w(g.trim()));
+const RHYMES = groups(
+  `cat:🐱 hat:🎩 bat:🦇 rat:🐀 | hen:🐔 pen:🖊️ ten:🔟 | dog:🐶 frog:🐸 | box:📦 fox:🦊 | cake:🎂 snake:🐍 | bee:🐝 tree:🌳 key:🔑
+  star:⭐ car:🚗 guitar:🎸 | bear:🐻 pear:🍐 chair:🪑 | goat:🐐 boat:⛵ coat:🧥 | house:🏠 mouse:🐭 | moon:🌙 spoon:🥄 balloon:🎈 | king:🤴 ring:💍
+  sock:🧦 clock:⏰ | duck:🦆 truck:🚚 | whale:🐳 snail:🐌 | nose:👃 rose:🌹 | bed:🛏️ bread:🍞 | rain:🌧️ train:🚂 | phone:📱 bone:🦴 | shell:🐚 bell:🔔 | egg:🥚 leg:🦵`.replace(
+    /\n/g,
+    '|',
+  ),
+);
+const STARTS = groups(
+  `sun:☀️ sock:🧦 soap:🧼 | moon:🌙 mouse:🐭 milk:🥛 monkey:🐵 | bus:🚌 bed:🛏️ bear:🐻 banana:🍌 | cat:🐱 cake:🎂 cup:🥤 car:🚗 key:🔑 | dog:🐶 duck:🦆 dice:🎲
+  fish:🐟 fox:🦊 fire:🔥 | hat:🎩 horse:🐴 house:🏠 hammer:🔨 | pig:🐷 pizza:🍕 pen:🖊️ panda:🐼 | tiger:🐯 tent:⛺ turtle:🐢 taco:🌮 | lion:🦁 leaf:🍃 lemon:🍋
+  rabbit:🐰 robot:🤖 rocket:🚀 ring:💍 | nose:👃 nut:🥜 net:🥅 | goat:🐐 guitar:🎸 ghost:👻 gift:🎁 | wolf:🐺 watch:⌚ watermelon:🍉`.replace(
+    /\n/g,
+    '|',
+  ),
+);
+const SOUNDS = [{ name: 'Rhymes' }, { name: 'First sounds' }, { name: 'First letters' }, { name: 'Missing letters' }];
+// Letters that sound or look too much alike to be fair choices together.
+const TWINS = ['ck', 'ckq', 'cs', 'sz', 'gj', 'bd', 'bp', 'dp', 'pq', 'ei', 'mn', 'vf', 'uv'];
+const twins = (a, b) => TWINS.some(t => t.includes(a) && t.includes(b));
+const lettersFor = right => {
+  const from = 'aeiou'.includes(right) ? 'aeiou' : 'bcdfghjklmnprstvw';
+  const picked = [right];
+  for (const x of shuffle([...from])) if (picked.length < 3 && !picked.some(p => p === x || twins(p, x))) picked.push(x);
+  return picked.map(word => ({ word }));
+};
+function soundQuestion(level, last) {
+  const base = { talk: true, free: true, style: 'pics' };
+  if (level < 3) {
+    const all = level === 1 ? RHYMES : STARTS,
+      it = rested(
+        all.flat().filter(x => 'sound' + level + x.word !== last?.key),
+        x => x.word,
+      ),
+      mine = all.find(g => g.includes(it)),
+      right = pick(mine.filter(x => x !== it)),
+      // The wrong pictures come from two other groups, and never start like the word, or with a sound close to it.
+      wrong = shuffle(all.filter(g => g !== mine))
+        .map(pick)
+        .filter(x => x.word !== it.word && x.word[0] !== it.word[0] && (level === 1 || !twins(x.word[0], it.word[0])))
+        .slice(0, 2);
+    const ask = level === 1 ? `Which one rhymes with ${it.word}?` : `Which one starts like ${it.word}?`;
+    return {
+      ...base,
+      key: 'sound' + level + it.word,
+      ask: level === 1 ? '👂 Which one rhymes?' : '👂 Which one starts the same?',
+      prompt: it.pic,
+      lead: ask,
+      names: true,
+      answer: right.word,
+      after: level === 1 ? `${it.word}, ${right.word}. They rhyme!` : `${it.word}, ${right.word}. They start the same!`,
+      opts: [right, ...wrong].map(x => ({ word: x.word, label: x.pic })),
+    };
+  }
+  if (level === 3) {
+    const it = rested(
+      STARTS.flat().filter(x => 'letter' + x.word !== last?.key),
+      x => x.word,
+    );
+    return {
+      ...base,
+      style: '',
+      key: 'letter' + it.word,
+      ask: '👂 What letter does it start with?',
+      prompt: it.pic,
+      lead: `${it.word}. What letter does ${it.word} start with?`,
+      answer: it.word[0],
+      after: `${it.word} starts with ${it.word[0]}`,
+      opts: lettersFor(it.word[0]),
+    };
+  }
+  // egg has two of the same letter, and gem starts with the sound of j
+  const it = rested(
+      LEVELS[0].words.filter(x => x.word.length === 3 && !['egg', 'gem'].includes(x.word) && 'gap' + x.word !== last?.key),
+      x => x.word,
+    ),
+    at = Math.floor(Math.random() * 3);
+  return {
+    ...base,
+    style: 'big',
+    key: 'gap' + it.word,
+    ask: '👂 What letter is missing?',
+    prompt: `${it.pic} ${it.word.slice(0, at)}_${it.word.slice(at + 1)}`,
+    lead: `${it.word}. What letter is missing in ${it.word}?`,
+    answer: it.word[at],
+    after: it.word,
+    opts: lettersFor(it.word[at]),
+  };
+}
+// The voice names the pictures in the order they are shown.
+const sayAll = q => (q.lead ? { ...q, say: q.lead + (q.names ? ` ${q.opts.map(o => o.word).join('. ')}.` : '') } : q);

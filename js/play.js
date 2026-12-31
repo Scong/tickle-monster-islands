@@ -18,7 +18,7 @@ function ask() {
   if (q.opts)
     $('opts').replaceChildren(
       ...q.opts.map(o => {
-        const b = button(o.label || o.word, () => choose(o, b));
+        const b = button(o.label || o.word, () => choose(o, b), q.names && o.word);
         return b;
       }),
     );
@@ -52,6 +52,7 @@ function ask() {
     if (matchMedia('(pointer: fine)').matches) box.focus();
   }
   if (q.flash) flash();
+  $('means').hidden = !q.means || q.style === 'sentence'; // in a sentence it would give the answer away, so it shows afterwards
   showLevel();
   drawTools();
   lockVoice();
@@ -117,6 +118,12 @@ $('speak').onclick = () => {
   if (q.flash) flash();
   speak(q.say);
 };
+$('means').onclick = () => {
+  if (q.done) return;
+  $('say').textContent = `❓ ${q.means}`;
+  speak(q.means);
+  $('typed')?.focus();
+};
 function miss(text, e) {
   clean = false;
   misses++;
@@ -137,14 +144,18 @@ function choose(o, b) {
   }
   b.disabled = b.wrong = true;
   if (q.subject === 'read' && !o.label && !q.story) recordMix(q.answer, o.word);
-  miss('Good try! Read it again.');
+  miss(q.lead ? 'Good try! Listen again.' : 'Good try! Read it again.');
   const now = q; // a short pause, so tapping fast doesn't beat reading
   for (const x of $('opts').children) x.disabled = true;
   setTimeout(() => {
     if (q === now && !q.done) for (const x of $('opts').children) x.disabled = !!x.wrong;
   }, 1200);
   speak(
-    o.label || q.story || q.subject !== 'read' || o.word.length === 1 || q.ask.includes('made up') ? 'Good try' : `That says ${o.word}`,
+    q.lead
+      ? `${q.names ? `That is ${o.word}` : 'Good try'}. ${q.lead}`
+      : o.label || q.story || q.subject !== 'read' || o.word.length === 1 || q.ask.includes('made up')
+        ? 'Good try'
+        : `That says ${o.word}`,
   );
 }
 function tile(c, b) {
@@ -196,6 +207,12 @@ function correct() {
   beep(523 + base, 659 + base, 784 + base);
   $('say').textContent = `${clean && streak >= 3 ? '🔥 On a roll! ' : 'Yes! '}+${won} ${won === 1 ? 'step' : 'steps'}`;
   if (bossAwake() && world.shield) $('say').textContent += '. Now walk to the bubble and pop it!';
+  if (q.heart) {
+    // show the word, with the part to learn by heart picked out
+    $('prompt').replaceChildren(q.heart[0], Object.assign(document.createElement('mark'), { textContent: q.heart[1] }), q.heart[2]);
+    $('prompt').className = '';
+  }
+  if (q.means) $('say').textContent += `. ❓ ${q.answer}: ${q.means}`;
   speak(q.after);
   const at = actors.me;
   if (at) burst(at.x, at.y - 10, 10 + Math.min(streak, 10) * 3, streak >= 8 ? PARTY : ['#ffe14d', '#fff', '#ffa53d']);
@@ -216,6 +233,10 @@ function correct() {
     toast(`${slipped[sub] ? '🎉' : '🚀'} Level up! Level ${next}: ${L[next - 1].name}`);
     beep(523, 659, 784, 1047, 1319);
   } else if (next < levels[sub]) toast(`💪 Let's practice Level ${next} a bit more. You can tap + to go back up.`);
+  else if (sub === 'sounds' && next === L.length && hist[sub].length >= 10 && hist[sub].slice(-10).filter(Boolean).length >= 8) {
+    toast('🎉 You know your sounds! Next time, try the 📖 Reading Adventure.');
+    hist[sub] = []; // so it only shows now and then
+  }
   if (next !== levels[sub]) setLevel(sub, next);
   save();
   hud();
@@ -227,7 +248,7 @@ function correct() {
     () => {
       if (world && q === done) ask();
     },
-    q.style === 'sentence' && q.ask !== 'Read the riddle. What is it?' ? 2400 : 1200,
+    q.means ? 3500 : q.lead || q.heart || (q.style === 'sentence' && q.ask !== 'Read the riddle. What is it?') ? 2400 : 1200,
   );
 }
 function giveTickles(n) {

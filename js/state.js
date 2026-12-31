@@ -65,7 +65,10 @@ const cleanTricky = (t, own) =>
     Object.entries(t && typeof t === 'object' ? t : {})
       .filter(([k, x]) => {
         const l = LEVELS[int(x?.level, LEVELS.length) - 1];
-        return own.includes(k) || (l && ['words', 'more', 'fill', 'silly', 'riddles'].some(p => l[p]?.some(i => (i.text || i.word) === k)));
+        return (
+          own.includes(k) ||
+          (l && ['words', 'more', 'heart', 'fill', 'silly', 'riddles'].some(p => l[p]?.some(i => (i.text || i.word) === k)))
+        );
       })
       .map(([k, x]) => [k, { level: Math.max(1, int(x.level, LEVELS.length)), box: int(x.box, 3), due: int(x.due, 1e6) }]),
   );

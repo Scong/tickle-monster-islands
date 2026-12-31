@@ -36,3 +36,12 @@ function rested(list, id = x => x) {
   if (one) lastUsed.set(id(one), ++turn);
   return one;
 }
+// 'cat:🐱 dog:🐶' becomes [{ word: 'cat', pic: '🐱' }, ...]
+const w = s =>
+  s
+    .trim()
+    .split(/\s+/)
+    .map(p => {
+      const [word, pic] = p.split(':');
+      return { word, pic };
+    });

@@ -1,13 +1,4 @@
 // What players are asked: levels, subjects, choosing a question, moving up, and bringing missed words back.
-
-const w = s =>
-  s
-    .trim()
-    .split(/\s+/)
-    .map(p => {
-      const [word, pic] = p.split(':');
-      return { word, pic };
-    });
 const f = s =>
   s
     .trim()
@@ -281,6 +272,12 @@ MORE.forEach((m, i) => {
   L.silly.push(...silly(m.silly));
   L.stories = stories(m.stories);
 });
+HEART.forEach((h, i) => {
+  LEVELS[i].heart = h.words.split(' ').map(x => ({ word: x.replace(/[()]/g, ''), parts: x.split(/[()]/) })); // parts: before, by heart, after
+  LEVELS[i].fill.push(...f(h.fill));
+});
+const meanings = Object.fromEntries([...pairs(MEANINGS), ...LEVELS.flatMap(L => L.words.filter(x => x.def))].map(x => [x.word, x.def]));
+const meaning = word => meanings[word.toLowerCase()];
 for (const [n, m] of Object.entries(HARD)) {
   const L = LEVELS[n - 1];
   L.stories = stories(m.stories);
@@ -594,6 +591,7 @@ const MATH = [
 ];
 const SUBJECTS = {
   read: { name: 'Reading', icon: '📖', levels: LEVELS },
+  sounds: { name: 'Sounds', icon: '👂', levels: SOUNDS },
   math: { name: 'Math', icon: '🔢', levels: MATH },
   science: { name: 'Science', icon: '🔬', levels: SCIENCE },
   world: { name: 'World', icon: '🌍', levels: WORLD },
@@ -622,7 +620,7 @@ const cleanWords = v =>
     ),
   ].slice(0, 40);
 function ownQuestion(word, own) {
-  const base = { key: word, answer: word, say: word, after: word, free: true, talk: true, own: true, style: 'big' };
+  const base = { key: word, answer: word, say: word, after: word, means: meaning(word), free: true, talk: true, own: true, style: 'big' };
   const near = [...new Set([...own, ...LEVELS.slice(0, 9).flatMap(l => [...l.words, ...(l.more || [])].map(x => x.word))])]
     .filter(x => x !== word && !alike(x, word))
     .map(x => [looksLike(x, word), x])
@@ -659,6 +657,7 @@ function mixUp(a, b) {
 // A question: { key, ask, prompt, style, answer, opts: [{ word, label }], say, after, free, hard, input, tiles, flash }
 // free: hearing it costs nothing. hard: earns extra. input: type it. tiles: letters to put in order.
 // want: the key of a word or sentence to ask again.
+const HEARTS = LEVELS.slice(0, HEART.length).map(l => l.heart.map(x => x.word));
 function readQuestion(level, last, want, boss) {
   const L = LEVELS[level - 1],
     fresh = a =>
@@ -707,6 +706,7 @@ function readQuestion(level, last, want, boss) {
       opts: i.opts.map(word => ({ word })),
       say: i.text.replace('___', ', something, '),
       after: i.text.replace('___', i.word),
+      means: level >= 9 && meaning(i.word),
     };
   }
   if (kind === 'riddles') {
@@ -738,9 +738,37 @@ function readQuestion(level, last, want, boss) {
       after: i.text,
     };
   }
+  const known = want && L.heart?.find(x => x.word === want);
+  if (known || (!want && L.heart && Math.random() < 0.3)) {
+    const i = known || fresh(L.heart),
+      base = {
+        key: i.word,
+        answer: i.word,
+        say: i.word,
+        after: i.word,
+        heart: i.parts,
+        prompt: '❤️',
+        style: 'big',
+        free: true,
+        talk: true,
+      };
+    if (i.word.length > 2 && i.word.length < 7 && Math.random() < 0.35)
+      return { ...base, ask: '❤️ Heart word! Listen. Spell it!', hard: true, tiles: shuffle([...i.word]) };
+    const near = [...HEARTS.slice(0, level), LEVELS.slice(0, level).flatMap(l => [...l.words, ...(l.more || [])].map(x => x.word))]
+      .flat()
+      .filter(x => x !== i.word && !alike(x, i.word))
+      .map(x => [looksLike(x, i.word) + Math.random(), x])
+      .sort((a, b) => b[0] - a[0])
+      .slice(0, 5);
+    return {
+      ...base,
+      ask: '❤️ Heart word! Listen. Tap it.',
+      opts: [i.word, ...shuffle(near.map(x => x[1])).slice(0, 2)].map(word => ({ word })),
+    };
+  }
   const all = [...L.words, ...(L.more || [])],
     i = (want && find(all)) || fresh(Math.random() < 0.6 ? L.words : all),
-    base = { key: i.word, answer: i.word, say: i.word, after: i.word };
+    base = { key: i.word, answer: i.word, say: i.word, after: i.word, means: level >= 9 && !L.mode?.includes('def') && meaning(i.word) };
   const typing = Math.random();
   // The first letter and the consonants stay.
   if ((L.mode === 'type' && typing < 0.4) || (L.mode === 'flash' && typing < 0.25))
@@ -941,9 +969,11 @@ function makeQuestion(subject, level, last, review = [], due = [], boss = false,
   const next = () =>
     subject === 'read'
       ? readQuestion(level, last, null, boss)
-      : subject === 'math'
-        ? mathQuestion(level, last)
-        : factQuestion(SUBJECTS[subject].levels, level, last);
+      : subject === 'sounds'
+        ? soundQuestion(level, last)
+        : subject === 'math'
+          ? mathQuestion(level, last)
+          : factQuestion(SUBJECTS[subject].levels, level, last);
   const mine = own.filter(x => x !== last?.key);
   if (subject === 'read' && mine.length && Math.random() < 0.25) {
     const q = ownQuestion(rested(mine), own);
@@ -952,7 +982,7 @@ function makeQuestion(subject, level, last, review = [], due = [], boss = false,
   const old = review.filter(q => q.subject === subject && q.key !== last?.key);
   let q = old.length && Math.random() < 0.35 ? shuffle(old)[0] : next();
   if (q.ask === last?.ask) q = next(); // one more try for a different kind of question
-  return { level, ...q, subject, opts: q.opts && shuffle(q.opts) };
+  return sayAll({ level, ...q, subject, opts: q.opts && shuffle(q.opts) });
 }
 
 // Everyone starts at level 1 and climbs. hist: this level's answers, true = right first time with no help.

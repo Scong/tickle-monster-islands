@@ -80,6 +80,7 @@
         <p id="ask"></p>
         <div id="prompt"></div>
         <button id="speak">🔊 Hear it</button>
+        <button id="means" hidden>❓ What does it mean?</button>
         <div id="opts"></div>
         <p id="say" role="status"></p>
         <div id="tools" role="group" aria-label="Tools"></div>
@@ -93,11 +94,12 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 19;
+      const VERSION = 20;
       for (const file of [
         'lib/peerjs.min',
         'js/util',
         'js/words',
+        'js/sounds',
         'js/questions',
         'js/codes',
         'js/island',

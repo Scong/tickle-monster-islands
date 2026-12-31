@@ -12,6 +12,7 @@
 }
 /* Reading comfort: plain sans, wide letter and word gaps, warm paper, no pure black on white. */
 body {
+  overscroll-behavior-x: none; /* no swiping back out of the game */
   margin: 0;
   min-height: 100vh;
   background: #3f97d3;
@@ -300,6 +301,11 @@ header button {
 #prompt.sentence {
   font-size: 1.5rem;
   line-height: 1.9;
+}
+#prompt mark {
+  background: #ffc4d8;
+  color: inherit;
+  border-bottom: 5px solid #e8483f;
 }
 #prompt.big {
   font-size: 4rem;

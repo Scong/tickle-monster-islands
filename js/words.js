@@ -329,3 +329,49 @@ const HARD = {
       The prize went to a photograph nobody had entered. It showed all the judges asleep at their table, under a banner that said to watch closely. # What is ironic? = The judges were not watching.|The photo was blurry.|The banner was missing. # Who could not have taken it? = one of the judges|a guest|a waiter`,
   },
 };
+
+// What the hard words mean, for levels 9 to 13. Never use the word itself here: it would give the spelling away.
+const MEANINGS = `though=even so; but|through=in one side and out the other|thorough=done with great care, missing nothing|thought=an idea in your mind|tough=strong, or hard to do|quiet=making little noise|quite=fairly, or completely|angel=a heavenly being with wings|angle=the space where two lines meet|conscience=the inner voice that tells you right from wrong|conscious=awake and aware|personal=private, or belonging to one person|personnel=the people who work somewhere|moral=the lesson of a story; good and right|morale=how confident and cheerful a group feels|choir=a group of singers|chair=a seat with a back|casual=relaxed, not formal|causal=being the reason something happens|diary=a daily book of your own notes|dairy=milk, cheese and butter, or a farm that makes them|trial=a test, or a case in court|trail=a path to walk
+breath=the air you take in|breathe=to take air in and out|lose=to not win, or to no longer have|loose=not tight|dessert=a sweet course after dinner|desert=dry land with little rain|adopt=to take in as your own|adapt=to change to fit|device=a tool or gadget|devise=to think up a plan|accept=to say yes to|except=not including|effect=a result|affect=to change something|than=used to compare two things|they're=short for 'they are'|its=belonging to it|it's=short for 'it is'|your=belonging to you|you're=short for 'you are'|principal=the head of a school; most important|stationery=paper and envelopes for writing|stationary=not moving|piece=a part of something|reign=the time a king or queen rules|past=the time before now; beyond|passed=went by, or did well in a test|advice=words that help someone decide|advise=to tell someone what you think they should do
+rhythm=a steady beat|necessary=needed; must be done|separate=apart; not joined|definitely=for sure|embarrass=to make someone feel awkward or ashamed|mischievous=playful in a naughty way|privilege=a special right that only some people have|occurrence=something that happens|bureaucracy=an office system with many rules and forms|maintenance=work that keeps things in good shape|pronunciation=the way a word is said aloud|millennium=a thousand years|harass=to bother someone again and again|vacuum=a space with no air; a machine that sucks up dirt|queue=a line of people waiting|lieutenant=an officer in the army, navy or police|restaurant=a place where you pay to eat a meal|guarantee=a firm promise|parallel=side by side and never meeting|accommodate=to make room for; to fit in with|acquaintance=someone you know, but not well|conscientious=careful to do a job well|disappear=to go out of sight|exaggerate=to make something sound bigger than it is|fascinate=to hold someone's interest completely|government=the people who run a country|hierarchy=a system that ranks people from top to bottom|immediately=right now|independent=not needing help or control from others|knowledgeable=knowing a lot|leisure=free time|miniature=very small|noticeable=easy to see|perseverance=keeping on when things are hard|questionnaire=a list of things to ask people|recommend=to say something is a good choice|schedule=a plan of times|twelfth=next after eleventh|weird=very strange
+fewer=a smaller number of|laid=put down flat|elicit=to draw out an answer or feeling|illicit=against the law|allusion=a hint that points to something else|illusion=something that is not what it seems|imminent=about to happen|complement=to go well with; to complete|reassure=to calm someone's worries|whose=belonging to which person
+chrysanthemum=a garden flower with many thin petals|onomatopoeia=a word that sounds like its meaning, such as buzz|idiosyncrasy=an odd habit of one person|paraphernalia=all the bits and pieces needed for something|entrepreneur=someone who starts a business|connoisseur=an expert judge of fine things|surveillance=close watching of someone or somewhere|hemorrhage=heavy bleeding|kaleidoscope=a tube with mirrors that shows changing patterns|reconnaissance=scouting to learn about an area|mediterranean=the sea between Europe and Africa|fluorescent=glowing brightly in the light|acquiesce=to agree without arguing|phlegm=thick slime in your throat|ptarmigan=a bird whose feathers turn white in winter|camaraderie=friendship in a team|rendezvous=a planned meeting|sacrilegious=showing no respect for holy things|silhouette=a dark outline against the light|pneumonia=a serious illness of the lungs|fahrenheit=a temperature scale where water freezes at 32|choreographer=someone who makes up dances|soliloquy=a speech an actor makes alone on stage|rheumatism=pain and stiffness in the joints|archaeology=the study of the past by digging things up|hypocrisy=saying one thing but doing another|labyrinth=a maze|pharaoh=a king of ancient Egypt|psychiatrist=a doctor for the mind|ventriloquist=a performer who makes a puppet seem to talk|mnemonic=a trick that helps you remember|liaison=someone who links two groups|tyrannosaurus=a huge meat-eating dinosaur|ricochet=to bounce off a surface|medieval=from the Middle Ages, the time of knights and castles|bourgeois=middle-class and conventional`;
+
+// Sight words for levels 1 to 5. Most of each word can be sounded out. The part in ( ) has to be learned by heart.
+const HEART = [
+  {
+    words: 'th(e) i(s) hi(s) a(s) ha(s) w(a)s t(o) d(o) o(f) s(ai)d y(ou)',
+    fill: `"I am mad," ___ Dad. | said sad sand
+      Is this ___ hat? | his him hit
+      Sam ___ a pet dog. | has ham hug
+      Can ___ run? | you yes yet`,
+  },
+  {
+    words: 'th(ey) wh(a)t (wh)o w(ere) th(ere) y(our) w(a)nt s(o)me c(o)me p(u)t',
+    fill: `___ has my hat? | Who Why How
+      I ___ a snack. | want went wing
+      Can you ___ with me? | come comb camp
+      Is this ___ sock? | your you yet`,
+  },
+  {
+    words: 'hav(e) giv(e) liv(e) d(oe)s g(o)ne (o)ne t(w)o fr(ie)nd (a)ny m(a)ny fr(o)m l(o)ve',
+    fill: `You are my best ___. | friend fried find
+      I got a gift ___ Gran. | from form frog
+      She ___ not like it. | does dots dust
+      Fish ___ in the pond. | live love leaf`,
+  },
+  {
+    words: 'c(oul)d w(oul)d sh(oul)d ag(ai)n s(ay)s w(a)ter w(or)k w(or)d w(or)ld m(o)ther (o)ther p(eo)ple',
+    fill: `___ you help me? | Could Cloud Cold
+      Whales swim in ___. | water waiter winter
+      That was fun! Do it ___! | again gain against
+      Six ___ got on the bus. | people purple pebble`,
+  },
+  {
+    words: 'bec(au)se th(ough)t b(ough)t en(ough) l(augh) (eye) h(ear)t b(eau)tiful (h)our (k)now ans(w)er',
+    fill: `I was late ___ I missed the bus. | because become below
+      That joke made me ___. | laugh large lunch
+      Do you ___ the way? | know knew knot
+      I ___ a new hat at the shop. | bought boat both`,
+  },
+];
