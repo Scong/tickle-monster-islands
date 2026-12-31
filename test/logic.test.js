@@ -53,6 +53,11 @@ const {
   lastPart,
   LETTERS,
   BOOK,
+  TALKS,
+  TURNS,
+  talkDue,
+  talkQuestion,
+  CLOUD_SAYS,
   FIRST_PAGE,
   PAGE_TITLES,
   WET_NOTES,
@@ -449,13 +454,36 @@ BOOK.forEach((pages, band) => {
   assert.strictEqual(pages.length, PAGE_TITLES.length);
   for (const p of pages) assert(p.text && p.ask && new Set(p.opts).size === 3, p.text);
   if (band < 2)
-    for (const p of [FIRST_PAGE, ...pages.map(x => x.text), ...WET_NOTES.map(x => x[band])])
+    for (const p of [FIRST_PAGE, ...pages.map(x => x.text), ...[...WET_NOTES, ...CLOUD_SAYS.flat()].map(x => x[band])])
       for (const word of p
         .toLowerCase()
         .replace(/mud blob|sand grump/g, '')
         .match(/[a-z]+/g))
         assert(STORY_WORDS.includes(word) || EASY[band][0].has(word) || EASY[band][1].test(word), `"${word}" is too hard in: ${p}`);
 });
+// Talks: two for each monster, four turns, three levels, three replies, and words the reader knows. The cloud's name is a secret.
+const TALK_WORDS = [...STORY_WORDS, ...'who why want her moon thank islands well'.split(' ')];
+assert(TALKS.length === 6 && TALKS.every(two => two.length === 2 && two.every(bands => bands.length === 3)));
+TALKS.flat().forEach(bands =>
+  bands.forEach((turns, band) => {
+    assert.strictEqual(turns.length, TURNS);
+    for (const { text, opts } of turns) {
+      assert(opts.length === 3 && new Set(opts).size === 3 && !/puff/i.test(text + opts), text);
+      if (band < 2)
+        for (const word of `${text} ${opts.join(' ')}`
+          .toLowerCase()
+          .replace(/mud blob/g, '')
+          .match(/[a-z]+/g))
+          assert(TALK_WORDS.includes(word) || EASY[band][0].has(word) || EASY[band][1].test(word), `"${word}" is too hard in: ${text}`);
+    }
+  }),
+);
+assert.deepStrictEqual(
+  [talkDue(0, 60, 60), talkDue(1, 58, 60), talkDue(1, 44, 60), talkDue(1, 44, 60, 1, true), talkDue(3, 5, 60, 1, true)],
+  [true, false, true, false, true],
+);
+assert.deepStrictEqual([talkDue(2, 0, 60), talkDue(0, 0, 60), talkDue(4, 1, 60)], [true, false, false], 'a slower friend can finish');
+assert(talkQuestion(77, 3, 2, 'X').opts.length === 3);
 // Pages come in order. The first 11 wait for nothing, and then there is one for each round won.
 const readTo = n => Array.from({ length: n }, (_, i) => pageId(i + 1));
 assert.deepStrictEqual(
@@ -686,7 +714,7 @@ for (const sub of ['sounds', 'read', 'science', 'world'])
         assert(CLIPS.has(codeOf(p)), `Not recorded: "${p}". See tools/voice.py`);
     }
 // Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.
-const taught = ['words', 'sounds', 'passages', 'tales', 'questions', 'plans', 'buildings']
+const taught = ['words', 'sounds', 'passages', 'tales', 'talks', 'questions', 'plans', 'buildings']
   .map(f => require('fs').readFileSync(`${__dirname}/../js/${f}.js`, 'utf8').toLowerCase())
   .concat(JSON.stringify([SORTS, HINTS, SECRETS.flat().map(x => secretText(x)), THANKS, NEAR]).toLowerCase())
   .join(' ');

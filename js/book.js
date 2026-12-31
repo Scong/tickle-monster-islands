@@ -124,6 +124,20 @@ const WET_NOTES = [
     'You read to me when I was wet and mad and did not ask well. If you get stuck, sit on the rug. I will be there. Love from Puff.',
   ],
 ];
+// What the small cloud says when it is tapped: [easy, full]. First before you have met, when it will not say who it is, and then after.
+const CLOUD_SAYS = [
+  [
+    ['It is not me! I am a bit of fog!', 'You did not spot me. I am just a bit of fog.'],
+    ['Do not get up! You are at the fun bit!', 'Do not stop! That was the best bit!'],
+    ['Is it the end? Do not tell me!', 'Do not tell me the end! No, do! No, do not!'],
+    ['Pit, pat? It is not me. It is a bug.', 'That drip was not me. It was a fish.'],
+  ],
+  [
+    ['Hi! It is me!', 'It is me! I got you wet. That is how I hug.'],
+    ['I can read "hat"! Ask me!', 'I can read "stop"! So I did.'],
+    ['I am up on top! I can nod at you!', 'I am up on top. I can spot all of my friends!'],
+  ],
+];
 const pageId = n => `b-${n}`;
 // The next page this player has not read, from 1, or 0 if it is not time for one yet. rounds: how many have been won.
 const nextPage = (notes, rounds) => {

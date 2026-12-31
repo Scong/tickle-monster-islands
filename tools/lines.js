@@ -36,6 +36,7 @@ for (const thing of Object.keys(G.SMALL_THINGS)) G.SMALL_WISHES.find.flat().forE
 // The Big Book: each page with its question, and alone. Then the notes.
 for (const p of G.BOOK.flat()) [p.text, `${p.text} ${p.ask}`, ...p.opts].forEach(add);
 G.WET_NOTES.flat().forEach(add);
+for (const { text, opts } of G.TALKS.flat(3)) [`${text} ${G.WHAT_TO_SAY}`, opts[0]].forEach(add);
 add(G.FIRST_PAGE);
 add('Again! Again!');
 add('I will help you!');

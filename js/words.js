@@ -1,53 +1,53 @@
 // Mixed-up stories for an island puzzle: four parts in the right order. One band each for levels 1, 2 and 3, then 4 to 5, 6 to 7, 8, 9 to 10, and 11 up.
 const ORDERS = [
-  `Ben gets an egg. / He hits it on the pan. / The egg gets hot. / Ben has it on a bun.
-Meg is in bed. / Meg gets up. / Meg runs to the bus. / The bus lets Meg off at the hut.
-Dan has ten nuts. / He puts the nuts in a bag. / The bag has a rip. / The nuts are on the rug!
-Max has mud on him. / He gets in the tub. / He rubs and rubs. / Max is not a mess!
-Sam has a cup. / He sips and sips. / The cup tips. / The mat is wet!
-The cat is in the mud. / Pam gets the cat. / The cat gets in the tub. / The cat is not a mess!
-Jim has a big bag. / He sets it on the rug. / A cat gets in it. / The cat naps in the bag.
-The hen is in a pen. / The pen has a gap. / The hen gets in the gap. / The hen runs and runs!
-Ken has a net. / He gets a big bug in it. / He lets the bug go. / The bug is up in the sun.
-Peg can not nap. / Mom gets up. / Mom hums and hums. / Peg can nap!
-The van is hot. / Dad gets a fan. / The fan hums. / The van is not hot!
-Dot has a jug. / A bug is in the jug! / Dot tips the jug. / The bug is in the mud.`,
-  `A duck sat on a rock. / The rock was hot. / The duck ran to the bath. / The duck got wet.
-The bell rang. / Josh ran to the shop. / He got a fish in a dish. / The fish is in the tub at his hut.
+  `Fig has a wet map. / She sets it in the sun. / The map is not wet. / Fig can go!
+Fig is in bed. / Fig gets up. / Fig runs to the tub. / The tub gets Fig to Pip.
+Fig has ten nuts. / She puts the nuts in a bag. / The bag has a rip. / The nuts are on the rug!
+Gus has mud on him. / He gets in the tub. / He rubs and rubs. / Gus is not a mess!
+Pip has a cup. / Pip sips and sips. / The cup tips. / The rug is wet!
+The cat is in the mud. / Fig gets the cat. / The cat gets in the tub. / The cat is not a mess!
+Fig has a big bag. / She sets it on the rug. / A cat gets in it. / The cat naps in the bag.
+The hen is in a pen. / The pen has a gap. / The hen gets in the gap. / The hen runs to Pip!
+Fig has a net. / She gets a big bug in it. / She lets the bug go. / The bug is up on Pip.
+Gus can not nap. / Fig gets up. / Fig hums and hums. / Gus can nap!
+The hut is hot. / Fig gets a fan. / The fan hums. / The hut is not hot!
+Pip has a jug. / A bug is in the jug! / Pip tips the jug. / The bug is in the mud.`,
+  `A duck sat on the ship. / The deck was hot. / The duck ran to the bath. / The duck got wet.
+The bell rang. / Fig ran up on deck. / She got a bag in her net. / In the bag was a wet map!
 A hen sat on an egg. / Tap, tap! The egg had a cut in it. / A wet chick got out. / The chick ran to its mom.
-Beth had a cut on her leg. / Mom got a cloth. / Mom put it on the cut. / Then Beth ran to the shop.
-Rick had a sack. / He put six rocks in it. / The sack got a rip. / The rocks fell with a thud!
-The chick was lost. / It sat in a thick bush. / A duck met the chick. / The duck led it back to its mom.
-Beth got on a path. / The path led to a shack. / In the shack was a fox! / Beth ran back up the path.
-Jack ran in his socks. / His sock got a rip. / Mom got a patch. / Mom put it on the sock.
-Dad got a fish at the shop. / He put it in a hot pan. / He put it on a dish. / Josh had it with chips.
-The pot got hot. / The lid went bang! / Mom ran to the pot. / Mom shut it off.
-Kim got a chess set. / She set up the chess men. / Kim and Dad had a match. / Kim had a big win!
-Nash is hot. / He runs to the tap. / He fills a cup. / He sips it all up.`,
-  `Fred got a big stick. / He dug in the sand with it. / The stick hit a chest. / The chest had a red ring in it.
-The ship hit a rock. / The rock left a crack in it. / The men got on a raft. / The raft got to land.
-Beth fell off a step. / She cut her leg. / Mom put a cloth on the cut. / Then Beth ran back to the swing.
+Gus had a cut on his leg. / Fig got a cloth. / Fig put it on the cut. / Then Gus ran to the shop.
+Fig had a sack. / She put six rocks in it. / The sack got a rip. / The rocks fell with a thud!
+The chick was lost. / It sat in a thick bush. / Fig met the chick. / Fig led it back to its mom.
+Gus got on a path. / The path led to a shack. / In the shack was a bell! / Gus rang it and ran back to Pip.
+Fig ran in her socks. / Her sock got a rip. / Pip had a patch. / Fig put it on the sock.
+Fig got a fish at the shop. / She put it in a hot pan. / She put it on a dish. / Pip had it with chips.
+The pot got hot. / The lid went bang! / Fig ran to the pot. / Fig shut it off.
+Fig got a chess set. / She set up the chess men. / Fig and Pip had a match. / Pip had a big win!
+Gus is hot. / He runs to the tap. / He fills a cup. / He sips it all up.`,
+  `Fig got a big stick. / She dug in the sand with it. / The stick hit a chest. / The chest had a red ring in it.
+The ship hit a rock. / The rock left a crack in it. / Fig got on a raft. / The raft got to land.
+Gus fell off a step. / He cut his leg. / Fig put a cloth on the cut. / Then Gus ran back to the swing.
 A hen sat on an egg. / Tap, tap! The egg had a crack. / A wet chick got out. / The chick ran to its mom.
-Grant lost his drum stick. / He spotted it under the bed. / He got it with a long stick. / Then he drummed and drummed.
-A frog sat on a log. / A truck went past with a crash. / The frog jumped in the pond. / It swam to a wet plant.
-Stan got a box of blocks. / He stacked them up and up. / The cat ran past and hit them. / The blocks fell with a crash.
-Glen set up a tent. / Wind hit the tent. / The tent fell flat. / Glen slept in the truck.
-Fran cracked six eggs. / She mixed them in a cup. / She tipped them in a hot pan. / She had them on a crisp bun.
-A crab was stuck in a net. / Brad cut the net. / The crab dropped on the sand. / It ran to its den.
-Scott was up at bat. / He hit it with a crack! / He ran and ran. / The kids jumped up and clapped for him.
-Trish had a gift for Gran. / She put it in a box. / She sent the box. / Gran got it and felt glad.`,
-  `Jake dug a hole. / He dropped a seed in it. / A small stem came up. / Now it has a red rose on top.
-Snow fell all night. / Kate woke up and saw it. / She put on her hat and ran out. / She made a man with a stick nose.
-Pete got a flat tire. / He took the wheel off. / He put a patch on the hole. / Then he rode his bike home.
-Jane lit a lamp. / She crept into the cave. / She spotted a gold cup. / She ran home with the cup.
-Rose baked a cake. / She left it by the window to cool. / A goat stuck its nose in. / All that was left was the plate.
-Mike wrote a note. / He put it in a bottle. / The waves took it far away. / A girl on the next shore read it.
+Sand Grump lost his drum stick. / He spotted it under the bed. / He got it with a long stick. / Then he drummed and drummed.
+A frog sat on a log. / The wind hit with a crash. / The frog jumped in the pond. / It swam to a wet plant.
+Frost Chomp got a box of blocks. / He stacked them up and up. / Gus ran past and hit them. / The blocks fell with a crash.
+Fig set up a tent. / Wind hit the tent. / The tent fell flat. / Fig slept on the ship.
+Fig cracked six eggs. / She mixed them in a cup. / She tipped them in a hot pan. / Pip had them on a crisp bun.
+A crab was stuck in a net. / Fig cut the net. / The crab dropped on the sand. / It ran to its den.
+Frost Chomp was up at bat. / He hit it with a crack! / He ran and ran. / The pals jumped up and clapped for him.
+Gus had a gift for Pip. / He put it in a box. / He sent the box. / Pip got it and felt glad.`,
+  `Fig dug a hole. / She dropped a seed in it. / A small stem came up. / Now it has a red rose on top.
+Snow fell all night. / Frost Chomp woke up and saw it. / He put on his hat and ran out. / He made a man with a stick nose.
+Gus got a flat tire. / He took the wheel off. / He put a patch on the hole. / Then he rode his bike home.
+Fig lit a lamp. / She crept into the cave. / She spotted a wet page. / She ran home with the page.
+Fig baked a cake. / She left it by the window to cool. / A goat stuck its nose in. / All that was left was the plate.
+Pip wrote a note. / Fig put it in a bottle. / The waves took it far away. / A girl on the next shore read it.
 The bees left the hive. / They flew to the roses. / They came home with sweet drops. / They made the drops into honey.
-Steve saw smoke. / He ran to wake his dad. / Dad called the fire truck. / The truck sprayed the flames until they died.
-The whale swam too close to shore. / It got stuck on the beach. / The whole town came to help. / At high tide it swam away.
-June broke the blue vase. / She hid the bits in a box. / Mom asked where the vase was. / June told the truth and felt better.
-Ray drew a plan of a tree house. / He and Dad cut the planks. / They nailed the planks in place. / That night Ray slept up in the tree.
-The mole dug a long tunnel. / It came up in a strange place. / It was under a queen's seat! / The queen jumped up and screamed.`,
+Lava Lump saw a ship at night. / It was much too close to the rocks. / He lit up as bright as the sun. / The ship turned and came in safely.
+The whale swam too close to shore. / It got stuck on the beach. / The whole valley came to help. / At high tide it swam away.
+Gus broke the blue vase. / He hid the bits in a box. / Pip asked where the vase was. / Gus told the truth and felt better.
+Mud Blob drew a plan of a tree house. / He and Fig cut the planks. / They nailed the planks in place. / That night Mud Blob slept up in the tree.
+The mole dug a long tunnel. / It came up in a strange place. / It was under Fig's bed! / Fig jumped up and screamed.`,
   `The baker mixed flour and water. / He left the dough to rise. / He baked it in a hot oven. / The bread cooled on the shelf.
 Dark clouds rolled in. / Rain began to pour. / The river rose over the road. / Boats had to rescue the farmers.
 Rosa found a torn map. / She taped it back together. / It led her to an old oak tree. / Under its roots was a silver box.
@@ -108,23 +108,23 @@ const MORE = [
       A hen sits on it. | egg fan gum
       You can hop on it. A dog has four. | leg cup jam`,
     fill: `I can ___ up the hill. | run rug rub
-      Mom has a hot ___. | cup cut cub
+      Pip has a hot ___. | cup cut cub
       Ten men dug a big ___. | pit pin pig
       My pet can sit and ___. | beg bag bug
       Get the ___ and mop it up. | mop map mob
-      The kid had fun in the ___. | tub tab tag
+      Fig had fun in the ___. | tub tab tag
       The bat is in the ___. | hut hug hum
       Is it a yes or a ___? | no nap net
-      The jam is in the ___. | jug jog jab
+      Fig has jam in the ___. | jug jog jab
       The dog can ___ and beg. | wag wig web`,
     silly:
       '+A bed can be big.|-A cup can run up a hill.|+You can sit on a rug.|-A pig can fix a van.|+Jam can be red.|-Ten is less than six.|+A kid can hop.|-The sun is in my bag.|+A dog can be a pet.|-A map can get mad.|+An ant is not big.|-A cat has six legs.',
-    stories: `Max had a hat. It was red. The hat fell in the mud. Max was sad. # What fell in the mud? = the hat|the bed|the cup # Was Max sad? = yes, he was sad|no, he had fun
-      A fox ran to a hen. The hen hid in a box. The fox did not get the hen. # Who hid? = the hen|the fox|the dog # Where is the hen? = in a box|in a bus|in a tub
-      Kim and Dad got in the van. The van sat in the mud. A big man dug it out. # What sat in the mud? = the van|the cat|the pig # Who dug it out? = a man|a hen|Kim
-      Gus is a pet pig. Gus can nap on a rug. Gus can not fit in the bed. # What is Gus? = a pig|a dog|a bug # Where can Gus nap? = on a rug|in the bed|on a bus
-      Peg has ten figs. Peg fed six figs to a pig. The pig got fat. # What did the pig get? = six figs|a hat|ten eggs # Who fed the pig? = Peg|Max|Dad
-      It is wet. Ben can not run in the sun. Ben and the cat sit on the mat. # Is it hot? = no, it is wet|yes, it is hot # Who sits with Ben? = the cat|the fox|Mom`,
+    stories: `Fig had a map. It was wet. The map fell in the mud. Fig was sad. # What fell in the mud? = the map|the bed|the cup # Was Fig sad? = yes, she was sad|no, she had fun
+      Fig ran to a hen. The hen hid in a box. "I am not a bad fox," said Fig. # Who hid? = the hen|the pig|the dog # Is Fig a bad fox? = no, she is not|yes, she is
+      Fig and Gus got in the van. The van sat in the mud. A big pig dug it out. # What sat in the mud? = the van|the cat|the bus # Who dug it out? = a pig|a hen|Fig
+      Gus is a pal of Pip. Gus can nap on a rug. Gus can not fit in the bed. # Who is Gus? = a pal of Pip|a red hen|a bug # Where can Gus nap? = on a rug|in the bed|on a bus
+      Fig has ten nuts. Fig fed six nuts to a pig. The pig dug up a map! # What did the pig get? = six nuts|a hat|ten eggs # What did the pig dig up? = a map|a bed|a van
+      The sun is up. But the rug got wet! And the bed got wet! "Who did it?" said Pip. # Is the sun up? = yes, it is up|no, it is not # What got wet? = the rug and the bed|the cat and the dog|the hat`,
   },
   {
     more: 'shop shed shut wish rush cash dash mash hush shin shock chop chat chin chip chill rich much such lunch thin thick thing think moth cloth with path math neck back pack sack rack deck peck kick lick pick stick rock dock lock luck tuck wing sing long hang bang rung fell tell well hill will miss mess fuss toss buzz fizz',
@@ -142,10 +142,10 @@ const MORE = [
       You had eggs. Then you get this. | lunch cloth shed
       A duck has it to get up, up, up. | wing chin path`,
     fill: `The moth has a thin ___. | wing wish wick
-      Pack a bag for ___. | lunch lock much
-      Dad will ___ the logs. | chop shop chin
+      Pack a bag for Fig and her ___. | lunch lock much
+      Fig will ___ the logs. | chop shop chin
       The hen had six ___. | chicks chill thick
-      She fell and hit her ___. | chin chill much
+      Fig fell and hit her ___. | chin chill much
       This path is too ___ to run on. | long lung lick
       ___ hat is red? | Which With Whip
       The cat will ___ its leg. | lick luck sock
@@ -153,11 +153,12 @@ const MORE = [
       Hush! The kid is in ___. | bed bad bid`,
     silly:
       '+You can kick a ball.|-A fish has long legs.|+A shop can sell socks.|-You chop a ship with a sock.|+A moth has wings.|-A ship can sing and chat.|+You can pick up a shell.|-A duck can shut its shop.|+You can sit on a rock.|-A king lives in a sock.|+You can wish for luck.|-You chop a log with a dish.',
-    stories: `Chip is a chick. He fell in the bath. He got wet! A duck got him out. Chip and the duck are pals. # Where did Chip fall? = in the bath|in the shed|off a ship # Who got him out? = a duck|a king|a fish
-      Beth has a shop. She sells shells and socks. A man got ten shells. He put them in a sack. # What did the man get? = ten shells|ten socks|a sack of chips # What does Beth have? = a shop|a ship|a shed
-      The king had a ring. Is it in the bath? No. Is it in the bed? No. It is on his neck! # What did the king wish to get? = his ring|his sock|his lunch # Where was it? = on his neck|in the bath|in bed
-      Josh and Liz ran up a hill. They sat on a rock. Then a duck ran off with the lunch! # Where did they sit? = on a rock|in a shed|on a ship # What did the duck get? = the lunch|the rock|a sock
-      A moth sat on a bell. Dad rang the bell. Bang! The moth got up, up, up! # What did the moth sit on? = a bell|a sack|a dish # What did Dad do? = rang the bell|sat on a moth|fed a chick`,
+    stories: `A chick fell in the bath. He got wet! Fig the fox got him out. Fig and the chick are pals. # Where did the chick fall? = in the bath|in the shed|off a ship # Who got him out? = Fig|a king|a fish
+      Fig has a shop on the ship. She sells shells and socks. A duck got ten shells. He put them in a sack. # What did the duck get? = ten shells|ten socks|a sack of chips # What does Fig have? = a shop|a shed|a bath
+      Fig had a ring. Is it in the bath? No. Is it in the bed? No. It is on her neck! # What did Fig wish to get? = her ring|her sock|her lunch # Where was it? = on her neck|in the bath|in bed
+      Gus and Fig ran up a hill. They sat on a rock. Then a duck ran off with the map! # Where did they sit? = on a rock|in a shed|on a ship # What did the duck get? = the map|the rock|a sock
+      A moth sat on the ship bell. Fig rang the bell. Bang! The moth got up, up, up! # What did the moth sit on? = a bell|a sack|a dish # What did Fig do? = rang the bell|sat on a moth|fed a chick
+      Hush! Pip is in bed. Then Pip has a chill. A thing ran off! It was not Fig. But the path is wet. # What is wet? = the path|the shed|the bell # Was it Fig? = no, it was not|yes, it was`,
   },
   {
     more: 'stop step stem spin spot spill skip skin snap snack snug smell smash sled slip slam flat flip flap flop black block blink clap clip club plan plus plum glad glass grab grin grass drop drip dress trip trap trick truck brick bring crash crisp crust jump lamp camp stamp bump sand land wind pond bend send sent went tent best nest rest test just must dust lost cost fast last cast gift left soft milk silk help belt melt felt',
@@ -175,22 +176,23 @@ const MORE = [
       You get it when you are six! | gift pond brick
       It has ten legs and can snap. | crab skunk frog`,
     fill: `Do not ___ on the wet step! | slip slap clip
-      The ant went up the plant ___. | stem step stamp
+      A bug went up the plant ___. | stem step stamp
       Put the plums in the ___. | basket blast brisk
       The wind hit the ___. | tent went sent
-      Glen has a big ___. | grin grand glad
+      Fig has a big ___. | grin grand glad
       Can you ___ me lift this? | help held hemp
-      The truck went ___. | fast fist felt
+      The ship went ___. | fast fist felt
       We had to ___ at the red flag. | stop stem spot
-      I lost my ___ in the sand. | belt bent best
+      Fig lost her ___ in the sand. | belt bent best
       The glass fell and went ___. | crash crisp crust`,
     silly:
       '+Grass can get wet.|-A truck can blink and grin.|+A gift can be in a box.|-A nest is a kind of drum.|+You can skip and clap.|-You get milk from a brick.|+A lamp can help you see.|-A frog must dress for camp.|+Glass can crack.|-You can spill a clock.|+Dust can get on a lamp.|-You can swim in a lamp.',
-    stories: `Fran went to camp. She was in bed. She felt a bump on the tent. Was it a skunk? No! It was just a frog. # What bumped the tent? = a frog|a skunk|a truck # Where was Fran? = at camp|at the pond|in a truck
-      Brad had a black drum. He hit it so fast that the stick snapped. His pal Glen lent him a flag. Bang! It was the best band. # What snapped? = the stick|the drum|the flag # Who lent him a flag? = Glen|Fran|a crab
-      A crab sat on the sand. A frog swam up. "Can I have a snack?" said the frog. The crab went snap! The frog left fast. # What did the frog want? = a snack|a nap|a drum # What did the crab do? = It went snap.|It sat and slept.|It had a snack.
-      The truck was stuck in soft sand. Gran got planks. Jim put them flat. The truck went up on the planks. It was not stuck! # What was stuck? = the truck|the sled|Gran # What helped? = planks|a lamp|a belt
-      Stan planted a plum pit. He let it drink. He slept. He sat. He slept. Then up went a small stem! # What did Stan plant? = a plum pit|a brick|an egg # What went up? = a stem|a frog|a red flag`,
+    stories: `Fig went to camp. She was in bed. She felt a bump on the tent. Was it a skunk? No! It was just a frog. # What bumped the tent? = a frog|a skunk|a truck # Where was Fig? = at camp|at the pond|in a truck
+      Sand Grump had a black drum. He hit it so fast that the stick snapped. His pal Gus lent him a plank. Bang! It was the best band. # What snapped? = the stick|the drum|the plank # Who lent him a plank? = Gus|Fig|a crab
+      Fig had a map. The wind hit it, and it fell in the sand. A crab sat on it. "Can I have it back?" said Fig. The crab got up. "Yes. I am glad you asked!" # What sat on the map? = a crab|a frog|a skunk # How did Fig get it back? = She asked the crab.|She hit the crab.|She ran off with it.
+      The ship was stuck in soft sand. Gus got planks. Fig put them flat. The ship slid on the planks. It was not stuck! # What was stuck? = the ship|the sled|Gus # What helped? = planks|a lamp|a belt
+      Mud Blob planted a plum pit. He let it drink. He slept. He sat. He slept. Then up went a small stem! # What did Mud Blob plant? = a plum pit|a brick|an egg # What went up? = a stem|a frog|a red flag
+      Drip! Fig felt a drop on her hand. But the sun was up! Then a soft black thing slid off in the wind. # What did Fig feel? = a drop|a bug|a belt # Where did the thing go? = off in the wind|in the tent|on the raft`,
   },
   {
     more: 'make take lake wake shake name same game tame came gate late plate skate face race place space page stage cave wave brave grape shape tape like hike spike time dime lime line mine fine shine ride side hide slide wide ice mice rice slice kite bite white size prize fire wire hope rope slope home dome bone cone stone hole mole pole smoke joke broke woke note vote cube tube cute mute flute tune June rule',
@@ -209,20 +211,20 @@ const MORE = [
       You roll them in a game. | dice mice grapes`,
     fill: `The mice ate the ___. | rice race rise
       I ___ my name on the page. | wrote white rope
-      Jake can ___ on the ice. | skate state scale
+      Frost Chomp can ___ on the ice. | skate state scale
       The cat sat on a ___. | pole pale poke
       It is ___ to go home. | time tame tide
       The sun will ___ on the lake. | shine shin shone
-      She ___ up at five. | woke wake wide
+      Fig ___ up at five. | woke wake wide
       The ___ is full of bats. | cave cane came
-      Jake can hang on to the ___. | rope ripe rob
+      Fig can hang on to the ___. | rope ripe rob
       The joke made me ___. | smile smell small`,
     silly:
       '+Ice is cold.|-Mice ride bikes to space.|+You can skate on ice.|-A stone can tell a joke.|+A cake can have five candles.|-A snake can ride a bike.|+Grapes hang on a vine.|-You brush a rose with a plate.|+A slide can be fun.|-A whale can hide in a tube.|+Smoke can come from a fire.|-You take a bite of rice with your nose.',
-    stories: `Kate made a cake. She left it by the gate. When she came back, it was gone! Five mice sat on the grass. They had cake on their faces. # What did Kate make? = a cake|a kite|a game # Who ate it? = the mice|a snake|Kate
-      Mike rode his bike to the lake. The path was wide, then it was not. Splash! Mike and his bike were wet. He smiled and rode home. # Where did Mike ride? = to the lake|to a cave|to a game # Was Mike mad? = no, he smiled|yes, he yelled|yes, he broke his bike
-      A brave mole went in a cave. He came close to two white shapes. Will they bite? No! They were just stones. # What were the white shapes? = stones|mice|snakes # What was the mole like? = brave|late|mad
-      Jane had a kite. The wind broke the line. The kite rose up and up. At five, it came to rest in a pine by her home. # What broke? = the line|the gate|the bike # Where did the kite land? = in a pine|in the lake|on a plane
+    stories: `Fig made a cake. She left it by the gate. When she came back, it was gone! Five mice sat on the grass. They had cake on their faces. # What did Fig make? = a cake|a kite|a game # Who ate it? = the mice|a snake|Fig
+      Gus rode his bike to the lake. The path was wide, then it was not. Splash! Gus and his bike were wet. He smiled and rode home. # Where did Gus ride? = to the lake|to a cave|to a game # Was Gus mad? = no, he smiled|yes, he yelled|yes, he broke his bike
+      Moon Munch went in a cave. He came close to two white shapes. Will they bite? No! They were just stones. And a page was stuck to one! # What were the white shapes? = stones|mice|snakes # What did he find? = a page|a kite|a rope
+      Fig had a kite. The wind broke the line. The kite rose up and up. At five, it came to rest in a pine by her home. # What broke? = the line|the gate|the bike # Where did the kite land? = in a pine|in the lake|on a plane
       Pete the snake was sad. He could not ride a bike or skate. Then the mice fell in a hole. Pete made himself into a rope! The mice climbed up his side. # Why was Pete sad? = he could not ride or skate|he fell in a big black hole|he lost a bone # How did he help? = he was like a rope|he made a fire|he rode home`,
   },
   {
@@ -244,19 +246,19 @@ const MORE = [
       A bird has it in place of lips. | beak tail road
       It is on the end of a dog, and it can wag. | tail beak queen
       You wear it when it is cold. | coat tree boat`,
-    fill: `I had a bad ___ last night. | dream drain dread
-      The ___ made us laugh at the show. | clown cloud crown
+    fill: `Lava Lump had a bad ___ last night. | dream drain dread
+      The ___ made Gum Gus laugh. | clown cloud crown
       Please ___ your teeth. | clean clear cream
       The ___ was too loud. | sound south round
-      We saw a seal at the ___. | beach bleach bunch`,
+      Fig saw a seal at the ___. | beach bleach bunch`,
     silly:
       '+Snow is cold.|-A cow can float on a cloud.|+You can read a book.|-Toast likes to play loud games.|+Sheep give us wool.|-A road is a kind of soup.|+You sleep at night.|-A train can eat green peas.',
     stories: `Joan the goat did not like rain. One day she found a yellow coat on the road. It fit! Now Joan sings in the rain. # What did Joan find? = a coat|a boat|some soap # What does she do now? = sings in the rain|sleeps all day|eats the coat
-      The queen could not sleep. A loud noise came from the tree. "Who?" it said. "I am the queen!" she shouted. "Who?" it said again. It was an owl. # Why could the queen not sleep? = a loud noise|a bright light|bad food # What was it? = an owl|a mouse|a clown
-      Dean and his mom took a train to the beach. They forgot the food at home. A boy shared his peach pie. Dean gave him a toy boat. # How did they get there? = by train|by boat|on foot # What did the boy share? = peach pie|a toy|toast
+      Moon Munch could not sleep. A loud noise came from the tree. "Who?" it said. "I am Moon Munch!" he shouted. "Who?" it said again. It was an owl. # Why could Moon Munch not sleep? = a loud noise|a bright light|bad food # What was it? = an owl|a mouse|a clown
+      Fig and Gus took a boat to the beach. They forgot the food at home. A crab shared his peach pie. Gus gave him a toy train. # How did they get there? = by boat|by train|on foot # What did the crab share? = peach pie|a toy|toast
       A goat found a green coat by the road. He ate one sleeve. Now the coat has one sleeve left, and the goat feels sick. # What did the goat eat? = a sleeve|a leaf|a boat # How does the goat feel? = sick|proud|sleepy
-      Jean heard a loud sound at night. She took a light and went down. It was a mouse in the cheese! The mouse ran off with a piece as big as its head. # What made the sound? = a mouse|a train|the rain # What did the mouse take? = cheese|the light|a coat
-      The rain did not stop for a week. The road was like a stream. So Dad put the boat on the road and took us to school! # Why was the road like a stream? = It rained a lot.|A pipe broke.|It was the sea. # How did they get to school? = by boat|by train|on foot`,
+      Fig heard a loud sound at night. She took a light and went below the deck. It was a mouse in the cheese! The mouse ran off with a piece as big as its head. # What made the sound? = a mouse|a train|the rain # What did the mouse take? = cheese|the light|a coat
+      The rain did not stop for a week. The road was like a stream. So Fig sailed her ship down the road and took us to school! # Why was the road like a stream? = It rained a lot.|A pipe broke.|It was the sea. # How did we get to school? = by ship|by train|on foot`,
   },
   {
     more: 'farm hard dark sharp park smart fork storm short north sport her sister winter dinner summer girl first third shirt dirt turn burn hurt purple nurse hair chair stairs happy funny puppy kitten button basket window yellow sunset picnic dentist',

@@ -269,6 +269,7 @@ let steps = 0,
   q = null,
   gold = false,
   clean = true,
+  turns = 0, // of the talk with this island's monster
   walking = 0;
 const theme = () => THEMES[(world.island - 1) % THEMES.length];
 // After the first six come their families, whom the storm blew away too.

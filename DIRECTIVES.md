@@ -8,7 +8,7 @@ The working document for every decision. If a change does not serve one of these
 2. **It is fun first.** Just enough game to keep them coming back, and learning itself should be the fun part: secrets, letters, clues, a story worth finishing.
 3. **The family plays together.** 1 to 6 players on one island, each at their own level. A six year old and a grown-up both matter.
 4. **One world, one story.** Everything has a reason inside the story. Cohesion beats features.
-5. **Kind.** No violence, no clocks on reading, nothing is lost by being away, and a miss is never punished. Everyone who seems bad has a reason.
+5. **Kind.** No violence, no clocks on reading, nothing is lost by being away, and a miss is never punished. Everyone who seems bad has a reason, and is won over by listening and a fair deal, never by force.
 6. **Sensible progression.** Everyone starts at level 1 and climbs in small steps. There is always a next thing, and it is clear what it is.
 7. **Simple to use, simple to keep up.** No server, no accounts, plain files. Progress is never lost by an update.
 
@@ -29,7 +29,9 @@ How the story explains the game:
 
 | In the game | In the story |
 | --- | --- |
-| Tickling | The ink got wet, so the monsters forgot who they are. A laugh brings it back. |
+| Talking to a monster (`js/talks.js`) | The ink got wet, so it forgot who it is. Somebody listens, it laughs, and the laugh brings it back. Words are what tickle it. |
+| Practice sentences | What Fig, Pip and the monsters get up to |
+| Science, world and math | Things they love in the real world (`FANS` in `js/questions.js`) |
 | 11 islands | 11 pages |
 | Playing again, with a twist each round | Somebody says "Again!", and has ideas |
 | Secret rooms | Where the best bits were hidden |
@@ -43,10 +45,14 @@ How the story explains the game:
 | How long | What pulls you on |
 | --- | --- |
 | A minute | A right answer gives steps, and steps reach the next clue |
-| 10 minutes | An island: a puzzle to solve, a monster to make laugh, a page of the book |
+| 10 minutes | An island: a puzzle to solve, a monster to talk to, a page of the book |
 | An evening | A letter answered, something built, a heart won |
 | Weeks | Reading levels, five letters from each friend, the mystery |
 | After the end | A new round with a twist, one more page each round, secret rooms |
+
+## Real facts
+
+The story is made up. Facts never are. A monster can love history, but history is told as it happened, and nobody from the story is ever put into it. Sad parts are told plainly, with no jokes.
 
 ## Before adding something
 
@@ -60,6 +66,7 @@ How the story explains the game:
 
 - Text for levels 1 and 2 uses short words that can be sounded out, plus the few heart words taught by then. Levels 3 to 5 add blends and pairs of letters. `test/logic.test.js` checks each letter and page.
 - The mystery words (`UNTAUGHT` in `js/progress.js`) may not appear anywhere else. They show whether reading is really growing, so "mushroom" is not in the game: say "toadstool" or "Pip".
+- Practice text at levels 1 to 5 keeps its spelling pattern first. Then it uses the people of the valley. It never names the small cloud or tells a page of the Big Book early.
 - A miss brings help. It never brings a punishment.
 
 ## The report card

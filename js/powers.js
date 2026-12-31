@@ -3,7 +3,7 @@
 const POWERS = [
   // id, icon, what it does, in words a new reader can manage
   ['boots', '🥾', '2 more steps when you are right'],
-  ['tickle', '🤗', '1 more tickle when you are right'],
+  ['tickle', '🤗', '1 more giggle when you are right'],
   ['coin', '🪙', '5 more gems from each monster'],
   ['shield', '🛡️', 'One miss an island does not hurt your streak'],
   ['ear', '👂', 'A free listen on each new island'],

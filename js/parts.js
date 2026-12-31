@@ -25,11 +25,11 @@ const LEVEL_PARTS = [
       fill: `The pig is ___. | big bit him
         I can ___ in the van. | sit pig his
         The ant ___ the man. | bit big pin
-        Kim can ___ a pit. | dig wig lid
+        Fig can ___ a pit. | dig wig lid
         Tap the ___ of the can. | lid did hit
         The cat ran and ___. | hid him big
         I had a ___ of his jam. | bit big did
-        The kid has a big ___. | wig did sit`,
+        Pip has a big ___. | wig did sit`,
       silly:
         '+A kid can sit.|-A pig can zip a bag.|+A man can dig a pit.|-A wig can hit a man.|+A lid can fit a can.|-A map can dig.|-A pin can sip jam.|+A pig can be big.',
     },
@@ -38,9 +38,9 @@ const LEVEL_PARTS = [
       teaches: /o/,
       fill: `The pot is ___. | hot hop top
         The dog sat on a ___. | log hot not
-        A fox can ___. | hop hot box
+        Fig the fox can ___. | hop hot box
         The cat is on ___ of the box. | top hop hot
-        I got a big ___ of jam. | pot hot not
+        Fig got a big ___ of jam. | pot hot not
         The ham is in the pan, ___ in the bag. | not dot hot
         The fox hid in the ___. | fog got hot`,
       silly:
@@ -53,7 +53,7 @@ const LEVEL_PARTS = [
     {
       name: 'll and ss, as in bell',
       teaches: /ll|ss|ff|zz/,
-      fill: `Dad fell off the ___. | hill will fill
+      fill: `Fig fell off the ___. | hill will fill
         I ___ get on the bus. | will well hill
         The mud is a big ___. | mess miss mass
         Did you ___ the dog to sit? | tell fell bell
@@ -68,7 +68,7 @@ const LEVEL_PARTS = [
       name: 'ck, as in duck',
       teaches: /ck|qu/,
       fill: `The duck can ___. | quack quick quit
-        Dad has a ___ on his back. | pack pick peck
+        Gus has a ___ on his back. | pack pick peck
         The dog will ___ me. | lick luck lock
         The hen can ___ at a bug. | peck pack puck
         He is ___ in bed. | sick sack sock
@@ -134,9 +134,9 @@ const LEVEL_PARTS = [
         Do not ___ the glass! | drop drum grin
         The ___ has ten bricks on it. | truck trick track
         The dog did a ___ for me. | trick truck track
-        She has a red ___. | dress press grass
+        Fig has a red ___. | dress press grass
         I can hit a ___ with a stick. | drum drop drip
-        We will ___ snacks to the shed. | bring brick crab
+        Gus will ___ snacks to the ship. | bring brick crab
         The cat will ___ the fish and run. | grab grin grub`,
       silly: '+A frog can sit on a log.|-A brick can trick you.|+You can trip on a rock.|-A dress can grin and run.',
     },
@@ -146,7 +146,7 @@ const LEVEL_PARTS = [
     {
       name: 'a and magic e, as in cake',
       teaches: /a[^aeiou]e[ds]?$/,
-      fill: `Jane ___ a plum cake. | made mad mat
+      fill: `Fig ___ a plum cake. | made mad mat
         Shut the ___ so the pig can not run off. | gate gap game
         I ___ up at six. | wake wave cake
         We swam in the ___. | lake lack late
@@ -166,7 +166,7 @@ const LEVEL_PARTS = [
         It is ___ to go to bed. | time Tim tame
         I ___ cake a lot. | like lick lake
         She has ___ kites and I have six. | nine line lime
-        We sat in a ___ to get lunch. | line lime lane
+        Gus and Fig sat in a ___ to get lunch. | line lime lane
         Take a big ___ of the cake. | bite bit bike`,
     },
     { name: 'o and magic e, as in bone', teaches: /o[^aeiou]e[ds]?$/ },

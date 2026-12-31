@@ -3,7 +3,9 @@
 // ---------- questions ----------
 function ask() {
   const sub = subject;
-  if (taleDue) {
+  if (solved() && world.max && !world.shield && !inRoom() && talkDue(turns, world.hp, world.max, Object.keys(players).length + 1, q?.chat))
+    q = { ...talkQuestion(world.island, turns, letterBand(), bossName()), talk: listening() };
+  else if (taleDue) {
     // a page of the story comes after each monster
     const n = nextPage(notes, wins);
     if (!n) tale = tale || nextTale(puzzleLevel()); // the Big Book has to wait for the next round, so another story
@@ -256,7 +258,7 @@ function choose(o, b) {
   }
   b.disabled = b.wrong = true;
   if (q.subject === 'read' && !o.label && !q.story) recordMix(q.answer, o.word);
-  miss(q.lead ? 'Good try! Listen again.' : 'Good try! Read it again.');
+  miss(q.lead ? 'Good try! Listen again.' : q.chat ? 'Would that help? Read it again.' : 'Good try! Read it again.');
   const now = q; // a short pause, so tapping fast doesn't beat reading
   for (const x of $('opts').children) x.disabled = true;
   setTimeout(() => {
@@ -369,6 +371,7 @@ function correct() {
   if (bossAwake() && world.shield) $('say').textContent += `. ${moodTip()}`;
   if (clean && !listened) addGems(hasPower('star') ? 2 : 1);
   if (q.page) turnBookPage(q.page);
+  else if (q.chat) turns++;
   else if (q.tale) {
     const [next, end] = turnPage(tale, puzzleLevel());
     tale = next;
@@ -397,7 +400,7 @@ function correct() {
     beep(659, 880, 1047, 1319);
   }
   if (grew) streakPrize(sub);
-  if (bossAwake()) giveTickles(tickles(clean, roll) + (q.hard ? 1 : 0) + (clean && hasPower('tickle') ? 1 : 0));
+  if (bossAwake()) giveTickles(tickles(clean, roll) + (q.hard && !q.chat ? 1 : 0) + (clean && hasPower('tickle') ? 1 : 0));
   else sync();
   if (!clean && counts && !slipped[sub]) {
     slipped[sub] = true;
@@ -453,7 +456,7 @@ const TOOLS = [
   {
     icon: '🪶',
     name: 'feather',
-    does: 'It gives 6 tickles!',
+    does: 'It gives 6 giggles!',
     can: () => bossAwake() && !world.shield,
     why: 'Save it for an awake monster with no bubble!',
   },
@@ -622,7 +625,7 @@ const monsterTip = () =>
   world.shield
     ? moodTip()
     : bossAwake()
-      ? `😈 Answer questions to tickle ${bossName()}!`
+      ? `💬 Talk to ${bossName()}! What is wrong?`
       : `💤 ${bossName()} is asleep. ${stage() ? 'Solve the puzzle' : 'Get all the gems'} to wake it up!`;
 $('map').onclick = e => {
   const r = $('map').getBoundingClientRect(), // includes the 4px border
@@ -638,6 +641,7 @@ $('map').onclick = e => {
   const friend = playerAt((x + 1) * T, (y + 1) * T);
   if (friend) return showScore(friend);
   showScore(null);
+  if (tapCloud(px, py)) return;
   if (apart(to, bossCell()) <= 1 && !portalOpen() && !inRoom()) tapMonster();
   if (solid().has(to)) {
     // tapped a tree or the monster: go beside it

@@ -271,18 +271,35 @@ const puff = mood =>
     if (mood === 'sad') for (const x of [8, 15, 23]) r(x, 20, 1, 3, '#7cc0ec');
   });
 // A small cloud keeps turning up at the edge of things. It is the storm, in plain sight, long before anyone says so.
+let cloudAt = null, // where the cloud is on the map now, if it can be seen
+  cloudShy = 0, // it has been tapped, and stays away until then
+  cloudTaps = 0;
 function drawCloud(t) {
-  if (inRoom()) return;
+  cloudAt = null;
+  if (inRoom() || Date.now() < cloudShy) return;
   const wide = VIEW_W / zoom,
     go = calm ? 0 : t;
   if (metPuff()) {
-    put(puff('glad'), cam.x + wide - 24 + Math.sin(go * 0.5) * 6, cam.y + 30 + Math.sin(go * 1.4) * 2);
-    return;
+    return putCloud('glad', cam.x + wide - 24 + Math.sin(go * 0.5) * 6, cam.y + 30 + Math.sin(go * 1.4) * 2);
   }
-  if (stormy()) return put(puff('sad'), cam.x + wide / 2 + Math.sin(go * 0.3) * wide * 0.32, cam.y + 26 + Math.sin(go * 1.2) * 2);
+  if (stormy()) return putCloud('sad', cam.x + wide / 2 + Math.sin(go * 0.3) * wide * 0.32, cam.y + 26 + Math.sin(go * 1.2) * 2);
   const beat = (go + (world.seed % 20)) % 24, // it peeks out, sees you looking, and is gone
     out = calm ? 1 : Math.min(1, Math.max(0, beat - 12), Math.max(0, 22 - beat));
-  if (out) put(puff('shy'), cam.x + wide + 12 - out * 24, cam.y + 40);
+  if (out) putCloud('shy', cam.x + wide + 12 - out * 24, cam.y + 40);
+}
+function putCloud(mood, x, y) {
+  cloudAt = [x, y];
+  put(puff(mood), x, y);
+}
+// Tap it, and it says a line and ducks away. There is nothing to win, so nobody stops reading to hunt for it.
+function tapCloud(px, py) {
+  if (!cloudAt || Math.abs(px - cloudAt[0]) > 24 || Math.abs(py + 10 - cloudAt[1]) > 22) return false;
+  const lines = CLOUD_SAYS[metPuff() ? 1 : 0];
+  toast(`☁️ ${lines[cloudTaps++ % lines.length][Math.min(1, letterBand())]}`);
+  burst(cloudAt[0], cloudAt[1] - 6, 12, ['#8fd0ff', '#d5f0ff']);
+  beep(1175, 1568, 1319);
+  cloudShy = Date.now() + 6000;
+  return true;
 }
 // The captain, on her own deck.
 function addFig(list, small) {

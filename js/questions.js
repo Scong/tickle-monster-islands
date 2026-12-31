@@ -27,15 +27,15 @@ const LEVELS = [
     words: w(
       'cat:🐱 dog:🐶 pig:🐷 bus:🚌 sun:☀️ hat:🎩 bed:🛏️ bug:🐛 fox:🦊 hen:🐔 cup:🥤 ant:🐜 box:📦 bat:🦇 pen:🖊️ leg:🦵 web:🕸️ van:🚐 log:🪵 nut:🥜 egg:🥚 jet:🛩️ rat:🐀 can:🥫 net:🥅',
     ),
-    fill: f(`The dog can ___. | run rug red
+    fill: f(`Fig can ___. | run rug red
              The pig is in the ___. | mud mad map
-             I sat on the ___. | bed bad big
+             Gus sat on the ___. | bed bad big
              The sun is ___. | hot hat hop
              A bug is on the ___. | rug run big
              The fox hid in a ___. | box bad big
              I had a nap in ___. | bed bad bid
              The cat ran at the ___. | rat ran rip
-             Dad has a big red ___. | van wet had
+             Fig has a big red ___. | van wet had
              The hen sat on an ___. | egg add if`),
     silly: silly(
       '+A cat can run.|-A dog has ten legs.|+The sun is hot.|-A hen is a red bus.|+A pig can get in the mud.|-You can sip a rug.|+A van can go.|-A fox can fit in a cup.|+You can get wet in the tub.|-A bug is as big as a bus.',
@@ -53,9 +53,9 @@ const LEVELS = [
              Shut the ___. | shed then chat
              I wish I had a big ___. | dish rich which
              The shell is in the ___. | sack such shock
-             He has a rash on his ___. | chin thin chop
-             I ___ I am sick. | think thick thing
-             The king had a big ___. | ring rang rich`),
+             Gus has a rash on his ___. | chin thin chop
+             Gus said, "I ___ I am sick." | think thick thing
+             Fig had a big ___. | ring rang rich`),
     silly: silly(
       '+A fish can get wet.|-A sock can sing a song.|+A duck can quack.|-You can lock a shed with a fish.|+You can sit in a bath.|-A ship is as thin as a pin.|+A chick is a baby hen.|-A rock can kiss a duck.|+A bell can ring.|-You wash a dish with mud.',
     ),
@@ -69,12 +69,12 @@ const LEVELS = [
              I ___ in the tent. | slept sled slim
              The crab is in the ___. | sand send stand
              We ___ on the grass. | stand sand stem
-             The truck is ___. | stuck stick snack
+             The ship is ___. | stuck stick snack
              The skunk has a strong ___. | smell spill still
-             We went on a ___ to the pond. | trip trap drip
+             Fig went on a ___ to the pond. | trip trap drip
              Hold my ___! | hand hard hint
              The clock went tick ___. | tock tuck tack
-             She ___ the gift in a box. | left lift loft`),
+             Gus ___ the gift in a box. | left lift loft`),
     silly: silly(
       '+A frog can jump.|-A crab can lift a truck.|+Milk is a drink.|-You sleep in a drum.|+A frog can swim.|-A brick is soft to hug.|+You can camp in a tent.|-A sled is best on hot sand.|+Plants must get sun.|-A clock can help you sniff.',
     ),
@@ -84,15 +84,15 @@ const LEVELS = [
     words: w(
       'cake:🎂 bike:🚲 snake:🐍 bone:🦴 rose:🌹 whale:🐋 plane:✈️ grapes:🍇 globe:🌍 smile:😄 game:🎮 phone:📱 five:5️⃣ nine:9️⃣ fire:🔥 dice:🎲 nose:👃 vase:🏺',
     ),
-    fill: f(`I ___ my bike to the lake. | rode rod rude
+    fill: f(`Gus ___ his bike to the lake. | rode rod rude
              The snake can ___ in the hole. | hide hid hose
-             We ___ a cake at home. | made mad mode
+             Fig ___ a cake at home. | made mad mode
              The lake is ___ and long. | wide wade wine
              I ___ you can come! | hope hop hole
              The whale ___ in the waves. | dives dive dime
              Please ___ the gate. | close clothes chose
              We ran a race and I came in ___. | fifth five fin
-             She ___ her name on the page. | wrote rope vote
+             Fig ___ her name on the page. | wrote rope vote
              The stone was the same ___ as a plate. | size side slide`),
     silly: silly(
       '+You can ride a bike.|-A snake has five noses.|+A cake can have plates next to it.|-A bone is made of lace.|+Fire is hot.|-A whale can hide in a vase.|+You smell with your nose.|-Mice drive planes.|+A rose is a plant.|-You bake a cake in a lake.',
@@ -105,8 +105,8 @@ const LEVELS = [
     ),
     fill: f(`The goat will ___ the leaf. | eat oat east
              We ___ for the train. | wait wheat want
-             I can see the moon ___ night. | each reach coach
-             The queen put on a green ___. | coat cheat coach
+             Moon Munch looks at the moon ___ night. | each reach coach
+             Fig put on a green ___. | coat cheat coach
              The boat can ___ on the sea. | float flat fleet
              The snail left a ___ on the road. | trail trial tail
              Clean your ___ with soap. | feet feed feel
@@ -297,6 +297,12 @@ const facts = s =>
       const opts = o.split('|').map(x => x.trim());
       return { text: text.trim(), word: opts[0], opts };
     });
+// Every fact here is true in the real world. The story is made up, and what its people wonder about is not.
+// Each level belongs to somebody who loves it. History is always told straight, never changed to fit the story.
+const FANS = {
+  science: ['Mud Blob', 'Frost Chomp', 'Gum Gus', 'Moon Munch', 'Moon Munch', 'Lava Lump', 'Lava Lump', 'Lava Lump'],
+  world: ['Captain Fig', 'Gum Gus', 'Captain Fig', 'Sand Grump', 'Captain Fig', 'Sand Grump', 'Captain Fig', 'Captain Fig'],
+};
 const SCIENCE = [
   {
     name: 'Nature',
@@ -1171,7 +1177,7 @@ function mathQuestion(level, last) {
     const [story, question] = told.split(' # ');
     return {
       ...base,
-      ask: '🔢 Read the number story.',
+      ask: '🔢 Help Captain Fig count!',
       prompt: story,
       question,
       style: 'story',
@@ -1203,8 +1209,9 @@ function mathQuestion(level, last) {
     after: String(n),
   };
 }
-function factQuestion(levels, level, last, key) {
-  const all = levels[level - 1].facts,
+function factQuestion(subject, level, last, key) {
+  const fan = FANS[subject][level - 1],
+    all = SUBJECTS[subject].levels[level - 1].facts,
     i =
       all.find(x => x.text === key) ||
       rested(
@@ -1214,10 +1221,13 @@ function factQuestion(levels, level, last, key) {
   const claim = x => `${i.text} Is it ${x}?`;
   if (Math.random() < 0.3 && !i.text.startsWith('Which'))
     // "which one" needs its choices
-    return yesNo({ key: i.text, prompt: claim(i.word), say: i.text, after: i.word, free: true, fact: true }, claim(pick(i.opts.slice(1))));
+    return {
+      ...yesNo({ key: i.text, prompt: claim(i.word), say: i.text, after: i.word, free: true, fact: true }, claim(pick(i.opts.slice(1)))),
+      ask: `${fan} asks: is this right?`,
+    };
   return {
     key: i.text,
-    ask: 'Tap the answer.',
+    ask: `${fan} wants to know:`,
     prompt: i.text,
     style: 'sentence',
     answer: i.word,
@@ -1235,7 +1245,7 @@ function makeQuestion(subject, level, last, review = [], due = [], boss = false,
   if (again) {
     const q =
       subject !== 'read'
-        ? factQuestion(SUBJECTS[subject].levels, again.level, last, again.key)
+        ? factQuestion(subject, again.level, last, again.key)
         : own.includes(again.key)
           ? ownQuestion(again.key, own)
           : readQuestion(again.level, last, again.key);
@@ -1250,7 +1260,7 @@ function makeQuestion(subject, level, last, review = [], due = [], boss = false,
           ? mathQuestion(level, last)
           : Math.random() < 0.35
             ? passageQuestion(subject, level, last)
-            : factQuestion(SUBJECTS[subject].levels, level, last);
+            : factQuestion(subject, level, last);
   const mine = own.filter(x => x !== last?.key);
   if (subject === 'read' && mine.length && Math.random() < 0.25) {
     const q = ownQuestion(rested(mine), own);

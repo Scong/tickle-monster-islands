@@ -801,7 +801,7 @@ function hud() {
         : world.shield
           ? moodTip()
           : world.hp
-            ? `Tickle ${bossName()}!`
+            ? `💬 Talk to ${bossName()}!`
             : world.door
               ? isHost
                 ? '🗝️ Secret door! Go in?'

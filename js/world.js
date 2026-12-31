@@ -31,6 +31,7 @@ function enterIsland(from, sailed, won) {
   if (won) trips++;
   if (!from || won) steps += Math.max(0, Math.round((W * H - 150) / 20)); // big islands need more walking
   walking++;
+  turns = 0;
   zaps = [];
   bits = [];
   bossAt = null;
@@ -45,7 +46,7 @@ function enterIsland(from, sailed, won) {
     ? (LAYOUTS[world.layout].hello || '') + QUEST_NEWS[stage().type](stage())
     : from || hasGoldAxe()
       ? `🏝️ Welcome to ${theme().name}!`
-      : '🌪️ A storm blew the Big Book apart! Each monster has a page. Make it laugh to get it back!';
+      : '🌪️ A storm blew the Big Book apart! Each monster has a page. Talk to it, and make it laugh!';
   const greet = () => {
     tellNews(hello);
     const things = seeking().map(x => x[1]);
@@ -66,9 +67,9 @@ function enterIsland(from, sailed, won) {
 }
 // What everyone reads when a monster stops being tickled, and when it can be tickled again.
 const MOOD_NEWS = {
-  bubble: ['🫧 * made a bubble! Walk over and pop it!', '💥 Pop! Tickle it again!'],
-  shy: ['🙈 * is hiding! Find the one that wiggles!', '👀 Found you! Tickle it again!'],
-  sleepy: ['😴 * fell asleep! ROAR to wake it up!', '🦖 It is awake! Tickle it again!'],
+  bubble: ['🫧 * made a bubble! Walk over and pop it!', '💥 Pop! Talk to it again!'],
+  shy: ['🙈 * is hiding! Find the one that wiggles!', '👀 Found you! Talk to it again!'],
+  sleepy: ['😴 * fell asleep! ROAR to wake it up!', '🦖 It is awake! Talk to it again!'],
   tag: ['🏃 * wants to play tag! Catch it to win gems!', '🎉 Tag! You got it! 3 gems for everyone!'],
 };
 // Compare with a moment ago, and show everyone what just happened.
@@ -92,7 +93,7 @@ function celebrate(before) {
   }
   if (!before.awake && bossAwake()) {
     const was = world.quest[before.stage];
-    tellNews(`${was ? solvedNews(was) : ''}😈 ${bossName()} woke up! Answer to tickle it!`);
+    tellNews(`${was ? solvedNews(was) : ''}💬 ${bossName()} woke up! Talk to it!`);
     beep(196, 165, 131, 196);
     shake = 0.6;
   }
@@ -100,13 +101,13 @@ function celebrate(before) {
   for (const c of before.splats)
     if (!world.splats.includes(c)) {
       burst(X(c), Y(c) - 4, 14, [theme().bossColor, '#fff']);
-      bits.push({ x: X(c), y: Y(c) - 16, vx: 0, vy: -14, life: 1.4, text: rain ? '+1 💎' : '+1 tickle!' });
+      bits.push({ x: X(c), y: Y(c) - 16, vx: 0, vy: -14, life: 1.4, text: rain ? '+1 💎' : '+1 giggle!' });
       if (rain) addGems(1); // for everyone
       beep(330, 262);
     }
   if (!before.splats.length && world.splats.length && !toldSplats) {
     toldSplats = true;
-    tellNews(rain ? '💎 It drops gems! Run and grab them!' : '💦 Stomp the splats to tickle it!');
+    tellNews(rain ? '💎 It drops gems! Run and grab them!' : '💦 Stomp the splats to make it giggle!');
   }
   if (!before.shield && world.shield) {
     const { seed, pops } = world; // old news once it has been solved

@@ -111,7 +111,7 @@ function passageQuestion(subject, level, last) {
     [text, question] = p.text.split(' # ');
   return {
     key: p.text,
-    ask: '📖 Read it, then answer.',
+    ask: `📖 A true one from ${FANS[subject][level - 1]}. Read it, then answer.`,
     prompt: text,
     question,
     style: 'story',
@@ -133,15 +133,15 @@ function sumStory(sum) {
   return pick(
     {
       '+': [
-        `Max has ${many(x, 'shell')}. He digs up ${y} more. # How many shells does Max have now?`,
+        `Fig has ${many(x, 'shell')}. She digs up ${y} more. # How many shells does Fig have now?`,
         `${many(x, 'red fish').replace('fishs', 'fish')} and ${y} blue fish swim in a pond. # How many fish are in the pond?`,
-        `Meg has ${many(x, 'gem')}. Ben has ${many(y, 'more gem')} than Meg. # How many gems does Ben have?`,
-        `Kim gave away ${many(x, 'card')}. She still has ${y}. # How many cards did Kim have at the start?`,
+        `Fig has ${many(x, 'gem')}. Gus has ${many(y, 'more gem')} than Fig. # How many gems does Gus have?`,
+        `Fig gave away ${many(x, 'map')}. She still has ${y}. # How many maps did Fig have at the start?`,
       ],
       '−': [
         `${many(x, 'frog')} sat on a log. Then ${y} hopped off. # How many frogs are left on the log?`,
-        `Ben has ${many(x, 'gem')}. Meg has ${y}. # How many more gems does Ben have than Meg?`,
-        `A ship needs ${many(x, 'flag')}. It has ${y} so far. # How many more flags does it need?`,
+        `Gus has ${many(x, 'gem')}. Fig has ${y}. # How many more gems does Gus have than Fig?`,
+        `Fig's ship needs ${many(x, 'flag')}. It has ${y} so far. # How many more flags does it need?`,
       ],
       '×': [
         `There are ${many(x, 'bag')}. Each bag has ${many(y, 'gem')} in it. # How many gems are there?`,
