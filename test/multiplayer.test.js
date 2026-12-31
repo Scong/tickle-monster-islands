@@ -271,6 +271,18 @@ async function main() {
         [...r.querySelectorAll('button')].find(b => /Play on/.test(b.textContent)).click(); return [early, shown, r.hidden, played]`),
       [true, true, true, 0],
     );
+    // Waiting brings help to start, which still counts. The whole voice comes after a try.
+    assert.deepEqual(
+      await ann.run(`
+        const was = q, b = $('speak'), look = () => (b.style.visibility ? 'hidden' : b.textContent), old = [listens, voice, subject];
+        listens = 0; voice = 'try'; listened = false; clean = true;
+        q = { subject: 'read', style: 'big', say: 'dig', answer: 'dig', opts: [{ word: 'dog' }, { word: 'dig' }] };
+        lockVoice(); const first = look(); lockVoice(true); const then = look(); b.click(); const heard = $('say').textContent, still = clean && !helped;
+        clean = false; lockVoice(); const after = look();
+        q = was; [listens, voice, subject] = old; clean = true; lockVoice();
+        return [first, then, heard, still, after, startOf({ say: 'The red hen sat down.' }), likeWord('knee'), likeWord('city'), likeWord('the'), likeWord('chip'), likeWord('chorus')]`),
+      ['hidden', '👄 Help me start', '👄 It starts like desk.', true, '🔊 Hear it', 'It starts: The red…', '', 'sun', 'that', 'chin', ''],
+    );
     // Someone leaves: the monster gets smaller for those who stay.
     const big = await host.run('return world.max');
     await bo.run('peer.destroy()');

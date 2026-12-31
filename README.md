@@ -6,7 +6,7 @@ A co-op pixel-art learning game for 1 to 6 players, made with dyslexic readers i
 - **Goal:** befriend the monsters on 11 islands to win the golden axe. Then come more rounds of 11, each with a twist (surprise moods, night, giants, gem rain, tiny monsters, extra puzzles, then two at a time) and a trophy. Each win also gives a power to keep, one of three, and monsters get a little tougher.
 - **Home:** gems and subject points build an island that grows from a camp to a kingdom, with a tower that never ends. Move things, name it, pick the ground, and leave gifts on friends' islands.
 - **Play:** one player starts a game. The others type its 3 secret words. Keep the starter's page open, because that browser runs the world.
-- **Voice help:** the reader stays hidden until a miss or 15 seconds of being stuck. Choose "Any time" for a child who needs more.
+- **Voice help:** the reader stays hidden until a miss. After 15 seconds, "Help me start" says only how the words begin. Choose "Any time" for a child who needs more.
 
 ## Host your own
 
@@ -35,6 +35,7 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | `js/weather.js` | Waves and storms |
 | `js/playhouse.js` | Friends playing on what you build |
 | `js/rest.js` | A gentle place to stop |
+| `js/start.js` | "Help me start" hints |
 | `js/kingdom.js` | The family kingdom: everyone's islands and the shared castle |
 | `js/sounds.js` | Rhymes, first sounds and letters, for children who are not reading yet |
 | `js/questions.js` | Levels, subjects, choosing questions, moving up, repeating missed words |

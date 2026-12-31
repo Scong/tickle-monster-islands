@@ -73,7 +73,8 @@ function ask() {
   lockVoice();
   if (q.talk) speak(q.say, true);
 }
-// The voice must not do the reading. It shows up after a miss, or when a child is stuck, unless 'Any time' is picked.
+// The voice must not do the reading. It shows up after a miss, unless 'Any time' is picked.
+// A child who is stuck gets help to start, which costs nothing: trying is worth more than waiting.
 // Right answers earn free listens: hear any question straight away, and keep the streak and the steps.
 const STUCK = 15000,
   LISTEN_EVERY = 3,
@@ -82,25 +83,19 @@ let stuckTimer,
   listened = false, // a free listen was used on this question
   helped = false, // the normal button was used before any miss
   offer = false, // the button would use a free listen now
+  starter = '', // how the words begin, when the button helps to start
   toListen = 0; // right answers since the last free listen
 function lockVoice(stuck = false) {
   clearTimeout(stuckTimer);
   if (!q) return; // the game stopped
-  const locked =
-    !stuck &&
-    !listened &&
-    voice === 'try' &&
-    clean &&
-    !q.done &&
-    q.subject !== 'math' &&
-    !q.open &&
-    !q.talk &&
-    !q.input &&
-    q.style !== 'long';
-  offer = listens > 0 && !listened && clean && !q.done && (locked || !q.free);
-  $('speak').textContent = offer ? `🔊 Free listen (${listens})` : '🔊 Hear it';
-  $('speak').style.visibility = locked && !offer ? 'hidden' : ''; // keeps its space, so nothing jumps
-  if (locked) stuckTimer = setTimeout(() => lockVoice(true), STUCK);
+  const waits =
+      !listened && voice === 'try' && clean && !q.done && q.subject !== 'math' && !q.open && !q.talk && !q.input && q.style !== 'long',
+    start = waits && startOf(q);
+  offer = listens > 0 && !listened && clean && !q.done && (waits || !q.free);
+  starter = stuck && !offer && start;
+  $('speak').textContent = offer ? `🔊 Free listen (${listens})` : starter ? '👄 Help me start' : '🔊 Hear it';
+  $('speak').style.visibility = waits && !offer && !(stuck && (starter || !start)) ? 'hidden' : ''; // keeps its space, so nothing jumps
+  if (waits && !stuck) stuckTimer = setTimeout(() => lockVoice(true), STUCK);
 }
 // Reading a story page out loud to a grown-up. The game can't hear it, so the grown-up says so, once for each page.
 const ALOUD_GEMS = 5,
@@ -175,6 +170,10 @@ $('harder').onclick = () => {
 };
 $('speak').onclick = () => {
   if (!q) return;
+  if (starter) {
+    $('say').textContent = `👄 ${starter}`;
+    return speak(starter);
+  }
   if (offer) {
     listens--;
     listened = true;
@@ -336,7 +335,7 @@ function correct() {
   if (grew && streak % TOOL_EVERY === 0) {
     const t = pick([...TOOLS.keys()].filter(i => !endless(i)));
     tools[t] = Math.min(9, tools[t] + 1);
-    toast(`🔥 ${streak} in a row! You got ${t ? 'a' : 'an'} ${TOOLS[t].name}!`);
+    toast(`🔥 ${streak} in a row! You got ${t ? 'a' : 'an'} ${TOOLS[t].name}! ${TOOLS[t].does}`);
     beep(659, 880, 1047, 1319);
     streakPrize(sub);
   }
@@ -375,12 +374,25 @@ function giveTickles(n) {
 // ---------- tools ----------
 const TOOL_EVERY = 4; // answers in a row that earn a tool
 const TOOLS = [
-  { icon: '🪓', name: 'axe', can: () => near4(me.cell).some(c => map.blocked.get(c) < WATER), why: 'Stand next to a tree or rock first.' },
-  { icon: '🧲', name: 'magnet', can: () => pulled(me.cell).length > 0, why: 'Use it near a gem.' },
-  { icon: '🪶', name: 'feather', can: () => bossAwake() && !world.shield, why: 'Save it for an awake monster with no bubble!' },
+  {
+    icon: '🪓',
+    name: 'axe',
+    does: 'It chops trees and rocks.',
+    can: () => near4(me.cell).some(c => map.blocked.get(c) < WATER),
+    why: 'Stand next to a tree or rock first.',
+  },
+  { icon: '🧲', name: 'magnet', does: 'It pulls gems to you.', can: () => pulled(me.cell).length > 0, why: 'Use it near a gem.' },
+  {
+    icon: '🪶',
+    name: 'feather',
+    does: 'It gives 6 tickles!',
+    can: () => bossAwake() && !world.shield,
+    why: 'Save it for an awake monster with no bubble!',
+  },
   {
     icon: '💡',
     name: 'light',
+    does: 'It gives you a hint.',
     can: () => q && !q.done && (!q.opts || [...$('opts').children].some((b, i) => !b.disabled && q.opts[i].word !== q.answer)),
     why: 'Wait for the next question.',
   },
@@ -440,7 +452,7 @@ function winRound() {
 const endless = i => i === 0 && hasGoldAxe();
 function useTool(i) {
   if (!tools[i] && !endless(i)) return;
-  if (!TOOLS[i].can()) return toast(TOOLS[i].why);
+  if (!TOOLS[i].can()) return toast(`${TOOLS[i].icon} ${TOOLS[i].does} ${TOOLS[i].why}`);
   if (!endless(i)) tools[i]--;
   emote(EMOTES.length - 1, endless(i) ? GOLD_AXE : PARTS.hand.indexOf(TOOLS[i].name)); // hold it up and swing it
   beep(330, 494, 659);
