@@ -3,16 +3,17 @@
 // ---------- shared world ----------
 // The host's browser owns the world. Guests send where they are; the host sends everything back.
 function setWorld(next) {
+  const sailed = world?.layout === 'ship'; // finishing the pirate ship means sailing it to the next island
   const from = world?.island,
     fresh = next.seed !== world?.seed;
   const before = fresh ? null : { ...world, awake: bossAwake(), portal: portalOpen() };
   world = next;
-  if (fresh) enterIsland(from);
+  if (fresh) enterIsland(from, sailed);
   else celebrate(before);
   hud();
   drawNote();
 }
-function enterIsland(from) {
+function enterIsland(from, sailed) {
   // from: the island we just left, if any
   map = makeMap(world.seed, world.gems, world.layout);
   for (const c of world.cut) map.blocked.delete(c);
@@ -33,9 +34,10 @@ function enterIsland(from) {
       : `🏆 Befriend all ${ADVENTURES.length} monsters to win the golden axe!`;
   if (!from) return toast(news);
   beep(523, 659, 784, 1047);
-  openMap(from, TRIP);
+  const trip = TRIP + (sailed ? SAIL : 0);
+  openMap(from, trip, sailed);
   const { seed } = world;
-  setTimeout(() => world?.seed === seed && toast(news), TRIP * 1000); // once the map is out of the way
+  setTimeout(() => world?.seed === seed && toast(news), trip * 1000); // once the map is out of the way
 }
 // Compare with a moment ago, and show everyone what just happened.
 function celebrate(before) {
@@ -77,7 +79,7 @@ function celebrate(before) {
     burst(b.x, b.y - 20, 70, PARTY, 110);
     beep(523, 659, 784, 1047, 1319);
     const news = treasure(`💖 ${theme().boss} is your friend!`);
-    toast(royal() ? treasure(news) : news); // a crowned monster gives two
+    toast((royal() ? treasure(news) : news) + (sailing() ? ' ⛵ Ride the rainbow to set sail!' : '')); // a crowned monster gives two
     if (world.island >= ADVENTURES.length && !hasGoldAxe()) winGoldAxe();
   }
 }

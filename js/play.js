@@ -5,6 +5,7 @@ function ask() {
   const sub = subject;
   q = makeQuestion(sub, levels[sub], q, review, dueNow(), bossAwake(), own);
   clean = true;
+  listened = helped = false;
   misses = 0;
   gold = Math.random() < 0.12;
   $('card').classList.toggle('gold', gold);
@@ -59,13 +60,23 @@ function ask() {
   if (q.talk) speak(q.say);
 }
 // The voice must not do the reading. It shows up after a miss, or when a child is stuck, unless 'Any time' is picked.
-const STUCK = 15000;
-let stuckTimer;
-function lockVoice() {
+// Right answers earn free listens: hear any question straight away, and keep the streak and the steps.
+const STUCK = 15000,
+  LISTEN_EVERY = 3,
+  MAX_LISTENS = 9;
+let stuckTimer,
+  listened = false, // a free listen was used on this question
+  helped = false, // the normal button was used before any miss
+  offer = false, // the button would use a free listen now
+  toListen = 0; // right answers since the last free listen
+function lockVoice(stuck = false) {
   clearTimeout(stuckTimer);
-  const locked = voice === 'try' && clean && !q.done && q.subject !== 'math' && !q.talk && !q.input && q.style !== 'long';
-  $('speak').style.visibility = locked ? 'hidden' : ''; // keeps its space, so nothing jumps
-  if (locked) stuckTimer = setTimeout(() => ($('speak').style.visibility = ''), STUCK);
+  const locked =
+    !stuck && !listened && voice === 'try' && clean && !q.done && q.subject !== 'math' && !q.talk && !q.input && q.style !== 'long';
+  offer = listens > 0 && !listened && clean && !q.done && (locked || !q.free);
+  $('speak').textContent = offer ? `🔊 Free listen (${listens})` : '🔊 Hear it';
+  $('speak').style.visibility = locked && !offer ? 'hidden' : ''; // keeps its space, so nothing jumps
+  if (locked) stuckTimer = setTimeout(() => lockVoice(true), STUCK);
 }
 function showWord() {
   $('prompt').textContent = q.answer;
@@ -114,7 +125,15 @@ $('harder').onclick = () => {
 };
 $('speak').onclick = () => {
   if (!q) return;
-  if (!q.free) clean = false; // hearing a word you were meant to read is fine, it just earns fewer steps
+  if (offer) {
+    listens--;
+    listened = true;
+    save();
+    lockVoice();
+  } else if (!q.free && !listened && clean) {
+    helped = true; // asking for help is fine: the streak stays, it just earns fewer steps
+    clean = false;
+  }
   if (q.flash) flash();
   speak(q.say);
 };
@@ -187,12 +206,15 @@ function correct() {
     sub = q.subject;
   q.done = true;
   for (const x of $('opts').querySelectorAll('button')) x.disabled = true;
-  if (!q.own) hist[sub] = [...(hist[sub] || []), clean]; // a grown-up's words can be any difficulty, so they never move the level
-  record(sub, q.own ? 0 : q.level, clean);
-  streak = clean ? streak + 1 : Math.floor(streak / 2); // a slip costs half, not everything
+  // A question that was read aloud is not a sign of reading, so it doesn't move the level up or down.
+  const heard = listened || helped;
+  if (!q.own && !heard) hist[sub] = [...(hist[sub] || []), clean]; // a grown-up's words can be any difficulty, so they never move the level
+  record(sub, q.own || heard ? 0 : q.level, clean);
+  if (clean) streak++;
+  else if (misses) streak = Math.floor(streak / 2); // a slip costs half, not everything
   review = review.filter(r => r.key !== q.key);
   if (sub === 'read' && !q.story) {
-    const [list, learned] = practice(tricky, q, misses, clean, today());
+    const [list, learned] = practice(tricky, q, misses, clean && !listened, today());
     tricky = list;
     if (learned) toast(`💪 You learned it! No more practice for "${q.key}"`);
   }
@@ -207,6 +229,11 @@ function correct() {
   beep(523 + base, 659 + base, 784 + base);
   $('say').textContent = `${clean && streak >= 3 ? '🔥 On a roll! ' : 'Yes! '}+${won} ${won === 1 ? 'step' : 'steps'}`;
   if (bossAwake() && world.shield) $('say').textContent += '. Now walk to the bubble and pop it!';
+  if (clean && !listened && listens < MAX_LISTENS && ++toListen >= LISTEN_EVERY) {
+    toListen = 0;
+    listens++;
+    $('say').textContent += ' 🔊 You earned a free listen!';
+  }
   if (q.heart) {
     // show the word, with the part to learn by heart picked out
     $('prompt').replaceChildren(q.heart[0], Object.assign(document.createElement('mark'), { textContent: q.heart[1] }), q.heart[2]);
@@ -225,7 +252,7 @@ function correct() {
   }
   if (bossAwake()) giveTickles(tickles(clean, streak) + (q.hard ? 1 : 0));
   else sync();
-  if (!clean && !done.own) slipped[sub] = true;
+  if (!clean && !done.own && !heard) slipped[sub] = true;
   const L = SUBJECTS[sub].levels,
     next = nextLevel(levels[sub], hist[sub], L.length, !slipped[sub]);
   if (next > levels[sub]) {

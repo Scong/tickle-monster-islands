@@ -1,12 +1,13 @@
 // The sea map: every island, where we are, and what is still ahead. It opens with 🗺️ and while riding a rainbow.
 
+const SAIL = 6; // seconds at sea first, after the pirate ship
 const TRIP = 2.8; // seconds the map stays up on the way to a new island
-let atlas = null; // { from, start, end }, times in seconds. end is Infinity when a player opened it.
+let atlas = null; // { from, start, end, sail }, times in seconds. end is Infinity when a player opened it.
 const mapNow = () => performance.now() / 1000;
-function openMap(from = world.island, seconds = Infinity) {
+function openMap(from = world.island, seconds = Infinity, sail = false) {
   setZoom(1);
   $('toast').hidden = true; // it would cover the last row
-  atlas = { from, start: mapNow(), end: mapNow() + seconds };
+  atlas = { from, start: mapNow() + (sail ? SAIL : 0), end: mapNow() + seconds, sail };
   $('atlas').setAttribute('aria-pressed', true);
   $('map').setAttribute('aria-label', `Sea map. You are on island ${world.island} of ${ADVENTURES.length}.`);
 }
@@ -24,9 +25,77 @@ const stop = n => {
     col = row % 2 ? 3 - (i % 4) : i % 4;
   return { x: 35 + col * 67, y: 50 + row * 59 };
 };
+const mini = (img, x, y, size) => {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.scale(size, size);
+  put(img, 0, 0);
+  ctx.restore();
+};
+// The whole crew, new monster friend included, sails off. k goes from 0 to 1.
+function drawSail(t, k) {
+  const box = (x, y, w, h, col) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(Math.round(x), Math.round(y), w, h);
+    },
+    go = calm ? 0 : t,
+    sky = 92,
+    wrap = (x, w) => (((x % (VIEW_W + w)) + VIEW_W + w) % (VIEW_W + w)) - w;
+  ['#8fd3f5', '#a9dff7', '#c5eafa', '#fbe7c2'].forEach((c, i) => box(0, i * 24, VIEW_W, 24, c));
+  box(218, 16, 22, 22, '#ffe14d');
+  box(214, 20, 30, 14, '#ffe14d');
+  for (let i = 0; i < 4; i++) {
+    const x = wrap(i * 83 - go * 9, 40),
+      y = 14 + ((i * 29) % 40);
+    box(x, y, 34, 7, '#ffffff');
+    box(x + 7, y - 5, 18, 6, '#ffffff');
+  }
+  // islands slip past far away
+  for (let i = 0; i < 3; i++) {
+    const x = wrap(i * 120 + 40 - go * 18, 60);
+    box(x, sky - 5, 54, 6, '#f2dc9b');
+    box(x + 9, sky - 12, 34, 8, '#6db044');
+    box(x + 18, sky - 17, 14, 6, '#6db044');
+  }
+  box(0, sky, VIEW_W, VIEW_H - sky, '#3f97d6');
+  const wave = (from, to, n, speed, col) => {
+    for (let i = 0; i < n; i++) box(wrap(i * 67 - go * speed, 14), from + ((i * 23) % (to - from)), 8 + (i % 3) * 3, 1, col);
+  };
+  wave(sky + 4, 150, 22, 50, '#7cc0ec');
+  // in from the left, a while at sea, then off to the right
+  const ease = x => x * x * (3 - 2 * x),
+    x = calm ? 136 : -110 + 246 * ease(Math.min(1, k / 0.25)) + 260 * ease(Math.max(0, (k - 0.8) / 0.2)),
+    y = 138 + (calm ? 0 : Math.sin(t * 2.4) * 2.5);
+  mini(mast(), x - 6, y, 1.45);
+  const crew = [me, ...Object.values(players)];
+  mini(boss((atlas.from - 1) % THEMES.length, 'happy'), x + 58, y + 2, 0.75);
+  crew.forEach((p, i) => {
+    const px = x - 68 + (i * 92) / Math.max(crew.length - 1, 3);
+    mini(hero(p.look), px, y + 2 - (calm ? 0 : Math.abs(Math.sin(t * 3 + i)) * 2), 1);
+  });
+  // the hull: a high back, a long deck and a pointed front
+  box(x - 88, y - 12, 12, 14, '#6b3c18');
+  box(x - 90, y - 14, 16, 3, '#ffc93c');
+  for (let i = 0; i < 24; i++) {
+    const left = x - 86 + (i >> 1),
+      right = x + 98 - i * 1.6;
+    box(left, y + i, Math.round(right - left), 1, i < 2 ? '#d9a566' : i > 6 && i < 9 ? '#ffc93c' : i % 6 === 5 ? '#6b3c18' : '#8a5a34');
+  }
+  for (let i = 0; i < 5; i++) {
+    box(x - 58 + i * 26, y + 11, 7, 7, '#5d3a22');
+    box(x - 56 + i * 26, y + 13, 3, 3, '#2e2230');
+  }
+  box(x + 94, y - 3, 22, 3, '#6b3c18');
+  // the sea in front, with foam at the ship's nose
+  box(0, 158, VIEW_W, VIEW_H - 158, '#3587c4');
+  for (let i = 0; i < 9; i++) box(x + 62 - i * 17 - ((go * 40) % 17), 156 + (i % 2), 11, 3, '#ffffff');
+  wave(162, VIEW_H - 2, 18, 90, '#7cc0ec');
+  label('⛵ We set sail!', VIEW_W / 2, 22, Math.max(9, (15 * VIEW_W) / $('map').clientWidth), '#ffe89a');
+}
 function drawAtlas(t) {
   if (t > atlas.end) return closeMap();
   cam.x = cam.y = 0;
+  if (atlas.sail && t < atlas.start) return drawSail(t, 1 - (atlas.start - t) / SAIL);
   ctx.fillStyle = '#3f97d6';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   ctx.fillStyle = '#7cc0ec';
@@ -41,13 +110,6 @@ function drawAtlas(t) {
       ctx.fillRect(Math.round(a.x + ((b.x - a.x) * i) / 10) - 1, Math.round(a.y + ((b.y - a.y) * i) / 10) - 1, 3, 2);
     }
   }
-  const mini = (img, x, y, size) => {
-    ctx.save();
-    ctx.translate(Math.round(x), Math.round(y));
-    ctx.scale(size, size);
-    put(img, 0, 0);
-    ctx.restore();
-  };
   for (let n = 1; n <= last; n++) {
     const { x, y } = stop(n),
       th = THEMES[(n - 1) % THEMES.length],

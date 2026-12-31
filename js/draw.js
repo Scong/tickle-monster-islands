@@ -225,9 +225,11 @@ function frame(now) {
     if (!calm) ctx.translate(Math.round(Math.sin(t * 90) * 2), 0);
   }
   moveCamera();
+  if (sailing() && !calm) ctx.translate(0, Math.round(Math.sin(t * 2) * 1.5)); // the ship rocks, ready to go
   ctx.translate(-cam.x, -cam.y);
   ctx.drawImage(ground, 0, 0);
   drawWaves(th, t);
+  if (sailing()) drawWake(t);
   drawSplats(th);
   const list = []; // [how far down the screen, draw function], drawn back to front
   addScenery(list, th);
@@ -238,6 +240,19 @@ function frame(now) {
   list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
   drawStars(dt);
   drawBits(dt);
+}
+// Once its monster is a friend, the pirate ship is ready to sail: the sea rushes past it.
+const sailing = () => world.layout === 'ship' && portalOpen();
+function drawWake(t) {
+  ctx.fillStyle = '#ffffffb0';
+  const sea = (W - 5) * T;
+  for (let i = 0; i < 60; i++) {
+    const x = 6.5 * T + sea - ((i * 97 + (calm ? 0 : t * 70)) % sea),
+      y = (i * 41) % ((H + 2) * T),
+      deck = dy =>
+        onShip(Math.round(x / T - 1), Math.floor((y + dy) / T) - 1) || onShip(Math.round(x / T - 0.4), Math.floor((y + dy) / T) - 1);
+    if (!deck(0) && !deck(-14)) ctx.fillRect(Math.round(x), y, 9, 1);
+  }
 }
 function drawWaves(th, t) {
   ctx.fillStyle = shade(th.water, 0.45); // little waves

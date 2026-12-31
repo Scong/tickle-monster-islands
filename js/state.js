@@ -32,6 +32,7 @@ function save() {
     slipped,
     own,
     stats,
+    listens,
     look: me.look,
     fits: saves[me.name]?.fits,
     owned,
@@ -137,6 +138,7 @@ let levels = cleanLevels(),
   tools = [],
   voice = 'try',
   tricky = {},
+  listens = 1, // times the voice may read a question for free
   own = [], // extra words from a grown-up
   stats = cleanStats(),
   misses = 0;

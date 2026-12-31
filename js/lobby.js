@@ -216,6 +216,7 @@ $('name').oninput = () => {
     $('voice').value = s.voice === 'any' ? 'any' : 'try';
     chooseAdventure(SUBS.includes(s.subject) ? s.subject : 'read');
   } else for (const k of ['hat', 'pet']) if (!canWear(k, me.look[k])) me.look = { ...me.look, [k]: 0 };
+  listens = int(s?.listens ?? 1, MAX_LISTENS);
   own = cleanWords(s?.own);
   tricky = cleanTricky(s?.tricky, own);
   stats = cleanStats(s?.stats);
