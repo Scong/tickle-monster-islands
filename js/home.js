@@ -665,7 +665,7 @@ function itemRows() {
     what =
       { golden: '✨ gold stars around you', big: '🐾 a big pet', jumpy: '🐾 a jumpy pet' }[gift.name] ||
       (gift.slot === 'glow' ? `✨ ${gift.name} around you` : `🐾 ${gift.name} for your pet`),
-    more = '👑 +1 for your kingdom';
+    more = `👑 +1 for your kingdom${SEATS[HOME[choice][0]] ? ', 🎈 a place for friends to play' : ''}`;
   const buy = button(mine ? `${worn ? 'Take off' : 'Put on'}: ${what}` : `Get it: ${money.icon} ${price}`, () => {
     if (mine) {
       me = { ...me, look: { ...me.look, [gift.slot]: worn ? 0 : gift.n } };
@@ -697,7 +697,7 @@ function itemRows() {
   const info = mine
     ? plate.hidden
       ? '🌟 Golden! You did it all here.'
-      : `Golden gives: 🌟 a gold shine, ${more}`
+      : `Golden gives: 🌟 a gold shine, 👑 +1 for your kingdom`
     : `It gives: ${what}, ${more}`;
   return [buy, plate, wide(info)];
 }
@@ -883,15 +883,23 @@ function drawIsland(p, t) {
   });
   // the owner and every pet they have found wander about
   const roam = (i, speed) => [136 + Math.sin(t * speed + i * 2.3) * (46 + ((i * 17) % 40)), 118 + Math.cos(t * speed * 0.8 + i * 1.7) * 30];
-  PARTS.pet.forEach((_, i) => {
-    if (!i || !has(p.pets, i)) return;
-    const [x, y] = roam(i, calm ? 0 : 0.3 + (i % 3) * 0.08);
+  const found = [...PARTS.pet.keys()].filter(i => i && has(p.pets, i)),
+    monsters = Math.max(0, Math.min(6, p.best - 1)),
+    crowd = found.length + monsters;
+  found.forEach((i, n) => {
+    const { x, y, front, sat } = playing(p, n, crowd, roam(i, calm ? 0 : 0.3 + (i % 3) * 0.08), t);
     list.push([
-      y,
-      () => (
-        shadow(x, y, 8),
-        drawPet(put, { pet: i, extra: i === p.look.pet ? p.look.extra : 0 }, x, y - (calm ? 0 : Math.abs(Math.sin(t * 5 + i)) * 2), t)
-      ),
+      front,
+      () => {
+        if (!sat) shadow(x, y, 8);
+        drawPet(
+          put,
+          { pet: i, extra: i === p.look.pet ? p.look.extra : 0 },
+          x,
+          y - (calm || sat ? 0 : Math.abs(Math.sin(t * 5 + i)) * 2),
+          t,
+        );
+      },
     ]);
   });
   list.push([170, () => drawTrophies(p.wins)]);
@@ -899,28 +907,33 @@ function drawIsland(p, t) {
   if (p.floors) list.push([towerY, () => drawTower(p.floors, towerX, towerY, t)]);
   list.push([999, () => p.decor.gifts.forEach((g, i) => drawGift(g, giftX(i), 42, t + i))]);
   // monsters you have befriended move in, up to six. Befriend one again and it gets a crown.
-  for (let i = 0; i < 6 && i < p.best - 1; i++) {
-    const [x, y] = roam(i + 11, calm ? 0 : 0.16),
+  for (let i = 0; i < monsters; i++) {
+    const { x, y, front, size, sat } = playing(p, found.length + i, crowd, roam(i + 11, calm ? 0 : 0.16), t),
       img = boss(i, 'happy'),
-      hop = calm ? 0 : Math.abs(Math.sin(t * 3 + i)) * 2;
+      hop = calm || sat ? 0 : Math.abs(Math.sin(t * 3 + i)) * 2;
     list.push([
-      y,
-      () => (
-        shadow(x, y, 14),
-        ctx.drawImage(img, Math.round(x - img.width / 4), Math.round(y - img.height / 2 - hop), img.width / 2, img.height / 2),
-        p.best - 1 > i + THEMES.length && mini(crown(), x, y - img.height / 2 - hop + 3, 0.6)
-      ),
+      front,
+      () => {
+        if (!sat) shadow(x, y, 14);
+        mini(img, x, y - hop, size / 2);
+        if (p.best - 1 > i + THEMES.length) mini(crown(), x, y - (img.height / 2) * size - hop + 3, 0.6);
+      },
     ]);
   }
+  const you = heroSpot(p, t);
   list.push([
-    128,
+    you.front,
     () => {
-      const y = 128 - (calm ? 0 : Math.abs(Math.sin(t * 2.5)));
-      shadow(136, 128, 12);
-      drawGlow(put, p.look, 136, y, t, false);
-      drawCape(put, p.look, 136, y);
-      put(hero(p.look), 136, y);
-      drawGlow(put, p.look, 136, y, t, true);
+      const hop = calm ? 0 : Math.abs(Math.sin(t * 2.5));
+      if (you.size > 0.95) shadow(you.x, you.y, 12);
+      ctx.save();
+      ctx.translate(you.x, you.y - hop);
+      ctx.scale(you.size, you.size);
+      drawGlow(put, p.look, 0, 0, t, false);
+      drawCape(put, p.look, 0, 0);
+      put(hero(p.look), 0, 0);
+      drawGlow(put, p.look, 0, 0, t, true);
+      ctx.restore();
     },
   ]);
   list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());

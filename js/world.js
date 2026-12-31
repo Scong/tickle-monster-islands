@@ -48,6 +48,7 @@ function enterIsland(from, sailed) {
   };
   if (!from) return greet();
   powersOnIsland();
+  $('rest').hidden = true;
   drawTools();
   beep(523, 659, 784, 1047);
   const trip = TRIP + (sailed ? SAIL : 0);
@@ -122,6 +123,7 @@ function celebrate(before) {
     taleDue = true; // the next question is a page of the story
     const gift = treasure(`💖 ${theme().boss} is your friend!`);
     tellNews((royal() ? treasure(gift) : gift) + (sailing() ? ' ⛵ Ride the rainbow to set sail!' : ' 🌈 Go to the rainbow!')); // a crowned monster gives two
+    offerRest();
     if (hasStorm()) tellNews('☀️ The storm is over!');
     if (world.island % ROUND === 0) winRound();
   }

@@ -256,6 +256,21 @@ async function main() {
         return [...asleep, same, hidden, world.shield, world.hp < hp, world.splats.length]`),
       [true, 'sleepy', true, true, false, true, 0],
     );
+    // At home each friend plays on a different thing, and never on something that is not built.
+    assert.deepEqual(
+      await ann.run(`
+        const only = name => 2 ** HOME.findIndex(h => h[0] === name), sat = (home, t) => [0, 1, 2].map(i => playing({ decor, home }, i, 3, [0, 0], t)).filter(x => x.sat);
+        const at = TURN * 0.7, three = sat(only('tent') + only('treehouse') + only('pond'), at);
+        return [three.length, new Set(three.map(x => x.front)).size, sat(only('tent'), at).length, sat(only('flag'), at).length, sat(only('tent'), 1).length]`),
+      [3, 3, 1, 0, 0],
+    );
+    // After 20 minutes, a new monster friend brings a place to stop. Playing on puts it away.
+    assert.deepEqual(
+      await ann.run(`
+        const r = $('rest'); played = 19; offerRest(); const early = r.hidden; played = 20; offerRest(); const shown = !r.hidden;
+        [...r.querySelectorAll('button')].find(b => /Play on/.test(b.textContent)).click(); return [early, shown, r.hidden, played]`),
+      [true, true, true, 0],
+    );
     // Someone leaves: the monster gets smaller for those who stay.
     const big = await host.run('return world.max');
     await bo.run('peer.destroy()');

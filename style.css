@@ -427,7 +427,8 @@ header button {
   flex-basis: 100%;
   white-space: pre-wrap;
 }
-#powers {
+#powers,
+#rest {
   display: grid;
   gap: 8px;
   justify-items: center;
@@ -436,11 +437,13 @@ header button {
   border: 3px solid var(--ink);
   background: #ffe14d;
 }
-#powers button {
+#powers button,
+#rest button {
   min-height: 44px;
   padding: 4px 12px;
 }
 #powers[hidden],
+#rest[hidden],
 #home[hidden] {
   display: none;
 }
