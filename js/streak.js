@@ -12,13 +12,12 @@ const cleanTop = t => ({
 const atOwnLevel = sub => levels[sub] >= marks[sub] && (sub !== 'sounds' || marks.read <= 2);
 // Your own level goes up when you do. It only comes down when the game moves you, not when you tap −.
 const climbTo = (sub, n) => (marks[sub] = Math.max(marks[sub], n));
-let shieldUsed; // the island where the shield power has done its work
 // After each answer. Returns true if the streak grew.
 function countStreak(sub, clean, misses) {
   if (!atOwnLevel(sub)) return false;
   if (!clean) {
-    if (misses && streak && hasPower('shield') && shieldUsed !== world?.seed) {
-      shieldUsed = world?.seed; // one for each island, or a streak would not mean much
+    if (misses && streak && hasPower('shield') && session.shieldUsed !== world?.seed) {
+      session.shieldUsed = world?.seed; // one for each island, or a streak would not mean much
       toast(`🛡️ Your shield kept your streak at ${streak}!`);
     } else if (misses) streak = Math.floor(streak / 2); // a slip costs half, not everything
     if (streak < 10) prized = 0; // a new run can win the prizes again

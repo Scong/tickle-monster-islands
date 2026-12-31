@@ -141,9 +141,7 @@ function drawPal(x, y, turn, shout, who, draw) {
 }
 
 // ---------- making a plan ----------
-let planning = false,
-  pal = 0, // which friend, in palsOf()
-  palJob = null;
+let planning = false;
 const stepText = what => ACTIONS[what]?.say || `go to the ${HOME[what - GO][0]}`;
 const count = (n, thing) => `${n} ${thing}${n === 1 ? '' : 's'}`;
 const amount = (what, n) => count(n, ACTIONS[what]?.move ? 'step' : 'second');
@@ -158,7 +156,7 @@ const capital = s => s[0].toUpperCase() + s.slice(1);
 const canDo = () => [...Object.keys(ACTIONS).map(Number), ...HOME.flatMap(([name], i) => (SEATS[name] && has(home, i) ? [GO + i] : []))];
 const myPal = () => {
   const all = palsOf(myHome());
-  return all[pal % all.length];
+  return all[session.pal % all.length];
 };
 // A tune to dance to. Two notes a second, from the moment the plans start, so every step begins on the beat.
 const TUNE = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1047, 880, 784, 659, 587];
@@ -173,9 +171,8 @@ function restart() {
   note();
   band = setInterval(note, 500);
 }
-let beforeAll = null; // everyone's plans before "All do this" or a saved plan, to undo it
 function setPlan(change, whos = [myPal().who], undo = whos.length > 1) {
-  beforeAll = undo ? decor.plans || [] : null;
+  session.beforeAll = undo ? decor.plans || [] : null;
   restart();
   const plans = whos.map(who => ({ who, at: 0, steps: [], ...planOf({ decor }, who), ...change }));
   setDecor({ plans: [...(decor.plans || []).filter(x => !whos.includes(x.who)), ...plans.filter(x => x.at || x.steps.length)] });
@@ -188,7 +185,7 @@ function tapPal(px, py) {
       return Math.abs(px - x) < 12 && py > y - 26 && py < y + 4 ? [i] : [];
     });
   if (!hit.length) return false;
-  pal = hit[(hit.indexOf(pal % all.length) + 1) % hit.length];
+  session.pal = hit[(hit.indexOf(session.pal % all.length) + 1) % hit.length];
   drawShop();
   return true;
 }
@@ -255,7 +252,7 @@ function wrongStep(plan, want) {
   return 0;
 }
 function checkJob() {
-  const wrong = wrongStep(stepsOf(myHome(), myPal().who), palJob.steps);
+  const wrong = wrongStep(stepsOf(myHome(), myPal().who), session.palJob.steps);
   if (wrong) {
     beep(220);
     return toast(`🔎 Not yet. Read the job again, and look at step ${wrong}.`);
@@ -268,7 +265,7 @@ function checkJob() {
   toast(`🎉 You did it! ${capital(myPal().name)} has a great plan!${won ? ` +${won} 💎` : ''}`);
   beep(523, 659, 784, 1047);
   const plan = stepsOf(myHome(), myPal().who);
-  for (let i = 0; i < 20 && !wrongStep(plan, palJob.steps); i++) palJob = newJob(); // not one that is done already
+  for (let i = 0; i < 20 && !wrongStep(plan, session.palJob.steps); i++) session.palJob = newJob(); // not one that is done already
   drawShop();
 }
 // A list to pick from.
@@ -286,16 +283,16 @@ function planRows() {
     steps = stepsOf(myHome(), who),
     change = (i, step) => setPlan({ steps: steps.map((s, n) => (n === i ? step : s)) }),
     turn = d => () => {
-      pal = ((pal % all.length) + d + all.length) % all.length;
+      session.pal = ((session.pal % all.length) + d + all.length) % all.length;
       drawShop();
     };
-  palJob = palJob || newJob();
+  session.palJob = session.palJob || newJob();
   const add = button('➕ Add a step', () => setPlan({ steps: [...steps, [steps.length % 2 ? SPIN : JUMP, 2]] })),
     less = button('➖ Take one off', () => setPlan({ steps: steps.slice(0, -1) })),
-    crowd = button(beforeAll ? '↩ Undo' : '👯 All do this', () => {
-      if (beforeAll) {
-        const plans = beforeAll;
-        beforeAll = null;
+    crowd = button(session.beforeAll ? '↩ Undo' : '👯 All do this', () => {
+      if (session.beforeAll) {
+        const plans = session.beforeAll;
+        session.beforeAll = null;
         return setDecor({ plans });
       }
       setPlan(
@@ -306,7 +303,7 @@ function planRows() {
     });
   add.hidden = steps.length >= MAX_STEPS;
   less.hidden = !steps.length;
-  crowd.hidden = !beforeAll && (!steps.length || all.length < 2);
+  crowd.hidden = !session.beforeAll && (!steps.length || all.length < 2);
   const keep = button('💾 Save plan', () => savePlan(steps));
   keep.hidden = !steps.length;
   return [
@@ -345,12 +342,12 @@ function planRows() {
       }),
     ),
     ...(savedPlans.length ? [wide(`💾 Tap a saved plan to give it to ${capital(name)}:`), ...savedRows()] : []),
-    wide(`🧩 Job: ${palJob.text}`),
+    wide(`🧩 Job: ${session.palJob.text}`),
     rowOf(
       button('✅ Check it', checkJob),
-      button('🔊', () => speak(palJob.text), 'Hear the job'),
+      button('🔊', () => speak(session.palJob.text), 'Hear the job'),
       button('🔄 New job', () => {
-        palJob = newJob();
+        session.palJob = newJob();
         drawShop();
       }),
     ),

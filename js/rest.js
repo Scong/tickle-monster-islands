@@ -21,13 +21,12 @@ setInterval(countTime, TICK * 1000);
 // ---------- a place to stop ----------
 // A gentle place to stop: after a while, winning over a monster also offers to save and stop. Nobody is made to.
 const REST_AFTER = 20; // minutes of play
-let played = 0;
 setInterval(() => {
-  if (world && !document.hidden) played++;
+  if (world && !document.hidden) session.played++;
 }, 60000);
 function offerRest() {
-  if (played < REST_AFTER || !world || !portalOpen() || powerOffer().length || !$('rest').hidden) return; // one thing at a time
-  played = 0;
+  if (session.played < REST_AFTER || !world || !portalOpen() || powerOffer().length || !$('rest').hidden) return; // one thing at a time
+  session.played = 0;
   const say = 'You read a lot! Time for a rest? It is all saved.';
   $('rest').replaceChildren(
     Object.assign(document.createElement('b'), { textContent: `🌙 ${say}` }),

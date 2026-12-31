@@ -67,6 +67,17 @@ const THANKS = [
   'Surprise! Our new cake is not tasteless at all. You were playful and fearless, and you were never unkind. Thank you for rereading every note!',
   'Surprise! It is sunset, and the whole island is here. Once we were unfriendly, and you answered with laughter. Every word you read brought us closer. Thank you for your friendship!',
 ];
+// Words that start the same, so the first letter is not enough.
+const NEAR = Object.fromEntries(
+  `fan:fin,fat hat:ham,hit cat:can,cut pot:pop,pit mud:mug,mad net:nap,nut van:vat,vet bun:bus,bug
+    shop:ship,shot drum:drop,drip chicks:chips,chops frog:from,frost rock:rack,rob duck:dock,dust shed:shelf,shell bell:belt,bed
+    beach:bead,beast boat:boast,bow tree:treat,train meat:meal,mean goat:goal,grow moon:mood,mow rain:raid,rail snow:snail,sneeze
+    star:start,stir barn:bark,born corn:cord,cork dirt:dart,dark bird:birth,burn shirt:shark,short shark:sharp,shirt porch:port,pork
+    unhelpful:unhappy,unfair careful:careless,caring rewrite:rewind,reread tasteless:tasteful,tasty discover:disagree,dislike fearless:fearful,fearsome playful:player,playing untie:untidy,unzip
+    unfriendly:unfairly,unfamiliar unthinkable:unthinking,unthankful remarkable:removable,remarked achievement:achieving,achiever dishonest:dishonor,disinterest misunderstanding:misunderstood,misleading unbeatable:unbearable,unbeaten friendship:friendly,friendless`
+    .split(/\s+/)
+    .map(x => [x.split(':')[0], x.split(':')[1].split(',')]),
+);
 const SYMBOLS = ['🌙', '⭐', '🔥', '🍄', '🐚', '🌵', '⚡', '🍀', '🔔', '🧊'];
 // The hardest chapter for a level. Its sounds are all taught by then.
 const secretBand = level => [0, 0, 0, 1, 1, 2, 3, 4, 4][level] ?? 5;
@@ -86,9 +97,8 @@ function secretStage(level, notes) {
     { ask, parts } = all[n],
     extra = shuffle([...new Set(all.flatMap(x => x.parts))].filter(x => !parts.includes(x))).slice(0, Math.max(2, 6 - parts.length)),
     tiles = shuffle([...parts, ...extra]),
-    // whole words to pick from, the most alike first, so the parts have to be put together
-    like = x => x.parts.filter(y => parts.includes(y)).length,
-    others = shuffle(all.filter(x => x !== all[n])).sort((a, b) => like(b) - like(a)),
+    near = NEAR[wordOf(all[n])],
+    others = shuffle(all.map(wordOf).filter(x => x !== wordOf(all[n]) && !near.includes(x))).slice(0, 3),
     marks = shuffle(SYMBOLS),
     symbol = x => marks[tiles.indexOf(x)],
     lost = band === 5 ? pick(parts) : '', // the hardest keys have a hole in them
@@ -102,7 +112,7 @@ function secretStage(level, notes) {
     type: 'secret',
     ask,
     words: parts,
-    letters: shuffle([all[n], ...others.slice(0, 5)]).map(wordOf),
+    letters: shuffle([wordOf(all[n]), ...near, ...others]),
     pic: parts.map(symbol).join(' '),
     texts,
     thing: `s${band}-${n}`,

@@ -497,16 +497,14 @@ header button {
 #note .line:empty {
   display: none;
 }
-/* On a very small screen a note may cover the question too. */
-@media (max-width: 350px), (max-height: 420px) {
-  #over:has(#note:not([hidden])) {
-    position: fixed;
-    inset: auto 4px 4px;
-    z-index: 5;
-  }
-  #note {
-    max-height: calc(100vh - 8px);
-  }
+/* A note too long for the map covers the question too, so nothing in it is out of sight. */
+#over.tall {
+  position: fixed;
+  inset: auto 4px 4px;
+  z-index: 5;
+}
+#over.tall #note {
+  max-height: calc(100dvh - 8px);
 }
 #note p.secret {
   font-size: 1.15rem;
@@ -844,6 +842,7 @@ header button {
   }
   #goal {
     flex: 1 1 0;
+    min-width: 12em;
   }
   #screen {
     position: sticky;
@@ -1009,7 +1008,25 @@ details > button {
   }
 }
 /* over the trophy, so every island can be tapped */
-#over #goHome {
+#mapButtons {
   justify-self: end;
-  padding: 4px 6px;
+  display: flex;
+  gap: 2px;
+  pointer-events: auto;
+}
+#mapButtons[hidden] {
+  display: none;
+}
+#mapButtons button {
+  min-width: 40px;
+  padding: 4px 3px;
+}
+@media (min-width: 600px) and (max-height: 500px) and (orientation: landscape) {
+  /* the goal needs the room, so the secret words wait behind their button */
+  #invite:not(.open) {
+    display: none;
+  }
+  header:not(:has(#invite:empty)) #addFriend {
+    display: block;
+  }
 }

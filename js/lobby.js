@@ -281,9 +281,7 @@ function drawReaders() {
 function newReader() {
   giveUp();
   me = { ...me, name: '', best: 1 };
-  palJob = beforeAll = null;
-  pal = played = shieldUsed = partyEnd = 0;
-  partyDue = -1;
+  session = freshSession();
 }
 let fromSave = false; // the start panel shows someone's saved choices
 $('name').oninput = () => {

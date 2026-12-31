@@ -197,7 +197,7 @@ function openHome(id = 'me') {
   const next = HOME.findIndex((_, i) => !has(home, i));
   choice = next < 0 ? TOWER_AT : next; // the first thing still to build
   drawShop();
-  if (partyDue >= 0 && id === 'me') startParty(partyDue);
+  if (session.partyDue >= 0 && id === 'me') startParty(session.partyDue);
 }
 // A game started or stopped while a home was on screen.
 function leaveHome() {

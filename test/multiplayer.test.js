@@ -133,6 +133,14 @@ async function main() {
     await ann.run(`${WALK} await go(map.portal)`);
     await sleep(500);
     assert.equal(await host.run('return world.go'), false, 'nobody leaves while the host is choosing');
+    assert.match(await ann.run("return $('goal').textContent"), /Waiting for Host/);
+    await host.run('doorUntil = 1; sync()'); // the time is up
+    await sleep(600);
+    assert.equal(await host.run("return $('rest').hidden && !world.door && (world.go || world.island === 2)"), true, 'nobody is stuck');
+    await host.run('setWorld({ ...newWorld(1), again: true, quest: [], gems: 0, taken: map.items.map((_, i) => i), hp: 0 }); sync()');
+    await sleep(300);
+    await ann.run(`${WALK} await go(map.portal)`);
+    await sleep(300);
     await host.run("[...$('rest').querySelectorAll('button')].find(b => b.textContent === 'Not now').click()");
     await sleep(600);
     assert.equal(await host.run('return world.go || world.island === 2'), true, 'then they can');
@@ -297,8 +305,8 @@ async function main() {
     // After 20 minutes, a new monster friend brings a place to stop. Playing on puts it away.
     assert.deepEqual(
       await ann.run(`
-        const r = $('rest'), won = world; world = { ...world, stage: world.quest.length, hp: 0, done: [], taken: map.items.map((_, i) => i) }; powers = 2 ** POWERS.length - 1; played = 19; offerRest(); const early = r.hidden; played = 20; offerRest(); const shown = !r.hidden;
-        [...r.querySelectorAll('button')].find(b => /Play on/.test(b.textContent)).click(); world = won; powers = 0; return [early, shown, r.hidden, played]`),
+        const r = $('rest'), won = world; world = { ...world, stage: world.quest.length, hp: 0, done: [], taken: map.items.map((_, i) => i) }; powers = 2 ** POWERS.length - 1; session.played = 19; offerRest(); const early = r.hidden; session.played = 20; offerRest(); const shown = !r.hidden;
+        [...r.querySelectorAll('button')].find(b => /Play on/.test(b.textContent)).click(); world = won; powers = 0; return [early, shown, r.hidden, session.played]`),
       [true, true, true, 0],
     );
     // Waiting brings help to start, which still counts. The whole voice comes after a try.
@@ -341,15 +349,15 @@ async function main() {
     // Tapping a friend at home picks it, tapping the ground moves its start, and a saved plan goes to anyone.
     assert.deepEqual(
       await ann.run(`
-        const was = [decor, savedPlans, me, visit, pal, planning], out = [];
-        decor = cleanDecor({}); savedPlans = []; me = { ...me, best: 4 }; visit = 'me'; planning = true; pal = 0;
+        const was = [decor, savedPlans, me, visit, session.pal, planning], out = [];
+        decor = cleanDecor({}); savedPlans = []; me = { ...me, best: 4 }; visit = 'me'; planning = true; session.pal = 0;
         const all = palsOf(myHome()), last = all[all.length - 1];
         for (const x of all) drawnAt[x.who] = [40, 60];
         drawnAt[last.who] = [200, 160];
         tapHome(200, 150); out.push(myPal().who === last.who, (decor.plans || []).length);
         tapHome(100, 100); out.push(decor.plans[0].at);
-        savePlan([[5, 3], [32, 5]]); pal = 0; setPlan({ steps: savedPlans[0] }); out.push(stepsOf(myHome(), all[0].who), saves[me.name].savedPlans.length);
-        [decor, savedPlans, me, visit, pal, planning] = was; beforeAll = null; saveHome(); return out`),
+        savePlan([[5, 3], [32, 5]]); session.pal = 0; setPlan({ steps: savedPlans[0] }); out.push(stepsOf(myHome(), all[0].who), saves[me.name].savedPlans.length);
+        [decor, savedPlans, me, visit, session.pal, planning] = was; session.beforeAll = null; saveHome(); return out`),
       [
         true,
         0,
@@ -404,7 +412,7 @@ async function main() {
       await ann.run(`
         const was = q, one = makeQuestion('read', 1, null), lv = levels.read;
         powers = 0; gave = 9; streak = 24; prized = 0; purse = 0; q = { ...one, level: lv, done: false }; clean = true; misses = 0; correct(); const paid = purse;
-        powers = 1 << POWERS.findIndex(x => x[0] === 'shield'); shieldUsed = 0; streak = 40;
+        powers = 1 << POWERS.findIndex(x => x[0] === 'shield'); session.shieldUsed = 0; streak = 40;
         countStreak('read', false, 1); const saved = streak; countStreak('read', false, 1); const half = streak;
         powers = 0; q = was;
         const now = islandNow(), won = world; world = { ...world, stage: world.quest.length, hp: 0, done: [], taken: map.items.map((_, i) => i) }; const next = islandNow(); world = won;
@@ -494,6 +502,30 @@ async function main() {
         save(); const name = me.name; me = { ...me, name: '', top: 0 }; streak = 0; $('level').value = 5; ready();
         return [grew, paid, purse === paid + prizeFor(100, 5), waited, half, streak, me.top, me.topAt, hasCape(STREAK_CAPE), prizeFor(25, 11) > prizeFor(25, 1)]`),
       [true, 23, true, 25, 12, 100, 100, 5, true, true],
+    );
+    // The locks are chosen when the room opens, not before: a friend who reads less may have just joined.
+    assert.deepEqual(
+      await host.run(`
+        notes = ['s1-0', 's1-1']; players = {}; me.lvl = 3;
+        setWorld({ ...newWorld(1), again: true, quest: [], gems: 0, taken: map.items.map((_, i) => i), hp: 0 });
+        offerRoom(); const could = canLock(); me.lvl = 1;
+        [...$('rest').querySelectorAll('button')].find(b => /Go in/.test(b.textContent)).click();
+        return [could, world.layout, world.quest.length, world.quest.every(q => q.cells.length > 0)]`),
+      [true, 'room', 3, true],
+    );
+    // Hopping about on the sea map gives no steps or tools. Only winning an island does.
+    assert.deepEqual(
+      await host.run(
+        'powers = 2 ** POWERS.length - 1; const had = [steps, listens, tools.join()]; for (const n of [4, 8, 4]) setWorld(newWorld(n)); return [steps, listens, tools.join()].map((x, i) => x === had[i])',
+      ),
+      [true, true, true],
+    );
+    // The notebook opens with no game running.
+    assert.equal(
+      await ann.run(
+        "world = null; notes = ['s0-0']; voice = 'any'; openHome(); noting = true; drawShop(); $('home').querySelector('.page').click(); return $('home').querySelectorAll('.page').length",
+      ),
+      1,
     );
     for (const p of pages) assert.deepEqual(p.errors, []);
     console.log('ok');

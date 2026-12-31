@@ -7,10 +7,11 @@ const moodNow = () => moodOf(world.island, world.pops);
 function setWorld(next) {
   const sailed = world?.layout === 'ship'; // finishing the pirate ship means sailing it to the next island
   const from = world?.island,
+    won = !!world && portalOpen(), // or we came by the sea map
     fresh = next.seed !== world?.seed;
   const before = fresh ? null : { ...world, awake: bossAwake(), portal: portalOpen() };
   world = next;
-  if (fresh) enterIsland(from, sailed);
+  if (fresh) enterIsland(from, sailed, won);
   else celebrate(before);
   hud();
   drawNote();
@@ -20,13 +21,13 @@ function tellNews(text, still) {
   news(text, still);
   if (listening()) speakNews(text.replace(/\p{Extended_Pictographic}/gu, '') + (stage()?.type === 'sort' ? ` ${stage().ask}.` : ''));
 }
-function enterIsland(from, sailed) {
+function enterIsland(from, sailed, won) {
   // from: the island we just left, if any
   map = makeMap(world.seed, world.gems, world.layout);
   for (const c of world.cut) map.blocked.delete(c);
   me = { ...me, cell: map.start, seed: world.seed, tickles: 0 };
   $('rest').hidden = true;
-  steps += Math.max(0, Math.round((W * H - 150) / 20)); // big islands need more walking
+  if (!from || won) steps += Math.max(0, Math.round((W * H - 150) / 20)); // big islands need more walking
   walking++;
   zaps = [];
   bits = [];
@@ -49,7 +50,7 @@ function enterIsland(from, sailed) {
   };
   if (portalOpen()) offerRoom(); // back after a reload
   if (!from || inRoom()) return greet();
-  powersOnIsland();
+  if (won) powersOnIsland();
   drawTools();
   beep(523, 659, 784, 1047);
   const trip = TRIP + (sailed ? SAIL : 0);
@@ -228,12 +229,20 @@ function teamMove(here) {
 }
 // The first one on the rainbow calls the others. It goes once everyone is there, or after a short wait.
 const LEAVE_WAIT = 12000;
-let leaveAt = 0;
+const DOOR_WAIT = 40000; // how long everyone waits at the rainbow while the host picks: secret room or not
+let leaveAt = 0,
+  doorUntil = 0;
 function leaveTogether(here) {
   // host only
   if (!portalOpen() || !(world.go || here.some(p => p.cell === map.portal))) return;
+  if (world.door) {
+    doorUntil = doorUntil || Date.now() + DOOR_WAIT;
+    if (Date.now() < doorUntil) return;
+    $('rest').hidden = true;
+    setWorld({ ...world, door: false });
+  }
   if (here.every(p => apart(p.cell, map.portal) <= 2) || (world.go && Date.now() >= leaveAt)) return setWorld(newWorld(world.island + 1));
-  if (world.go || world.door) return; // the host is still choosing
+  if (world.go) return;
   leaveAt = Date.now() + LEAVE_WAIT;
   setWorld({ ...world, go: true });
 }

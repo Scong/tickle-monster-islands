@@ -371,6 +371,7 @@ const hardWords = (level, longest) =>
     .filter(x => /^[a-z]{4,}$/.test(x.word) && x.word.length <= longest)
     .map(x => ({ word: x.word, means: meaning(x.word) }))
     .filter(x => x.means.length <= 76);
+const aOr = word => (/^[aeiou]/.test(word) ? 'an ' : 'a ') + word;
 const STAGES = {
   lock(cells, level, n, notes) {
     const st = lockStage(notes, level);
@@ -469,26 +470,26 @@ const STAGES = {
         how = level < 5 ? 0 : level < 9 ? 1 : 2; // how hard the clues are to read
       const facts = [
         [
-          `The hider has a ${SUSPECT.top[me.top]} top.`,
-          `Someone saw the hider in a ${SUSPECT.top[me.top]} shirt.`,
+          `It has ${aOr(SUSPECT.top[me.top])} top.`,
+          `Someone saw the hider in ${aOr(SUSPECT.top[me.top])} shirt.`,
           `The hider wore a shirt the color of ${HINTS.top[me.top]}.`,
           l => l.top === me.top,
         ],
         me.hat
           ? [
-              'The hider has a hat on.',
+              'It has a hat on.',
               'The hider was wearing something on their head.',
               'The wind nearly blew something off the head of the hider.',
               l => l.hat > 0,
             ]
           : [
-              'The hider has no hat.',
+              'It has no hat.',
               "Nothing was on top of the hider's head.",
               'The rain fell straight onto the bare head of the hider.',
               l => l.hat === 0,
             ],
         ...shuffle(SUSPECT.kind.keys ? [...SUSPECT.kind.keys()].filter(k => k !== me.kind) : []).map(k => [
-          `The hider is not a ${SUSPECT.kind[k]}.`,
+          `It is not a ${SUSPECT.kind[k]}.`,
           `We are sure the hider is not a ${SUSPECT.kind[k]}.`,
           `Whoever did it, it was not ${HINTS.kind[k]}.`,
           l => l.kind !== k,

@@ -68,14 +68,27 @@ function persist(name) {
     localStorage.tickle = JSON.stringify(saves);
   } catch {}
 }
+// What belongs to this reader but is not saved. Another reader starts with a fresh one.
+const freshSession = () => ({
+  pal: 0, // which friend is picked for plans, in palsOf()
+  palJob: null,
+  beforeAll: null, // everyone's plans before "All do this" or a saved plan, to undo it
+  played: 0, // minutes since the last rest
+  shieldUsed: 0, // the island where the shield power has done its work
+  partyDue: -1, // a chapter that was just filled
+  partyFor: -1, // the thank-you note on show
+  partyEnd: 0,
+});
+let session = freshSession();
 // On the start screen, take in what another tab saved, or this old page would write over it.
 function freshSaves() {
   if (world || document.hidden) return;
   try {
     const now = JSON.parse(localStorage.tickle || '{}');
-    if (JSON.stringify(now) === JSON.stringify(saves)) return;
+    const mine = JSON.stringify(saves[readerName()]);
     saves = now;
-    $('name').oninput();
+    if (JSON.stringify(now[readerName()]) !== mine) $('name').oninput();
+    else drawReaders();
   } catch {}
 }
 addEventListener('storage', freshSaves);

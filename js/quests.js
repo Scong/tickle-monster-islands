@@ -91,20 +91,11 @@ function drawNote() {
   if (key === noteKey) return;
   noteKey = key;
   box.hidden = !show;
+  $('over').classList.remove('tall');
   clearTimeout(noteTimer);
   if (!show) return;
-  const p = (t, c = '') => Object.assign(document.createElement('p'), { textContent: t, className: c });
-  const hear = t => {
-    // same voice rule as the questions
-    const b = button('🔊', () => speak(t), 'Hear it');
-    b.hidden = voice === 'try' && !listening();
-    if (b.hidden) noteTimer = setTimeout(() => (b.hidden = false), STUCK);
-    return b;
-  };
-  const notebook = st => [...found].sort().map(n => p('📓 ' + st.texts[n], 'clue')); // what I have read so far
-  const tell = Object.keys(players).length ? ' Tell your friends!' : '';
   if (reader) {
-    box.replaceChildren(p(`🤫 This one is for ${reader.name}. Ask them to read it out loud!`), later());
+    box.replaceChildren(para(`🤫 This one is for ${reader.name}. Ask them to read it out loud!`), later());
     // they may be busy, so nobody waits for long
     noteTimer = setTimeout(() => {
       const b = button(`📖 Read it for ${reader.name}`, () => {
@@ -117,129 +108,151 @@ function drawNote() {
     return;
   }
   if (listening()) speak(SAY[st.type]?.(st, i) || '');
-  if (st.type === 'jobs') drawJob(i, p, hear);
-  else if (IN_TURN.includes(st.type)) {
-    const story = st.type === 'order',
-      line = story ? st.texts[i] : st.words[i],
-      sofar = story ? world.done.map(n => st.texts[n]).join(' ') : st.texts[world.done.length],
-      others = story ? [...found].filter(n => n !== i && !world.done.includes(n)) : [];
-    if (story) found.add(i);
-    box.replaceChildren(
-      ...(sofar ? [p(sofar, 'clue')] : []),
-      ...others.map(n => p('📓 ' + st.texts[n], 'clue')), // read before, still to be placed
-      p(`${!story && listening() ? picFor(line) : ''} ${line}`.trim()),
-      hear(line),
-      button(story ? `This comes ${world.done.length ? 'next' : 'first'}!` : 'This one!', () => {
-        if (story && !Object.keys(players).length && new Set([...found, ...world.done]).size < 4)
-          return toast('📖 Read all 4 signs first!');
+  if (st.type === 'jobs') drawJob(i);
+  else box.replaceChildren(...(i < 3 && SIGNED.includes(st.type) ? signNote : NOTE[st.type])(st, i));
+  box.append(later());
+  fitNote();
+}
+function fitNote() {
+  const note = $('note');
+  $('over').classList.toggle('tall', note.scrollHeight > note.clientHeight + 1 || note.getBoundingClientRect().top < 0);
+}
+// ---------- what each note shows ----------
+const para = (t, c = '') => Object.assign(document.createElement('p'), { textContent: t, className: c });
+const alone = () => !Object.keys(players).length;
+const hear = t => {
+  // same voice rule as the questions
+  const b = button('🔊', () => speak(t), 'Hear it');
+  b.hidden = voice === 'try' && !listening();
+  if (b.hidden) noteTimer = setTimeout(() => (b.hidden = false), STUCK);
+  return b;
+};
+const notebook = st => [...found].sort().map(n => para('📓 ' + st.texts[n], 'clue')); // what I have read so far
+// Puzzles with three signs to read before the last place.
+const SIGNED = ['secret', 'code', 'mystery'];
+function signNote(st, i) {
+  found.add(i);
+  beep(494, 587);
+  const use = { code: 'Remember it!', secret: 'This helps you read the secret message.', mystery: `Clue ${found.size} of 3.` }[st.type],
+    say = SAY[st.type](st, i);
+  return [
+    para(st.texts[i]),
+    ...(listening() && st.type === 'code' ? [para([0, 1, 2].map(k => (k === i ? String(st.code)[k] : '_')).join(' '))] : []),
+    para(shared() ? '🤫 This one is yours. Read it out loud!' : use + (alone() ? '' : ' Tell your friends!'), 'clue'),
+    ...(say ? [hear(say)] : []),
+  ];
+}
+const NOTE = {
+  order: (st, i) => {
+    const others = [...found].filter(n => n !== i && !world.done.includes(n)); // read before, still to be placed
+    found.add(i);
+    return [
+      ...(world.done.length ? [para(world.done.map(n => st.texts[n]).join(' '), 'clue')] : []),
+      ...others.map(n => para('📓 ' + st.texts[n], 'clue')),
+      para(st.texts[i]),
+      hear(st.texts[i]),
+      button(`This comes ${world.done.length ? 'next' : 'first'}!`, () => {
+        if (alone() && new Set([...found, ...world.done]).size < 4) return toast('📖 Read all 4 signs first!');
         if (st.good[world.done.length] === i) return answerQuest(i);
         beep(220);
-        toast(story ? 'Not yet! Read the other signs.' : `Not "${line}". Read the riddle again!`);
+        toast('Not yet! Read the other signs.');
       }),
-    );
-  } else if (st.type === 'sort')
-    box.replaceChildren(
-      p(`${listening() ? picFor(st.words[i]) : ''} ${st.words[i]}`.trim()),
-      ...(listening() ? [hear(`${st.words[i]}. ${st.ask}.`)] : []),
-      button('This one!', () => {
-        if (st.good.includes(i)) return answerQuest(i);
-        beep(220);
-        toast(`Not "${st.words[i]}". ${st.ask}!`);
-      }),
-    );
-  else if (st.type === 'lock')
-    box.replaceChildren(
-      p(`🔒 ${st.texts[i]}`),
-      isHost ? button('📓 My notebook', openNotebook) : p(`📓 Ask to hear ${whoseBook()} notebook!`, 'clue'),
-      ...tileRow(st.letters, [st.words[i]], '', () => answerQuest(i)),
-      hear(SAY.lock(st, i)),
-    );
-  else if (i < 3) {
-    // a sign or a clue
-    found.add(i);
-    beep(494, 587);
-    box.replaceChildren(
-      p(st.texts[i]),
-      ...(listening() && st.type === 'code' ? [p([0, 1, 2].map(k => (k === i ? String(st.code)[k] : '_')).join(' '))] : []),
-      p(
-        (shared()
-          ? '🤫 This one is yours. Read it out loud!'
-          : st.type === 'code'
-            ? 'Remember it!'
-            : st.type === 'secret'
-              ? 'This helps you read the secret message.'
-              : `Clue ${found.size} of 3.`) + (shared() ? '' : tell),
-        'clue',
-      ),
-      ...(st.type !== 'secret' ? [hear(st.texts[i])] : keySounds(st.texts[i]) ? [hear(keySounds(st.texts[i]))] : []),
-    );
-  } else if (st.type === 'secret') {
-    // the word in symbols, the signs read so far, and a tile for each part
-    const alone = !Object.keys(players).length,
-      ready = found.size > 2 || !alone;
-    box.replaceChildren(
-      p(st.ask.replace('___', st.pic.replaceAll(' ', '\u00a0')), 'secret'),
-      p(
-        [...found]
-          .sort()
-          .map(n => st.texts[n].replaceAll(' = ', '\u00a0=\u00a0'))
-          .join('   '),
-        'clue',
-      ),
-      ...(ready ? tileRow(st.letters, [st.words.join('')], '', () => answerQuest(st.code)) : [p('Find all 3 signs first.', 'clue')]),
-      hear(SAY.secret(st, i)),
-    );
-  } else if (st.type === 'code') {
-    const row = document.createElement('div'),
-      title = p('What is the code?');
-    row.append(
-      ...dial.map((n, k) => {
-        const col = document.createElement('span'),
-          num = document.createElement('b'),
-          turn = d => {
-            dial[k] = (dial[k] + d + 10) % 10;
-            num.textContent = dial[k];
-            beep(392);
-          };
-        col.className = 'dial';
-        num.textContent = n;
-        col.append(
-          button('▲', () => turn(1), 'Up'),
-          num,
-          button('▼', () => turn(-1), 'Down'),
-        );
-        return col;
-      }),
-    );
-    box.replaceChildren(
+    ];
+  },
+  trail: (st, i) => [
+    para(st.texts[world.done.length], 'clue'),
+    para(`${listening() ? picFor(st.words[i]) : ''} ${st.words[i]}`.trim()),
+    hear(st.words[i]),
+    button('This one!', () => {
+      if (st.good[world.done.length] === i) return answerQuest(i);
+      beep(220);
+      toast(`Not "${st.words[i]}". Read the riddle again!`);
+    }),
+  ],
+  sort: (st, i) => [
+    para(`${listening() ? picFor(st.words[i]) : ''} ${st.words[i]}`.trim()),
+    ...(listening() ? [hear(`${st.words[i]}. ${st.ask}.`)] : []),
+    button('This one!', () => {
+      if (st.good.includes(i)) return answerQuest(i);
+      beep(220);
+      toast(`Not "${st.words[i]}". ${st.ask}!`);
+    }),
+  ],
+  lock: (st, i) => [
+    para(`🔒 ${st.texts[i]}`),
+    isHost ? button('📓 My notebook', openNotebook) : para(`📓 Ask to hear ${whoseBook()} notebook!`, 'clue'),
+    ...tileRow(st.letters, [st.words[i]], '', () => answerQuest(i)),
+    hear(SAY.lock(st, i)),
+  ],
+  // the word in symbols, the signs read so far, and words to pick from
+  secret: (st, i) => [
+    para(st.ask.replace('___', st.pic.replaceAll(' ', '\u00a0')), 'secret'),
+    para(
+      [...found]
+        .sort()
+        .map(n => st.texts[n].replaceAll(' = ', '\u00a0=\u00a0'))
+        .join('   '),
+      'clue',
+    ),
+    ...(found.size > 2 || !alone()
+      ? tileRow(st.letters, [st.words.join('')], '', () => answerQuest(st.code))
+      : [para('Find all 3 signs first.', 'clue')]),
+    hear(SAY.secret(st, i)),
+  ],
+  code: st => {
+    const title = para('What is the code?');
+    return [
       title,
-      ...(found.size ? notebook(st) : [p('Read the 3 signs to find out.', 'clue')]),
-      row,
+      ...(found.size ? notebook(st) : [para('Read the 3 signs to find out.', 'clue')]),
+      dials(),
       button('Open!', () => {
         if (Number(dial.join('')) === st.code) return answerQuest(st.code);
         beep(220);
         const good = [...String(st.code)].filter((n, k) => Number(n) === dial[k]).length;
         title.textContent = `Click… still locked. ${good} of 3 numbers ${good === 1 ? 'is' : 'are'} right!`;
       }),
-    );
-  } else {
-    const s = st.suspects[i - 3];
-    box.replaceChildren(
-      p(`I am ${s.name}.`),
+    ];
+  },
+  mystery: (st, i) => {
+    const { name } = st.suspects[i - 3];
+    return [
+      para(`I am ${name}.`),
       ...notebook(st),
-      button(`${s.name} hid it!`, () => {
-        if (found.size < 2 && !Object.keys(players).length) return toast('Find more clues first!');
+      button(`${name} hid it!`, () => {
+        if (found.size < 2 && alone()) return toast('Find more clues first!');
         answerQuest(i - 3);
       }),
-    );
-  }
-  box.append(later());
+    ];
+  },
+};
+function dials() {
+  const row = document.createElement('div');
+  row.append(
+    ...dial.map((n, k) => {
+      const col = document.createElement('span'),
+        num = document.createElement('b'),
+        turn = d => {
+          dial[k] = (dial[k] + d + 10) % 10;
+          num.textContent = dial[k];
+          beep(392);
+        };
+      col.className = 'dial';
+      num.textContent = n;
+      col.append(
+        button('▲', () => turn(1), 'Up'),
+        num,
+        button('▼', () => turn(-1), 'Down'),
+      );
+      return col;
+    }),
+  );
+  return row;
 }
 // In a secret room with friends, each clue is for one player only, who reads it out loud.
-const shared = () => inRoom() && Object.keys(players).length > 0;
+const shared = () => inRoom() && !alone();
 // The friend who has to read this sign, or null when I can.
 function signFor(st, i) {
-  if (!shared() || !['secret', 'code', 'mystery'].includes(st.type)) return null;
+  if (!shared() || !SIGNED.includes(st.type)) return null;
   const mine = isHost ? 'host' : peer?.id,
     all = [mine, ...Object.keys(players)].sort(),
     id = all[(i + world.stage * 3) % all.length];
@@ -262,6 +275,7 @@ const whoseBook = () => (isHost ? 'your' : `${players.host?.name || 'your friend
 const later = () =>
   button('Later', () => {
     $('note').hidden = true;
+    $('over').classList.remove('tall');
     clearTimeout(noteTimer);
   });
 
@@ -271,14 +285,15 @@ const oops = b => {
   void b.offsetWidth;
   b.classList.add('oops');
 };
-// After a wrong tap the tiles mix and rest for a moment, so reading is faster than guessing.
+// After a wrong tap the tiles mix and rest, a little longer each time, so reading is faster than guessing.
 const GUESS_REST = 3000;
 function tooSoon(row, b) {
   oops(b);
   const open = [...row.children].filter(x => !x.disabled);
   row.append(...shuffle([...row.children]));
   for (const x of open) x.disabled = true;
-  setTimeout(() => open.forEach(x => (x.disabled = !!x.dataset.no)), GUESS_REST);
+  row.dataset.wrong = Number(row.dataset.wrong || 0) + 1;
+  setTimeout(() => open.forEach(x => (x.disabled = !!x.dataset.no)), GUESS_REST * Math.min(row.dataset.wrong, 4));
 }
 // Tiles to tap in the right order, and the line they make.
 function tileRow(tiles, answer, joiner, done) {
@@ -302,7 +317,7 @@ function tileRow(tiles, answer, joiner, done) {
 }
 // Your character's own puzzle. It's made here, at your level, so nobody else sees how hard yours is.
 let job = null;
-function drawJob(spot, p, hear, ease = 0) {
+function drawJob(spot, ease = 0) {
   job = listening() ? soundJob(levels.sounds, ease) : makeJob(PARTS.kind[me.look.kind], levels.read, ease);
   if (job.say) speak(job.say);
   const box = $('note'),
@@ -314,8 +329,10 @@ function drawJob(spot, p, hear, ease = 0) {
   const easier = button('🙂 Easier, please', () => {
     clearTimeout(noteTimer);
     beep(392, 440);
-    drawJob(spot, p, hear, ease + 1);
+    drawJob(spot, ease + 1);
     box.append(later());
+    $('over').classList.remove('tall');
+    fitNote();
   });
   easier.className = 'easier';
   easier.hidden = ease > 5;
@@ -332,16 +349,16 @@ function drawJob(spot, p, hear, ease = 0) {
       }),
     );
     box.replaceChildren(
-      p(job.title),
-      ...(job.text ? [p(job.text, 'clue')] : []),
+      para(job.title),
+      ...(job.text ? [para(job.text, 'clue')] : []),
       row,
       hear(job.say || job.text || job.opts.join(' ')),
       easier,
     );
   } else {
     box.replaceChildren(
-      p(job.title),
-      ...(job.text ? [p(job.text, 'clue')] : []),
+      para(job.title),
+      ...(job.text ? [para(job.text, 'clue')] : []),
       ...tileRow(job.tiles, job.answer, job.joiner, done),
       hear(job.text && job.joiner ? job.text : job.answer.join(job.joiner)),
       easier,

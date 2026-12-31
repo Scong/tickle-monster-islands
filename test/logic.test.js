@@ -67,6 +67,7 @@ const {
   secretRoom,
   secretBand,
   THANKS,
+  NEAR,
   makeJob,
   JOBS,
   WALL,
@@ -454,6 +455,11 @@ for (let i = 0; i < 400; i++) {
   });
 }
 assert.equal(THANKS.length, SECRETS.length);
+for (const { parts } of SECRETS.flat()) {
+  const word = parts.join(''),
+    near = NEAR[word];
+  assert(near.length === 2 && near.every(x => x !== word && x[0] === word[0]), word);
+}
 assert(!secretRoom(false).stages.includes('lock') && secretRoom(false).stages.length === 3);
 assert.deepEqual(
   makeQuest(['lock'], makeMap(1, 0, 'room'), 1, 2, ['s0-0', 's0-2', 's4-0', 's5-1'])[0].words.sort(),
@@ -590,7 +596,7 @@ for (const sub of ['sounds', 'read', 'science', 'world'])
 // Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.
 const taught = ['words', 'sounds', 'passages', 'tales', 'questions', 'plans', 'buildings']
   .map(f => require('fs').readFileSync(`${__dirname}/../js/${f}.js`, 'utf8').toLowerCase())
-  .concat(JSON.stringify([SORTS, HINTS, SECRETS.flat().map(x => secretText(x)), THANKS]).toLowerCase())
+  .concat(JSON.stringify([SORTS, HINTS, SECRETS.flat().map(x => secretText(x)), THANKS, NEAR]).toLowerCase())
   .join(' ');
 for (const band of UNTAUGHT) for (const x of band) assert(!new RegExp(`\\b${x.word}s?\\b`).test(taught), `${x.word} is taught`);
 for (const [word, foils] of FAKES.flatMap(Object.entries)) {

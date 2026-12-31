@@ -9,12 +9,27 @@ function openMap(from = world.island, seconds = Infinity, sail = false) {
   $('toast').hidden = true; // it would cover the last row
   atlas = { from, start: mapNow() + (sail ? SAIL : 0), end: mapNow() + seconds, sail };
   $('atlas').setAttribute('aria-pressed', true);
-  $('goHome').hidden = seconds !== Infinity;
+  $('mapButtons').hidden = seconds !== Infinity;
+  drawRounds();
   $('map').setAttribute('aria-label', `Sea map. You are here: ${islandName(world.island)}.`);
+}
+// Each round has its own map. This button turns to the next one, back to front.
+const furthest = () => Math.max(islandNow(), reached(me.name));
+const roundOnMap = () => atlas.round || roundOf(atlas.from);
+function drawRounds() {
+  const next = roundOnMap() - 1 || roundOf(furthest());
+  $('otherRound').hidden = !canSail() || roundOf(furthest()) < 2;
+  $('otherRound').textContent = `🗺️${next}`;
+  $('otherRound').setAttribute('aria-label', `Map of round ${next}`);
+  $('goHome').textContent = $('otherRound').hidden ? '🏠 Home' : '🏠'; // both have to fit over the trophy
+  $('otherRound').onclick = () => {
+    atlas.round = next;
+    drawRounds();
+  };
 }
 function closeMap() {
   atlas = null;
-  $('goHome').hidden = true;
+  $('mapButtons').hidden = true;
   $('atlas').setAttribute('aria-pressed', false);
   $('map').setAttribute('aria-label', 'Island map. Move with the arrow keys or tap a place.');
 }
@@ -41,10 +56,10 @@ const mini = (img, x, y, size) => {
 // Whoever started the game can tap an island they have reached, to play it again or to come back.
 const canSail = () => isHost && atlas?.end === Infinity;
 function tapSea(px, py) {
-  const base = (roundOf(atlas.from) - 1) * ROUND,
+  const base = (roundOnMap() - 1) * ROUND,
     n = ADVENTURES.findIndex((_, i) => Math.abs(stop(i + 1).x - px) < 30 && Math.abs(stop(i + 1).y - 4 - py) < 24) + 1,
     to = base + n,
-    ok = canSail() && n && to !== world.island && to <= Math.max(islandNow(), reached(me.name));
+    ok = canSail() && n && to !== world.island && to <= furthest();
   closeMap();
   if (!ok) return;
   const say = `Go to island ${n}?`,
@@ -128,10 +143,11 @@ function drawAtlas(t) {
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   ctx.fillStyle = '#7cc0ec';
   for (let i = 0; i < 46; i++) ctx.fillRect((i * 71 + (calm ? 0 : t * 2)) % VIEW_W, (i * 37) % VIEW_H, 6, 1);
-  // Each round has its own map. Leaving the last island of a round means hopping to the trophy.
-  const round = roundOf(atlas.from),
-    done = roundOf(world.island) > round,
-    here = done ? ROUND + 1 : placeOf(world.island),
+  // Leaving the last island of a round means hopping to the trophy.
+  const round = roundOnMap(),
+    now = roundOf(world.island),
+    done = now > round,
+    here = done ? ROUND + 1 : now < round ? 0 : placeOf(world.island),
     base = (round - 1) * ROUND,
     last = ROUND + 1,
     small = Math.max(6, (11 * VIEW_W) / $('map').clientWidth);
@@ -169,19 +185,19 @@ function drawAtlas(t) {
     }
     label(n === last ? '🏆' : n < here ? `✓ ${n}` : String(n), x, y + 15, small, n < here ? '#9be3a5' : n === here ? '#ffe14d' : '#ffffff');
   }
-  if (canSail() && reached(me.name) > 1) label('Tap an island to go there', VIEW_W / 2, round > 1 || done ? 25 : 14, small, '#ffe89a');
+  if (canSail() && furthest() > 1) label('Tap an island to go there', VIEW_W / 2, round > 1 || done ? 29 : 14, small, '#ffe89a');
   // Everyone hops along together.
   const go = calm ? 1 : Math.min(1, Math.max(0, (t - atlas.start - 0.4) / 1.5)),
     a = stop(placeOf(atlas.from)),
     b = stop(here),
-    team = [me, ...Object.values(players)];
+    team = atlas.round && round !== now ? [] : [me, ...Object.values(players)]; // we are on another map
   team.forEach((p, i) => {
     const hop = go > 0 && go < 1 ? Math.abs(Math.sin(go * Math.PI * 3)) * 10 : calm ? 0 : Math.abs(Math.sin(t * 3 + i)) * 2;
     mini(hero(p.look), a.x + (b.x - a.x) * go + (i - (team.length - 1) / 2) * 13, a.y + (b.y - a.y) * go + 9 - hop, 0.9);
   });
   if (round > 1 || done)
     label(
-      done ? `🏆 Round ${round} done!` : `Round ${round}: ${twistOf(world.island).icon} ${twistOf(world.island).name}`,
+      done ? `🏆 Round ${round} done!` : `Round ${round}: ${twistOf(base + 1).icon} ${twistOf(base + 1).name}`,
       VIEW_W / 2,
       12,
       small * 1.2,

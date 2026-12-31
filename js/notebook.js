@@ -23,7 +23,7 @@ function addNote(id) {
     addGems(30);
     news += ' You filled a chapter! +30 💎';
     if (id[0] === 's') {
-      partyDue = Number(id[1]);
+      session.partyDue = Number(id[1]);
       news += ' 🎉 There is a party on your home island!';
     }
   }
@@ -32,15 +32,12 @@ function addNote(id) {
 }
 // ---------- the party ----------
 // The secret messages plan a party for the reader. Each full chapter brings one, and the last one is the biggest.
-let partyDue = -1, // a chapter that was just filled
-  partyFor = -1, // the thank-you note on show
-  partyEnd = 0;
 const fullChapters = () => SECRETS.map((_, b) => b).filter(b => SECRETS[b].every((_, i) => notes.includes(`s${b}-${i}`)));
-const partying = () => visit === 'me' && performance.now() < partyEnd;
+const partying = () => visit === 'me' && performance.now() < session.partyEnd;
 function startParty(chapter) {
-  partyDue = -1;
-  partyFor = chapter;
-  partyEnd = performance.now() + 30000;
+  session.partyDue = -1;
+  session.partyFor = chapter;
+  session.partyEnd = performance.now() + 30000;
   noting = true;
   beep(523, 523, 659, 784, 659, 784, 1047);
   drawShop();
@@ -88,11 +85,12 @@ function drawParty(t) {
 // ---------- secret rooms ----------
 // Finish an island you had already finished, and there is a door to a secret room under it.
 const inRoom = () => world?.layout === 'room';
+// Everyone here reads whole pages, and there are enough that nobody finds too hard. Friends can come and go, so ask late.
+const canLock = () =>
+  ![me, ...Object.values(players)].some(p => SUBS[p.sub] === 'sounds') && lockPages(notes, sharedLevel()).length >= LOCKS;
 function offerRoom() {
   if (!isHost || !world.again || inRoom()) return false;
   const shut = secretPages(notes).length < LOCKS,
-    sounds = [me, ...Object.values(players)].some(p => SUBS[p.sub] === 'sounds'), // not reading whole pages yet
-    withLock = !sounds && lockPages(notes, sharedLevel()).length >= LOCKS,
     say = shut ? 'There is a secret door, but it will not open. Find more secret messages!' : 'You found the door to a secret room!',
     later = button(shut ? 'OK' : 'Not now', () => {
       $('rest').hidden = true;
@@ -100,10 +98,11 @@ function offerRoom() {
       sync();
       offerRest(); // it waited for this
     });
+  doorUntil = 0;
   world = { ...world, door: !shut }; // friends hear about it, and nobody leaves without us
   $('rest').replaceChildren(
     Object.assign(document.createElement('b'), { textContent: `🗝️ ${say}` }),
-    ...(shut ? [] : [button('🗝️ Go in', () => setWorld(newWorld(world.island, secretRoom(withLock))))]),
+    ...(shut ? [] : [button('🗝️ Go in', () => setWorld(newWorld(world.island, secretRoom(canLock()))))]),
     later,
     button('🔊', () => speak(say), 'Hear it'),
   );
@@ -128,7 +127,7 @@ function notebookRows() {
     rooms = ADVENTURES.map((_, i) => i + 1).filter(n => notes.includes(`r-${n}`));
   const again = b => button('🎉 Party!', () => startParty(b));
   return [
-    ...(partying() ? [wide(`🎉 ${THANKS[partyFor]}`), button('🔊', () => speak(THANKS[partyFor]), 'Hear it')] : []),
+    ...(partying() ? [wide(`🎉 ${THANKS[session.partyFor]}`), button('🔊', () => speak(THANKS[session.partyFor]), 'Hear it')] : []),
     wide(`📓 Detective notebook: ${notes.length} of ${everyNote.length} pages`),
     ...(left > 0 ? [wide(`Read secret messages and solve mysteries. ${left} more and you get a detective hat!`)] : []),
     ...SECRETS.flatMap((all, b) => {
@@ -139,7 +138,7 @@ function notebookRows() {
         ...mine.map(([x, i]) => {
           const row = button(`${i + 1}. ${secretText(x)}`, () =>
             // not a way around reading it for a lock
-            stage()?.type === 'lock' && voice === 'try' ? toast('📖 Read this one yourself!') : speak(secretText(x)),
+            world && stage()?.type === 'lock' && voice === 'try' ? toast('📖 Read this one yourself!') : speak(secretText(x)),
           );
           row.className = 'page';
           return row;
@@ -151,7 +150,7 @@ function notebookRows() {
     wide(
       rooms.length
         ? `🗝️ Secret rooms: ${rooms.join(', ')} (${rooms.length} of ${ROUND})`
-        : '🗝️ Tap 🗺️, then an island you have finished. Finish it again to find its secret room!',
+        : '🗝️ Go back to an island with 🗺️ or from the start screen. Finish it again to find its secret room!',
     ),
   ];
 }

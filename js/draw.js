@@ -794,6 +794,10 @@ function hud() {
           ? moodTip()
           : world.hp
             ? `Tickle ${theme().boss}!`
-            : '🌈 Go to the rainbow!'
+            : world.door
+              ? isHost
+                ? '🗝️ Secret door! Go in?'
+                : `⏳ Waiting for ${players.host?.name || 'your friend'} to pick: secret room or rainbow`
+              : '🌈 Go to the rainbow!'
       : questGoal();
 }
