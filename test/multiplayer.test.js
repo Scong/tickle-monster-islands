@@ -154,6 +154,104 @@ async function main() {
       ],
       'the solved mystery wakes the monster for everyone',
     );
+    // A second tap that arrives late must not answer the next puzzle.
+    await host.run('setWorld(newWorld(7)); sync()');
+    await sleep(250);
+    const spoiled = await host.run(`const st = stage(), last = st.good.at(-1);
+      setWorld({ ...world, done: st.good.slice(0, -1) });
+      act({ seed: world.seed, act: 2, arg: last, on: 0 }); act({ seed: world.seed, act: 2, arg: 1, on: 0 });
+      return [world.stage, world.done.length]`);
+    assert.deepEqual(spoiled, [1, 0]);
+    // One player on the rainbow calls the others, and the island only changes once everyone is there.
+    await host.run('setWorld(newWorld(2)); setWorld({ ...world, stage: world.quest.length, done: [], hp: 0 }); sync()');
+    await sleep(300);
+    await ann.run('me = { ...me, cell: map.portal }; sync()');
+    await sleep(400);
+    assert.deepEqual(await Promise.all(pages.map(p => p.run('return [world.island, world.go]'))), [
+      [2, true],
+      [2, true],
+      [2, true],
+    ]);
+    await Promise.all([host, bo].map(p => p.run('me = { ...me, cell: map.portal }; sync()')));
+    await sleep(500);
+    assert.deepEqual(await Promise.all(pages.map(p => p.run('return world.island'))), [3, 3, 3], 'everyone leaves together');
+    // Three tabs of one browser share the saves, and nobody erases anybody.
+    for (const p of pages) await p.run('save()');
+    assert.deepEqual(await bo.run('return Object.keys(JSON.parse(localStorage.wordhop)).sort()'), ['Ann', 'Bo', 'Host']);
+    // Saves from older versions keep their place when levels were added.
+    assert.deepEqual(
+      await bo.run(
+        "const s = upgrade({ v: 2, levels: { read: 4, science: 3, math: 10 }, open: { science: 4 }, stats: { levels: { 'world:4': [2, 3] } }, purse: 7 }); return [s.v, s.levels.read, s.levels.science, s.levels.math, s.open.science, s.stats.levels['world:8'][0], s.purse, upgrade(s) === s]",
+      ),
+      [3, 4, 5, 12, 8, 2, 7, true],
+    );
+    assert.equal(
+      await bo.run('return SUBJECTS.science.levels[upgrade({ v: 2, levels: { science: 2 } }).levels.science - 1].name'),
+      'Earth and space',
+    );
+    assert.deepEqual(await bo.run("return upgrade({ v: 2, tale: { band: 1, n: 0, page: 3, read: ['0-1', '1-0'] } }).tale"), {
+      band: 2,
+      n: 0,
+      page: 3,
+      read: ['1-1', '2-0'],
+    });
+    // News waits behind a quick message, and news that is no longer true is skipped.
+    assert.deepEqual(
+      await bo.run(
+        "clearTimeout(toastTimer); $('toast').hidden = true; waiting = []; headline = null; toast('Level up!'); news('old', () => false); news('fresh'); const first = $('toast').textContent; await new Promise(r => setTimeout(r, 3300)); return [first, $('toast').textContent, waiting.some(n => n.text === 'old')]",
+      ),
+      ['Level up!', 'fresh', false],
+    );
+    // Someone leaves: the monster gets smaller for those who stay.
+    const big = await host.run('return world.max');
+    await bo.run('peer.destroy()');
+    await sleep(700);
+    const [max, left] = await host.run('return [world.max, Object.keys(players).length]');
+    assert(left === 1 && max < big, `${left} left, ${max} of ${big}`);
+    // The game stops while Ann is looking at her home: she keeps her level, and can play again.
+    await ann.run('levels.read = unlocked.read = 4; openHome()');
+    await host.run('peer.destroy()');
+    await sleep(700);
+    // A brother types his own name while her game is being looked for: her progress must stay hers.
+    assert.deepEqual(
+      await ann.run(
+        "const mine = me.name; $('name').value = 'Zoe'; $('name').oninput(); const stopped = !waitUntil && !peer; $('name').value = mine; $('name').oninput(); return [stopped, saves[mine].levels.read, levels.read]",
+      ),
+      [true, 4, 4],
+    );
+    // The grown-up page stops the search too, or rejoining would undo what is changed there.
+    assert.deepEqual(
+      await ann.run(
+        "waitUntil = 1; showReport(me.name); const r = [!waitUntil, !peer]; $('report').hidden = true; $('lobby').hidden = false; return r",
+      ),
+      [true, true],
+    );
+    assert.deepEqual(
+      await ann.run(
+        "stopWaiting(); const at = $('level').value; $('host').click(); return [at, levels.read, $('game').classList.contains('visiting'), $('game').hidden, visit]",
+      ),
+      ['4', 4, false, false, null],
+    );
+    // A pretend voice: news brings a cut-off question back, but never talks over what the child touched since.
+    assert.deepEqual(
+      await ann.run(`
+        const said = [], voice = { speaking: false, pending: false, now: null,
+          cancel() { const u = this.now; this.now = null; this.speaking = false; if (u) setTimeout(() => u.onerror?.()); },
+          speak(u) { said.push(u.text); this.now = u; this.speaking = true; },
+          end() { const u = this.now; this.now = null; this.speaking = false; u.onend?.(); } };
+        Object.defineProperty(window, 'speechSynthesis', { value: voice, configurable: true });
+        const tick = () => new Promise(r => setTimeout(r, 20));
+        q = { ...q, talk: true, say: 'QUESTION', done: false };
+        speak(q.say); speakNews('NEWS'); voice.end(); await tick();
+        speakNews('MORE'); speak('TOUCHED'); await tick();
+        return said`),
+      ['QUESTION', 'NEWS', 'QUESTION', 'MORE', 'TOUCHED'],
+    );
+    // A round won gives its trophy at once, and it is saved.
+    assert.deepEqual(
+      await ann.run('setWorld(newWorld(11)); const n = wins; winRound(); return [wins - n, JSON.parse(localStorage.wordhop)[me.name].wins - wins]'),
+      [1, 0],
+    );
     for (const p of pages) assert.deepEqual(p.errors, []);
     console.log('ok');
   } finally {

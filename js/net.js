@@ -68,6 +68,13 @@ function stopWaiting() {
   peer = hostConn = null;
   p?.destroy();
 }
+// Someone does something else while a game is being looked for: rejoining would save over what they do.
+function giveUp() {
+  if (world || !(peer || waitUntil)) return;
+  stopWaiting();
+  $('join').disabled = $('host').disabled = false;
+  $('msg').textContent = '';
+}
 function host() {
   stopWaiting();
   isHost = true;
@@ -114,6 +121,7 @@ function invite(code = newCode(), tries = 0) {
     const gone = () => {
       if (guests.delete(c.peer)) {
         delete players[c.peer];
+        shrinkBoss();
         sync();
       }
     };
@@ -158,6 +166,8 @@ function join(code, again = false) {
     peer = hostConn = null;
     mine.destroy();
     $('join').disabled = $('host').disabled = false;
+    if (started) save(); // before the island is forgotten
+    leaveHome();
     world = map = q = null;
     players = {};
     actors = {};
@@ -171,7 +181,7 @@ function join(code, again = false) {
       $('msg').textContent = '⏳ The game stopped. Waiting for it to come back…';
       waitTimer = setTimeout(() => join(code, true), 3000);
     } else if (again) $('msg').textContent = 'The game stopped. You can join again.';
-    drawParts();
+    if (started) $('name').oninput(); // show the level and island reached
   };
   const timer = setTimeout(() => fail(CANT), again ? 9000 : 20000);
   mine.on('open', () => {
@@ -222,7 +232,11 @@ let seenHost = 0,
 setInterval(() => {
   if (!world) return;
   if (isHost) {
-    for (const [id, c] of guests) if (players[id] && Date.now() - c.seen > 15000) delete players[id];
+    for (const [id, c] of guests)
+      if (players[id] && Date.now() - c.seen > 15000) {
+        delete players[id];
+        shrinkBoss();
+      }
   } else if (Date.now() - seenHost > 20000) return leave('The game stopped. You can join again.');
   sync();
 }, 2000);

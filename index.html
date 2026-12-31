@@ -85,11 +85,13 @@
         <p id="ask"></p>
         <div id="prompt"></div>
         <button id="speak">🔊 Hear it</button>
+        <button id="aloud" hidden></button>
         <button id="means" hidden>❓ What does it mean?</button>
         <div id="opts"></div>
         <p id="say" role="status"></p>
         <div id="tools" role="group" aria-label="Tools"></div>
         <div id="lvl">
+          <button id="subject" aria-label="Change subject"></button>
           <button id="easier" aria-label="Easier words">−</button><span id="lvlname"></span
           ><button id="harder" aria-label="Harder words">+</button>
         </div>
@@ -99,7 +101,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 25;
+      const VERSION = 26;
       for (const file of [
         'lib/peerjs.min',
         'js/util',

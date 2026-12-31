@@ -245,6 +245,35 @@ function frame(now) {
   list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
   drawStars(dt);
   drawBits(dt);
+  if (twistOf(world.island)?.dark) drawNight(t);
+}
+// Night rounds: everyone carries a light, and the monster, the rainbow and the signs glow.
+const night = Object.assign(document.createElement('canvas'), { width: VIEW_W, height: VIEW_H });
+function drawNight(t) {
+  const g = night.getContext('2d'),
+    lights = [
+      ...Object.values(actors).map(p => [p.x, p.y - 8, 52]),
+      [bossAt?.x ?? X(map.portal), (bossAt?.y ?? Y(map.portal)) - 18, 44],
+      [X(map.portal), Y(map.portal) - 10, 34],
+      ...(stage()?.cells || []).map(c => [X(c), Y(c) - 8, 26]),
+    ];
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, night.width, night.height);
+  g.fillStyle = '#0b1038a8';
+  g.fillRect(0, 0, night.width, night.height);
+  g.globalCompositeOperation = 'destination-out';
+  for (const [x, y, r] of lights) {
+    const a = (x - cam.x) * zoom,
+      b = (y - cam.y) * zoom,
+      size = (r + (calm ? 0 : Math.sin(t * 3 + x))) * zoom,
+      glow = g.createRadialGradient(a, b, size * 0.4, a, b, size);
+    glow.addColorStop(0, '#000');
+    glow.addColorStop(1, '#0000');
+    g.fillStyle = glow;
+    g.fillRect(a - size, b - size, size * 2, size * 2);
+  }
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  ctx.drawImage(night, 0, 0);
 }
 // Once its monster is a friend, the pirate ship is ready to sail: the sea rushes past it.
 const sailing = () => world.layout === 'ship' && portalOpen();
@@ -274,6 +303,13 @@ function drawWaves(th, t) {
     ctx.fillRect(Math.round(x), Math.round(y), 5, 1);
   }
 }
+const SPLAT = [
+  [-6, -3, 12, 6],
+  [-4, -5, 8, 10],
+  [6, -5, 2, 2],
+  [-8, 3, 2, 2],
+  [5, 4, 2, 2],
+];
 function drawSplats(th) {
   if (bossAwake())
     for (const c of world.splats) {
@@ -281,23 +317,11 @@ function drawSplats(th) {
       const x = X(c),
         y = Y(c) - 6,
         col = th.bossColor;
-      for (const [dx, dy, w, h] of [
-        [-6, -3, 12, 6],
-        [-4, -5, 8, 10],
-        [6, -5, 2, 2],
-        [-8, 3, 2, 2],
-        [5, 4, 2, 2],
-      ]) {
+      for (const [dx, dy, w, h] of SPLAT) {
         ctx.fillStyle = INK;
         ctx.fillRect(x + dx - 1, y + dy - 1, w + 2, h + 2);
       }
-      for (const [dx, dy, w, h] of [
-        [-6, -3, 12, 6],
-        [-4, -5, 8, 10],
-        [6, -5, 2, 2],
-        [-8, 3, 2, 2],
-        [5, 4, 2, 2],
-      ]) {
+      for (const [dx, dy, w, h] of SPLAT) {
         ctx.fillStyle = col;
         ctx.fillRect(x + dx, y + dy, w, h);
       }
@@ -356,7 +380,17 @@ function addQuest(list, t, small) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(st.letters[i], x, y - 8);
-      } else if (st.type === 'sort') {
+      } else if (st.type === 'order') {
+        const nth = world.done.indexOf(i);
+        list.push([
+          y,
+          () => (
+            shadow(x, y - 1, 14),
+            put(sign(), x, y - 1),
+            label(nth < 0 ? '?' : String(nth + 1), x, y - 22 + hop, small, nth < 0 ? '#fff' : '#ffd86b', nth < 0)
+          ),
+        ]);
+      } else if (st.type === 'sort' || st.type === 'trail') {
         ctx.fillStyle = INK;
         ctx.fillRect(x - 8, y - 9, 16, 9);
         ctx.fillStyle = used ? '#ffc93c' : '#cfd3e2';
@@ -424,8 +458,8 @@ function addBoss(list, th, t, dt, small) {
     B.x += ((goal.x - B.x) / bd) * bs;
     B.y += ((goal.y - B.y) / bd) * bs;
   }
-  const big = 0.9 + Math.min(world.island, 15) * 0.03,
-    act = world.shield ? moodOf(world.island) : '',
+  const big = (0.9 + Math.min(world.island, 15) * 0.03) * (twistOf(world.island)?.big || 1),
+    act = world.shield ? moodNow() : '',
     mood = world.hp === 0 ? 'happy' : bossAwake() && act !== 'sleepy' ? 'awake' : 'sleep',
     bi = (world.island - 1) % THEMES.length;
   list.push([
@@ -461,8 +495,8 @@ function addBoss(list, th, t, dt, small) {
         put(boss(bi, bossHit ? 'happy' : mood), bossHit ? Math.sin(t * 60) : 0, 0);
         if (royal()) put(crown(), 0, -36);
         ctx.restore();
-        if (world.shield && moodOf(world.island) === 'thief') put(gem(th.gem), B.x, B.y - 44 * big - wob);
-        if (world.shield && moodOf(world.island) === 'bubble') {
+        if (world.shield && moodNow() === 'thief') put(gem(th.gem), B.x, B.y - 44 * big - wob);
+        if (world.shield && moodNow() === 'bubble') {
           // a wobbly bubble
           ctx.beginPath();
           ctx.ellipse(B.x, B.y - 19 * big - wob, 27 * big + Math.sin(t * 3), 25 * big - Math.sin(t * 3), 0, 0, 7);
@@ -679,10 +713,11 @@ const playerAt = (x, y) => {
   return (near.find(([id]) => id !== 'me') || near[0])?.[0];
 };
 function showScore(id) {
+  const open = !!id && inspecting === id; // just fresh numbers for a card that is already up
   inspecting = id;
   const p = id === 'me' ? me : players[id];
   $('score').hidden = !p;
-  if (p) $('toast').hidden = true; // make room
+  if (p && !open) $('toast').hidden = true; // make room
   if (!p) return;
   const c = Object.assign(document.createElement('canvas'), { width: 60, height: 39 }),
     text = document.createElement('div'),
@@ -691,6 +726,8 @@ function showScore(id) {
   line(p.name, 'b');
   const titles = id === 'me' ? bitsOf('cape') : p.titles;
   TITLES.forEach((x, i) => x && has(titles, i) && line(x[0]));
+  const town = id === 'me' ? { home, gild } : p;
+  line(`🏠 ${rankOf(town)}`);
   line(`⭐ ${p.right} right`);
   line(`🔥 Best: ${p.top} in a row`);
   line(`🎁 ${p.loot} ${p.loot === 1 ? 'treasure' : 'treasures'}`);
@@ -707,18 +744,23 @@ function showScore(id) {
     bar.setAttribute('aria-label', `${Math.min(p.climb, 8)} of 8 to the next level`);
     text.append(bar);
   }
-  $('score').replaceChildren(
-    c,
-    text,
+  if (open) return [...$('score').children].slice(0, 2).forEach((e, i) => e.replaceWith([c, text][i])); // leave the buttons be, someone may be tapping one
+  const row = document.createElement('div');
+  row.className = 'actions';
+  row.append(
     button(id === 'me' ? '🏠 Home' : '🏠 Visit', () => openHome(id)),
+    ...(id === 'me'
+      ? SUBS.filter(k => k !== subject).map(k => button(SUBJECTS[k].icon, () => switchSubject(k), `Play ${SUBJECTS[k].name}`))
+      : []),
     button('OK', () => showScore(null)),
   );
+  $('score').replaceChildren(c, text, row);
 }
 
 function hud() {
   $('emotes')
     .querySelector('[aria-label="Roar"]')
-    ?.classList.toggle('pulse', world.shield && moodOf(world.island) === 'sleepy');
+    ?.classList.toggle('pulse', world.shield && moodNow() === 'sleepy');
   if (inspecting) showScore(inspecting);
   const total = map.items.filter(t => t.kind === 'gem').length,
     left = gemsLeft();
@@ -734,7 +776,7 @@ function hud() {
   $('fire').setAttribute('aria-label', `${streak} in a row`);
   $('card').classList.toggle('hot', streak >= 3);
   $('steps').textContent = `👣 ${steps} ${steps === 1 ? 'step' : 'steps'}`;
-  $('island').textContent = `Island ${world.island}${world.island <= ADVENTURES.length ? ` of ${ADVENTURES.length}` : ''}: ${theme().name}`;
+  $('island').textContent = `${islandName(world.island)}: ${twistOf(world.island)?.icon || ''} ${theme().name}`.replace('  ', ' ');
   $('goal').textContent =
     left || !stage()
       ? left

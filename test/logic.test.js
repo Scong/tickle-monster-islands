@@ -10,6 +10,8 @@ const {
   readQuestion,
   SUBJECTS,
   PASSAGES,
+  ORDERS,
+  islandName,
   sumStory,
   hops,
   TALES,
@@ -19,6 +21,7 @@ const {
   cleanTale,
   taleBand,
   moodOf,
+  twistOf,
   soundJob,
   picFor,
   meaning,
@@ -78,7 +81,7 @@ for (const { layout, stages } of [...ADVENTURES, ...surprises])
     quest.forEach((q, i) => {
       const locked = new Map([...m.blocked, ...m.doors.slice(i).map(d => [d, WALL])]),
         reach = flood(locked, m.start);
-      const want = { spell: q.letters?.length, sort: 8, code: 4, mystery: 8, jobs: n }[q.type];
+      const want = { spell: q.letters?.length, sort: 8, code: 4, mystery: 8, jobs: n, order: 4, trail: 9 }[q.type];
       assert.equal(new Set(q.cells).size, want, `${layout} ${q.type} has room`);
       assert(
         q.cells.every(c => reach.has(c)),
@@ -270,7 +273,7 @@ for (const band of TALES)
     assert.equal(t.pages.length, 5, t.title);
     for (const p of t.pages) assert(p.ask.endsWith('?') && p.opts.length === 3 && new Set(p.opts).size === 3, p.text);
   }
-assert.deepEqual([1, 2, 3, 6, 8, 9, 13].map(taleBand), [0, 0, 1, 2, 3, 4, 4]);
+assert.deepEqual([1, 2, 3, 6, 8, 9, 13].map(taleBand), [0, 1, 1, 3, 4, 4, 5]);
 {
   let t = nextTale(3);
   const seen = [];
@@ -283,7 +286,10 @@ assert.deepEqual([1, 2, 3, 6, 8, 9, 13].map(taleBand), [0, 0, 1, 2, 3, 4, 4]);
   assert.equal(new Set(seen).size, 10);
   assert.deepEqual(cleanTale({ band: 99, n: 'x', page: 77, read: 3 }), { band: 0, n: 0, page: 0, read: [] });
 }
-assert.deepEqual([1, 3, 4, 5, 6, 7, 11].map(moodOf), ['bubble', 'bubble', 'bubble', 'shy', 'sleepy', 'thief', 'thief']);
+assert.deepEqual(
+  [1, 3, 4, 5, 6, 7, 11].map(n => moodOf(n, 1)),
+  ['bubble', 'bubble', 'bubble', 'shy', 'sleepy', 'thief', 'thief'],
+);
 // Passages: six for each level, one right answer each. Jumps on the number line land on the answer.
 for (const s of ['science', 'world']) {
   assert.equal(PASSAGES[s].length, SUBJECTS[s].levels.length);
@@ -311,6 +317,51 @@ for (let i = 0; i < 3000; i++) {
     assert.notEqual(makeQuestion('read', 3, null, [], [{ key: fact, level: 2, sub: 'world' }]).key, fact);
   }
   assert(back > 50);
+}
+assert.deepEqual(
+  [0, 1, 2, 3].map(n => moodOf(12, n)),
+  ['bubble', 'shy', 'sleepy', 'thief'],
+  'round 2 monsters change mood',
+);
+assert.deepEqual(
+  [11, 12, 23, 34, 45].map(n => twistOf(n)?.icon),
+  [undefined, '🎭', '🌙', '🏔️', '🎭'],
+  'each round has a twist',
+);
+// Mixed-up stories and riddle trails: four or three steps, each with its own place, and the steps lead to the right order.
+for (let i = 0; i < 600; i++) {
+  const m = makeMap(i + 1, 0, 'maze'),
+    [order, trail] = [makeQuest(['order'], m, 1 + (i % 13), 2)[0], makeQuest(['trail'], m, 1 + (i % 13), 2)[0]];
+  assert.equal(new Set(order.good).size, 4);
+  assert(order.texts.every(t => t.length <= 80) && new Set(order.cells).size === 4);
+  assert(ORDERS.flat().some(s => s.join() === order.good.map(n => order.texts[n]).join()));
+  assert.equal(new Set(trail.good).size, 3);
+  assert(trail.texts.every(t => t.length <= 80) && new Set(trail.cells).size === 9, trail.texts.join());
+}
+assert.deepEqual([1, 11, 12, 22, 23].map(islandName), [
+  'Island 1 of 11',
+  'Island 11 of 11',
+  'Round 2: 1 of 11',
+  'Round 2: 11 of 11',
+  'Round 3: 1 of 11',
+]);
+// The right answer must not stand out by being the longest.
+{
+  const longest = l => l.filter(o => o[0].length > Math.max(o[1].length, o[2].length) + 3).length / l.length;
+  assert(
+    longest(
+      Object.values(PASSAGES)
+        .flat(2)
+        .map(p => p.opts),
+    ) < 0.33,
+  );
+  assert(
+    longest(
+      TALES.flat()
+        .flatMap(t => t.pages)
+        .map(p => p.opts),
+    ) < 0.33,
+  );
 }
 // Star jobs for children who are not reading yet can always be made easier, and always have one right answer.
 for (let level = 1; level <= 4; level++)
@@ -353,3 +404,14 @@ assert(alike('there', 'their') && alike('egg', 'leg') && !alike('ship', 'chip'))
   got.forEach((x, n) => assert(!got.slice(Math.max(0, n - 18), n).includes(x)));
 }
 console.log('ok');
+
+// The files share one set of names, so two of them must never use the same one. This only reads them, in page order.
+{
+  const fs = require('fs'),
+    page = fs.readFileSync(`${__dirname}/../index.html`, 'utf8'),
+    files = [...page.matchAll(/'(js\/\w+)'/g)].map(m => m[1]);
+  assert.equal(files.length, fs.readdirSync(`${__dirname}/../js`).length, 'every file is on the page');
+  const names = files.flatMap(f => [...fs.readFileSync(`${__dirname}/../${f}.js`, 'utf8').matchAll(/^function (\w+)/gm)].map(m => m[1]));
+  assert.equal(new Set(names).size, names.length, 'no two functions share a name');
+  new (require('vm').Script)(files.map(f => fs.readFileSync(`${__dirname}/../${f}.js`, 'utf8')).join('\n'));
+}

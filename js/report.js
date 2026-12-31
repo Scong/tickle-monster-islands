@@ -21,6 +21,7 @@ function mixUps(mix) {
 }
 
 function showReport(name) {
+  giveUp();
   $('lobby').hidden = true;
   $('report').hidden = false;
   scrollTo(0, 0);
@@ -118,7 +119,7 @@ function readerPanels(name) {
       const typed = box.value.split(/[\s,]+/).filter(Boolean),
         kept = cleanWords(typed);
       saves[name].own = kept;
-      persist();
+      persist(name);
       box.value = kept.join('\n');
       const lost = new Set(typed.map(x => x.toLowerCase().replace(/’/g, "'"))).size - kept.length;
       note.textContent =
@@ -136,7 +137,7 @@ function readerPanels(name) {
     const { levels, open, hist, slipped } = s,
       put = x => {
         Object.assign(saves[name], x);
-        persist();
+        persist(name);
       };
     put({ levels: {}, open: {}, hist: {}, slipped: {} });
     again.replaceChildren(
@@ -196,10 +197,12 @@ function loadBackup(text, ask = names => confirm(`Replace the progress on this d
   if (!list.length) throw Error('bad');
   const clash = list.map(([n]) => n).filter(n => Object.keys(saves).includes(n));
   if (clash.length && !ask(clash)) throw Error('no');
-  saves = { ...saves, ...Object.fromEntries(list) };
-  persist();
+  for (const [n, s] of list) {
+    saves[n] = s;
+    persist(n);
+  }
   return list.map(([n]) => n);
 }
-$('grown').onclick = () => showReport($('name').value.trim() in saves ? $('name').value.trim() : Object.keys(saves)[0]);
+$('grown').onclick = () => showReport(readerName() in saves ? readerName() : Object.keys(saves)[0]);
 // This is the last file, so everything the pictures need has loaded.
 requestAnimationFrame(frame);

@@ -15,6 +15,8 @@ function ask() {
       level = more ? q.level : back ? 1 + Math.floor(Math.random() * (levels[sub] - 1)) : levels[sub];
     q = { ...makeQuestion(sub, level, q, review, dueNow(), bossAwake(), own), back };
   }
+  // Science and world questions use words that a new reader has not met yet, so the voice is there from the start.
+  if (['science', 'world'].includes(q.subject) && levels.read < 5) q = { ...q, free: true, open: true };
   clean = true;
   listened = helped = false;
   misses = 0;
@@ -63,12 +65,13 @@ function ask() {
     $('opts').replaceChildren(form);
     if (matchMedia('(pointer: fine)').matches) box.focus();
   }
+  offerAloud();
   if (q.flash) flash();
   $('means').hidden = !q.means || q.style === 'sentence'; // in a sentence it would give the answer away, so it shows afterwards
   showLevel();
   drawTools();
   lockVoice();
-  if (q.talk) speak(q.say);
+  if (q.talk) speak(q.say, true);
 }
 // The voice must not do the reading. It shows up after a miss, or when a child is stuck, unless 'Any time' is picked.
 // Right answers earn free listens: hear any question straight away, and keep the streak and the steps.
@@ -82,12 +85,40 @@ let stuckTimer,
   toListen = 0; // right answers since the last free listen
 function lockVoice(stuck = false) {
   clearTimeout(stuckTimer);
+  if (!q) return; // the game stopped
   const locked =
-    !stuck && !listened && voice === 'try' && clean && !q.done && q.subject !== 'math' && !q.talk && !q.input && q.style !== 'long';
+    !stuck &&
+    !listened &&
+    voice === 'try' &&
+    clean &&
+    !q.done &&
+    q.subject !== 'math' &&
+    !q.open &&
+    !q.talk &&
+    !q.input &&
+    q.style !== 'long';
   offer = listens > 0 && !listened && clean && !q.done && (locked || !q.free);
   $('speak').textContent = offer ? `🔊 Free listen (${listens})` : '🔊 Hear it';
   $('speak').style.visibility = locked && !offer ? 'hidden' : ''; // keeps its space, so nothing jumps
   if (locked) stuckTimer = setTimeout(() => lockVoice(true), STUCK);
+}
+// Reading a story page out loud to a grown-up. The game can't hear it, so the grown-up says so, once for each page.
+const ALOUD_GEMS = 5,
+  ALOUD_WAIT = 45000;
+function offerAloud() {
+  const b = $('aloud');
+  b.hidden = !q.tale || q.talk || q.level > 8; // for the children's stories
+  b.textContent = '📣 Read it to a grown-up';
+  b.onclick = () => {
+    b.textContent = `👍 Grown-up: tap when they have read it! +${ALOUD_GEMS} 💎`;
+    b.onclick = () => {
+      b.hidden = true;
+      addGems(ALOUD_GEMS);
+      save();
+      beep(784, 988, 1175);
+      toast(`📣 Great reading! +${ALOUD_GEMS} 💎`);
+    };
+  };
 }
 function showWord() {
   $('prompt').textContent = q.answer;
@@ -100,7 +131,9 @@ function flash() {
     if (q === now && !now.done) $('prompt').textContent = '• • •';
   }, 1500);
 }
+$('subject').onclick = () => showScore('me'); // the card has the other subjects
 function showLevel() {
+  $('subject').textContent = `${SUBJECTS[subject].icon} ⇄`;
   const L = SUBJECTS[q.subject].levels,
     n = levels[q.subject];
   $('lvlname').textContent = `Level ${n}: ${L[n - 1].name}`;
@@ -213,6 +246,31 @@ function pop(e) {
   void e.offsetWidth;
   e.classList.add('pop');
 }
+// Up, down or on to the next subject, after the last few answers. at: where to throw confetti.
+function moveLevel(sub, at) {
+  const L = SUBJECTS[sub].levels,
+    next = nextLevel(levels[sub], hist[sub], L.length, !slipped[sub], unlocked[sub] > levels[sub]);
+  if (next > levels[sub]) {
+    if (next > unlocked[sub]) points[pointsFor(sub)] += 10; // only the first time, so going down and up again earns nothing
+    unlocked[sub] = Math.max(unlocked[sub], next);
+    toast(`${slipped[sub] ? '🎉' : '🚀'} Level up! Level ${next}: ${L[next - 1].name}`);
+    beep(523, 659, 784, 1047, 1319);
+  } else if (next < levels[sub]) toast(`💪 Let's practice Level ${next} a bit more. You can tap + to go back up.`);
+  else if (sub === 'sounds' && next === L.length && hist[sub].length >= 10 && hist[sub].slice(-10).filter(Boolean).length >= 8) {
+    // straight on to reading, in the same game
+    hist[sub] = [];
+    chooseAdventure('read');
+    subject = 'read';
+    me = { ...me, lvl: puzzleLevel() };
+    toast('🎓 You know your sounds! Now you are ready to READ!');
+    speak('You know your sounds! Now you are ready to read!');
+    if (at) burst(at.x, at.y - 10, 80, PARTY, 120);
+    beep(523, 659, 784, 1047, 1319);
+    sync();
+  }
+  if (next !== levels[sub]) setLevel(sub, next);
+  else checkTitles(sub);
+}
 function correct() {
   const done = q,
     sub = q.subject;
@@ -220,7 +278,8 @@ function correct() {
   for (const x of $('opts').querySelectorAll('button')) x.disabled = true;
   // A question that was read aloud is not a sign of reading, so it doesn't move the level up or down.
   const heard = listened || helped;
-  if (!q.own && !q.tale && !q.back && !heard) hist[sub] = [...(hist[sub] || []), clean]; // a grown-up's words can be any difficulty, so they never move the level
+  const counts = !q.own && !q.tale && !q.back && !heard && q.level === levels[sub]; // says something about this level
+  if (counts) hist[sub] = [...(hist[sub] || []), clean]; // a grown-up's words can be any difficulty, so they never move the level
   record(sub, q.own || q.tale || heard ? 0 : q.level, clean);
   if (clean) streak++;
   else if (misses) streak = Math.floor(streak / 2); // a slip costs half, not everything
@@ -271,40 +330,27 @@ function correct() {
   }
   if (bossAwake()) giveTickles(tickles(clean, streak) + (q.hard ? 1 : 0));
   else sync();
-  if (!clean && !done.own && !done.tale && !done.back && !heard) slipped[sub] = true;
-  const L = SUBJECTS[sub].levels,
-    next = nextLevel(levels[sub], hist[sub], L.length, !slipped[sub]);
-  if (next > levels[sub]) {
-    if (next > unlocked[sub]) points[pointsFor(sub)] += 10; // only the first time, so going down and up again earns nothing
-    unlocked[sub] = Math.max(unlocked[sub], next);
-    toast(`${slipped[sub] ? '🎉' : '🚀'} Level up! Level ${next}: ${L[next - 1].name}`);
-    beep(523, 659, 784, 1047, 1319);
-  } else if (next < levels[sub]) toast(`💪 Let's practice Level ${next} a bit more. You can tap + to go back up.`);
-  else if (sub === 'sounds' && next === L.length && hist[sub].length >= 10 && hist[sub].slice(-10).filter(Boolean).length >= 8) {
-    // straight on to reading, in the same game
-    hist[sub] = [];
-    chooseAdventure('read');
-    subject = 'read';
-    me = { ...me, lvl: puzzleLevel() };
-    toast('🎓 You know your sounds! Now you are ready to READ!');
-    speak('You know your sounds! Now you are ready to read!');
-    if (at) burst(at.x, at.y - 10, 80, PARTY, 120);
-    beep(523, 659, 784, 1047, 1319);
-    sync();
-  }
-  if (next !== levels[sub]) setLevel(sub, next);
-  else checkTitles(sub);
+  if (!clean && counts) slipped[sub] = true;
+  moveLevel(sub, at);
   save();
   hud();
   showLevel();
   drawTools();
   pop($('steps'));
   if (streak) pop($('fire'));
+  const reading = !$('aloud').hidden; // still waiting for the grown-up to say it was read
+  if (reading) $('opts').append(button('Next ▶', () => q === done && ask()));
   setTimeout(
     () => {
       if (world && q === done) ask();
     },
-    q.means ? 3500 : q.lead || q.heart || q.tale || (q.style === 'sentence' && q.ask !== 'Read the riddle. What is it?') ? 2400 : 1200,
+    reading
+      ? ALOUD_WAIT
+      : q.means
+        ? 3500
+        : q.lead || q.heart || q.tale || (q.style === 'sentence' && q.ask !== 'Read the riddle. What is it?')
+          ? 2400
+          : 1200,
   );
 }
 function giveTickles(n) {
@@ -320,17 +366,15 @@ const TOOLS = [
   { icon: '🪓', name: 'axe', can: () => near4(me.cell).some(c => map.blocked.get(c) < WATER), why: 'Stand next to a tree or rock first.' },
   { icon: '🧲', name: 'magnet', can: () => pulled(me.cell).length > 0, why: 'Use it near a gem.' },
   { icon: '🪶', name: 'feather', can: () => bossAwake() && !world.shield, why: 'Save it for an awake monster with no bubble!' },
-  { icon: '💡', name: 'light', can: () => q && !q.done, why: 'Wait for the next question.' },
+  {
+    icon: '💡',
+    name: 'light',
+    can: () => q && !q.done && (!q.opts || [...$('opts').children].some((b, i) => !b.disabled && q.opts[i].word !== q.answer)),
+    why: 'Wait for the next question.',
+  },
 ];
 const near4 = c => [c % W > 0 && c - 1, c % W < W - 1 && c + 1, c >= W && c - W, c < W * (H - 1) && c + W].filter(n => n !== false);
-const pulled = c =>
-  map.items.flatMap((t, i) =>
-    t.kind === 'gem' &&
-    !world.taken.includes(i) &&
-    Math.abs((t.cell % W) - (c % W)) + Math.abs(Math.floor(t.cell / W) - Math.floor(c / W)) <= 5
-      ? [i]
-      : [],
-  );
+const pulled = c => map.items.flatMap((t, i) => (t.kind === 'gem' && !world.taken.includes(i) && apart(t.cell, c) <= 5 ? [i] : []));
 function drawTools() {
   $('tools').replaceChildren(
     ...TOOLS.map((t, i) => {
@@ -356,18 +400,28 @@ function drawHand() {
   $('hand').setAttribute('aria-label', `Holding: ${PARTS.hand[me.look.hand]}. Tap to change.`);
 }
 // The prize for befriending every monster: an axe that never runs out.
+const ROUND_GEMS = 50;
 const GOLD_AXE = PARTS.hand.indexOf('golden axe');
 const hasGoldAxe = () => owned.includes('hand:' + GOLD_AXE);
-function winGoldAxe() {
-  owned.push('hand:' + GOLD_AXE);
-  toast('🏆 You beat Word Hop! You win the GOLDEN AXE. It never runs out!');
+// The last monster of a round is a friend: the first time is beating the game.
+function winRound() {
+  const first = !hasGoldAxe(),
+    next = twistOf(world.island + 1);
+  if (first) owned.push('hand:' + GOLD_AXE);
+  wins++;
+  addGems(ROUND_GEMS);
+  toast(
+    first
+      ? `🏆 YOU BEAT WORD HOP! You win the GOLDEN AXE and ${ROUND_GEMS} 💎! Next is the ${next.icon} ${next.name}!`
+      : `🏆 You beat round ${roundOf(world.island)}! You win a trophy and ${ROUND_GEMS} 💎! Next is the ${next.icon} ${next.name}!`,
+  );
   for (const [c, n] of [
     [me.cell, 90],
     [map.portal, 90],
   ])
     burst(X(c), Y(c) - 12, n, PARTY, 130);
   drawTools();
-  setTimeout(() => world && emote(EMOTES.length - 1, GOLD_AXE)); // after this update has finished
+  if (first) setTimeout(() => world && emote(EMOTES.length - 1, GOLD_AXE)); // after this update has finished
   save();
 }
 const endless = i => i === 0 && hasGoldAxe();
@@ -388,7 +442,7 @@ function useTool(i) {
 }
 function act(p) {
   if (p.seed !== world.seed) return;
-  if (p.act === 2) return tryAnswer(p.arg);
+  if (p.act === 2) return p.on === world.stage && tryAnswer(p.arg); // a late second tap must not answer the next puzzle
   if (p.act === 0) setWorld({ ...world, cut: [...new Set([...world.cut, ...near4(p.cell).filter(c => map.blocked.get(c) < WATER)])] });
   else setWorld({ ...world, taken: [...world.taken, ...pulled(p.cell)] });
 }
@@ -434,7 +488,6 @@ function step(cell) {
   const i = map.items.findIndex(t => t.cell === cell);
   if (i >= 0 && !world.taken.includes(i)) {
     beep(784, 988);
-    if (map.items[i].kind === 'chest') openedChest = world.seed; // the treasure comes once the host agrees
   }
   sync();
   hud();
@@ -443,6 +496,7 @@ function step(cell) {
 }
 function nudge() {
   $('say').textContent = 'Answer to get more steps!';
+  if (listening()) speak('Answer to get more steps!');
   $('steps').classList.remove('nudge');
   void $('steps').offsetWidth;
   $('steps').classList.add('nudge');
@@ -463,7 +517,7 @@ const moodTip = () =>
     shy: `Find ${theme().boss}! Look for a wiggle!`,
     sleepy: `🦖 ROAR to wake ${theme().boss} up!`,
     thief: `Catch ${theme().boss}!`,
-  })[moodOf(world.island)];
+  })[moodNow()];
 // Tapping the monster says what to do about it.
 const monsterTip = () =>
   world.shield

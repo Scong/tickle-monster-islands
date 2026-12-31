@@ -10,7 +10,7 @@ function openMap(from = world.island, seconds = Infinity, sail = false) {
   atlas = { from, start: mapNow() + (sail ? SAIL : 0), end: mapNow() + seconds, sail };
   $('atlas').setAttribute('aria-pressed', true);
   $('goHome').hidden = seconds !== Infinity;
-  $('map').setAttribute('aria-label', `Sea map. You are on island ${world.island} of ${ADVENTURES.length}.`);
+  $('map').setAttribute('aria-label', `Sea map. You are here: ${islandName(world.island)}.`);
 }
 function closeMap() {
   atlas = null;
@@ -106,20 +106,25 @@ function drawAtlas(t) {
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   ctx.fillStyle = '#7cc0ec';
   for (let i = 0; i < 46; i++) ctx.fillRect((i * 71 + (calm ? 0 : t * 2)) % VIEW_W, (i * 37) % VIEW_H, 6, 1);
-  const last = ADVENTURES.length + 1,
+  // Each round has its own map. Leaving the last island of a round means hopping to the trophy.
+  const round = roundOf(atlas.from),
+    done = roundOf(world.island) > round,
+    here = done ? ROUND + 1 : placeOf(world.island),
+    base = (round - 1) * ROUND,
+    last = ROUND + 1,
     small = Math.max(6, (11 * VIEW_W) / $('map').clientWidth);
   for (let n = 1; n < last; n++) {
     const a = stop(n),
       b = stop(n + 1);
     for (let i = 1; i < 10; i++) {
-      ctx.fillStyle = n < world.island ? '#ffe14d' : '#ffffff99';
+      ctx.fillStyle = n < here ? '#ffe14d' : '#ffffff99';
       ctx.fillRect(Math.round(a.x + ((b.x - a.x) * i) / 10) - 1, Math.round(a.y + ((b.y - a.y) * i) / 10) - 1, 3, 2);
     }
   }
   for (let n = 1; n <= last; n++) {
     const { x, y } = stop(n),
-      th = THEMES[(n - 1) % THEMES.length],
-      layout = ADVENTURES[n - 1]?.layout;
+      th = THEMES[(base + n - 1) % THEMES.length],
+      layout = round === 1 ? ADVENTURES[n - 1]?.layout : n === ROUND ? 'castle' : ''; // later rounds are surprises
     for (const [w, h, dy, col] of [
       [52, 20, 3, shade(th.sand, -0.35)],
       [52, 20, 0, th.sand],
@@ -134,27 +139,29 @@ function drawAtlas(t) {
       if (layout === 'castle') for (const side of [-18, 18]) mini(tower(), x + side, y + 3, 0.5);
       if (layout === 'ship') mini(mast(), x - 14, y + 4, 0.55);
       mini(
-        boss((n - 1) % THEMES.length, n < world.island ? 'happy' : n === world.island ? 'awake' : 'sleep'),
+        boss((base + n - 1) % THEMES.length, n < here ? 'happy' : n === here ? 'awake' : 'sleep'),
         x + (layout === 'ship' ? 8 : 0),
         y + 4,
         0.6,
       );
     }
-    label(
-      n === last ? '🏆' : n < world.island ? `✓ ${n}` : String(n),
-      x,
-      y + 15,
-      small,
-      n < world.island ? '#9be3a5' : n === world.island ? '#ffe14d' : '#ffffff',
-    );
+    label(n === last ? '🏆' : n < here ? `✓ ${n}` : String(n), x, y + 15, small, n < here ? '#9be3a5' : n === here ? '#ffe14d' : '#ffffff');
   }
   // Everyone hops along together.
   const go = calm ? 1 : Math.min(1, Math.max(0, (t - atlas.start - 0.4) / 1.5)),
-    a = stop(atlas.from),
-    b = stop(world.island),
+    a = stop(placeOf(atlas.from)),
+    b = stop(here),
     team = [me, ...Object.values(players)];
   team.forEach((p, i) => {
     const hop = go > 0 && go < 1 ? Math.abs(Math.sin(go * Math.PI * 3)) * 10 : calm ? 0 : Math.abs(Math.sin(t * 3 + i)) * 2;
     mini(hero(p.look), a.x + (b.x - a.x) * go + (i - (team.length - 1) / 2) * 13, a.y + (b.y - a.y) * go + 9 - hop, 0.9);
   });
+  if (round > 1 || done)
+    label(
+      done ? `🏆 Round ${round} done!` : `Round ${round}: ${twistOf(world.island).icon} ${twistOf(world.island).name}`,
+      VIEW_W / 2,
+      12,
+      small * 1.2,
+      '#ffe89a',
+    );
 }

@@ -22,7 +22,7 @@ try {
 const reached = name => Math.max(1, int(saves[name]?.best, 1e6), int(saves[name]?.island, 1e6)); // the furthest island so far
 function save() {
   saves[me.name] = {
-    v: 2,
+    v: 3,
     levels,
     open: unlocked,
     subject,
@@ -35,26 +35,70 @@ function save() {
     listens,
     purse,
     home,
+    gild,
+    floors,
+    wins,
     points,
     passed,
     tale,
+    taleDue,
     look: me.look,
     fits: saves[me.name]?.fits,
     owned,
     island: world?.island || saves[me.name]?.island || 1,
     best: Math.max(world?.island || 1, reached(me.name)),
   };
-  persist();
+  persist(me.name);
 }
-function persist() {
+// Only this reader is written. Everyone else is read again first, as they may be playing in another tab.
+function persist(name) {
   try {
+    if (name) saves = { ...saves, ...JSON.parse(localStorage.wordhop || '{}'), [name]: saves[name] };
     localStorage.wordhop = JSON.stringify(saves);
   } catch {}
 }
+// The name on the start screen. "sam" is the same reader as "Sam".
+function readerName() {
+  const typed = $('name').value.trim(),
+    all = Object.keys(saves);
+  return all.includes(typed) ? typed : all.find(n => n.toLowerCase() === typed.toLowerCase()) || typed;
+}
 // Two reading levels were added in version 2, so older saves move along with their words.
 const MOVED = [0, 1, 2, 3, 4, 5, 6, 8, 9, 11, 12, 13];
+// Science and World grew from 4 levels to 8 in version 3.
+const GREW = { science: [0, 1, 4, 5, 8], world: [0, 1, 3, 5, 8] };
 function upgrade(s) {
-  if (s.v === 2) return s;
+  if (s.v === 3) return s;
+  s = s.v === 2 ? s : upgrade1(s);
+  const math = n => (n === 10 ? 12 : n), // two more levels before the last one
+    move = (o = {}) => ({
+      ...o,
+      ...(o.math && { math: math(o.math) }),
+      science: GREW.science[o.science] || 1,
+      world: GREW.world[o.world] || 1,
+    });
+  return {
+    ...s,
+    v: 3,
+    // the first group of stories is new, so the others moved up one
+    tale: s.tale && { ...s.tale, band: s.tale.band + 1, read: (s.tale.read || []).map(x => String(x).replace(/^\d+/, n => Number(n) + 1)) },
+    levels: move(s.levels),
+    open: move(s.open),
+    tricky: Object.fromEntries(
+      Object.entries(s.tricky || {}).map(([k, t]) => [k, t?.sub ? { ...t, level: GREW[t.sub]?.[t.level] || 1 } : t]),
+    ),
+    stats: s.stats && {
+      ...s.stats,
+      levels: Object.fromEntries(
+        Object.entries(s.stats.levels || {}).map(([k, v]) => {
+          const [sub, n] = k.split(':');
+          return [GREW[sub] ? `${sub}:${GREW[sub][n] || 0}` : k === 'math:10' ? 'math:12' : k, v];
+        }),
+      ),
+    },
+  };
+}
+function upgrade1(s) {
   const move = n => MOVED[n] || 1,
     levels = s.levels || { read: s.level };
   return {
@@ -126,12 +170,17 @@ let me = {
   streak: 0,
   act: 0,
   acts: 0,
+  on: 0, // the puzzle stage the action was for
   arg: 0,
   lvl: 1, // for shared puzzles
   sub: 0, // what I am playing: its place in SUBS, my level, and right answers in my last 10
   at: 1,
   climb: 0,
   home: 0, // what I have built and the pets I have, for visitors
+  gild: 0,
+  floors: 0,
+  wins: 0,
+  best: 1, // the furthest island I have reached
   pets: 0,
   titles: 0,
   right: 0,
@@ -164,6 +213,9 @@ let levels = cleanLevels(),
   listens = 1, // times the voice may read a question for free
   purse = 0, // gems to spend at home
   home = 0, // what I have built, one bit for each item
+  floors = 0, // floors in my tower
+  wins = 0, // rounds I have won, a trophy each
+  gild = 0, // which of those are golden
   visit = null, // whose home is on screen: 'me', a friend's id, or null
   passed = {}, // the day I first passed each subject's top level
   points = cleanPoints(), // earned in each subject, to build with. Sounds counts as reading.
@@ -190,7 +242,6 @@ let steps = 0,
   gold = false,
   clean = true,
   walking = 0;
-let openedChest = 0; // the island whose chest I stepped on
 const theme = () => THEMES[(world.island - 1) % THEMES.length];
 const gemsLeft = () => map.items.filter((t, i) => t.kind === 'gem' && !world.taken.includes(i)).length;
 const stage = () => world.quest[world.stage]; // the puzzle to solve now, if any
@@ -237,18 +288,61 @@ function roar() {
     }
   } catch {}
 }
-function speak(text) {
+// polite: wait for island news to finish. Anything else starts right away.
+let newsVoice = null,
+  cutOff = false; // a question was being read out when the news came
+function speak(text, polite = false) {
   if (!window.speechSynthesis) return;
-  speechSynthesis.cancel();
+  if (!(polite && newsVoice)) {
+    newsVoice = null; // cut short, so it must not start anything when it ends
+    cutOff = false;
+    speechSynthesis.cancel();
+  }
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US';
   u.rate = 0.8;
   speechSynthesis.speak(u);
+  return u;
 }
-let toastTimer;
+function speakNews(text) {
+  const cut = cutOff || (!!window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending));
+  const u = speak(text);
+  newsVoice = u || null;
+  cutOff = cut;
+  if (u)
+    u.onend = u.onerror = () => {
+      if (newsVoice !== u) return;
+      newsVoice = null;
+      if (cutOff && world && q?.talk && !q.done) speak(q.say);
+      cutOff = false;
+    };
+}
+// Messages stay long enough for a slow reader. Island news waits its turn, and comes back if a quick message covers it.
+let toastTimer,
+  headline = null, // the news on screen: { text, still }, where still() says if it is worth telling
+  waiting = [];
+const readTime = text => Math.max(3000, text.split(' ').length * 450);
 function toast(text) {
+  if (headline) waiting = [headline, ...waiting].slice(0, 3);
+  headline = null;
+  showToast(text);
+}
+function news(text, still = () => true) {
+  if (!$('toast').hidden) waiting = [...waiting, { text, still }].slice(-3);
+  else {
+    headline = { text, still };
+    showToast(text);
+  }
+}
+function showToast(text) {
   $('toast').textContent = text;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => ($('toast').hidden = true), 3000);
+  toastTimer = setTimeout(() => {
+    $('toast').hidden = true;
+    headline = null;
+    waiting = waiting.filter(n => n.still());
+    const next = waiting.shift();
+    if (next) news(next.text, next.still);
+  }, readTime(text));
 }

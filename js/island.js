@@ -130,7 +130,7 @@ function makeMap(seed, gems, style = 'meadow') {
     const [px, py] = xy(portal),
       hidden = c => {
         const [x, y] = xy(c);
-        return Math.abs(x - px) <= 2 && py - y <= 3 && y - py <= 1;
+        return Math.abs(x - px) <= 2 && py - y <= 4 && y - py <= 1;
       };
     const spots = shuffle(
       reach.slice(4).filter(c => c !== portal && !hidden(c) && !doors.includes(c)),
@@ -170,7 +170,7 @@ const SORTS = [
   ),
   sorts(`Find words that start with st | stop step stamp stick | slip spot snack trip
     Find words that end with nd | hand pond sand wind | tent milk jump nest
-    Find the animals | frog crab skunk swan | drum flag tent plug
+    Find the animals | frog crab skunk squid | drum flag tent plug
     Find words that start with cr | crab crash crust crisp | clap drum grab club
     Find words that end with mp | jump lamp stamp camp | hand sink desk lift
     Find words that rhyme with best | nest test west chest | fast lost dust sent`),
@@ -213,7 +213,7 @@ const RIDDLE = {
   2: 'how many wings a bird has',
   3: 'how many sides a triangle has',
   4: 'how many legs a horse has',
-  5: 'how many fingers are on one hand',
+  5: 'how many toes are on one foot',
   6: 'how many legs an insect has',
   7: 'how many days are in a week',
   8: 'how many legs a spider has',
@@ -271,6 +271,27 @@ const STAGES = {
       cells: spread(cells, 4, 3),
     };
   },
+  order(cells, level) {
+    // a story in four parts, out of order. good: where each part is, in the right order.
+    const parts = rested(ORDERS[level < 4 ? level - 1 : Math.min(ORDERS.length - 1, (level >> 1) + 1)], x => x[0]),
+      texts = shuffle(parts);
+    return { type: 'order', texts, good: parts.map(x => texts.indexOf(x)), cells: spread(cells, 4, 4) };
+  },
+  trail(cells, level) {
+    // three riddles, one after another. texts: the riddles. good: where each answer is.
+    for (;;) {
+      const picked = shuffle(LEVELS[Math.min(level, 8) - 1].riddles).slice(0, 3),
+        words = shuffle(picked.flatMap(r => r.opts));
+      if (new Set(words).size === 9)
+        return {
+          type: 'trail',
+          texts: picked.map(r => r.text),
+          words,
+          good: picked.map(r => words.indexOf(r.word)),
+          cells: spread(cells, 9, 3),
+        };
+    }
+  },
   mystery(cells, level) {
     for (;;) {
       const kinds = shuffle([...SUSPECT.kind.keys()]),
@@ -283,7 +304,7 @@ const STAGES = {
           hair: roll(0, 5),
           hairColor: roll(0, 7),
           top: roll(0, 2) * 3 + 1 - roll(0, 1),
-          hat: [0, 0, 1, 2, 4][roll(0, 4)],
+          hat: [0, 0, 1, 3, 4][roll(0, 4)],
         },
       }));
       const who = roll(0, 4),
@@ -450,17 +471,21 @@ const ADVENTURES = [
   { layout: 'meadow', stages: ['mystery'] },
   { layout: 'castle', stages: ['jobs', 'code'] },
   { layout: 'river', stages: ['sort'] },
-  { layout: 'maze', stages: [] },
+  { layout: 'maze', stages: ['order'] },
   { layout: 'ship', stages: ['sort', 'mystery'] },
   { layout: 'castle', stages: ['sort', 'code'] },
   { layout: 'lake', stages: ['jobs'] },
-  { layout: 'maze', stages: ['spell'] },
+  { layout: 'maze', stages: ['trail'] },
   { layout: 'castle', stages: ['spell', 'mystery'] },
 ];
-// After the last one the game is beaten, and every island is a surprise.
+// After the last one the game is beaten, and every island is a surprise. They come in rounds of the same length.
+const ROUND = ADVENTURES.length;
+const roundOf = island => Math.ceil(island / ROUND);
+const placeOf = island => ((island - 1) % ROUND) + 1;
+const islandName = island => `${island > ROUND ? `Round ${roundOf(island)}:` : 'Island'} ${placeOf(island)} of ${ROUND}`;
 function adventure(island) {
-  if (island <= ADVENTURES.length) return ADVENTURES[island - 1];
-  const layout = pick(Object.keys(LAYOUTS));
+  if (island <= ROUND) return ADVENTURES[island - 1];
+  const layout = island % ROUND ? pick(Object.keys(LAYOUTS)) : 'castle'; // each round ends at a castle
   return { layout, stages: shuffle(Object.keys(STAGES)).slice(0, LAYOUTS[layout].doors ? 2 : roll(0, 4) ? 1 : 0) };
 }
 // Build each stage in the part of the map players can reach by then.
@@ -477,13 +502,25 @@ function makeQuest(names, map, level, players = 1) {
 // ---------- monsters ----------
 // The island monster needs this many tickles. An answer gives 1 to 3.
 const tickles = (clean, streak) => (!clean ? 1 : streak >= 3 ? 3 : 2);
-const bossSize = (players, island) => players * (10 + 2 * Math.min(island, 20));
+const bossSize = (players, island) => Math.round(players * (10 + 2 * Math.min(island, 20)) * (twistOf(island)?.health || 1));
+// Every round after the first has a twist, and they take turns.
+const TWISTS = [
+  { icon: '🎭', name: 'Surprise round', gems: 3 },
+  { icon: '🌙', name: 'Night round', dark: true, gems: 5 },
+  { icon: '🏔️', name: 'Giant round', big: 1.2, health: 1.4, gems: 10 },
+];
+const twistOf = island => (island > ROUND ? TWISTS[(roundOf(island) - 2) % TWISTS.length] : null);
 
 // What each island's monster can do. Tricks build up, and none of them ever takes anything away.
 // How a monster acts when tickling has to stop for a moment: it blows a bubble, hides, naps, or runs off with a gem.
 const MOODS = ['bubble', 'shy', 'sleepy', 'thief'];
-const moodOf = island => (island < 4 ? 'bubble' : MOODS[island % 4]);
-const tricks = island => ({ splats: island >= 2, dash: island >= 3, bubbles: island < 4 ? 0 : island % 6 === 0 ? 2 : 1 });
+// After the game is beaten, a monster changes its mood each time you win it back.
+const moodOf = (island, pops = 0) => (island < 4 ? 'bubble' : MOODS[(island + (island > ROUND ? pops : 0)) % 4]);
+const tricks = island => ({
+  splats: island >= 2,
+  dash: island >= 3,
+  bubbles: island < 4 ? 0 : island > ROUND ? Math.min(roundOf(island), 3) : island % 6 === 0 ? 2 : 1,
+});
 // Tickling stops at the next bubble point until someone pops the bubble.
 function tickled(w, n) {
   if (w.shield) return w;

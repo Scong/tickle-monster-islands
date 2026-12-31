@@ -2,6 +2,8 @@
 
 // ---------- shared world ----------
 // The host's browser owns the world. Guests send where they are; the host sends everything back.
+// What the monster does while it can't be tickled.
+const moodNow = () => moodOf(world.island, world.pops);
 function setWorld(next) {
   const sailed = world?.layout === 'ship'; // finishing the pirate ship means sailing it to the next island
   const from = world?.island,
@@ -14,9 +16,9 @@ function setWorld(next) {
   drawNote();
 }
 // Island news is read aloud to someone who isn't reading yet.
-function tellNews(news) {
-  toast(news);
-  if (listening()) speak(news.replace(/\p{Extended_Pictographic}/gu, '') + (stage()?.type === 'sort' ? ` ${stage().ask}.` : ''));
+function tellNews(text, still) {
+  news(text, still);
+  if (listening()) speakNews(text.replace(/\p{Extended_Pictographic}/gu, '') + (stage()?.type === 'sort' ? ` ${stage().ask}.` : ''));
 }
 function enterIsland(from, sailed) {
   // from: the island we just left, if any
@@ -32,17 +34,20 @@ function enterIsland(from, sailed) {
   save();
   found = new Set();
   dial = [1, 1, 1];
-  const news = stage()
+  waiting = [];
+  headline = null;
+  $('toast').hidden = true;
+  const hello = stage()
     ? (LAYOUTS[world.layout].hello || '') + QUEST_NEWS[stage().type](stage())
     : from || hasGoldAxe()
       ? `🏝️ Welcome to ${theme().name}!`
       : `🏆 Befriend all ${ADVENTURES.length} monsters to win the golden axe!`;
-  if (!from) return tellNews(news);
+  if (!from) return tellNews(hello);
   beep(523, 659, 784, 1047);
   const trip = TRIP + (sailed ? SAIL : 0);
   openMap(from, trip, sailed);
   const { seed } = world;
-  setTimeout(() => world?.seed === seed && tellNews(news), trip * 1000); // once the map is out of the way
+  setTimeout(() => world?.seed === seed && tellNews(hello), trip * 1000); // once the map is out of the way
 }
 // What everyone reads when a monster stops being tickled, and when it can be tickled again.
 const MOOD_NEWS = {
@@ -55,7 +60,7 @@ const MOOD_NEWS = {
 function celebrate(before) {
   for (const c of world.cut) if (map.blocked.delete(c)) burst(X(c), Y(c) - 8, 16, ['#8a5a34', '#4d9e3f', '#a3a7b5']);
   const chest = map.items.findIndex(t => t.kind === 'chest');
-  if (openedChest === world.seed && world.taken.includes(chest) && !before.taken.includes(chest)) toast(treasure('🎁'));
+  if (world.taken.includes(chest) && !before.taken.includes(chest)) tellNews(treasure('🎁')); // something for everyone, whoever opened it
   for (const i of world.taken)
     if (!before.taken.includes(i) && map.items[i])
       burst(X(map.items[i].cell), Y(map.items[i].cell) - 8, 14, [theme().gem, '#fff', '#ffe14d']);
@@ -70,7 +75,7 @@ function celebrate(before) {
   }
   if (!before.awake && bossAwake()) {
     const was = world.quest[before.stage];
-    toast(`${was ? solvedNews(was) : ''}😈 ${theme().boss} woke up! Answer to tickle it!`);
+    tellNews(`${was ? solvedNews(was) : ''}😈 ${theme().boss} woke up! Answer to tickle it!`);
     beep(196, 165, 131, 196);
     shake = 0.6;
   }
@@ -82,28 +87,34 @@ function celebrate(before) {
     }
   if (!before.splats.length && world.splats.length && !toldSplats) {
     toldSplats = true;
-    toast('💦 Stomp the splats to tickle it!');
+    tellNews('💦 Stomp the splats to tickle it!');
   }
   if (!before.shield && world.shield) {
-    tellNews(MOOD_NEWS[moodOf(world.island)][0].replace('*', theme().boss));
+    const { seed, pops } = world; // old news once it has been solved
+    tellNews(MOOD_NEWS[moodNow()][0].replace('*', theme().boss), () => world?.seed === seed && world.shield && world.pops === pops);
     beep(262, 330, 392);
   }
   if (before.shield && !world.shield) {
     const b = bossAt || bossSpot();
     burst(b.x, b.y - 20, 40, ['#d5f6ff', '#fff', '#9fe3ff'], 100);
-    tellNews(MOOD_NEWS[moodOf(world.island)][1].replace('*', theme().boss));
-    if (moodOf(world.island) === 'thief') addGems(3);
+    const was = moodOf(world.island, before.pops);
+    tellNews(MOOD_NEWS[was][1].replace('*', theme().boss));
+    if (was === 'thief') addGems(3);
     beep(988, 1319);
+  }
+  if (!before.go && world.go) {
+    tellNews('🌈 Time to go! Come to the rainbow!');
+    beep(784, 988);
   }
   if (!before.portal && portalOpen()) {
     const b = bossAt || bossSpot();
     burst(b.x, b.y - 20, 70, PARTY, 110);
     beep(523, 659, 784, 1047, 1319);
-    addGems(5);
+    addGems(5 + (twistOf(world.island)?.gems || 0));
     taleDue = true; // the next question is a page of the story
-    const news = treasure(`💖 ${theme().boss} is your friend!`);
-    toast((royal() ? treasure(news) : news) + (sailing() ? ' ⛵ Ride the rainbow to set sail!' : '')); // a crowned monster gives two
-    if (world.island >= ADVENTURES.length && !hasGoldAxe()) winGoldAxe();
+    const gift = treasure(`💖 ${theme().boss} is your friend!`);
+    tellNews((royal() ? treasure(gift) : gift) + (sailing() ? ' ⛵ Ride the rainbow to set sail!' : ' 🌈 Go to the rainbow!')); // a crowned monster gives two
+    if (world.island % ROUND === 0) winRound();
   }
 }
 function announceQuest(before) {
@@ -114,7 +125,7 @@ function announceQuest(before) {
     steps += 5;
     beep(523, 659, 784, 1047);
     for (const c of [me.cell, map.doors[before.stage] ?? me.cell]) burst(X(c), Y(c) - 10, 40, PARTY, 100);
-    if (stage()) toast(`${solvedNews(was)}🔓 The door is open! ${QUEST_NEWS[stage().type](stage())}`);
+    if (stage()) tellNews(`${solvedNews(was)}🔓 The door is open! ${QUEST_NEWS[stage().type](stage())}`);
   } else if (was && world.done.length > before.done.length) {
     const n = world.done[world.done.length - 1];
     if (was.type === 'mystery') {
@@ -125,12 +136,19 @@ function announceQuest(before) {
       const c = was.cells[n];
       if (c) burst(X(c), Y(c) - 6, 18, ['#ffe14d', '#fff', '#5fd070']);
       beep(587, 784);
+      if (was.type === 'trail') {
+        const { seed, stage: at, done } = world;
+        tellNews(
+          `✅ ${was.words[n]}! 🗝️ ${was.texts[done.length]}`,
+          () => world?.seed === seed && world.stage === at && world.done.length === done.length,
+        );
+      }
       if (was.type === 'jobs') toast(`⭐ Star job done! ${was.cells.length - world.done.length} to go.`);
     }
   }
 }
 function newWorld(island) {
-  const n = guests.size + 1,
+  const n = Object.keys(players).length + 1, // whoever is really here
     max = bossSize(n, island);
   const { layout, stages } = adventure(island),
     seed = 1 + Math.floor(Math.random() * 2 ** 31),
@@ -152,6 +170,7 @@ function newWorld(island) {
     shield: false,
     pops: 0,
     combo: world?.combo || 0,
+    go: false,
     hp: max,
     max,
   };
@@ -159,7 +178,7 @@ function newWorld(island) {
 function tickle(n) {
   if (n <= 0 || !bossAwake()) return;
   const next = tickled(world, n);
-  setWorld(next.shield && !world.shield && moodOf(world.island) !== 'sleepy' ? { ...next, boss: farCell() } : next); // it dashes off first
+  setWorld(next.shield && !world.shield && moodNow() !== 'sleepy' ? { ...next, boss: farCell() } : next); // it dashes off first
 }
 const bossCell = () => (world.boss < 0 ? map.portal : world.boss);
 function farCell() {
@@ -189,10 +208,30 @@ function teamMove(here) {
   setWorld({ ...world, combo: world.combo + 1 });
   tickle(team.length * 2);
 }
+// The first one on the rainbow calls the others. It goes once everyone is there, or after a short wait.
+const LEAVE_WAIT = 12000;
+let leaveAt = 0;
+function leaveTogether(here) {
+  // host only
+  if (!portalOpen() || !(world.go || here.some(p => p.cell === map.portal))) return;
+  if (here.every(p => apart(p.cell, map.portal) <= 2) || (world.go && Date.now() >= leaveAt)) return setWorld(newWorld(world.island + 1));
+  if (world.go) return;
+  leaveAt = Date.now() + LEAVE_WAIT;
+  setWorld({ ...world, go: true });
+}
+// Someone left, so the monster needs fewer tickles. It never grows back.
+function shrinkBoss() {
+  const max = bossSize(Object.keys(players).length + 1, world.island);
+  if (max < world.max) setWorld({ ...world, max, hp: Math.ceil((world.hp * max) / world.max) });
+}
 function sync() {
   me = {
     ...me,
     home,
+    gild,
+    floors,
+    wins,
+    best: Math.max(world?.island || 1, reached(me.name)),
     pets: bitsOf('pet'),
     titles: bitsOf('cape'),
     sub: SUBS.indexOf(subject),
@@ -216,9 +255,9 @@ function sync() {
   teamMove(here);
   const roared = here.filter(p => p.emotes > (heardFrom.get(p.id) ?? p.emotes) && p.emote === ROAR).length > 0;
   for (const p of here) heardFrom.set(p.id, p.emotes);
-  if (world.shield && (moodOf(world.island) === 'sleepy' ? roared : here.some(p => apart(p.cell, bossCell()) <= 2)))
+  if (world.shield && (moodNow() === 'sleepy' ? roared : here.some(p => apart(p.cell, bossCell()) <= 2)))
     setWorld({ ...world, shield: false, pops: world.pops + 1 });
-  if (portalOpen() && here.some(p => p.cell === map.portal)) setWorld(newWorld(world.island + 1));
+  leaveTogether(here);
   for (const [id, c] of guests)
     if (c.open) {
       const { [id]: _, ...others } = players;
@@ -242,9 +281,14 @@ const cleanPlayer = p => ({
   at: Math.max(1, int(p?.at, LEVELS.length)),
   climb: int(p?.climb, 10),
   home: int(p?.home, 2 ** HOME.length - 1),
+  gild: int(p?.gild, 2 ** HOME.length - 1),
+  best: Math.max(1, int(p?.best, 1e6)),
+  floors: int(p?.floors, 1e5),
+  wins: int(p?.wins, 1e5),
   pets: int(p?.pets, 2 ** PARTS.pet.length - 1),
   titles: int(p?.titles, 2 ** PARTS.cape.length - 1),
   acts: int(p?.acts, 1e6),
+  on: int(p?.on, 9),
   right: int(p?.right, 1e6),
   top: int(p?.top, 1e6),
   loot: int(p?.loot, 99),
@@ -283,6 +327,7 @@ function cleanWorld(w) {
     shield: w.shield === true,
     pops: int(w.pops, 9),
     combo: int(w.combo, 1e6),
+    go: w.go === true,
     layout: Object.keys(LAYOUTS).includes(w.layout) ? w.layout : 'meadow',
     stage: int(w.stage, 9),
     done: Array.isArray(w.done) ? w.done.filter(n => int(n, 20) === n).slice(0, 20) : [],
@@ -307,7 +352,7 @@ setInterval(() => {
   nextMove = Date.now() + Math.max(900, 2600 - world.island * 150);
   const at = bossCell(),
     can = tricks(world.island);
-  const mood = moodOf(world.island);
+  const mood = moodNow();
   if (world.shield && (mood === 'shy' || mood === 'sleepy' || Math.random() < (mood === 'thief' ? 0.2 : 0.6))) return; // easier to catch in its bubble
   const boss =
     can.dash && !world.shield && Math.random() < 0.15 ? farCell() : (pick(near4(at).filter(c => c && !map.blocked.has(c))) ?? at);

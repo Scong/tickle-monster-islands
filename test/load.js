@@ -4,5 +4,5 @@ const fs = require('fs'),
 const files = ['util', 'words', 'sounds', 'questions', 'passages', 'tales', 'codes', 'island'];
 const code = files.map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
 const names =
-  'PASSAGES, sumStory, hops, TALES, nextTale, turnPage, taleQuestion, cleanTale, taleBand, moodOf, soundJob, picFor, meaning, RHYMES, STARTS, twins, ownQuestion, cleanWords, mixUp, alike, LEVELS, practice, readQuestion, SUBJECTS, bossSize, makeMap, flood, path, makeQuestion, nextLevel, stepsFor, tickles, tricks, tickled, LAYOUTS, ADVENTURES, adventure, rested, SORTS, makeQuest, makeJob, JOBS, WALL, parseCode';
+  'ORDERS, islandName, PASSAGES, sumStory, hops, TALES, nextTale, turnPage, taleQuestion, cleanTale, taleBand, moodOf, twistOf, soundJob, picFor, meaning, RHYMES, STARTS, twins, ownQuestion, cleanWords, mixUp, alike, LEVELS, practice, readQuestion, SUBJECTS, bossSize, makeMap, flood, path, makeQuestion, nextLevel, stepsFor, tickles, tricks, tickled, LAYOUTS, ADVENTURES, adventure, rested, SORTS, makeQuest, makeJob, JOBS, WALL, parseCode';
 module.exports = new Function(`${code}\nreturn { ${names} };`)();

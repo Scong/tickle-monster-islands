@@ -368,8 +368,19 @@ header button {
   pointer-events: auto;
   display: flex;
   gap: 14px;
+  flex-wrap: wrap;
   align-items: center;
   padding: 8px 14px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 6px;
+  justify-content: center;
+}
+#score > div:not(.actions) {
+  flex: 1; /* beside the picture, so the card stays short on a phone */
 }
 #score[hidden] {
   display: none;

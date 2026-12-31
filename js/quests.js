@@ -1,11 +1,14 @@
 // Island puzzles on screen: checking answers (host) and the notes players read.
 
 // ---------- quests ----------
+const IN_TURN = ['order', 'trail']; // puzzles where the answers come one after another
 const QUEST_NEWS = {
   jobs: () => '⭐ Star jobs! Everyone take a star spot!',
   spell: () => '🔤 Walk on the letters to spell the picture!',
   sort: () => '🧺 Word hunt! Split up and find the right words!',
   code: () => '🔐 Locked in! Read the signs to find the code!',
+  order: () => '📜 Mixed-up story! Find what comes first!',
+  trail: st => `🗝️ Riddle trail! ${st.texts[0]}`,
   mystery: st => `🔎 Mystery! Someone took the ${st.thing} ${st.pic}!`,
 };
 const solvedNews = st =>
@@ -23,7 +26,7 @@ function wrongLetter() {
   toast(`Not "${st.letters[i]}" yet. What comes next in ${st.pic}?`);
 }
 const answerQuest = arg => {
-  me = { ...me, act: 2, arg, acts: me.acts + 1 };
+  me = { ...me, act: 2, arg, on: world.stage, acts: me.acts + 1 };
   if (isHost) act(me);
   sync();
 };
@@ -36,6 +39,9 @@ function tryAnswer(arg) {
     setWorld({ ...world, done: [...world.done, arg] });
     if (world.done.length === st.cells.length) nextStage();
   } else if (st.type === 'sort' && st.good.includes(arg)) {
+    setWorld({ ...world, done: [...world.done, arg] });
+    if (world.done.length === st.good.length) nextStage();
+  } else if (IN_TURN.includes(st.type) && arg === st.good[world.done.length]) {
     setWorld({ ...world, done: [...world.done, arg] });
     if (world.done.length === st.good.length) nextStage();
   } else if (st.type === 'mystery' && arg < 5) setWorld({ ...world, done: [...world.done, arg] });
@@ -59,6 +65,8 @@ function questGoal() {
   if (st.type === 'spell') return `Spell ${st.pic} ${[...st.word].map((c, i) => (i < d.length || listening() ? c : '_')).join(' ')}`;
   if (st.type === 'sort') return `${st.ask} (${d.length} of ${st.good.length})`;
   if (st.type === 'jobs') return `⭐ Star jobs (${d.length} of ${st.cells.length})`;
+  if (st.type === 'order') return `📜 What comes ${['first', 'next', 'next', 'last'][d.length]}?`;
+  if (st.type === 'trail') return `🗝️ ${st.texts[d.length]}`;
   if (st.type === 'code') return '🔐 Read the 3 signs, then open the lock';
   return `🔎 Who took the ${st.thing}? Read the clues!`;
 }
@@ -72,7 +80,7 @@ function drawNote() {
     i = st ? st.cells.indexOf(me.cell) : -1,
     box = $('note');
   const show = i >= 0 && st.type !== 'spell' && !world.done.includes(st.type === 'mystery' ? i - 3 : i);
-  const key = show ? `${world.seed}/${world.stage}/${i}` : '';
+  const key = show ? `${world.seed}/${world.stage}/${i}/${IN_TURN.includes(st.type) ? world.done.length : ''}` : '';
   if (key === noteKey) return;
   noteKey = key;
   box.hidden = !show;
@@ -88,7 +96,8 @@ function drawNote() {
   };
   const notebook = st => [...found].sort().map(n => p('📓 ' + st.texts[n], 'clue')); // what I have read so far
   const tell = Object.keys(players).length ? ' Tell your friends!' : '';
-  if (listening() && st.type !== 'jobs')
+  if (listening() && IN_TURN.includes(st.type)) speak(st.type === 'order' ? st.texts[i] : `${st.words[i]}. ${st.texts[world.done.length]}`);
+  else if (listening() && st.type !== 'jobs')
     speak(
       st.type === 'sort'
         ? `${st.words[i]}. ${st.ask}. Is ${st.words[i]} right?`
@@ -99,7 +108,24 @@ function drawNote() {
             : `I am ${st.suspects[i - 3].name}. Did I do it?`,
     );
   if (st.type === 'jobs') drawJob(i, p, hear);
-  else if (st.type === 'sort')
+  else if (IN_TURN.includes(st.type)) {
+    const story = st.type === 'order',
+      line = story ? st.texts[i] : st.words[i],
+      sofar = story ? world.done.map(n => st.texts[n]).join(' ') : st.texts[world.done.length],
+      others = story ? [...found].filter(n => n !== i && !world.done.includes(n)) : [];
+    if (story) found.add(i);
+    box.replaceChildren(
+      ...(sofar ? [p(sofar, 'clue')] : []),
+      ...others.map(n => p('📓 ' + st.texts[n], 'clue')), // read before, still to be placed
+      p(`${!story && listening() ? picFor(line) : ''} ${line}`.trim()),
+      hear(line),
+      button(story ? `This comes ${world.done.length ? 'next' : 'first'}!` : 'This one!', () => {
+        if (st.good[world.done.length] === i) return answerQuest(i);
+        beep(220);
+        toast(story ? 'Not yet! Read the other signs.' : `Not "${line}". Read the riddle again!`);
+      }),
+    );
+  } else if (st.type === 'sort')
     box.replaceChildren(
       p(`${listening() ? picFor(st.words[i]) : ''} ${st.words[i]}`.trim()),
       ...(listening() ? [hear(`${st.words[i]}. ${st.ask}.`)] : []),

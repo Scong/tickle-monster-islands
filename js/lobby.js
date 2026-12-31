@@ -2,6 +2,9 @@
 
 // ---------- lobby ----------
 function startGame() {
+  leaveHome();
+  $('report').hidden = true;
+  stayAwake();
   $('lobby').hidden = true;
   $('game').hidden = false;
   $('msg').textContent = '';
@@ -10,6 +13,9 @@ function startGame() {
   hud();
   ask();
 }
+// A sleeping screen would end the game for everyone. Browsers only allow this on https pages.
+const stayAwake = () => navigator.wakeLock?.request('screen').catch(() => {});
+addEventListener('visibilitychange', () => world && !document.hidden && stayAwake());
 // The back button, or a swipe, must not throw a child out of the game.
 addEventListener('popstate', () => {
   if ($('game').hidden) return;
@@ -17,7 +23,7 @@ addEventListener('popstate', () => {
   toast('🐸 Still playing! To stop, close this page.');
 });
 function ready() {
-  const name = $('name').value.trim();
+  const name = readerName();
   if (!name) {
     $('msg').textContent = 'Type your name first.';
     $('name').focus();
@@ -111,7 +117,7 @@ const fitsOf = name =>
   (Object.keys(saves).includes(name) && Array.isArray(saves[name]?.fits) ? saves[name].fits : []).slice(0, MAX_FITS).map(cleanLook);
 const sameLook = (a, b) => Object.keys(PARTS).every(k => a[k] === b[k]);
 function drawFits() {
-  const fits = fitsOf($('name').value.trim()),
+  const fits = fitsOf(readerName()),
     worn = fits.some(f => sameLook(f, me.look));
   $('keep').disabled = worn;
   $('keep').textContent = worn ? '⭐ Outfit saved' : '⭐ Save outfit';
@@ -135,7 +141,7 @@ function drawFits() {
   );
 }
 $('keep').onclick = () => {
-  const name = $('name').value.trim();
+  const name = readerName();
   if (!name) {
     $('msg').textContent = 'Type your name first.';
     $('name').focus();
@@ -143,8 +149,8 @@ $('keep').onclick = () => {
   }
   $('msg').textContent = '';
   const fits = [me.look, ...fitsOf(name)].slice(0, MAX_FITS); // a ninth outfit pushes out the oldest
-  saves[name] = { ...(Object.keys(saves).includes(name) ? saves[name] : { v: 2, slipped: {} }), look: me.look, fits };
-  persist();
+  saves[name] = { ...(Object.keys(saves).includes(name) ? saves[name] : { v: 3, slipped: {} }), look: me.look, fits };
+  persist(name);
   drawFits();
 };
 function surprise() {
@@ -166,6 +172,16 @@ function chooseAdventure(k) {
   chosen = k;
   for (const b of $('adventures').children) b.setAttribute('aria-pressed', b.dataset.k === k);
   drawLevels();
+}
+// A new subject in the middle of a game.
+function switchSubject(k) {
+  showScore(null);
+  chooseAdventure(k);
+  subject = k;
+  me = { ...me, lvl: puzzleLevel() };
+  save();
+  sync();
+  ask();
 }
 function drawLevels() {
   const k = chosen;
@@ -202,11 +218,12 @@ $('hand').onclick = () => {
 };
 // Go back to any island you have reached. New players start at the first one.
 function drawIslands() {
-  const name = $('name').value.trim(),
-    best = Math.min(reached(name), 60),
+  const name = readerName(),
+    best = reached(name),
+    first = Math.max(0, best - 60), // the newest ones, if there are very many
     now = Math.min(int(saves[name]?.island, 1e6) || 1, best);
   $('where').replaceChildren(
-    ...[...Array(best).keys()].map(i => {
+    ...[...Array(best).keys()].slice(first).map(i => {
       return new Option(
         `${i + 1}. ${THEMES[i % THEMES.length].name}${LAYOUTS[ADVENTURES[i]?.layout]?.icon || ''}`,
         i + 1,
@@ -219,8 +236,10 @@ function drawIslands() {
 }
 $('names').append(...Object.keys(saves).map(n => new Option(n)));
 $('name').oninput = () => {
+  // Someone else's name while a game is still being looked for: stop, or their progress would be saved under the wrong name.
+  if (readerName() !== me.name) giveUp();
   drawIslands();
-  const name = $('name').value.trim(),
+  const name = readerName(),
     s = Object.keys(saves).includes(name) ? (saves[name] = upgrade(saves[name] || {})) : null;
   owned = Array.isArray(s?.owned) ? s.owned : [];
   levels = cleanLevels(s?.levels);
@@ -234,10 +253,14 @@ $('name').oninput = () => {
   listens = int(s?.listens ?? 1, MAX_LISTENS);
   purse = int(s?.purse, 9999);
   tale = cleanTale(s?.tale) || null;
+  taleDue = s?.taleDue === true;
   own = cleanWords(s?.own);
   tricky = cleanTricky(s?.tricky, own);
   stats = cleanStats(s?.stats);
   home = int(s?.home, 2 ** HOME.length - 1);
+  floors = int(s?.floors, 1e5);
+  wins = int(s?.wins, 1e5) || (hasGoldAxe() ? 1 : 0); // the axe is older than the trophies
+  gild = int(s?.gild, 2 ** HOME.length - 1) & home;
   points = cleanPoints(s?.points || pointsFrom(stats));
   passed = cleanPoints(s?.passed);
   if (unlocked.read > 8) giveCape(1);

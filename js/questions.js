@@ -25,7 +25,7 @@ const LEVELS = [
   {
     name: 'Short words',
     words: w(
-      'cat:🐱 dog:🐶 pig:🐷 bus:🚌 sun:☀️ hat:🎩 bed:🛏️ bug:🐛 fox:🦊 hen:🐔 cup:🥤 ant:🐜 box:📦 bat:🦇 pen:🖊️ leg:🦵 web:🕸️ van:🚐 gem:💎 nut:🥜 egg:🥚 jet:🛩️ rat:🐀 can:🥫 net:🥅',
+      'cat:🐱 dog:🐶 pig:🐷 bus:🚌 sun:☀️ hat:🎩 bed:🛏️ bug:🐛 fox:🦊 hen:🐔 cup:🥤 ant:🐜 box:📦 bat:🦇 pen:🖊️ leg:🦵 web:🕸️ van:🚐 log:🪵 nut:🥜 egg:🥚 jet:🛩️ rat:🐀 can:🥫 net:🥅',
     ),
     fill: f(`The dog can ___. | run rug red
              The pig is in the ___. | mud mad map
@@ -44,10 +44,10 @@ const LEVELS = [
   {
     name: 'sh, ch, th, ck',
     words: w(
-      'ship:🚢 fish:🐟 duck:🦆 sock:🧦 shell:🐚 chick:🐥 bath:🛁 lock:🔒 ring:💍 cash:💵 dish:🍽️ kiss:💋 sick:🤒 thumb:👍 bell:🔔 shop:🏪 luck:🍀 song:🎵 hug:🤗 back:🔙',
+      'ship:🚢 fish:🐟 duck:🦆 sock:🧦 shell:🐚 chick:🐥 bath:🛁 lock:🔒 ring:💍 cash:💵 dish:🍽️ kiss:💋 sick:🤒 pack:🎒 bell:🔔 shop:🏪 luck:🍀 song:🎵 hug:🤗 back:🔙',
     ),
     fill: f(`The duck is on a ___. | ship shut such
-             I can ___ the ball. | kick thick king
+             I can ___ the rock. | kick thick king
              The fish is in the ___. | shop shot chop
              The chick sat on a ___. | rock rich rush
              Shut the ___. | shed then chat
@@ -63,20 +63,20 @@ const LEVELS = [
   {
     name: 'Blends',
     words: w(
-      'frog:🐸 crab:🦀 drum:🥁 flag:🚩 truck:🚚 tent:⛺ dress:👗 clock:⏰ sled:🛷 swim:🏊 brick:🧱 skunk:🦨 hand:✋ milk:🥛 gift:🎁 plug:🔌 mask:😷 golf:⛳ squid:🦑 swan:🦢 sloth:🦥 clap:👏',
+      'frog:🐸 crab:🦀 drum:🥁 flag:🚩 truck:🚚 tent:⛺ dress:👗 clock:⏰ sled:🛷 swim:🏊 brick:🧱 skunk:🦨 hand:✋ milk:🥛 gift:🎁 plug:🔌 mask:😷 golf:⛳ squid:🦑 nest:🪺 sloth:🦥 clap:👏',
     ),
     fill: f(`The frog can ___ up. | jump just junk
              I ___ in the tent. | slept sled slim
              The crab is in the ___. | sand send stand
              We ___ on the grass. | stand sand stem
              The truck is ___. | stuck stick snack
-             The skunk has a strong ___. | smell small still
+             The skunk has a strong ___. | smell spill still
              We went on a ___ to the pond. | trip trap drip
              Hold my ___! | hand hard hint
-             The clock went tick ___. | tock tick tack
+             The clock went tick ___. | tock tuck tack
              She ___ the gift in a box. | left lift loft`),
     silly: silly(
-      '+A frog can jump.|-A crab can drive a truck.|+Milk is a drink.|-You sleep in a drum.|+A swan can swim.|-A brick is soft to hug.|+You can camp in a tent.|-A sled is best on hot sand.|+Plants must get sun.|-A clock can help you sniff.',
+      '+A frog can jump.|-A crab can lift a truck.|+Milk is a drink.|-You sleep in a drum.|+A frog can swim.|-A brick is soft to hug.|+You can camp in a tent.|-A sled is best on hot sand.|+Plants must get sun.|-A clock can help you sniff.',
     ),
   },
   {
@@ -172,14 +172,14 @@ const LEVELS = [
     fill: f(`Take a deep ___ before you dive. | breath breathe breadth
              The new teaching ___ start on Monday. | personnel personal personals
              The win lifted the whole team's ___. | morale moral mural
-             He was ___ after the fall, but dizzy. | conscious conscience cautious
+             He was ___ after the fall, but dizzy. | conscious conscience conscientious
              She gave the kitchen a ___ clean. | thorough through though
              We hiked up a rocky ___. | trail trial trill
              The link was ___, not just luck. | causal casual casually
              I hope we don't ___ the game. | lose loose loss
              My tooth is ___ and wiggles. | loose lose loss
              We had cake for ___. | dessert desert deserted
-             Camels can cross the ___. | desert dessert deserts
+             Camels can cross the ___. | desert dessert deserted
              It is hard to ___ in thick smoke. | breathe breath breadth
              They will ___ a puppy from the shelter. | adopt adapt adept
              Animals ___ to life in the cold. | adapt adopt adept
@@ -324,12 +324,66 @@ const SCIENCE = [
     Which one grows on a tree? = apple|carrot|potato`),
   },
   {
+    name: 'Animals',
+    facts: facts(`Which animal has a trunk? = elephant|crocodile|bear
+    Which animal has black and white stripes? = zebra|lion|camel
+    What do we call a baby cow? = calf|cub|lamb
+    What do we call a baby bear? = cub|calf|chick
+    Which bird cannot fly? = penguin|owl|robin
+    Which animal makes a web? = spider|ant|bee
+    Which animal builds dams in streams? = beaver|rabbit|fox
+    What does a panda eat most? = bamboo|little fish|nuts
+    How many arms does an octopus have? = 8|6|10
+    Which animal has a shell on its back? = turtle|elephant|frog
+    Which animal is the tallest? = giraffe|horse|elephant
+    Which animal is the biggest of all? = blue whale|elephant|hippo
+    Which one hatches from an egg? = chick|kitten|puppy
+    What does a fish use to breathe? = gills|lungs|fins
+    What do we call a group of wolves? = pack|flock|school
+    What do we call a group of birds? = flock|litter|herd
+    Which animal can change its color? = chameleon|hippopotamus|pig
+    Which animal hops and lives in a pond? = frog|snail|duck
+    Which one is awake at night? = owl|hen|sheep
+    What do we call an animal that hunts others? = predator|pet|plant
+    Where does a polar bear live? = on ice and snow|in a rainy jungle|in a desert
+    What keeps a sheep warm? = wool|scales|feathers
+    Which animal stores fat in its hump? = camel|giraffe|goat
+    What do we call animals that lived long ago and are all gone? = extinct|asleep|hidden`),
+  },
+  {
+    name: 'My body',
+    facts: facts(`How many bones does a grown-up have? = 206|50|1,000
+    What covers your whole body? = skin|hair|bone
+    Which part of your body tastes your food? = tongue|elbow|chin
+    What does your stomach do? = breaks down food|helps you hear music|pumps blood
+    What carries oxygen around your body? = blood|bones|skin
+    What do you call the joint in the middle of your leg? = knee|elbow|wrist
+    What do you call the joint in the middle of your arm? = elbow|knee|ankle
+    Which bones protect your heart and lungs? = ribs|toes|skull
+    What protects your brain? = skull|ribs|spine
+    What pulls on your bones to move you? = muscles|nerves|hair
+    How many senses do most people learn about first? = 5|3|9
+    What should you do to remove germs from your hands? = wash with soap|put on a gold ring|shake them
+    Which one helps your teeth stay healthy? = brushing|sticky candy|soda
+    What does your body need after a long day? = sleep|noise|paint
+    What do we call the bones down your back? = spine|ribs|jaw
+    What is the hard white outside of a tooth? = enamel|gum|marrow
+    What do doctors use to hear your heart? = stethoscope|magnifying glass|ruler
+    What do doctors use to see bones? = X-ray|mirror|scale
+    What do kidneys help clean? = blood|teeth|hair
+    Which food gives you lots of protein? = beans|lettuce|soda
+    What does your nose do with dust? = traps it|eats it|melts it
+    What makes a scab? = dried blood|mud and dirt|paint
+    What do your eyelids do? = keep your eyes wet and clean|help you hear|hold your hair
+    What happens to your body when you are too hot? = You sweat.|You shiver.|You shrink.`),
+  },
+  {
     name: 'Earth and space',
     facts: facts(`How many legs does an insect have? = 6|8|4
     What pulls things down to the ground? = gravity|wind|light
     Which planet do we live on? = Earth|Mars|Venus
     What is the closest star to us? = the Sun|the Moon|Mars
-    What can a caterpillar turn into? = butterfly|spider|bird
+    What can a caterpillar turn into? = butterfly|hummingbird|spider
     Which one is a mammal? = whale|shark|frog
     Which part of a tree is under the ground? = roots|leaves|bark
     What does boiling water turn into? = steam|ice|sand
@@ -338,24 +392,24 @@ const SCIENCE = [
     What do we call frozen water? = ice|steam|fog
     What lights up the Moon? = the Sun|fire|the sea
     Which one will a magnet pull? = iron nail|wood stick|plastic cup
-    What is a baby frog called? = tadpole|kitten|cub
+    What is a baby frog called? = tadpole|duckling|cub
     What is a baby sheep called? = lamb|calf|foal
     What do bees carry from flower to flower? = pollen|honey|seeds
     Which animal sleeps hanging upside down? = bat|owl|fox
     What covers a fish? = scales|fur|feathers
     Which season comes after winter? = spring|fall|summer
-    What shows how hot or cold it is? = thermometer|ruler|clock
+    What shows how hot or cold it is? = thermometer|magnifying glass|clock
     Which one is a reptile? = lizard|frog|mouse
     How long does Earth take to spin around once? = one day|one week|one year`),
   },
   {
     name: 'Young scientist',
-    facts: facts(`What is the biggest planet near our Sun? = Jupiter|Saturn|Earth
+    facts: facts(`What is the biggest planet in our solar system? = Jupiter|Saturn|Earth
     Which one is called the red planet? = Mars|Venus|Neptune
     Which gas do plants take in to make food? = carbon dioxide|helium|hydrogen
     Which part of the body pumps blood? = heart|lungs|stomach
     What is H2O? = water|salt|air
-    What slows down things that slide? = friction|gravity|sound
+    What slows down things that slide? = friction|electricity|sound
     What are animals that eat only plants? = herbivores|carnivores|omnivores
     How long does Earth take to go around the Sun? = one year|one day|one month
     What gives you your shape and holds you up? = skeleton|skin|blood
@@ -363,7 +417,7 @@ const SCIENCE = [
     What do we call an animal with no backbone? = invertebrate|mammal|reptile
     What is melted rock on the ground called? = lava|granite|fossil
     What do your lungs take in? = air|food|blood cells only
-    What are clouds made of? = tiny drops of water|cotton|smoke
+    What are clouds made of? = tiny drops of water|very soft white cotton|smoke
     What are animals that eat only meat? = carnivores|herbivores|omnivores
     What is the middle of an atom called? = nucleus|electron|shell
     Which organ do you think with? = brain|liver|heart
@@ -372,6 +426,60 @@ const SCIENCE = [
     Which planet has the brightest rings? = Saturn|Mars|Venus
     Who studies rocks? = geologist|biologist|chemist
     What carries messages around your body? = nerves|bones|muscles`),
+  },
+  {
+    name: 'Forces and weather',
+    facts: facts(`What do we call a push or a pull? = force|sound|color
+    What tool measures temperature? = thermometer|magnifying glass|scale
+    What do we call a spinning, funnel-shaped storm? = tornado|blizzard|drought
+    What do we call a long time with almost no rain? = drought|flood|storm
+    What makes a rainbow? = sunlight and water drops|strong wind and dry dust|clouds and snow
+    Which comes first in a storm, to your senses? = seeing lightning|hearing thunder|both at once
+    What kind of energy do solar panels use? = sunlight|wind|coal
+    What turns a windmill? = moving air|bright sunlight|magnets
+    What are the three states of water? = solid, liquid, gas|boiling, warm, cold|salt, fresh, wet
+    What do we call water that falls as balls of ice? = hail|dew|fog
+    Which simple machine is a ramp? = inclined plane|pulley|lever
+    Which simple machine is a seesaw? = lever|screw|wheel
+    What happens to most things when they get hot? = They expand.|They vanish.|They turn blue.
+    Which one lets electricity flow easily? = copper|rubber|plastic
+    What do two north poles of magnets do? = push apart|pull together|melt
+    What does a compass needle point toward? = north|the Sun|the sea
+    What makes sound? = things shaking|things glowing|things melting
+    Where can sound not travel? = empty space|water|steel
+    What falls from clouds as six-sided ice crystals? = snow|dew|mist
+    What do we call the air all around Earth? = atmosphere|ocean|crust
+    What force keeps the Moon going around Earth? = gravity|friction|wind
+    What do we call energy stored in food and batteries? = chemical energy|electrical energy|light energy
+    Which one floats because it is less dense than water? = wood|iron nail|stone
+    What do we call the usual weather of a place over many years? = climate|season|forecast`),
+  },
+  {
+    name: 'Lab scientist',
+    facts: facts(`What do we call a guess that you can test? = hypothesis|result|theory
+    What do plants make in photosynthesis, besides sugar? = oxygen|carbon dioxide|nitrogen
+    What is the green stuff in leaves called? = chlorophyll|glucose|pollen
+    Which blood cells carry oxygen? = red blood cells|white blood cells|platelets
+    What is the center of an atom made of? = protons and neutrons|electrons|molecules
+    What is the smallest unit of life? = cell|atom|organ
+    What do we call rock formed from cooled lava or magma? = igneous|sedimentary|metamorphic
+    What do we call rock made of pressed layers? = sedimentary|igneous|metamorphic
+    Which large spiral galaxy is closest to ours? = Andromeda|Sombrero|Whirlpool
+    What is table salt made of? = sodium and chlorine|iron and oxygen|carbon and hydrogen
+    What is the unit of energy? = joule|newton|volt
+    What does an acid taste like, as in lemons? = sour|sweet|salty
+    What do we call a change that makes a new substance? = chemical change|physical change|phase change
+    To find speed, what do you divide distance by? = time|weight|heat
+    Which gas do fires need to burn? = oxygen|helium|nitrogen
+    What do we call a scientist who studies living things? = biologist|geologist|astronomer
+    What do we call the layer of rock under Earth's crust? = mantle|core|magma
+    What scale is often used to rate tornadoes? = Fujita scale|Richter scale|pH scale
+    Who wrote On the Origin of Species? = Charles Darwin|Isaac Newton|Marie Curie
+    Who discovered radium and polonium with her husband? = Marie Curie|Rosalind Franklin|Ada Lovelace
+    What do we call an animal's place and job in nature? = niche|nest|orbit
+    What do we call passing traits from parent to child? = heredity|gravity|digestion
+    What is the boiling point of water at sea level? = 100 °C|50 °C|212 °C
+    Which group in a test gets no treatment, so you can compare? = control group|test group|sample`),
   },
   {
     name: 'Professor',
@@ -426,6 +534,33 @@ const WORLD = [
     What do we call land right next to the sea? = coast|valley|street`),
   },
   {
+    name: 'People and places',
+    facts: facts(`Who puts out fires? = firefighter|baker|farmer
+    Who grows our food? = farmer|pilot|teacher
+    Who helps you when you are sick? = doctor|painter|singer
+    Who flies a plane? = pilot|baker|vet
+    Where can you borrow books? = library|post office|farm
+    Where do you go to see old things from long ago? = museum|playground|shop
+    What do we use to buy things? = money|sand|socks
+    What do we call the people who live near you? = neighbors|firefighters|kings
+    What tells drivers to stop? = red light|green light|blue light
+    What do we call rules that everyone must follow? = laws|games|songs
+    Which one goes on tracks? = train|truck|boat
+    Which one goes under the sea? = submarine|bus|plane
+    What do you do with trash to keep a park clean? = put it in a bin|hide it under a bush|drop it
+    What is paper made from? = trees|sand|milk
+    What is glass made from? = sand|wood|wool
+    What do we call a picture of a place from above? = map|clock|song
+    What does a flag stand for? = a country|a meal|a shoe
+    How do people pick a leader? = They vote.|They race.|They nap.
+    What can we do with old cans and paper? = recycle them|plant them in a garden|eat them
+    What do we call the biggest kind of town? = city|village|street
+    Who brings letters to your home? = mail carrier|vet|chef
+    What do we call a place where ships stop? = harbor|garage|airport
+    Which tool shows north, south, east, and west? = compass|clock|ruler
+    What do we call a person who makes bread? = baker|driver|nurse`),
+  },
+  {
     name: 'Explorer',
     facts: facts(`How many continents are there? = 7|5|9
     Which country looks like a boot on a map? = Italy|Spain|Japan
@@ -451,6 +586,33 @@ const WORLD = [
     Which continent is the biggest? = Asia|Africa|Europe`),
   },
   {
+    name: 'Long ago',
+    facts: facts(`Who were the rulers of ancient Egypt? = pharaohs|knights|presidents
+    What did a knight wear in battle? = armor|a raincoat|a cape of leaves
+    What did people use for light before electricity? = candles|flashlights|phones
+    Where did a king and queen often live? = castle|igloo|cave
+    What were the pyramids built as? = tombs|schools|farms
+    Who sailed in longships? = Vikings|knights|pharaohs
+    What did cave people paint on? = cave walls|paper|computers
+    What did the first people use to make tools? = stone|plastic|steel
+    What did people ride before cars? = horses|bikes with motors|trains only
+    What do we call an Egyptian body wrapped in cloth? = mummy|statue|knight
+    Which people built the Colosseum? = Romans|Vikings|Aztecs
+    What do we call writing that uses pictures in ancient Egypt? = hieroglyphs|emojis|braille
+    What did pirates look for? = treasure|homework|snow
+    What do we call people who dig up things from long ago? = archaeologists|astronauts|firefighters
+    Which came first? = the wheel|the car|the plane
+    What did a blacksmith make things from? = hot metal|wet clay|cloth
+    Where were the first Olympic Games held? = Greece|Egypt|Japan
+    How did people send news before phones? = letters|texts|videos
+    What pulled a plow on an old farm? = oxen|cats|robots
+    Who was the first president of the USA? = George Washington|Abraham Lincoln|Benjamin Franklin
+    What did a sail use to move a ship? = wind|steam|oil
+    What was a quill pen made from? = a feather|a crayon|a key
+    What ran under some Roman cities to carry away dirty water? = sewers|trains|rivers of lava
+    What do we call a hundred years? = century|decade|month`),
+  },
+  {
     name: 'Globe trotter',
     facts: facts(`What is the capital of Japan? = Tokyo|Kyoto|Seoul
     What is the biggest country by land? = Russia|Canada|China
@@ -474,6 +636,60 @@ const WORLD = [
     Which ocean is the smallest? = Arctic|Indian|Atlantic
     Which sea is between Europe and Africa? = Mediterranean|Caribbean|Baltic
     Which country has the most people? = India|USA|Russia`),
+  },
+  {
+    name: 'History makers',
+    facts: facts(`Who was the first person to walk on the Moon? = Neil Armstrong|Buzz Aldrin|Yuri Gagarin
+    Who was the first person in space? = Yuri Gagarin|Neil Armstrong|John Glenn
+    Who gave the "I Have a Dream" speech? = Martin Luther King Jr.|Abraham Lincoln|Barack Obama
+    Who refused to give up her bus seat in 1955? = Rosa Parks|Harriet Tubman|Amelia Earhart
+    Who helped people escape slavery on the Underground Railroad? = Harriet Tubman|Rosa Parks|Betsy Ross
+    Who painted the Mona Lisa? = Leonardo da Vinci|Vincent van Gogh|Pablo Picasso
+    Who wrote Romeo and Juliet? = William Shakespeare|Charles Dickens|Mark Twain
+    Who led India to independence with peaceful protest? = Mahatma Gandhi|Nelson Mandela|Winston Churchill
+    Who became president of South Africa after 27 years in prison? = Nelson Mandela|Desmond Tutu|Mahatma Gandhi
+    Which wall came down in 1989? = Berlin Wall|Great Wall|Hadrian's Wall
+    Which ship sank in 1912 after hitting an iceberg? = Titanic|Mayflower|Santa Maria
+    In which year did World War II end? = 1945|1918|1963
+    Who was the first woman to fly alone across the Atlantic? = Amelia Earhart|Sally Ride|Bessie Coleman
+    Which country gave the Statue of Liberty to the USA? = France|Germany|Italy
+    What did Johannes Gutenberg bring to Europe? = printing press|electric light bulb|steam engine
+    Who invented a way of reading with raised dots? = Louis Braille|Alexander Graham Bell|Samuel Morse
+    Who wrote a famous diary while hiding in World War II? = Anne Frank|Marie Curie|Florence Nightingale
+    Which empire was ruled by Genghis Khan? = Mongol|Ottoman|Inca
+    Which explorer's crew was first to sail around the world? = Magellan|Columbus|Cook
+    Which queen of Egypt met Julius Caesar? = Cleopatra|Nefertiti|Victoria
+    Which people built Machu Picchu? = Inca|Aztec|Maya
+    What was signed in the USA on a famous date in 1776? = Declaration of Independence|Emancipation Proclamation|Magna Carta
+    Who is known as the founder of modern nursing? = Florence Nightingale|Clara Barton|Marie Curie
+    What did the Montgolfier brothers send into the sky in 1783? = hot air balloon|gunpowder rocket|glider`),
+  },
+  {
+    name: 'World thinker',
+    facts: facts(`What do we call buying goods from another country? = importing|exporting|taxing
+    What do we call selling goods to another country? = exporting|importing|voting
+    What do we call moving to live in a new country? = immigration|vacation|navigation
+    What do we call money that people pay to the government? = taxes|wages|gifts
+    What do we call a ruler with total power? = dictator|ambassador|senator
+    How many branches does the US government have? = 3|2|5
+    Which group makes the laws in the USA? = Congress|the Supreme Court|the Army
+    What is the head office city of the United Nations? = New York|Washington, D.C.|Tokyo
+    What currency does Japan use? = yen|won|yuan
+    What currency does the United Kingdom use? = pound|euro|dollar
+    Which language has the most native speakers? = Mandarin Chinese|English|French
+    Which continent has the most countries? = Africa|South America|Oceania
+    What do lines of latitude measure? = distance north or south|distance east or west|height above the sea
+    What do we call it when prices keep going up? = inflation|recession|trade
+    What was the name of the trade route between China and Europe? = Silk Road|Oregon Trail|Route 66
+    Which line of longitude is zero degrees? = prime meridian|Tropic of Cancer|equator
+    What do we call a long period of extra-cold climate? = ice age|monsoon|eclipse
+    Which canal joins the Atlantic and Pacific oceans? = Panama|Suez|Erie
+    Which mountains run down the west side of South America? = Andes|Alps|Rockies
+    Which mountains lie between France and Spain? = Pyrenees|Alps|Urals
+    What do we call farmland watered by pipes or channels? = irrigated|abandoned|frozen
+    What do we call a country ruled by a king or queen? = monarchy|republic|colony
+    What do we call the number of people in a place? = population|temperature|location
+    Which gas do cars and factories add that warms the climate? = carbon dioxide|oxygen|helium`),
   },
   {
     name: 'Map master',
@@ -568,16 +784,28 @@ const MATH = [
     },
   },
   {
-    name: 'Brain bender',
+    name: 'Times first, then add',
     make() {
       const a = roll(3, 12),
         b = roll(3, 9),
         c = roll(2, 9);
-      return [
-        [`${c} + ${a} × ${b}`, c + a * b],
-        [`${a}² − ${c}`, a * a - c],
-        [`${b * 5}% of ${c * 20}`, b * c],
-      ][roll(0, 2)];
+      return [`${c} + ${a} × ${b}`, c + a * b];
+    },
+  },
+  {
+    name: 'Squares',
+    make() {
+      const a = roll(3, 12),
+        b = roll(1, 9);
+      return roll(0, 1) ? [`${a}²`, a * a] : [`${a}² − ${b}`, a * a - b];
+    },
+  },
+  {
+    name: 'Percent power',
+    make() {
+      const a = roll(1, 19),
+        b = roll(1, 10);
+      return [`${a * 5}% of ${b * 20}`, a * b];
     },
   },
   {
@@ -658,6 +886,114 @@ function mixUp(a, b) {
 // free: hearing it costs nothing. hard: earns extra. input: type it. tiles: letters to put in order.
 // want: the key of a word or sentence to ask again.
 const HEARTS = LEVELS.slice(0, HEART.length).map(l => l.heart.map(x => x.word));
+// Each story has two questions, one after the other.
+function storyQuestion(st) {
+  return st.qs.reduceRight(
+    (next, x, n) => ({
+      key: n ? st.text + n : st.text,
+      ask: '📖 Read the story.',
+      prompt: st.text,
+      question: x.ask,
+      style: 'story',
+      answer: x.opts[0],
+      opts: shuffle(x.opts.map(word => ({ word }))),
+      say: `${st.text} ${x.ask}`,
+      after: x.opts[0],
+      hard: true,
+      story: true,
+      next,
+    }),
+    undefined,
+  );
+}
+// A sentence with a gap, a riddle, or a sentence that is true or silly.
+function sentenceQuestion(kind, i, level) {
+  if (kind === 'fill') {
+    return {
+      key: i.text,
+      ask: 'Tap the missing word.',
+      prompt: i.text,
+      style: 'sentence',
+      answer: i.word,
+      opts: i.opts.map(word => ({ word })),
+      say: i.text.replace('___', ', something, '),
+      after: i.text.replace('___', i.word),
+      means: level >= 9 && meaning(i.word),
+    };
+  }
+  if (kind === 'riddles') {
+    return {
+      key: i.text,
+      ask: 'Read the riddle. What is it?',
+      prompt: i.text,
+      style: 'sentence',
+      answer: i.word,
+      opts: i.opts.map(word => ({ word })),
+      say: i.text,
+      after: i.word,
+    };
+  }
+  if (kind === 'silly') {
+    return {
+      key: i.text,
+      ask: 'Read it. Is it true or silly?',
+      prompt: i.text,
+      style: 'sentence',
+      answer: i.word,
+      opts: [
+        { word: 'true', label: '👍 true' },
+        { word: 'silly', label: '🤪 silly' },
+      ],
+      say: i.text,
+      after: i.text,
+    };
+  }
+}
+// A word to learn by heart: heard, then tapped or spelled.
+function heartQuestion(i, level) {
+  const base = {
+    key: i.word,
+    answer: i.word,
+    say: i.word,
+    after: i.word,
+    heart: i.parts,
+    prompt: '❤️',
+    style: 'big',
+    free: true,
+    talk: true,
+  };
+  if (i.word.length > 2 && i.word.length < 7 && Math.random() < 0.35)
+    return { ...base, ask: '❤️ Heart word! Listen. Spell it!', hard: true, tiles: shuffle([...i.word]) };
+  const near = [...HEARTS.slice(0, level), LEVELS.slice(0, level).flatMap(l => [...l.words, ...(l.more || [])].map(x => x.word))]
+    .flat()
+    .filter(x => x !== i.word && !alike(x, i.word))
+    .map(x => [looksLike(x, i.word) + Math.random(), x])
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, 5);
+  return {
+    ...base,
+    ask: '❤️ Heart word! Listen. Tap it.',
+    opts: [i.word, ...shuffle(near.map(x => x[1])).slice(0, 2)].map(word => ({ word })),
+  };
+}
+// The hard levels: the word is typed.
+function typedQuestion(base, i, mode) {
+  const typing = Math.random();
+  // The first letter and the consonants stay.
+  if ((mode === 'type' && typing < 0.4) || (mode === 'flash' && typing < 0.25))
+    return {
+      ...base,
+      ask: 'Fill the gaps. Type the whole word.',
+      prompt: i.word[0] + i.word.slice(1).replace(/[aeiou]/g, '_'),
+      input: true,
+      free: true,
+      hard: true,
+      talk: true,
+    };
+  if (mode === 'type' || (mode === 'flash' && typing < 0.5))
+    return { ...base, ask: 'Listen. Type the word.', prompt: '👂', style: 'big', input: true, free: true, hard: true, talk: true };
+  if (mode === 'flash') return { ...base, ask: 'Look fast! Then type it.', prompt: i.word, input: true, flash: true, hard: true };
+}
 function readQuestion(level, last, want, boss) {
   const L = LEVELS[level - 1],
     fresh = a =>
@@ -674,116 +1010,18 @@ function readQuestion(level, last, want, boss) {
       : dice < (L.fillRate || 0.45)
         ? shuffle(['fill', 'silly', 'riddles'].filter(k => L[k]))[0]
         : 'word';
-  if (kind === 'stories') {
-    // each story has two questions, one after the other
-    const st = fresh(L.stories);
-    return st.qs.reduceRight(
-      (next, x, n) => ({
-        key: n ? st.text + n : st.text,
-        ask: '📖 Read the story.',
-        prompt: st.text,
-        question: x.ask,
-        style: 'story',
-        answer: x.opts[0],
-        opts: shuffle(x.opts.map(word => ({ word }))),
-        say: `${st.text} ${x.ask}`,
-        after: x.opts[0],
-        hard: true,
-        story: true,
-        next,
-      }),
-      undefined,
-    );
-  }
-  if (kind === 'fill') {
-    const i = find(L.fill);
-    return {
-      key: i.text,
-      ask: 'Tap the missing word.',
-      prompt: i.text,
-      style: 'sentence',
-      answer: i.word,
-      opts: i.opts.map(word => ({ word })),
-      say: i.text.replace('___', ', something, '),
-      after: i.text.replace('___', i.word),
-      means: level >= 9 && meaning(i.word),
-    };
-  }
-  if (kind === 'riddles') {
-    const i = find(L.riddles);
-    return {
-      key: i.text,
-      ask: 'Read the riddle. What is it?',
-      prompt: i.text,
-      style: 'sentence',
-      answer: i.word,
-      opts: i.opts.map(word => ({ word })),
-      say: i.text,
-      after: i.word,
-    };
-  }
-  if (kind === 'silly') {
-    const i = find(L.silly);
-    return {
-      key: i.text,
-      ask: 'Read it. Is it true or silly?',
-      prompt: i.text,
-      style: 'sentence',
-      answer: i.word,
-      opts: [
-        { word: 'true', label: '👍 true' },
-        { word: 'silly', label: '🤪 silly' },
-      ],
-      say: i.text,
-      after: i.text,
-    };
-  }
+  if (kind === 'stories') return storyQuestion(fresh(L.stories));
+  if (kind !== 'word') return sentenceQuestion(kind, find(L[kind]), level);
   const known = want && L.heart?.find(x => x.word === want);
-  if (known || (!want && L.heart && Math.random() < 0.3)) {
-    const i = known || fresh(L.heart),
-      base = {
-        key: i.word,
-        answer: i.word,
-        say: i.word,
-        after: i.word,
-        heart: i.parts,
-        prompt: '❤️',
-        style: 'big',
-        free: true,
-        talk: true,
-      };
-    if (i.word.length > 2 && i.word.length < 7 && Math.random() < 0.35)
-      return { ...base, ask: '❤️ Heart word! Listen. Spell it!', hard: true, tiles: shuffle([...i.word]) };
-    const near = [...HEARTS.slice(0, level), LEVELS.slice(0, level).flatMap(l => [...l.words, ...(l.more || [])].map(x => x.word))]
-      .flat()
-      .filter(x => x !== i.word && !alike(x, i.word))
-      .map(x => [looksLike(x, i.word) + Math.random(), x])
-      .sort((a, b) => b[0] - a[0])
-      .slice(0, 5);
-    return {
-      ...base,
-      ask: '❤️ Heart word! Listen. Tap it.',
-      opts: [i.word, ...shuffle(near.map(x => x[1])).slice(0, 2)].map(word => ({ word })),
-    };
-  }
+  if (known || (!want && L.heart && Math.random() < 0.3)) return heartQuestion(known || fresh(L.heart), level);
   const all = [...L.words, ...(L.more || [])],
     i = (want && find(all)) || fresh(Math.random() < 0.6 ? L.words : all),
     base = { key: i.word, answer: i.word, say: i.word, after: i.word, means: level >= 9 && !L.mode?.includes('def') && meaning(i.word) };
-  const typing = Math.random();
-  // The first letter and the consonants stay.
-  if ((L.mode === 'type' && typing < 0.4) || (L.mode === 'flash' && typing < 0.25))
-    return {
-      ...base,
-      ask: 'Fill the gaps. Type the whole word.',
-      prompt: i.word[0] + i.word.slice(1).replace(/[aeiou]/g, '_'),
-      input: true,
-      free: true,
-      hard: true,
-      talk: true,
-    };
-  if (L.mode === 'type' || (L.mode === 'flash' && typing < 0.5))
-    return { ...base, ask: 'Listen. Type the word.', prompt: '👂', style: 'big', input: true, free: true, hard: true, talk: true };
-  if (L.mode === 'flash') return { ...base, ask: 'Look fast! Then type it.', prompt: i.word, input: true, flash: true, hard: true };
+  return typedQuestion(base, i, L.mode) || wordQuestion(base, i, level, all);
+}
+// Games with one word: read it, hear it, match it, spell it, rhyme it.
+function wordQuestion(base, i, level, all) {
+  const L = LEVELS[level - 1];
   const near = shuffle((i.pic || L.mode ? L.words : all).filter(x => x !== i && !alike(x.word, i.word))).sort(
     (a, b) => looksLike(b.word, i.word) - looksLike(a.word, i.word),
   );
@@ -905,7 +1143,14 @@ function mathQuestion(level, last) {
     sums = [...new Map(Array.from({ length: 12 }, make))].filter(x => x[0] !== last?.key); // each sum once
   while (!sums.length) sums.push(...[make()].filter(x => x[0] !== last?.key));
   const [text, n] = rested(sums, x => x[0]);
-  const wrong = shuffle([n + 1, n - 1, n + 2, n + 10, n - 10, n - 2].filter(x => x > 0)).slice(0, 2);
+  // Wrong answers are ones a real slip would give, so the last digit alone never settles it.
+  const [, a, b] = text.match(/^(\d+) × (\d+)$/)?.map(Number) || [],
+    adding = text.match(/^(\d+) \+ (\d+) × (\d+)$/)?.map(Number), // adding first
+    square = text.match(/^(\d+)²(?: − (\d+))?$/)?.map(x => Number(x) || 0), // doubling, not squaring
+    slips = !a ? [1, -1, 2, -2, 10, -10] : a > 10 ? [10, -10, 20, -20] : [a, -a, b, -b];
+  const wrong = shuffle([...new Set(slips.map(d => n + d))].filter(x => x > 0)).slice(0, 2);
+  const classic = adding ? (adding[1] + adding[2]) * adding[3] : square ? 2 * square[1] - square[2] : 0;
+  if (classic > 0 && classic !== n && !wrong.includes(classic)) wrong[0] = classic; // the mistake this level is about
   const out = (t, x) => (t.includes('___') ? t.replace('___', x) : `${t} = ${x}`);
   const aloud = t =>
     t
@@ -963,7 +1208,8 @@ function factQuestion(levels, level, last, key) {
         x => x.text,
       );
   const claim = x => `${i.text} Is it ${x}?`;
-  if (Math.random() < 0.3)
+  if (Math.random() < 0.3 && !i.text.startsWith('Which'))
+    // "which one" needs its choices
     return yesNo({ key: i.text, prompt: claim(i.word), say: i.text, after: i.word, free: true, fact: true }, claim(pick(i.opts.slice(1))));
   return {
     key: i.text,
@@ -1014,10 +1260,11 @@ function makeQuestion(subject, level, last, review = [], due = [], boss = false,
 
 // Everyone starts at level 1 and climbs. hist: this level's answers, true = right first time with no help.
 // fast: no misses yet, so a strong reader gets to the right level quickly.
-function nextLevel(level, hist, max, fast = false) {
+// back: this level was passed before, so it takes a surer score to leave it again, and nobody bounces up and down.
+function nextLevel(level, hist, max, fast = false, back = false) {
   const right = n => hist.slice(-n).filter(Boolean).length;
-  if (level < max && ((hist.length >= 10 && right(10) >= 8) || (fast && right(5) === 5))) return level + 1;
-  if (hist.length >= 6 && right(6) <= 2 && level > 1) return level - 1;
+  if (level < max && ((hist.length >= 10 && right(10) >= (back ? 9 : 8)) || (fast && right(5) === 5))) return level + 1;
+  if (level > 1 && ((hist.length >= 6 && right(6) <= 1) || (hist.length >= 10 && right(10) <= 4))) return level - 1;
   return level;
 }
 

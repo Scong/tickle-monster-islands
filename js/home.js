@@ -322,7 +322,27 @@ const coin = i => {
 };
 const has = (built, i) => ((built >> i) & 1) === 1;
 const bitsOf = kind => owned.reduce((n, x) => (x.startsWith(kind + ':') ? n | (1 << Number(x.split(':')[1])) : n), 0); // which pets or capes I have
-const addGems = n => (purse = Math.min(purse + n, 9999));
+// The more you build and the more of it is golden, the grander your island.
+const RANKS = [
+  [0, 'Camp'],
+  [3, 'Village'],
+  [8, 'Town'],
+  [14, 'City'],
+  [20, 'Kingdom'],
+  [30, 'Golden Kingdom'],
+  [40, 'Kingdom of Legends'],
+];
+const countBits = n => HOME.filter((_, i) => has(n, i)).length;
+const rankOf = p => RANKS.findLast(([n]) => countBits(p.home) + countBits(p.gild) >= n)[1];
+// The tower never ends: each floor costs a little more, up to a limit.
+const TOWER_FROM = 8; // things to build before it opens
+const floorPrice = () => Math.min(50, 20 + 2 * floors);
+const nextRank = () => RANKS.find(([n]) => countBits(home) + countBits(gild) < n);
+function addGems(n) {
+  if (!n) return;
+  purse = Math.min(purse + n, 9999);
+  if (me.name) save();
+}
 function openHome(id = 'me') {
   setZoom(1);
   if (atlas) closeMap();
@@ -342,6 +362,12 @@ function openHome(id = 'me') {
   );
   side = id === 'me' ? sideOf(choice) : 0;
   drawShop();
+}
+// A game started or stopped while a home was on screen.
+function leaveHome() {
+  visit = null;
+  $('home').hidden = true;
+  $('game').classList.remove('visiting');
 }
 function closeHome() {
   visit = null;
@@ -374,6 +400,13 @@ function drawShop() {
     });
   $('home').hidden = false;
   if (visit !== 'me') return $('home').replaceChildren(text(`🏠 This is ${players[visit]?.name}'s home!`), cross, back);
+  const pay = n => (HOME[choice][7] ? (points[HOME[choice][7]] -= n) : (purse -= n)),
+    grew = was => {
+      const now = rankOf({ home, gild });
+      if (now === was) return;
+      toast(`🎉 Your ${was} is now a ${now}!`);
+      beep(523, 659, 784, 1047, 1319);
+    };
   const gift = giftOf(choice),
     worn = me.look[gift.slot] === gift.n,
     what = gift.slot === 'glow' ? `✨ ${gift.name} around you` : `🐾 ${gift.name} for your pet`;
@@ -384,25 +417,71 @@ function drawShop() {
       return drawShop();
     }
     if (money.have < price) return toast(`You need ${price - money.have} more ${money.icon}. ${money.how}`);
-    if (HOME[choice][7]) points[HOME[choice][7]] -= price;
-    else purse -= price;
+    const was = rankOf({ home, gild });
+    pay(price);
     home |= 1 << choice;
     me = { ...me, look: { ...me.look, [gift.slot]: gift.n } }; // put it on straight away
     beep(523, 659, 784, 1047);
     saveHome();
     drawShop();
+    grew(was);
   });
+  const plate = button(`✨ Make it golden: ${money.icon} ${price * 2}`, () => {
+    if (money.have < price * 2) return toast(`You need ${price * 2 - money.have} more ${money.icon}. ${money.how}`);
+    const was = rankOf({ home, gild });
+    pay(price * 2);
+    gild |= 1 << choice;
+    beep(659, 784, 988, 1319);
+    saveHome();
+    drawShop();
+    grew(was);
+  });
+  // A floor can be paid for with gems or with any subject's points.
+  const cost = floorPrice(),
+    built = countBits(home),
+    tower = text(built < TOWER_FROM ? `🗼 Build ${TOWER_FROM - built} more to start a tower!` : `🗼 Tower floor ${floors + 1}: ${cost} of`),
+    coins = Object.assign(document.createElement('div'), { className: 'actions' });
+  coins.hidden = built < TOWER_FROM;
+  coins.append(
+    ...['gems', ...Object.keys(points)].map(k => {
+      const icon = SUBJECTS[k]?.icon || '💎',
+        have = SUBJECTS[k] ? points[k] : purse;
+      return button(
+        icon,
+        () => {
+          if (have < cost) return toast(`You need ${cost - have} more ${icon}.`);
+          SUBJECTS[k] ? (points[k] -= cost) : (purse -= cost);
+          floors++;
+          side = 0; // where it stands
+          beep(440 + (floors % 12) * 40, 660 + (floors % 12) * 40);
+          saveHome();
+          drawShop();
+          if (floors % 10 === 0) toast(`🗼 ${floors} floors! What a tower!`);
+        },
+        `Pay with ${SUBJECTS[k] ? SUBJECTS[k].name + ' points' : 'gems'}`,
+      );
+    }),
+  );
+  plate.hidden = !mine || has(gild, choice);
   const extra = text(mine ? what : `You also get: ${what}`);
   extra.className = 'wallet';
-  const wallet = text(['💎 ' + purse, ...Object.entries(points).map(([k, n]) => `${SUBJECTS[k].icon} ${n}`)].join('  '));
+  const next = nextRank(),
+    left = next && next[0] - countBits(home) - countBits(gild),
+    rank = text(`👑 ${rankOf({ home, gild })}` + (next ? `. ${left} more to be a ${next[1]}!` : '. You did it all!'));
+  rank.className = 'wallet';
+  const wallet = text(['💎\u00a0' + purse, ...Object.entries(points).map(([k, n]) => `${SUBJECTS[k].icon}\u00a0${n}`)].join('  '));
   wallet.className = 'wallet';
   $('home').replaceChildren(
+    rank,
     wallet,
     button('◀', turn(-1), 'Back one'),
     text(name),
     button('▶', turn(1), 'Next one'),
     buy,
     extra,
+    plate,
+    tower,
+    coins,
     cross,
     back,
   );
@@ -412,15 +491,86 @@ function saveHome() {
     save();
     return sync();
   }
-  const name = $('name').value.trim();
+  const name = readerName();
   if (!name) return;
-  saves[name] = { ...(Object.keys(saves).includes(name) ? saves[name] : { v: 2, slipped: {} }), purse, home, points, look: me.look };
-  persist();
+  saves[name] = {
+    ...(Object.keys(saves).includes(name) ? saves[name] : { v: 3, slipped: {} }),
+    purse,
+    home,
+    gild,
+    floors,
+    points,
+    look: me.look,
+  };
+  persist(name);
+}
+// The newest floors, with the rest hidden in a cloud at the bottom.
+const FLOORS = ['#e8483f', '#f59a23', '#f7d038', '#4caf50', '#2f9fd8', '#5a55c9', '#e46db0'];
+function drawTower(n, x, y, t) {
+  const seen = Math.min(n, 9),
+    box = (dx, dy, w, h, c) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(x + dx, y + dy, w, h);
+    };
+  shadow(x, y, 26);
+  for (let i = 0; i < seen; i++) {
+    const top = -8 * (i + 1);
+    box(-12, top - 1, 24, 9, INK);
+    box(-11, top, 22, 7, FLOORS[(n - seen + i) % FLOORS.length]);
+    for (const w of [-7, 0, 7]) box(w - 1, top + 2, 3, 3, '#fff6da');
+  }
+  if (n > seen)
+    for (const [dx, w] of [
+      [-18, 14],
+      [-6, 16],
+      [6, 13],
+    ])
+      box(dx, -5, w, 7, '#ffffff');
+  mini(held('golden axe'), x, y - 8 * seen + (calm ? 0 : Math.sin(t * 2)), 0.7);
+  label(`${n}`, x, y + 5, 7, '#ffe89a');
+}
+// One cup on the beach for every round won, each in its own color. They are numbered.
+function drawTrophies(won) {
+  const from = Math.max(0, won - 9); // the newest ones, if there are very many
+  for (let i = from; i < won; i++) {
+    const x = 46 + (i - from) * 17,
+      cup = FLOORS[(i + 2) % FLOORS.length];
+    mini(
+      sprite('cup-' + cup, 16, 18, r => {
+        r(1, 2, 14, 5, '#ffe89a');
+        r(3, 1, 10, 8, cup);
+        r(5, 9, 6, 2, cup);
+        r(7, 10, 2, 4, '#ffe89a');
+        r(4, 13, 8, 4, '#8a5a34');
+      }),
+      x,
+      172,
+      1,
+    );
+    label(`${i + 1}`, x, 178, 6, '#ffe89a');
+  }
+}
+// A gold shape that peeks out from behind a golden building.
+function golden(name) {
+  const key = 'gold-' + name;
+  if (cache.has(key)) return cache.get(key);
+  const from = cache.get('home-' + name) || sprite('home-' + name, ...HOME.find(x => x[0] === name).slice(4, 7)),
+    c = Object.assign(document.createElement('canvas'), { width: from.width, height: from.height }),
+    g = c.getContext('2d');
+  g.drawImage(from, 0, 0);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = '#ffc93c';
+  g.fillRect(0, 0, c.width, c.height);
+  cache.set(key, c);
+  return c;
 }
 $('goHome').onclick = () => openHome();
 $('myHome').onclick = () => openHome();
 function drawHome(t) {
-  const p = visit === 'me' ? { ...me, home, pets: bitsOf('pet') } : players[visit];
+  const p =
+    visit === 'me'
+      ? { ...me, home, gild, floors, wins, best: Math.max(me.best, reached(me.name || readerName())), pets: bitsOf('pet') }
+      : players[visit];
   if (!p) return closeHome(); // they left
   cam.x = cam.y = 0;
   const box = (x, y, w, h, c) => {
@@ -440,6 +590,7 @@ function drawHome(t) {
   for (let i = 0; i < 50; i++) box(34 + ((i * 47) % 200), 40 + ((i * 29) % 118), 2, 1, '#6db044');
   const list = HOME.flatMap(([name, , x, y, w, h, draw], i) => {
     if (sideOf(i) !== side) return [];
+    const bob = name === 'balloon' && !calm ? Math.round(Math.sin(t) * 3) : 0;
     const ghost = visit === 'me' && i === choice && !has(p.home, i);
     return has(p.home, i) || ghost
       ? [
@@ -447,7 +598,17 @@ function drawHome(t) {
             y,
             () => {
               ctx.globalAlpha = ghost ? 0.45 + (calm ? 0 : Math.sin(t * 4) * 0.15) : 1; // a see-through look at what you could get
-              put(sprite('home-' + name, w, h, draw), x, y + (name === 'balloon' && !calm ? Math.sin(t) * 3 : 0));
+              if (has(p.gild, i))
+                for (const [dx, dy] of [
+                  [-2, 0],
+                  [2, 0],
+                  [0, -2],
+                  [0, 2],
+                ])
+                  put(golden(name), x + dx, y + dy + bob);
+              put(sprite('home-' + name, w, h, draw), x, y + bob);
+              if (has(p.gild, i) && !calm && Math.sin(t * 2 + i * 2) > 0.3)
+                put(bit('golden'), x + Math.sin(i + Math.floor(t)) * w * 0.4, y - h * 0.6);
               ctx.globalAlpha = 1;
             },
           ],
@@ -467,6 +628,22 @@ function drawHome(t) {
       ),
     ]);
   });
+  if (!side) list.push([170, () => drawTrophies(p.wins)]);
+  if (!side && p.floors) list.push([106, () => drawTower(p.floors, 158, 106, t)]);
+  // monsters you have befriended move in, three on each side of the sea. Befriend one again and it gets a crown.
+  for (let i = side * 3; i < side * 3 + 3 && i < p.best - 1; i++) {
+    const [x, y] = roam(i + 11, calm ? 0 : 0.16),
+      img = boss(i, 'happy'),
+      hop = calm ? 0 : Math.abs(Math.sin(t * 3 + i)) * 2;
+    list.push([
+      y,
+      () => (
+        shadow(x, y, 14),
+        ctx.drawImage(img, Math.round(x - img.width / 4), Math.round(y - img.height / 2 - hop), img.width / 2, img.height / 2),
+        p.best - 1 > i + THEMES.length && mini(crown(), x, y - img.height / 2 - hop + 3, 0.6)
+      ),
+    ]);
+  }
   list.push([
     128,
     () => {
@@ -479,11 +656,5 @@ function drawHome(t) {
     },
   ]);
   list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
-  label(
-    `🏠 ${p.name || $('name').value.trim() || 'My home'}`,
-    VIEW_W / 2,
-    14,
-    Math.max(8, (13 * VIEW_W) / $('map').clientWidth),
-    '#ffe89a',
-  );
+  label(`👑 ${p.name || readerName() || 'My'}: ${rankOf(p)}`, VIEW_W / 2, 14, Math.max(8, (13 * VIEW_W) / $('map').clientWidth), '#ffe89a');
 }

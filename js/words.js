@@ -1,3 +1,30 @@
+// Mixed-up stories for an island puzzle: four parts in the right order. One row each for levels 1, 2 and 3, then one for each pair of levels.
+const ORDERS = [
+  `Ben gets an egg. / He hits it on the pan. / The egg gets hot. / Ben has it on a bun.
+Meg is in bed. / Meg gets up. / Meg runs to the bus. / The bus lets Meg off at the hut.
+Dan has ten nuts. / He puts the nuts in a bag. / The bag has a rip. / The nuts are on the rug!
+Max has mud on him. / He gets in the tub. / He rubs and rubs. / Max is not a mess!`,
+  `A duck sat on a rock. / The rock was hot. / The duck ran to the bath. / The duck got wet.
+The bell rang. / Josh ran to the shop. / He got a fish in a dish. / The fish is in the tub at his hut.
+A hen sat on an egg. / Tap, tap! The egg had a cut in it. / A wet chick got out. / The chick ran to its mom.
+Beth had a cut on her leg. / Mom got a cloth. / Mom put it on the cut. / Then Beth ran to the shop.`,
+  `Fred got a big stick. / He dug in the sand with it. / The stick hit a chest. / The chest had a red ring in it.
+The ship hit a rock. / The rock left a crack in it. / The men got on a raft. / The raft got to land.
+Beth fell off a step. / She cut her leg. / Mom put a cloth on the cut. / Then Beth ran back to the swing.
+A hen sat on an egg. / Tap, tap! The egg had a crack. / A wet chick got out. / The chick ran to its mom.`,
+  `Jake dug a hole. / He dropped a seed in it. / A small stem came up. / Now it has a red rose on top.
+Snow fell all night. / Kate woke up and saw it. / She put on her hat and ran out. / She made a man with a stick nose.
+Pete got a flat tire. / He took the wheel off. / He put a patch on the hole. / Then he rode his bike home.
+Jane lit a lamp. / She crept into the cave. / She spotted a gold cup. / She ran home with the cup.`,
+  `The baker mixed flour and water. / He left the dough to rise. / He baked it in a hot oven. / The bread cooled on the shelf.
+Dark clouds rolled in. / Rain began to pour. / The river rose over the road. / Boats had to rescue the farmers.
+Rosa found a torn map. / She taped it back together. / It led her to an old oak tree. / Under its roots was a silver box.
+The egg cracked open. / A tiny turtle crawled out. / It raced across the sand. / At last it reached the waves.`,
+  `The inventor sketched a flying machine. / She built it from wood and cloth. / On its first test, it crashed. / She fixed the wings, and it soared.
+A letter arrived with no name on it. / Theo held it up to the light. / Hidden writing slowly appeared. / It told him where to meet the stranger.
+The explorers packed their ship. / A storm snapped the mast at sea. / They drifted until they saw land. / They repaired the ship and sailed home.
+The museum alarm rang at midnight. / Guards found an empty case. / A trail of glitter led to the kitchen. / There sat a raccoon, wearing the crown.`,
+].map(b => b.split('\n').map(s => s.split(' / ')));
 // Extra reading for levels 1 to 8: words without pictures, made-up words, riddles, sentences and short stories.
 // Each line follows that level's spelling patterns, plus a few very common words.
 const MORE = [
@@ -11,11 +38,11 @@ const MORE = [
       It has a web. | bug pig fox
       You can sit in it and go. | bus rug pen
       You put it on top of you. | hat leg jam
-      It is fat and likes mud. | pig cat jet
+      It is fat. It can sit in mud. | pig cat net
       You can jot with it. | pen net egg
       It is red and a bit like a dog. | fox hen ant
-      A hen sits on it. | egg van can
-      You can run and hop on it. | leg box cup`,
+      A hen sits on it. | egg fan gum
+      You can hop on it. A dog has four. | leg cup jam`,
     fill: `I can ___ up the hill. | run rug rub
       Mom has a hot ___. | cup cut cub
       Ten men dug a big ___. | pit pin pig
@@ -64,17 +91,17 @@ const MORE = [
       '+You can kick a ball.|-A fish has long legs.|+A shop can sell socks.|-You chop a ship with a sock.|+A moth has wings.|-A ship can sing and chat.|+You can pick up a shell.|-A duck can shut its shop.|+You can sit on a rock.|-A king lives in a sock.|+You can wish for luck.|-You chop a log with a dish.',
     stories: `Chip is a chick. He fell in the bath. He got wet! A duck got him out. Chip and the duck are pals. # Where did Chip fall? = in the bath|in the shed|off a ship # Who got him out? = a duck|a king|a fish
       Beth has a shop. She sells shells and socks. A man got ten shells. He put them in a sack. # What did the man get? = ten shells|ten socks|a sack of chips # What does Beth have? = a shop|a ship|a shed
-      The king had a ring. Is it in the bath? No. Is it in the bed? No. It is on his thumb! # What did the king wish to get? = his ring|his sock|his lunch # Where was it? = on his thumb|in the bath|in bed
+      The king had a ring. Is it in the bath? No. Is it in the bed? No. It is on his neck! # What did the king wish to get? = his ring|his sock|his lunch # Where was it? = on his neck|in the bath|in bed
       Josh and Liz ran up a hill. They sat on a rock. Then a duck ran off with the lunch! # Where did they sit? = on a rock|in a shed|on a ship # What did the duck get? = the lunch|the rock|a sock
       A moth sat on a bell. Dad rang the bell. Bang! The moth got up, up, up! # What did the moth sit on? = a bell|a sack|a dish # What did Dad do? = rang the bell|sat on a moth|fed a chick`,
   },
   {
-    more: 'stop step stem spin spot spill skip skin snap snack snug smell small sled slip slam flat flip flap float black block blink clap clip club plan plus plum glad glass grab grin grass drop drip dress trip trap trick truck brick bring crash crisp crust jump lamp camp stamp bump sand land wind pond bend send sent went tent best nest rest test just must dust lost cost fast last cast gift left soft milk silk help belt melt felt',
+    more: 'stop step stem spin spot spill skip skin snap snack snug smell smash sled slip slam flat flip flap flop black block blink clap clip club plan plus plum glad glass grab grin grass drop drip dress trip trap trick truck brick bring crash crisp crust jump lamp camp stamp bump sand land wind pond bend send sent went tent best nest rest test just must dust lost cost fast last cast gift left soft milk silk help belt melt felt',
     fake: 'frop drasp clest snupt grond plind trusk spamp stroft grib flist crund brop',
     riddles: `It can jump, and it is wet. | frog drum lamp
       You rest in it when you camp. | tent truck belt
       You bang it with a stick. | drum dress milk
-      It is black and white and it smells! | skunk swan crab
+      It is black and white and it smells! | skunk frog crab
       It tells you when to get up. | clock flag brick
       You can drink it from a cup. | milk sand dust
       You sit on it and go fast on a hill. | sled stamp nest
@@ -82,22 +109,22 @@ const MORE = [
       Eggs rest in it. | nest gift truck
       It helps you see when the sun is not up. | lamp drum belt
       You get it when you are six! | gift pond brick
-      It has a long neck and can swim. | swan skunk frog`,
+      It has ten legs and can snap. | crab skunk frog`,
     fill: `Do not ___ on the wet step! | slip slap clip
-      The ant went up the plant ___. | stem stand stamp
+      The ant went up the plant ___. | stem step stamp
       Put the plums in the ___. | basket blast brisk
       The wind hit the ___. | tent went sent
       Glen has a big ___. | grin grand glad
       Can you ___ me lift this? | help held hemp
       The truck went ___. | fast fist felt
-      We had to ___ at the red light. | stop stem spot
+      We had to ___ at the red flag. | stop stem spot
       I lost my ___ in the sand. | belt bent best
       The glass fell and went ___. | crash crisp crust`,
     silly:
       '+Grass can get wet.|-A truck can blink and grin.|+A gift can be in a box.|-A nest is a kind of drum.|+You can skip and clap.|-You get milk from a brick.|+A lamp can help you see.|-A frog must dress for camp.|+Glass can crack.|-You can spill a clock.|+Dust can get on a lamp.|-You can swim in a lamp.',
     stories: `Fran went to camp. She was in bed. She felt a bump on the tent. Was it a skunk? No! It was just a frog. # What bumped the tent? = a frog|a skunk|a truck # Where was Fran? = at camp|at the pond|in a truck
-      Brad had a black drum. He hit it so fast that the stick snapped. His pal Glen lent him a flag. Bang! It was the best band. # What snapped? = the stick|the drum|the flag # Who lent him a flag? = Glen|Fran|a swan
-      A crab sat on the sand. A swan swam up. "Can I have a snack?" said the swan. The crab went snap! The swan left fast. # What did the swan want? = a snack|a nap|a drum # What did the crab do? = It went snap.|It sat and slept.|It had a snack.
+      Brad had a black drum. He hit it so fast that the stick snapped. His pal Glen lent him a flag. Bang! It was the best band. # What snapped? = the stick|the drum|the flag # Who lent him a flag? = Glen|Fran|a crab
+      A crab sat on the sand. A frog swam up. "Can I have a snack?" said the frog. The crab went snap! The frog left fast. # What did the frog want? = a snack|a nap|a drum # What did the crab do? = It went snap.|It sat and slept.|It had a snack.
       The truck was stuck in soft sand. Gran got planks. Jim put them flat. The truck went up on the planks. It was not stuck! # What was stuck? = the truck|the sled|Gran # What helped? = planks|a lamp|a belt
       Stan planted a plum pit. He let it drink. He slept. He sat. He slept. Then up went a small stem! # What did Stan plant? = a plum pit|a brick|an egg # What went up? = a stem|a frog|a red flag`,
   },
@@ -132,11 +159,11 @@ const MORE = [
       Mike rode his bike to the lake. The path was wide, then it was not. Splash! Mike and his bike were wet. He smiled and rode home. # Where did Mike ride? = to the lake|to a cave|to a game # Was Mike mad? = no, he smiled|yes, he yelled|yes, he broke his bike
       A brave mole went in a cave. He came close to two white shapes. Will they bite? No! They were just stones. # What were the white shapes? = stones|mice|snakes # What was the mole like? = brave|late|mad
       Jane had a kite. The wind broke the line. The kite rose up and up. At five, it came to rest in a pine by her home. # What broke? = the line|the gate|the bike # Where did the kite land? = in a pine|in the lake|on a plane
-      Pete the snake was sad. He could not ride a bike or skate. Then the mice fell in a hole. Pete made himself into a rope! The mice climbed up his side. # Why was Pete sad? = he could not ride or skate|he fell in a hole|he lost a bone # How did he help? = he was like a rope|he made a fire|he rode home`,
+      Pete the snake was sad. He could not ride a bike or skate. Then the mice fell in a hole. Pete made himself into a rope! The mice climbed up his side. # Why was Pete sad? = he could not ride or skate|he fell in a big black hole|he lost a bone # How did he help? = he was like a rope|he made a fire|he rode home`,
   },
   {
     more: 'day play stay gray tray paint chain sail mail see feet green sleep street eat read dream clean beach goal coat toast road grow snow yellow night light bright high cook look book wood soon food room zoo cloud loud shout found brown town clown boy toy coin point new chew blue true',
-    fake: 'troat sneep draim ploon greel foap clight snoy braud meach',
+    fake: 'troat sneep draim ploon greel foap clight snoy braup meach',
     riddles: `It buzzes and makes honey. | bee sheep goat
       It is slow and has its house on its back. | snail train queen
       You use it to clean your hands. | soap toast road
@@ -190,9 +217,9 @@ const MORE = [
       It falls in winter, and no two are the same. | snowflake popcorn notebook
       It is red with black spots. | ladybug rainbow keyboard
       You may see it in the sky after rain. | rainbow suitcase cupcake
-      You pack it for a trip. | suitcase mailbox snowman
+      It has a handle, and you pack it for a trip. | suitcase mailbox snowman
       It pops when it gets hot. | popcorn bathtub football
-      It melts when spring comes. | snowman keyboard ladybug
+      It has a carrot nose and melts in spring. | snowman keyboard ladybug
       It needs wind to go. | sailboat pancake handshake`,
     fill: `If you are not happy, you are ___. | unhappy happily happen
       Please ___ the door with this key. | unlock unpack untie
@@ -214,7 +241,9 @@ const MORE = [
     stories: `Mr. Hill was a forgetful baker. He made a cake with no sugar. He remade it with no eggs. At last he reread the recipe slowly, and the cake was wonderful. # What did he forget first? = sugar|eggs|the pan # What helped him? = reading it again|a new oven|a helper
       Nell's notebook fell in the bathtub. She hung each page up to dry, like tiny shirts. The next day it was bumpy, but she could reread it all. # What happened to the notebook? = It got wet.|It got lost.|It was too small. # Could she still read it? = Yes, she could.|No, it was useless.
       The farmer was unlucky. The goats untied his boots, the wind unpacked his suitcase, and a duck sat in his mailbox. Then a rainbow came out, and he laughed loudly. # What did the goats do? = untied his boots|unlocked the gate|ate his lunch # How did he feel at the end? = cheerful|hopeless|sleepy
-      A fearless ladybug wanted to cross the playground. A football nearly squashed her. She hopped on the next one and rode it all the way! # How did she cross? = on a football|in a backpack|on a sailboat # Which word fits her? = brave|careless|unkind`,
+      A fearless ladybug wanted to cross the playground. A football nearly squashed her. She hopped on the next one and rode it all the way! # How did she cross? = on a football|in a backpack|on a sailboat # Which word fits her? = brave|careless|unkind
+      The children made a snowman with a carrot nose. By sunset he was only a puddle. A rabbit hopped off happily with the carrot. # What happened to the snowman? = He melted.|He ran away.|He was unlocked. # Who ended up with the nose? = a rabbit|a farmer|the sunset
+      Grandpa mislaid his glasses. He looked under the bedspread, inside the teapot, and behind the bookcase. Then his grandson pointed at the top of his head. # Where were the glasses? = on his head|in the teapot|under the bed # What does mislaid mean? = lost for a while|broken in half|cleaned well`,
   },
   {
     more: 'animal hospital together tomorrow remember beautiful different important interesting favorite chocolate adventure dangerous vegetable furniture celebrate electric invisible discover imagine',
@@ -222,7 +251,7 @@ const MORE = [
       You open it when it rains. | umbrella telescope calendar
       It hops and carries a baby in its pouch. | kangaroo crocodile flamingo
       It makes tiny things look bigger. | microscope saxophone helicopter
-      It rushes sick people to the hospital. | ambulance motorcycle volcano
+      It has a siren and drives sick people to the hospital. | ambulance motorcycle volcano
       It shows the days and months. | calendar avocado basketball
       It is pink and often stands on one leg. | flamingo butterfly dinosaur
       It can erupt with hot lava. | volcano watermelon umbrella`,
@@ -238,7 +267,7 @@ const MORE = [
       Explorers discovered a volcano that smelled of chocolate. They were excited, until they noticed enormous footprints around it. Something else liked chocolate too. They tiptoed back to the boat. # Why did they leave? = something big was near|the chocolate was gone|the boat was sinking # What did the volcano smell of? = chocolate|smoke|strawberries
       Penelope the elephant loved hide and seek. She hid behind a tiny sunflower. Everybody saw her, but they pretended to search for twenty minutes. Penelope was delighted. # Why was she easy to find? = The flower was tiny.|She was singing.|It was sunny. # What did her friends pretend? = that they could not see her|that they were asleep|that they were lost
       An inventor built a robot to make breakfast. The first morning, it buttered the newspaper and toasted a slipper. The inventor ate cereal and wrote new instructions. # What did the robot toast? = a slipper|a newspaper|some cereal # Why did the inventor write new instructions? = The robot made mistakes.|The robot was tired.|The cereal was cold.
-      The museum was completely silent. Then a dinosaur skeleton sneezed! The guard dropped his sandwich. A small voice inside the bones whispered that it was dusty in there. # What did the guard drop? = his sandwich|a bone|his umbrella # Who was inside the bones? = someone hiding|the guard|nobody`,
+      The museum was completely silent. Then a dinosaur skeleton sneezed! The guard dropped his sandwich. A small voice inside the bones whispered that it was dusty in there. # What did the guard drop? = his sandwich|a bone|his umbrella # Where did the voice come from? = inside the bones|the sandwich|the street outside`,
   },
 ];
 
@@ -247,7 +276,9 @@ const HARD = {
   9: {
     stories: `The sign by the pond said the ice was thin. Ravi read it twice. His brother read it once, from the middle of the pond, very wet. # What happened to the brother? = He fell through the ice.|He was washing the sign.|He was painting. # Who was more careful? = Ravi|his brother|neither one
       Nora was sure the noise came from the house next door, but it was empty. Then a light went on. A cat looked out, with the light string in its teeth. # What turned on the light? = a cat|Nora|a thief # Why was Nora surprised? = The house was empty.|She was asleep.|It was daytime.
-      Dad said the recipe was easy. Two hours later there was flour on the ceiling, and we were eating toast. Dad said toast was the plan all along. # What really happened? = The cooking went wrong.|Dad made a cake.|We went out to eat. # Was toast really the plan? = No, Dad was joking.|Yes, from the start.|Yes, it was in the recipe.`,
+      Dad said the recipe was easy. Two hours later there was flour on the ceiling, and we were eating toast. Dad said toast was the plan all along. # What really happened? = The cooking went wrong.|Dad made a cake.|We went out to eat. # Was toast really the plan? = No, Dad was joking.|Yes, from the start.|Yes, it was in the recipe.
+      The coach said Omar was too short for the team. Omar said nothing. He practiced every morning before school. By spring, the coach was asking him to teach the others. # What changed the coach's mind? = how well Omar played|how tall Omar grew|a letter from school # How did Omar answer the coach? = by working hard|by shouting|by leaving the team
+      There was one cookie left and two sisters. Lily broke it in half, looked at both pieces, and handed over the bigger one. "Now you owe me," she said. # Why did Lily share? = She wanted a favor later.|She was already full.|She did not like cookies. # Which piece did she keep? = the smaller one|the bigger one|both of them`,
   },
   10: {
     fill: `The ___ castle was a thousand years old. | ancient fragile swift
@@ -268,7 +299,9 @@ const HARD = {
     stories: `The sign on the ancient bridge said one person at a time. The curious twins crossed together. Halfway over, the ropes began to tremble. They walked the rest of the way very slowly. # What did the twins ignore? = the sign|the river|the time # Why did they slow down? = They were nervous.|They were bored.|They were hungry.
       Every night, food vanished from the kitchen. Mom blamed the dog. Then Ella scattered flour on the floor. In the morning, the footprints were the size of Dad's slippers. # Why did Ella use flour? = to show footprints|to bake bread|to feed the dog # Who took the food? = Dad|the dog|Ella
       Grandma's clock was shabby and always wrong. A shop offered a lot of money for it. She smiled, shook her head, and said it told her something better than the time. # What did she do with the clock? = kept it|sold it|broke it # What does it probably give her? = happy memories|the right time|money
-      The stubborn donkey would not move. The farmer pulled. The farmer pushed. At last he gave up and sat down with an apple. The donkey walked right over. # What made the donkey move? = the apple|the pushing|the pulling # What should the farmer try next time? = an apple first|pushing harder|a longer rope`,
+      The stubborn donkey would not move. The farmer pulled. The farmer pushed. At last he gave up and sat down with an apple. The donkey walked right over. # What made the donkey move? = the apple|the pushing|the pulling # What should the farmer try next time? = an apple first|pushing harder|a longer rope
+      The guide warned us that the echo in the cave was mischievous. I shouted hello. After a pause, a voice replied, "We are closed." # Why was this odd? = An echo repeats what you say.|The cave was too small.|The guide was asleep. # Who might have answered? = someone in the cave|the echo itself|a bat
+      Sofia's report was due on Monday. On Friday she cleaned her desk. On Saturday she sharpened every pencil. On Sunday night she finally opened the book. # What was Sofia doing all weekend? = putting off the work|writing the report|reading the book # How did she probably feel on Sunday night? = rushed|relaxed|proud`,
   },
   11: {
     fill: `His fame was ___. By spring, nobody knew his name. | ephemeral ubiquitous tenacious
@@ -285,10 +318,12 @@ const HARD = {
       It was ___ to argue. Her mind was made up. | futile scarce lucid
       Water is ___ in the desert. | scarce opulent ubiquitous
       A judge must be ___. | impartial reluctant futile`,
-    stories: `The shop sign said it would open again in five minutes. A spider had built a web across the door, and three weeks of newspapers lay on the step. # What can you work out? = The owner has been gone for weeks.|The owner is at lunch.|The shop just opened. # What shows it best? = the pile of newspapers|the door|the five minutes
-      Marta praised the soup warmly, then quietly fed the rest to the plant. The next morning, the plant had lost its leaves. # What did Marta really think? = The soup was awful.|The soup was perfect.|The soup was cold. # What is the joke? = Even the plant could not stand it.|The plant could cook.|Marta owned a farm.
-      Every expert agreed the bridge would stand for a century. Only the engineer was reluctant to sign. The river, she noted, had not been asked. # What did the engineer mean? = The river could prove them wrong.|The river could talk.|The bridge was finished. # How did she feel? = doubtful|elated|bored
-      The novice lost nine chess games in a row to the champion. In the tenth, he offered a draw. The champion stared at the board for an hour, then accepted. # What does the ending suggest? = The novice had improved.|The champion was asleep.|The novice gave up. # Which word fits the novice? = tenacious|verbose|opulent`,
+    stories: `The shop sign said it would open again in five minutes. A spider had built a web across the door, and three weeks of newspapers lay on the step. # What can you work out? = The owner has been gone for weeks.|The owner is having a very long lunch.|The shop just opened. # What shows it best? = the pile of newspapers|the door|the five minutes
+      Marta praised the soup warmly, then quietly fed the rest to the plant. The next morning, the plant had lost its leaves. # What did Marta really think? = The soup was awful.|The soup was much too good to share.|The soup was cold. # What is the joke? = Even the plant could not stand it.|The plant could cook a much better soup.|Marta owned a farm.
+      Every expert agreed the bridge would stand for a century. Only the engineer was reluctant to sign. The river, she noted, had not been asked. # What did the engineer mean? = The river could prove them wrong.|The river could talk to the engineer.|The bridge was finished. # How did she feel? = doubtful|elated|bored
+      The novice lost nine chess games in a row to the champion. In the tenth, he offered a draw. The champion stared at the board for an hour, then accepted. # What does the ending suggest? = The novice had improved.|The champion was asleep at the board.|The novice gave up. # Which word fits the novice? = tenacious|verbose|opulent
+      The mayor announced that the new statue had been welcomed by everyone. Outside, a crowd was chanting so loudly that he had to repeat himself twice. # What was the crowd probably doing? = protesting|celebrating|listening quietly # What can we say about the mayor's claim? = It was not true.|It was carefully proved.|It was too modest.
+      Ilse returned the wallet with every bill still in it. The owner counted the money twice in front of her before saying thank you. # What did the counting suggest? = He did not trust her.|He was teaching her.|He had given her a reward. # How might Ilse have felt? = insulted|triumphant|curious`,
   },
   12: {
     fill: `Neither of the boys ___ ready. | is are were
@@ -308,7 +343,9 @@ const HARD = {
     stories: `Dear Neighbor, how generous of your dog to dig up my roses. Now I never need to water them. Please thank him, and think about a fence. # What is the tone? = sarcastic|grateful|frightened # What does the writer want? = a fence|more roses|a dog
       A study found that towns with more storks had more babies. Big towns have more chimneys for storks to nest on. They have more families too. # What explains the link? = the size of the town|storks bring babies|babies attract storks # What is the lesson? = A link is not always a cause.|Storks are dangerous.|Small towns are best.
       My grandfather kept his watch ten minutes fast so he would never be late. He always remembered it was fast, so he always was. # Was he on time? = No, he was late.|Yes, always.|He had no watch. # Why did the trick fail? = He allowed for the extra minutes.|The watch was broken.|He could not tell time.
-      Either side could cancel the deal with thirty days of notice, in writing. On May 1, Lena phoned to cancel. On May 2, she stopped paying. # What did Lena do wrong? = She did not write or wait.|She paid too much.|She wrote too early. # If she had written on May 1, when could she stop? = at the end of May|on May 2|in July`,
+      Either side could cancel the deal with thirty days of notice, in writing. On May 1, Lena phoned to cancel. On May 2, she stopped paying. # What did Lena do wrong? = She did not write or wait.|She paid too much.|She wrote too early. # If she had written on May 1, when could she stop? = at the end of May|on May 2|in July
+      The label says the juice is made with real fruit. The small print says it holds two percent. The other ninety-eight percent is not discussed. # What is the label trying to do? = make the juice sound healthier|warn people about the fruit|list everything in the bottle # Is the label false? = No, but it is misleading.|Yes, there is no fruit.|No, it tells the whole story.
+      In June, ice cream sales go up, and so do sunburns. Nobody thinks that ice cream burns skin. # What explains both? = sunny weather|cheap ice cream|a lack of sunscreen in shops # What would you expect in a cold, cloudy June? = fewer of both|more sunburns|more ice cream`,
   },
   13: {
     fill: `He was a ___ of fine cheese. | connoisseur chauffeur saboteur
@@ -323,10 +360,12 @@ const HARD = {
       The ___ made the puppet talk. | ventriloquist philanthropist optometrist
       After months at sea, there was great ___ among the crew. | camaraderie menagerie cavalry
       The ball will ___ off the wall. | ricochet crochet reciprocate`,
-    stories: `Every guard at the museum is a retired sailor. No retired sailor is afraid of heights. Otto works at the museum, and he is afraid of heights. # What must be true? = Otto is not a guard.|Otto is a guard.|Otto was a sailor. # What could still be true? = Otto sells tickets there.|Otto is a retired sailor.|Otto guards the door.
-      The critic called the novel impossible to put down. She had, she explained, spilled glue on the cover. # What did readers think she meant at first? = The book was gripping.|The book was heavy.|The book was short. # What did she really mean? = She was stuck to it.|She loved the plot.|She never opened it.
-      Historians long blamed the fire on a careless baker. A letter found years later says the baker was at sea that month. The letter was written by the baker's brother. # Why might we doubt the letter? = The writer may be protecting him.|It was too short.|Bakers cannot sail. # What does the letter claim? = The baker was away.|The baker was careless.|The brother did it.
-      The prize went to a photograph nobody had entered. It showed all the judges asleep at their table, under a banner that said to watch closely. # What is ironic? = The judges were not watching.|The photo was blurry.|The banner was missing. # Who could not have taken it? = one of the judges|a guest|a waiter`,
+    stories: `Every guard at the museum is a retired sailor. No retired sailor is afraid of heights. Otto works at the museum, and he is afraid of heights. # What must be true? = Otto is not a guard.|Otto is a guard.|Otto was once a sailor. # What could still be true? = Otto sells tickets there.|Otto is a retired sailor.|Otto guards the door.
+      The critic called the novel impossible to put down. She had, she explained, spilled glue on the cover. # What did readers think she meant at first? = The book was gripping.|The book was too heavy.|The book was short. # What did she really mean? = She was stuck to it.|She loved the plot.|She never opened it.
+      Historians long blamed the fire on a careless baker. A letter found years later says the baker was at sea that month. The letter was written by the baker's brother. # Why might we doubt the letter? = The writer may be protecting him.|It was much too short to be believed.|Bakers cannot sail. # What does the letter claim? = The baker was away.|The baker was careless.|The brother did it.
+      The prize went to a photograph nobody had entered. It showed all the judges asleep at their table, under a banner that said to watch closely. # What is ironic? = The judges were not watching.|The photo was too blurry to see.|The banner was missing. # Who could not have taken it? = one of the judges|a guest|a waiter
+      The town voted to ban all signs. To let everyone know, the council put up a sign. # What is the contradiction? = The notice broke the new rule.|Nobody had voted on it.|The sign was too small to read. # How could they have avoided it? = by telling people in person|by using a larger sign|by voting a second time
+      Either Ruth or Sol locked the gate. If Ruth had locked it, the dog would still be in the yard. The dog is in the kitchen, eating the roast. # Who locked the gate? = Sol|Ruth|the dog # What fact settles it? = The dog is not in the yard.|The roast was in the kitchen.|The gate can be locked.`,
   },
 };
 
@@ -340,21 +379,21 @@ chrysanthemum=a garden flower with many thin petals|onomatopoeia=a word that sou
 // Sight words for levels 1 to 5. Most of each word can be sounded out. The part in ( ) has to be learned by heart.
 const HEART = [
   {
-    words: 'th(e) i(s) hi(s) a(s) ha(s) w(a)s t(o) d(o) o(f) s(ai)d y(ou)',
+    words: 'th(e) i(s) hi(s) a(s) ha(s) w(as) t(o) d(o) (of) h(e) sh(e) w(e) m(e) g(o) n(o) s(ai)d y(ou)',
     fill: `"I am mad," ___ Dad. | said sad sand
       Is this ___ hat? | his him hit
       Sam ___ a pet dog. | has ham hug
       Can ___ run? | you yes yet`,
   },
   {
-    words: 'th(ey) wh(a)t (wh)o w(ere) th(ere) y(our) w(a)nt s(o)me c(o)me p(u)t',
+    words: 'th(ey) wh(a)t (who) w(ere) m(y) (are) wh(ere) th(ere) y(our) w(a)nt s(o)me c(o)me p(u)t',
     fill: `___ has my hat? | Who Why How
       I ___ a snack. | want went wing
-      Can you ___ with me? | come comb camp
+      Can you ___ with me? | come comb cap
       Is this ___ sock? | your you yet`,
   },
   {
-    words: 'hav(e) giv(e) liv(e) d(oe)s g(o)ne (o)ne t(w)o fr(ie)nd (a)ny m(a)ny fr(o)m l(o)ve',
+    words: 'hav(e) giv(e) liv(e) d(oe)s g(o)ne (o)ne t(wo) fr(ie)nd (a)ny m(a)ny fr(o)m l(o)ve',
     fill: `You are my best ___. | friend fried find
       I got a gift ___ Gran. | from form frog
       She ___ not like it. | does dots dust
@@ -363,7 +402,7 @@ const HEART = [
   {
     words: 'c(oul)d w(oul)d sh(oul)d ag(ai)n s(ay)s w(a)ter w(or)k w(or)d w(or)ld m(o)ther (o)ther p(eo)ple',
     fill: `___ you help me? | Could Cloud Cold
-      Whales swim in ___. | water waiter winter
+      Whales swim in ___. | water waiter wetter
       That was fun! Do it ___! | again gain against
       Six ___ got on the bus. | people purple pebble`,
   },
