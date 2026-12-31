@@ -331,6 +331,16 @@ async function main() {
         1,
       ],
     );
+    // The start screen has a button for each reader. A new player gets a name box, an empty one does not start a game.
+    assert.deepEqual(
+      await ann.run(`
+        const mine = me.name, was = me, see = () => [readerName(), $('namebox').hidden, $('setup').open, Number($('level').value)];
+        saves.Sam = { v: 3, levels: { read: 3 }, open: { read: 4 }, best: 2 }; drawReaders();
+        const tap = n => [...$('readers').children].find(b => b.textContent.includes(n)).click(), out = [];
+        tap('New player'); $('myHome').click(); out.push(see(), ready() || !!visit); tap('Sam'); out.push(see(), $('plan').textContent);
+        delete saves.Sam; pickReader(mine); me = was; $('msg').textContent = ''; return out`),
+      [['', false, true, 1], false, ['Sam', true, false, 3], '⚙️ 📖 Reading, Level 3, Island 1'],
+    );
     // A new name typed after a saved one starts at level 1, with nothing left of the other reader's choices.
     assert.deepEqual(
       await ann.run(`

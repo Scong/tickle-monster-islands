@@ -225,40 +225,30 @@ const wide = t => Object.assign(text(t), { className: 'wallet' }); // on a line 
 const myWallet = () => wide(['💎\u00a0' + purse, ...Object.entries(points).map(([k, n]) => `${SUBJECTS[k].icon}\u00a0${n}`)].join('  '));
 // The panel beside the island. It shows one page at a time: a friend's home, moving, my island, or one thing to build.
 function drawShop() {
-  const back = button(world ? 'Back to the game' : 'Back', closeHome),
+  const back = button('◀\nBack', closeHome, world ? 'Back to the game' : 'Back'),
     show = (...rows) => $('home').replaceChildren(...rows);
   $('home').hidden = false;
   $('home').classList.toggle('planning', planning);
-  const kingdom = button('🌉 Kingdom', () => openHome('kingdom'));
-  if (visit === 'kingdom')
-    return show(
-      myWallet(),
-      ...kingdomRows(),
-      rowOf(
-        button('🏠 My home', () => openHome()),
-        back,
-      ),
-    );
-  if (visit !== 'me') return show(...visitRows(), rowOf(kingdom, back));
   if (moving >= 0) return show(...moveRows());
-  const swap = button(decorating ? '🔨 Build' : '🎨 My island', () => {
-      decorating = !decorating;
-      planning = false;
-      drawShop();
-    }),
-    plans = button(planning ? '🔨 Build' : '📋 Plans', () => {
-      planning = !planning;
-      decorating = false;
-      drawShop();
-    }),
-    foot = rowOf(swap, plans, kingdom, back);
-  if (planning) return show(...planRows(), foot);
-  if (decorating) return show(...decorRows(), foot);
-  const turn = d => () => {
-      choice = (choice + d + HOME.length + 1) % (HOME.length + 1);
-      drawShop();
+  const page = visit === 'kingdom' ? 'Kingdom' : visit !== 'me' ? '' : planning ? 'Plans' : decorating ? 'Island' : 'Build',
+    tab = (icon, name) => {
+      const b = button(`${icon}\n${name}`, () => {
+        openHome(name === 'Kingdom' ? 'kingdom' : 'me');
+        planning = name === 'Plans';
+        decorating = name === 'Island';
+        drawShop();
+      });
+      b.setAttribute('aria-pressed', name === page);
+      return b;
     },
-    next = nextRank(),
+    tabs = Object.assign(rowOf(tab('🔨', 'Build'), tab('🎨', 'Island'), tab('📋', 'Plans'), tab('🌉', 'Kingdom'), back), {
+      className: 'tabs',
+    });
+  if (page === 'Kingdom') return show(tabs, myWallet(), ...kingdomRows());
+  if (!page) return show(tabs, ...visitRows());
+  if (planning) return show(tabs, ...planRows());
+  if (decorating) return show(tabs, ...decorRows());
+  const next = nextRank(),
     left = next && next[0] - countBits(home) - countBits(gild),
     isTower = choice === TOWER_AT,
     shift = button('✋ Move it', () => {
@@ -267,13 +257,42 @@ function drawShop() {
     });
   shift.hidden = isTower ? !floors : !has(home, choice);
   show(
+    tabs,
     wide(`👑 ${rankOf({ home, gild })}` + (next ? `. ${left} more to be a ${next[1]}!` : '. You did it all!')),
     myWallet(),
-    rowOf(button('◀', turn(-1), 'Back one'), text(isTower ? 'tower' : HOME[choice][0]), button('▶', turn(1), 'Next one')),
+    shelf(),
+    wide(capital(isTower ? 'tower' : HOME[choice][0])),
     ...(isTower ? towerRows() : itemRows()),
     shift,
-    foot,
   );
+}
+// Everything there is to build, as pictures. Green is yours, gold is golden, and pale costs more than you have.
+function shelf() {
+  const e = Object.assign(document.createElement('div'), { className: 'shelf' });
+  e.append(
+    ...HOME.map(([name, price, , , w, h, draw], i) => {
+      const state = has(gild, i) ? 'golden' : has(home, i) ? 'mine' : coin(i).have < price ? 'later' : '',
+        b = button('', () => pickItem(i), `${name}${{ golden: ', golden', mine: ', yours', later: ', not enough yet' }[state] || ''}`),
+        c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }),
+        g = c.getContext('2d'),
+        k = 60 / Math.max(w, h);
+      g.imageSmoothingEnabled = false;
+      g.drawImage(sprite('home-' + name, w, h, draw), 32 - (w * k) / 2, 62 - h * k, w * k, h * k);
+      b.append(c);
+      b.className = state;
+      b.setAttribute('aria-pressed', i === choice);
+      return b;
+    }),
+    button('🗼', () => pickItem(TOWER_AT), 'tower'),
+  );
+  e.lastChild.setAttribute('aria-pressed', choice === TOWER_AT);
+  if (countBits(home) < TOWER_FROM) e.lastChild.className = 'later';
+  return e;
+}
+function pickItem(i) {
+  choice = i;
+  drawShop();
+  $('home').querySelectorAll('.shelf button')[i].focus();
 }
 // Visiting a friend: leave a gift.
 function visitRows() {
@@ -507,6 +526,7 @@ function golden(name) {
 }
 $('goHome').onclick = () => openHome();
 $('myHome').onclick = () => {
+  if (!readerName()) return needName(); // with no name, nothing built there could be saved
   giveUp(); // or the next try to rejoin would close it
   openHome();
 };

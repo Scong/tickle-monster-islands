@@ -27,6 +27,7 @@ async function checkVersion() {
       const b = button('🔄 Update', () => location.reload()); // the game comes back afterwards
       b.id = 'refresh';
       $('invite').append(' New version! ', b);
+      $('invite').classList.add('open');
     }
   } catch {} // no internet: nothing to compare with
 }
@@ -217,7 +218,6 @@ function join(code, again = false) {
         $('join').disabled = $('host').disabled = false;
         startGame();
         $('invite').textContent = '';
-        sync();
       }
     });
     c.on('close', () => fail('The game stopped. You can join again.'));
@@ -228,7 +228,7 @@ function join(code, again = false) {
     if (started) return;
     fail(
       e.type === 'peer-unavailable'
-        ? 'No game has those words. Check them. Still stuck? Everyone reload the page, then start a new game.'
+        ? 'No game has those words. Check them. Still stuck? Everyone reload the page, then tap Play.'
         : 'We could not connect. Check the internet and try again.',
     );
   });

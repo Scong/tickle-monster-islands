@@ -10,6 +10,7 @@ function startGame() {
   $('msg').textContent = '';
   scrollTo(0, 0);
   if (history.state !== 'play') history.pushState('play', ''); // something for the back button to use up
+  sync(); // so the name tag shows the right level from the start
   hud();
   drawPowers();
   ask();
@@ -23,13 +24,15 @@ addEventListener('popstate', () => {
   history.pushState('play', '');
   toast('🐸 Still playing! To stop, close this page.');
 });
+function needName() {
+  $('msg').textContent = $('namebox').hidden ? '👆 Tap who is playing first.' : 'Type your name first.';
+  if (!$('namebox').hidden) $('name').focus();
+  return false;
+}
 function ready() {
   const name = readerName();
-  if (!name) {
-    $('msg').textContent = 'Type your name first.';
-    $('name').focus();
-    return false;
-  }
+  if (!name) return needName();
+  adding = false;
   try {
     sessionStorage.who = name; // if this page is reloaded, the name is already filled in
   } catch {}
@@ -147,11 +150,7 @@ function drawFits() {
 }
 $('keep').onclick = () => {
   const name = readerName();
-  if (!name) {
-    $('msg').textContent = 'Type your name first.';
-    $('name').focus();
-    return;
-  }
+  if (!name) return needName();
   $('msg').textContent = '';
   const fits = [me.look, ...fitsOf(name)].slice(0, MAX_FITS); // a ninth outfit pushes out the oldest
   saves[name] = { ...(Object.keys(saves).includes(name) ? saves[name] : { v: 3, slipped: {} }), look: me.look, fits };
@@ -177,7 +176,14 @@ function chooseAdventure(k) {
   chosen = k;
   for (const b of $('adventures').children) b.setAttribute('aria-pressed', b.dataset.k === k);
   drawLevels();
+  drawPlan();
 }
+// What Play will start, on the button that opens the choices.
+function drawPlan() {
+  const { icon, name } = SUBJECTS[chosen];
+  $('plan').textContent = `⚙️ ${icon} ${name}, Level ${$('level').value}${$('wherebox').hidden ? '' : `, Island ${$('where').value}`}`;
+}
+$('level').onchange = $('where').onchange = drawPlan;
 // A new subject in the middle of a game.
 function switchSubject(k) {
   showScore(null);
@@ -216,6 +222,9 @@ function drawLevels() {
 }
 chooseAdventure('read');
 $('emotes').append(...EMOTES.slice(0, -1).map((e, i) => button(e, () => emote(i), i === ROAR ? 'Roar' : 'Send ' + e)));
+// On a phone the faces and the secret words wait behind a button each, to leave room for reading.
+$('faces').onclick = () => $('faces').setAttribute('aria-expanded', $('emotes').classList.toggle('open'));
+$('addFriend').onclick = () => $('addFriend').setAttribute('aria-expanded', $('invite').classList.toggle('open'));
 $('hand').onclick = () => {
   const next = (me.look.hand + 1) % PARTS.hand.length;
   emote(1, canWear('hand', next) ? next : 0); // hold the new thing up high
@@ -239,7 +248,35 @@ function drawIslands() {
   );
   $('wherebox').hidden = best < 2;
 }
-$('names').append(...Object.keys(saves).map(n => new Option(n)));
+// Everyone who has played here, the latest first, so nobody has to type their name again.
+let adding = !Object.keys(saves).length; // a new player is typing a name
+const unfold = open => ($('dress').open = $('setup').open = open); // a new player sees every choice
+const lastDay = name => Math.max(0, ...Object.keys(cleanStats(saves[name]?.stats).days));
+function pickReader(name) {
+  adding = !name;
+  $('msg').textContent = '';
+  $('name').value = name;
+  $('name').oninput();
+  unfold(adding);
+  if (adding) $('name').focus();
+}
+function drawReaders() {
+  const now = readerName(),
+    names = Object.keys(saves).sort((a, b) => lastDay(b) - lastDay(a));
+  $('who').hidden = !names.length;
+  $('namebox').hidden = !adding && (!now || names.includes(now));
+  $('readers').replaceChildren(
+    ...names.map(name => {
+      const b = button('', () => pickReader(name)),
+        c = Object.assign(document.createElement('canvas'), { width: 42, height: 39 }); // just the reader, no pet
+      portrait(c, name === now ? me.look : cleanLook(saves[name]?.look), 0, 0);
+      b.append(c, name);
+      b.setAttribute('aria-pressed', name === now);
+      return b;
+    }),
+    button('➕ New player', () => pickReader('')),
+  );
+}
 // Another child on this device. Whatever is not in a save, and is about the last reader, is forgotten here.
 function newReader() {
   giveUp();
@@ -287,6 +324,8 @@ $('name').oninput = () => {
   if (unlocked.read > 8) giveCape(1);
   for (const k in PARTS) if (!canWear(k, me.look[k])) me.look = { ...me.look, [k]: 0 };
   drawParts();
+  drawPlan();
+  drawReaders();
 };
 $('host').onclick = () => {
   if (ready()) host();
@@ -312,5 +351,10 @@ surprise();
 try {
   $('name').value = sessionStorage.who || '';
 } catch {}
+if (!$('name').value && Object.keys(saves).length === 1) $('name').value = Object.keys(saves)[0];
 if ($('name').value) $('name').oninput();
+drawPlan();
+drawReaders();
+unfold(adding);
 $('code').value = parseCode(location.hash).replaceAll('-', ' ');
+$('friend').open = !!$('code').value;

@@ -56,7 +56,7 @@ function readerPanels(name) {
     el(
       'p',
       total
-        ? `${total} answers on ${week.filter(Boolean).length} ${week.filter(Boolean).length === 1 ? 'day' : 'days'}. A little most days works best.`
+        ? `${total} ${total === 1 ? 'answer' : 'answers'} on ${week.filter(Boolean).length} ${week.filter(Boolean).length === 1 ? 'day' : 'days'}. A little most days works best.`
         : 'No answers yet.',
     ),
   );

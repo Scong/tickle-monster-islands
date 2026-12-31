@@ -128,7 +128,7 @@ function flash() {
 }
 $('subject').onclick = () => showScore('me'); // the card has the other subjects
 function showLevel() {
-  $('subject').textContent = `${SUBJECTS[subject].icon} ⇄`;
+  $('subject').textContent = `${SUBJECTS[subject].icon} Change`;
   const L = SUBJECTS[q.subject].levels,
     n = levels[q.subject];
   $('lvlname').textContent = `Level ${n}: ${L[n - 1].name}`;
@@ -141,6 +141,7 @@ function showLevel() {
     ),
   );
   $('climb').setAttribute('aria-label', `${last.filter(Boolean).length} right first time. ${goal.right} of ${goal.of} moves you up.`);
+  $('climbsay').textContent = n < L.length ? `⬆️ ${last.filter(Boolean).length} of ${goal.right} green to go up` : '';
   $('easier').disabled = n === 1;
   $('harder').disabled = n === L.length;
   $('harder').textContent = n < L.length && n >= unlocked[q.subject] ? '🔒' : '+';

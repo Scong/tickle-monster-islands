@@ -345,7 +345,7 @@ header button {
 }
 #lvl button {
   min-height: 44px;
-  width: 44px;
+  min-width: 44px;
   padding: 0;
   font-weight: bold;
 }
@@ -655,17 +655,16 @@ header button {
   opacity: 0.35;
 }
 #adventures {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 #adventures button {
-  flex: 1 1 90px;
   font-size: 0.85rem;
   padding: 6px;
 }
 #adventures button:first-child {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
   font-size: 1.25rem;
   font-weight: bold;
   min-height: 68px;
@@ -823,5 +822,160 @@ header button {
     position: sticky;
     top: 0;
     max-width: calc(94dvh * 17 / 12);
+  }
+}
+
+/* the start screen: who is playing, then one big button */
+#who {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+#readers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#readers button {
+  display: grid;
+  place-items: center;
+  min-width: 96px;
+  padding: 4px 8px;
+  font-weight: bold;
+}
+#readers canvas {
+  width: 84px;
+}
+#readers [aria-pressed='true'] {
+  background: var(--pop);
+}
+#host {
+  font-size: 1.4rem;
+  min-height: 68px;
+}
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 4px solid var(--ink);
+  background: #fffdf7;
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: '▼';
+}
+[open] > summary::after {
+  content: '▲';
+}
+details[open] > * + * {
+  margin-top: 12px;
+}
+details > button {
+  width: 100%;
+}
+
+/* home: the same tabs in the same place on every page */
+.tabs {
+  display: flex;
+  gap: 4px;
+  flex-basis: 100%;
+}
+#home .tabs button {
+  flex: 1 1 auto;
+  padding: 2px 3px;
+  font-size: clamp(0.75rem, 2vw, 0.9rem);
+  line-height: 1.4;
+  letter-spacing: 0;
+  white-space: pre-line;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 60px));
+  justify-content: center;
+  gap: 3px;
+  flex-basis: 100%;
+}
+#home .shelf button {
+  padding: 1px;
+  border-width: 3px;
+  letter-spacing: 0;
+  font-size: 1.4rem;
+}
+.shelf canvas {
+  display: block;
+  width: 100%;
+}
+#home .shelf .mine {
+  background: #a9e2b8;
+}
+#home .shelf .golden {
+  background: #ffc93c;
+}
+.shelf .later > * {
+  opacity: 0.4;
+}
+#home .shelf [aria-pressed='true'] {
+  outline: 4px solid #e8483f;
+  outline-offset: -1px;
+  z-index: 1;
+}
+#card.gold:has(> #home:not([hidden])) {
+  background: var(--paper);
+}
+#climbsay {
+  font-size: 0.85rem;
+}
+#report button + select {
+  margin-top: 10px;
+}
+#faces,
+#addFriend {
+  display: none;
+}
+@media (max-width: 500px) {
+  /* more room for the words */
+  #island,
+  #invite:not(.open),
+  #emotes:not(.open) > [aria-label^='Send'],
+  #emotes:not(.open) > [aria-label='Roar'],
+  #emotes.open > :is(#atlas, #zoom, #hand, #addFriend) {
+    display: none;
+  }
+  #faces,
+  header:not(:has(#invite:empty)) #emotes:not(.open) #addFriend {
+    display: block;
+  }
+  #emotes:not(.open):has(.pulse) #faces {
+    background: #ffe14d;
+    outline: 4px solid #e8483f;
+  }
+  header {
+    justify-content: space-between;
+    gap: 4px 6px;
+  }
+  #emotes {
+    margin-left: 0;
+  }
+  #top {
+    gap: 6px;
+    letter-spacing: 0;
+    word-spacing: 0;
+  }
+  #steps {
+    font-size: 1rem;
+    padding: 2px 8px;
+  }
+  #fire {
+    gap: 2px;
+  }
+  #fire i {
+    width: 14px;
+    height: 14px;
   }
 }
