@@ -47,6 +47,7 @@ function save() {
     castleSeen,
     jobsPaid,
     savedPlans,
+    notes,
     friends: rememberFriends(),
     points,
     passed,
@@ -204,6 +205,7 @@ let levels = cleanLevels(),
   decor = me.decor, // how I have arranged my island, and gifts from friends
   powers = 0, // kept from rounds won, one bit for each
   savedPlans = [], // lists of steps to use again
+  notes = [], // pages of my detective notebook
   jobsPaid = [0, 0], // the day, and how many plan jobs were done on it
   gave = 0, // my stones in the family castle, one for each right answer
   castleSeen = 0, // how much of the castle I have had a treasure for
@@ -317,7 +319,7 @@ function speak(text, polite = false) {
   play(0);
 }
 function sayIt(text, polite) {
-  text = text.replace(/\/[a-z]\/\.?/g, ''); // a device's voice can not say a letter sound
+  text = text.replace(/\/[a-z]+\/\.?/g, ''); // a device's voice can not say a letter sound
   if (!window.speechSynthesis) return;
   if (!(polite && newsVoice)) {
     newsVoice = null; // cut short, so it must not start anything when it ends

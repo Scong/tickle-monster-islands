@@ -53,9 +53,9 @@ def main():
         torch.set_num_threads(1)
         pipe = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
     for code, line in todo:
-        if re.fullmatch(r"/[a-z]/", line):
+        if re.fullmatch(r"/[a-z]+/", line):
             out = AUDIO / f"{code}.mp3"
-            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", SOUNDS / f"{line[1]}.mp3", "-ac", "1", "-b:a", "64k", out], check=True)
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", SOUNDS / f"{line[1:-1]}.mp3", "-ac", "1", "-b:a", "64k", out], check=True)
             continue
         sounds = sounds_of(line, pipe.g2p)
         if sounds[-1] not in ".?!…:”":

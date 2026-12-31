@@ -315,6 +315,7 @@ $('name').oninput = () => {
   powers = int(s?.powers, 2 ** POWERS.length - 1);
   gave = int(s?.gave, 1e6);
   savedPlans = cleanSaved(s?.savedPlans);
+  notes = cleanNotes(s?.notes);
   jobsPaid = [int(s?.jobsPaid?.[0], 1e6), int(s?.jobsPaid?.[1], 1e6)];
   castleSeen = int(s?.castleSeen, OUR_CASTLE.length);
   friends = cleanKin(s?.friends);

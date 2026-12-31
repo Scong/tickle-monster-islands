@@ -85,12 +85,25 @@ async function main() {
     await sleep(250);
     assert.equal(await host.run('return world.shield'), false, 'a friend can pop the bubble');
     // Finding the last word finishes a word hunt, with nothing else to do.
-    await host.run('setWorld(newWorld(5)); sync()');
+    await host.run("const w = newWorld(5); w.quest = makeQuest(['sort'], makeMap(w.seed, w.gems, w.layout), 1, 3); setWorld(w); sync()");
     await sleep(250);
     await ann.run(
       `${WALK} const st = stage(); for (const g of st.good) { await go(st.cells[g]); answerQuest(g); await new Promise(r => setTimeout(r, 200)); }`,
     );
     assert.deepEqual(await Promise.all(pages.map(p => p.run('return bossAwake()'))), [true, true, true], 'the word hunt wakes the monster');
+    // One friend cracks the secret message, and everybody gets the page.
+    await host.run('setWorld(newWorld(5)); sync()');
+    await sleep(250);
+    assert.deepEqual(
+      await ann.run(`
+        ${WALK} const st = stage(); for (const c of st.cells) { await go(c); drawNote(); }
+        const tap = t => [...$('note').querySelectorAll('button')].find(b => b.textContent === t).click();
+        for (const x of st.words) tap(x);
+        return [st.type, st.thing]`),
+      ['secret', 's0-0'],
+    );
+    await sleep(400);
+    assert.deepEqual(await Promise.all(pages.map(p => p.run('return [bossAwake(), notes.includes("s0-0")]'))), Array(3).fill([true, true]));
     // Tapping a friend shows their score card, and progress to the next level survives a new game.
     const card = await host.run("showScore(Object.keys(players).find(id => players[id].name === 'Ann')); return $('score').innerText");
     assert.match(card, /Ann[^]*[1-9]\d* right/);

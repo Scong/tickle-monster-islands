@@ -7,6 +7,7 @@ const QUEST_NEWS = {
   spell: () => '🔤 Walk on the letters to spell the picture!',
   sort: () => '🧺 Word hunt! Split up and find the right words!',
   code: () => '🔐 Locked in! Read the signs to find the code!',
+  secret: () => '🔣 A secret message! Find the 3 signs that crack it!',
   order: () => '📜 Mixed-up story! Find what comes first!',
   trail: st => `🗝️ Riddle trail! ${st.texts[0]}`,
   mystery: st => `🔎 Mystery! Someone hid the ${st.thing} ${st.pic}!`,
@@ -16,7 +17,9 @@ const solvedNews = st =>
     ? `✅ Yes! ${st.suspects[st.who]?.name} hid the ${st.thing}! `
     : st.type === 'spell'
       ? `✅ ${st.pic} ${st.word}! `
-      : '✅ You did it! ';
+      : st.type === 'secret'
+        ? `✅ It says: "${secretText({ ask: st.ask, parts: st.words })}" `
+        : '✅ You did it! ';
 // Stopped on a letter that does not come next.
 function wrongLetter() {
   const st = stage(),
@@ -34,7 +37,7 @@ function tryAnswer(arg) {
   // host only
   const st = stage();
   if (!st || world.done.includes(arg)) return;
-  if ((st.type === 'code' && arg === st.code) || (st.type === 'mystery' && arg === st.who)) nextStage();
+  if ((['code', 'secret'].includes(st.type) && arg === st.code) || (st.type === 'mystery' && arg === st.who)) nextStage();
   else if (st.type === 'jobs' && st.cells[arg] != null) {
     setWorld({ ...world, done: [...world.done, arg] });
     if (world.done.length === st.cells.length) nextStage();
@@ -67,6 +70,7 @@ function questGoal() {
   if (st.type === 'jobs') return `⭐ Star jobs (${d.length} of ${st.cells.length})`;
   if (st.type === 'order') return `📜 What comes ${['first', 'next', 'next', 'last'][d.length]}?`;
   if (st.type === 'trail') return `🗝️ ${st.texts[d.length]}`;
+  if (st.type === 'secret') return '🔣 Read the 3 signs, then read the secret message';
   if (st.type === 'code') return '🔐 Read the 3 signs, then open the lock';
   return `🔎 Who hid the ${st.thing}? Read the clues!`;
 }
@@ -102,10 +106,14 @@ function drawNote() {
       st.type === 'sort'
         ? `${st.words[i]}. ${st.ask}. Is ${st.words[i]} right?`
         : i < 3
-          ? st.texts[i]
-          : st.type === 'code'
-            ? 'What is the code?'
-            : `I am ${st.suspects[i - 3].name}. Did I hide it?`,
+          ? st.type === 'secret'
+            ? keySounds(st.texts[i])
+            : st.texts[i]
+          : st.type === 'secret'
+            ? st.ask.replace('___', 'something')
+            : st.type === 'code'
+              ? 'What is the code?'
+              : `I am ${st.suspects[i - 3].name}. Did I hide it?`,
     );
   if (st.type === 'jobs') drawJob(i, p, hear);
   else if (IN_TURN.includes(st.type)) {
@@ -142,8 +150,31 @@ function drawNote() {
     box.replaceChildren(
       p(st.texts[i]),
       ...(listening() && st.type === 'code' ? [p([0, 1, 2].map(k => (k === i ? String(st.code)[k] : '_')).join(' '))] : []),
-      p((st.type === 'code' ? 'Remember it!' : `Clue ${found.size} of 3.`) + tell, 'clue'),
-      hear(st.texts[i]),
+      p(
+        (st.type === 'code'
+          ? 'Remember it!'
+          : st.type === 'secret'
+            ? 'This helps you read the secret message.'
+            : `Clue ${found.size} of 3.`) + tell,
+        'clue',
+      ),
+      ...(st.type !== 'secret' ? [hear(st.texts[i])] : keySounds(st.texts[i]) ? [hear(keySounds(st.texts[i]))] : []),
+    );
+  } else if (st.type === 'secret') {
+    // the word in symbols, the signs read so far, and a tile for each part
+    const alone = !Object.keys(players).length,
+      ready = found.size > 2 || !alone;
+    box.replaceChildren(
+      p(st.ask.replace('___', st.pic.replaceAll(' ', '\u00a0')), 'secret'),
+      p(
+        [...found]
+          .sort()
+          .map(n => st.texts[n].replaceAll(' = ', '\u00a0=\u00a0'))
+          .join('   '),
+        'clue',
+      ),
+      ...(ready ? tileRow(st.letters, st.words, '', () => answerQuest(st.code)) : [p('Find all 3 signs first.', 'clue')]),
+      hear(st.ask.replace('___', 'something')),
     );
   } else if (st.type === 'code') {
     const row = document.createElement('div'),
@@ -198,6 +229,32 @@ const later = () =>
     clearTimeout(noteTimer);
   });
 
+const oops = b => {
+  beep(220);
+  b.classList.remove('oops');
+  void b.offsetWidth;
+  b.classList.add('oops');
+};
+// Tiles to tap in the right order, and the line they make.
+function tileRow(tiles, answer, joiner, done) {
+  const line = document.createElement('div'),
+    row = document.createElement('div');
+  line.className = 'line';
+  let got = 0;
+  row.append(
+    ...tiles.map(c => {
+      const b = button(c, () => {
+        if (c !== answer[got]) return oops(b);
+        b.disabled = true;
+        beep(440 + ++got * 50);
+        line.textContent = answer.slice(0, got).join(joiner);
+        if (got === answer.length) done();
+      });
+      return b;
+    }),
+  );
+  return [line, row];
+}
 // Your character's own puzzle. It's made here, at your level, so nobody else sees how hard yours is.
 let job = null;
 function drawJob(spot, p, hear, ease = 0) {
@@ -217,12 +274,6 @@ function drawJob(spot, p, hear, ease = 0) {
   });
   easier.className = 'easier';
   easier.hidden = ease > 5;
-  const oops = b => {
-    beep(220);
-    b.classList.remove('oops');
-    void b.offsetWidth;
-    b.classList.add('oops');
-  };
   if (job.mode === 'choose') {
     if (job.long) row.className = 'long';
     row.append(
@@ -243,26 +294,10 @@ function drawJob(spot, p, hear, ease = 0) {
       easier,
     );
   } else {
-    const line = document.createElement('div');
-    line.className = 'line';
-    let got = 0;
-    row.append(
-      ...job.tiles.map(c => {
-        const b = button(c, () => {
-          if (c !== job.answer[got]) return oops(b);
-          b.disabled = true;
-          beep(440 + ++got * 50);
-          line.textContent = job.answer.slice(0, got).join(job.joiner);
-          if (got === job.answer.length) done();
-        });
-        return b;
-      }),
-    );
     box.replaceChildren(
       p(job.title),
       ...(job.text ? [p(job.text, 'clue')] : []),
-      line,
-      row,
+      ...tileRow(job.tiles, job.answer, job.joiner, done),
       hear(job.text && job.joiner ? job.text : job.answer.join(job.joiner)),
       easier,
     );

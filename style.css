@@ -469,8 +469,11 @@ header button {
   text-align: center;
   max-width: 100%;
   background: #fff3cf;
+  max-height: min(96vh, calc(62vw + 112px)); /* up over the buttons, and no further */
+  overflow-y: auto;
 }
 #note p {
+  white-space: pre-wrap;
   margin: 0 0 6px;
   font-weight: bold;
 }
@@ -489,6 +492,15 @@ header button {
   min-height: 40px;
   font-weight: bold;
   font-size: 1.2rem;
+}
+#note p.secret {
+  font-size: 1.15rem;
+  line-height: 1.7;
+}
+#home button.page {
+  width: calc(100% - 8px);
+  text-align: left;
+  white-space: normal;
 }
 #note .long {
   display: grid;
@@ -885,14 +897,16 @@ details > button {
   display: flex;
   gap: 4px;
   flex-basis: 100%;
+  flex-wrap: wrap;
 }
 #home .tabs button {
   flex: 1 1 auto;
-  padding: 2px 3px;
-  font-size: clamp(0.75rem, 2vw, 0.9rem);
+  padding: 2px 1px;
+  font-size: clamp(0.62rem, 2.6vw, 0.9rem);
   line-height: 1.4;
   letter-spacing: 0;
   white-space: pre-line;
+  min-width: 0;
 }
 .shelf {
   display: grid;

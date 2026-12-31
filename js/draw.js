@@ -420,7 +420,7 @@ function addQuest(list, t, small) {
           y - 2,
           () => {
             shadow(x, y - 1, 12);
-            put(st.type === 'code' && i === 3 ? vault() : sign(), x, y - 1);
+            put(i === 3 ? vault() : sign(), x, y - 1);
             if (i < 3 && !found.has(i)) label('?', x, y - 25 + hop, small, '#ffe14d', true);
           },
         ]);

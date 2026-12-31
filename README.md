@@ -39,6 +39,7 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | `js/weather.js` | Waves and storms |
 | `js/playhouse.js` | Friends playing on what you build |
 | `js/rest.js` | A gentle place to stop |
+| `js/secrets.js`, `js/notebook.js` | Secret messages, and the detective notebook that keeps them |
 | `js/start.js` | "Help me start" hints |
 | `js/plans.js` | Plans: steps, loops and saved plans for friends at home |
 | `js/kingdom.js` | The family kingdom: everyone's islands and the shared castle |

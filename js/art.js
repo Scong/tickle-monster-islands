@@ -59,7 +59,7 @@ const PARTS = {
   hair: ['short', 'long', 'curly', 'buns', 'spiky', 'ponytail'],
   hairColor: ['#2e2230', '#5d3a22', '#a8622c', '#e9b949', '#d9512c', '#f07ab8', '#4a90e2', '#46b080'],
   top: ['#e8483f', '#f59a23', '#f7d038', '#4caf50', '#2f9fd8', '#5a55c9', '#e46db0', '#3b3f58'],
-  hat: ['none', 'cap', 'bow', 'party', 'crown', 'wizard', 'pirate', 'viking', 'headphones', 'chef'],
+  hat: ['none', 'cap', 'bow', 'party', 'crown', 'wizard', 'pirate', 'viking', 'headphones', 'chef', 'detective'],
   pet: ['none', 'chick', 'slime', 'ghost', 'kitten', 'dragon', 'bee', 'penguin', 'unicorn'],
   hand: ['none', 'axe', 'magnet', 'feather', 'light', 'book', 'golden axe'],
   // from building at home, and from mastering subjects: see wear.js
@@ -122,6 +122,13 @@ const HATS = {
     r(5, 4, 10, 3, '#f4f4fa');
     r(3, 1, 14, 3, '#fff');
     r(5, 6, 10, 1, '#cfd3e2');
+  },
+  detective(r) {
+    r(5, 2, 10, 4, '#b07a3f');
+    r(7, 1, 6, 1, '#c99555');
+    r(2, 6, 16, 1, '#8a5a2b');
+    for (const x of [6, 9, 12]) r(x, 2, 1, 4, '#8a5a2b');
+    r(5, 4, 10, 1, '#d9b27a');
   },
 };
 const HAIR = {

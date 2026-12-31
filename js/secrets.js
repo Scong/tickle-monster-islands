@@ -1,0 +1,91 @@
+// Secret messages in the monsters' own writing. Each symbol stands for one sound, or for one part of a long word.
+// One chapter for each step in reading. Every chapter is read in order, and together they tell of a secret party.
+const secrets = s =>
+  s
+    .trim()
+    .split('\n')
+    .map(l => {
+      const [ask, parts] = l.split('|').map(x => x.trim());
+      return { ask, parts: parts.split('-') };
+    });
+const SECRETS = [
+  secrets(`Psst! It is hot. Get the ___! | f-a-n
+    The map is in my ___. | h-a-t
+    Do not tell the ___! | c-a-t
+    Put the jam in the ___. | p-o-t
+    The big pig is in the ___. | m-u-d
+    Run and get a ___. | n-e-t
+    We will hop in the ___. | v-a-n
+    Do not tell! It is a big ___! | b-u-n`),
+  secrets(`Meet me at the ___. | sh-o-p
+    Bring a big red ___. | d-r-u-m
+    We need six ___ for the job. | ch-i-ck-s
+    Do not step on the ___! | f-r-o-g
+    The gift is under a ___. | r-o-ck
+    Hush! I can hear a ___. | d-u-ck
+    The bun will be as big as a ___! | sh-e-d
+    Get set! We will jump up at the ___. | b-e-ll`),
+  secrets(`The party is at the ___. | b-ea-ch
+    We will sail there in a ___. | b-oa-t
+    Hide behind the tall ___. | t-r-ee
+    Bring bread, jam and ___. | m-ea-t
+    Keep this note away from the ___! It ate the last one. | g-oa-t
+    We go when we see the ___. | m-oo-n
+    If there is ___, we will eat in the cave. | r-ai-n
+    The cake is as white as ___. | s-n-ow`),
+  secrets(`Look for the door with a silver ___. | s-t-ar
+    Turn left at the old red ___. | b-ar-n
+    Say the password at the door. It is ___. | c-or-n
+    Somebody left a trail! Sweep up the ___. | d-ir-t
+    A little ___ told me the humans suspect nothing. | b-ir-d
+    Wear your best ___ to the party. | sh-ir-t
+    If they ask, say we were hiding from a ___. | sh-ar-k
+    After dark, light every lamp on the ___. | p-or-ch`),
+  secrets(`The dragon wants to sing. This is very ___. | un-help-ful
+    Be ___ with the balloons. One pop and they will hear us! | care-ful
+    The ghost lost the plan. We must ___ it. | re-write
+    Our first cake was ___. Even the troll said no. | taste-less
+    The humans must not ___ us too soon. | dis-cover
+    Nobody can stop us now. We are ___! | fear-less
+    The yeti came early and is being very ___. | play-ful
+    The knot on the gift is tight. Do not ___ it yet! | un-tie`),
+  secrets(`We were ___, until somebody tickled us. | un-friend-ly
+    Some said that a party for humans was ___. | un-think-able
+    Yet their kindness to monsters is ___. | re-mark-able
+    Crossing eleven islands is a great ___. | achieve-ment
+    We admit that running off with the gems was ___. | dis-honest
+    Any ___ about the surprise is the parrot's fault. | mis-understand-ing
+    Your reading has become ___. | un-beat-able
+    Come at sunset. Your ___ is our gift to you. | friend-ship`),
+];
+const SYMBOLS = ['🌙', '⭐', '🔥', '🍄', '🐚', '🌵', '⚡', '🍀', '🔔', '🧊'];
+const secretBand = level => (level < 2 ? 0 : level < 8 ? level >> 1 : level < 9 ? 4 : 5);
+const secretText = ({ ask, parts }, gap = parts.join('')) => ask.replace('___', gap);
+// A page of the detective notebook: a secret message ('s0-3') or a mystery that was solved ('m-cake').
+const noteOf = st => (st?.type === 'secret' ? st.thing : st?.type === 'mystery' ? `m-${st.thing}` : '');
+// The next message of the chapter that is not in the notebook yet. Once it is full, any of them.
+function secretStage(level, notes) {
+  const band = secretBand(level),
+    all = SECRETS[band],
+    next = all.findIndex((_, i) => !notes.includes(`s${band}-${i}`)),
+    n = next < 0 ? all.indexOf(rested(all, x => x.ask)) : next,
+    { ask, parts } = all[n],
+    extra = shuffle([...new Set(all.flatMap(x => x.parts))].filter(x => !parts.includes(x))).slice(0, Math.max(2, 6 - parts.length)),
+    tiles = shuffle([...parts, ...extra]),
+    marks = shuffle(SYMBOLS),
+    symbol = x => marks[tiles.indexOf(x)],
+    lost = band === 5 ? pick(parts) : '', // the hardest keys have a hole in them
+    texts = [0, 1, 2].map(i =>
+      tiles
+        .filter((_, k) => k % 3 === i)
+        .map(x => `${symbol(x)} = ${x === lost ? '?' : x}`)
+        .join('   '),
+    );
+  return { type: 'secret', ask, words: parts, letters: tiles, pic: parts.map(symbol).join(' '), texts, thing: `s${band}-${n}`, code: 1 };
+}
+// What the voice says for a sign of the key. Nothing, if a part has no sound of its own on a clip.
+const keySounds = text => {
+  const parts = text.split('   ').map(x => x.split(' = ')[1]),
+    same = { c: 'k', ck: 'k', ll: 'l' };
+  return parts.every(x => /^([a-pr-z]|sh|ch|ck|ll)$/.test(x)) ? parts.map(x => `/${same[x] || x}/.`).join(' ') : '';
+};

@@ -62,6 +62,8 @@ const {
   SORTS,
   makeQuest,
   HINTS,
+  SECRETS,
+  secretText,
   makeJob,
   JOBS,
   WALL,
@@ -98,7 +100,7 @@ for (const { layout, stages } of [...ADVENTURES, ...surprises])
     quest.forEach((q, i) => {
       const locked = new Map([...m.blocked, ...m.doors.slice(i).map(d => [d, WALL])]),
         reach = flood(locked, m.start);
-      const want = { spell: q.letters?.length, sort: 8, code: 4, mystery: 8, jobs: n, order: 4, trail: 9 }[q.type];
+      const want = { spell: q.letters?.length, sort: 8, code: 4, mystery: 8, jobs: n, order: 4, trail: 9, secret: 4 }[q.type];
       assert.equal(new Set(q.cells).size, want, `${layout} ${q.type} has room`);
       assert(
         q.cells.every(c => reach.has(c)),
@@ -408,6 +410,22 @@ for (const L of LEVELS.slice(8))
   }
 assert.equal(SORTS.length, 10);
 assert.equal(ORDERS.length, 8);
+// Secret messages come in order. The three signs hold the whole key, but for one part on the hardest, and it spells the word.
+for (let level = 1; level <= 13; level++) {
+  const m = makeMap(1, 0, 'meadow'),
+    read = [];
+  for (let i = 0; i < 20; i++) {
+    const q = makeQuest(['secret'], m, level, 2, read)[0],
+      key = Object.fromEntries(q.texts.flatMap(t => t.split('   ')).map(x => x.split(' = '))),
+      parts = q.pic.split(' ').map(x => key[x]);
+    assert.equal(q.thing.split('-')[1], String(i < 8 ? i : q.thing.split('-')[1]));
+    read.push(q.thing);
+    assert.equal(parts.filter(x => x === '?').length, level > 8 ? 1 : 0);
+    assert(parts.every((x, k) => x === '?' || x === q.words[k]) && q.ask.includes('___') && q.ask.length <= 80, q.ask);
+    assert(new Set(q.letters).size === q.letters.length && q.letters.every(x => x.length <= 10) && q.pic.length <= 80);
+  }
+}
+for (const band of SECRETS) assert(band.length === 8 && band.every(x => new Set(x.parts).size === x.parts.length && x.parts.length > 1));
 for (const band of ORDERS)
   assert(band.length >= 8 && band.every(s => s.length === 4 && new Set(s).size === 4 && s.every(x => x.length <= 80)));
 // Hard code clues lead from one sign to the next, and still give one code.
@@ -537,7 +555,7 @@ for (const sub of ['sounds', 'read', 'science', 'world'])
 // Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.
 const taught = ['words', 'sounds', 'passages', 'tales', 'questions', 'plans', 'buildings']
   .map(f => require('fs').readFileSync(`${__dirname}/../js/${f}.js`, 'utf8').toLowerCase())
-  .concat(JSON.stringify([SORTS, HINTS]).toLowerCase())
+  .concat(JSON.stringify([SORTS, HINTS, SECRETS.flat().map(x => secretText(x))]).toLowerCase())
   .join(' ');
 for (const band of UNTAUGHT) for (const x of band) assert(!new RegExp(`\\b${x.word}s?\\b`).test(taught), `${x.word} is taught`);
 for (const [word, foils] of FAKES.flatMap(Object.entries)) {

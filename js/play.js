@@ -502,6 +502,7 @@ function treasure(from) {
   // returns the news to show
   const all = [...PARTS.hat.keys()]
     .slice(FREE_HATS)
+    .filter(i => i !== DETECTIVE) // that one is for the notebook
     .map(i => ['hat', i])
     .concat([...PARTS.pet.keys()].slice(1).map(i => ['pet', i]));
   const fresh = all.filter(([k, i]) => !owned.includes(`${k}:${i}`));

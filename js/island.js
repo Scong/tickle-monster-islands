@@ -360,6 +360,9 @@ const hardWords = (level, longest) =>
     .map(x => ({ word: x.word, means: meaning(x.word) }))
     .filter(x => x.means.length <= 76);
 const STAGES = {
+  secret(cells, level, n, notes) {
+    return { ...secretStage(level, notes), cells: spread(cells, 4, 3) }; // 3 signs with the key, then the message
+  },
   jobs(cells, level, n) {
     return { type: 'jobs', cells: spread(cells, n, 3) };
   }, // one spot for each player
@@ -625,10 +628,10 @@ const ADVENTURES = [
   { layout: 'lake', stages: ['spell'] },
   { layout: 'meadow', stages: ['mystery'] },
   { layout: 'castle', stages: ['jobs', 'code'] },
-  { layout: 'river', stages: ['sort'] },
+  { layout: 'river', stages: ['secret'] },
   { layout: 'maze', stages: ['order'] },
   { layout: 'ship', stages: ['sort', 'mystery'] },
-  { layout: 'castle', stages: ['sort', 'code'] },
+  { layout: 'castle', stages: ['sort', 'secret'] },
   { layout: 'lake', stages: ['jobs'] },
   { layout: 'maze', stages: ['trail'] },
   { layout: 'castle', stages: ['spell', 'mystery'] },
@@ -645,13 +648,13 @@ function adventure(island) {
   return { layout, stages: shuffle(Object.keys(STAGES)).slice(0, LAYOUTS[layout].doors ? 2 : roll(0, 4) ? 1 : 0) };
 }
 // Build each stage in the part of the map players can reach by then.
-function makeQuest(names, map, level, players = 1) {
+function makeQuest(names, map, level, players = 1, notes = []) {
   const seen = new Set();
   return names.map((name, i) => {
     const open = flood(new Map([...map.blocked, ...map.doors.slice(i).map(d => [d, WALL])]), map.start);
     const cells = map.free.filter(c => open.has(c) && !seen.has(c));
     for (const c of open.keys()) seen.add(c);
-    return STAGES[name](cells, level, players);
+    return STAGES[name](cells, level, players, notes);
   });
 }
 

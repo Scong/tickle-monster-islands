@@ -66,6 +66,7 @@ const cleanDecor = d => ({
 });
 let moving = -1, // the item being moved
   decorating = false,
+  noting = false, // the notebook is open
   note = 0;
 const gaveAt = {}; // friend's id: the island we were on, so it is one gift each for every island
 function setDecor(change) {
@@ -185,7 +186,7 @@ function openHome(id = 'me') {
   $('toast').hidden = $('note').hidden = true;
   visit = id;
   moving = -1;
-  decorating = planning = false;
+  decorating = planning = noting = false;
   if (!world) {
     // from the start screen
     $('lobby').hidden = true;
@@ -201,14 +202,14 @@ function openHome(id = 'me') {
 function leaveHome() {
   visit = null;
   moving = -1;
-  decorating = planning = false;
+  decorating = planning = noting = false;
   $('home').hidden = true;
   $('game').classList.remove('visiting');
 }
 function closeHome() {
   visit = null;
   moving = -1;
-  decorating = planning = false;
+  decorating = planning = noting = false;
   $('home').hidden = true;
   if (!world) {
     $('game').classList.remove('visiting');
@@ -230,24 +231,30 @@ function drawShop() {
   $('home').hidden = false;
   $('home').classList.toggle('planning', planning);
   if (moving >= 0) return show(...moveRows());
-  const page = visit === 'kingdom' ? 'Kingdom' : visit !== 'me' ? '' : planning ? 'Plans' : decorating ? 'Island' : 'Build',
+  const page =
+      visit === 'kingdom' ? 'Kingdom' : visit !== 'me' ? '' : planning ? 'Plans' : decorating ? 'Island' : noting ? 'Clues' : 'Build',
     tab = (icon, name) => {
       const b = button(`${icon}\n${name}`, () => {
         openHome(name === 'Kingdom' ? 'kingdom' : 'me');
         planning = name === 'Plans';
         decorating = name === 'Island';
+        noting = name === 'Clues';
         drawShop();
       });
       b.setAttribute('aria-pressed', name === page);
       return b;
     },
-    tabs = Object.assign(rowOf(tab('🔨', 'Build'), tab('🎨', 'Island'), tab('📋', 'Plans'), tab('🌉', 'Kingdom'), back), {
-      className: 'tabs',
-    });
+    tabs = Object.assign(
+      rowOf(tab('🔨', 'Build'), tab('🎨', 'Island'), tab('📋', 'Plans'), tab('📓', 'Clues'), tab('🌉', 'Kingdom'), back),
+      {
+        className: 'tabs',
+      },
+    );
   if (page === 'Kingdom') return show(tabs, myWallet(), ...kingdomRows());
   if (!page) return show(tabs, ...visitRows());
   if (planning) return show(tabs, ...planRows());
   if (decorating) return show(tabs, ...decorRows());
+  if (noting) return show(tabs, ...notebookRows());
   const next = nextRank(),
     left = next && next[0] - countBits(home) - countBits(gild),
     isTower = choice === TOWER_AT,

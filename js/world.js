@@ -136,6 +136,8 @@ function announceQuest(before) {
     steps += 5;
     beep(523, 659, 784, 1047);
     for (const c of [me.cell, map.doors[before.stage] ?? me.cell]) burst(X(c), Y(c) - 10, 40, PARTY, 100);
+    const page = addNote(was);
+    if (page) tellNews(page);
     if (stage()) tellNews(`${solvedNews(was)}🔓 The door is open! ${QUEST_NEWS[stage().type](stage())}`);
   } else if (was && world.done.length > before.done.length) {
     const n = world.done[world.done.length - 1];
@@ -171,7 +173,7 @@ function newWorld(island) {
     seed,
     gems,
     layout,
-    quest: makeQuest(stages, makeMap(seed, gems, layout), level, n),
+    quest: makeQuest(stages, makeMap(seed, gems, layout), level, n, notes),
     stage: 0,
     done: [],
     taken: [],
@@ -326,7 +328,7 @@ function cleanStage(q) {
     pic: text(q?.pic),
     thing: text(q?.thing, 12),
     ask: text(q?.ask),
-    letters: list(q?.letters, l => text(l, 1)),
+    letters: list(q?.letters, l => text(l, 14)),
     words: list(q?.words, l => text(l, 14)),
     texts: list(q?.texts, l => text(l)),
     good: list(q?.good, n => int(n, 20)),
