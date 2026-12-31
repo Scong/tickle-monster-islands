@@ -3,7 +3,7 @@
 A co-op pixel-art learning game for 1 to 6 players, made with dyslexic readers in mind. Answer questions to earn steps, solve the island's puzzle (gems, giant spelling, word hunts, mixed-up stories, riddle trails, codes, mysteries, big castles and a pirate ship), then tickle the monster together. Everyone plays the same island at their own level.
 
 - **Subjects:** reading and spelling (13 levels), sounds (4), math (12), science (8) and world, with history (8), as separate adventures.
-- **Goal:** befriend the monsters on 11 islands to win the golden axe. Then come more rounds of 11, each with a twist (surprise moods, night, giants, gem rain, tiny monsters, extra puzzles, then two at a time) and a trophy.
+- **Goal:** befriend the monsters on 11 islands to win the golden axe. Then come more rounds of 11, each with a twist (surprise moods, night, giants, gem rain, tiny monsters, extra puzzles, then two at a time) and a trophy. Each win also gives a power to keep, one of three, and monsters get a little tougher.
 - **Home:** gems and subject points build an island that grows from a camp to a kingdom, with a tower that never ends. Move things, name it, pick the ground, and leave gifts on friends' islands.
 - **Play:** one player starts a game. The others type its 3 secret words. Keep the starter's page open, because that browser runs the world.
 - **Voice help:** the reader stays hidden until a miss or 15 seconds of being stuck. Choose "Any time" for a child who needs more.
@@ -30,6 +30,7 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | `js/wear.js` | Glows, pet extras and master capes |
 | `js/tales.js` | Chapter stories, one page after each monster |
 | `js/home.js` | Home islands: spending gems and visiting friends |
+| `js/powers.js` | Powers to keep, one for each round won |
 | `js/sounds.js` | Rhymes, first sounds and letters, for children who are not reading yet |
 | `js/questions.js` | Levels, subjects, choosing questions, moving up, repeating missed words |
 | `js/island.js` | Maps, puzzles, character jobs, monster rules |

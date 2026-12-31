@@ -503,7 +503,8 @@ function makeQuest(names, map, level, players = 1) {
 // ---------- monsters ----------
 // The island monster needs this many tickles. An answer gives 1 to 3.
 const tickles = (clean, streak) => (!clean ? 1 : streak >= 3 ? 3 : 2);
-const bossSize = (players, island) => Math.round(players * (10 + 2 * Math.min(island, 20)) * (twistOf(island)?.health || 1));
+const bossSize = (players, island) =>
+  Math.round(players * (10 + 2 * Math.min(island, 20)) * (twistOf(island)?.health || 1) * (1 + 0.05 * Math.min(roundOf(island) - 1, 10))); // a little tougher each round, as players bring more powers
 // Every round after the first has a twist, and they take turns.
 const TWISTS = [
   { icon: '🎭', name: 'Surprise round', gems: 3 },

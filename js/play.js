@@ -20,7 +20,7 @@ function ask() {
   clean = true;
   listened = helped = false;
   misses = 0;
-  gold = Math.random() < 0.12;
+  gold = Math.random() < (hasPower('gold') ? 0.24 : 0.12);
   $('card').classList.toggle('gold', gold);
   $('ask').textContent = (gold ? '✨ Gold question! ' : q.comeback ? '💪 You can get this one now! ' : '') + q.ask;
   $('prompt').textContent = q.prompt;
@@ -285,7 +285,7 @@ function correct() {
   if (counts) hist[sub] = [...(hist[sub] || []), clean]; // a grown-up's words can be any difficulty, so they never move the level
   record(sub, q.own || q.tale || heard ? 0 : q.level, clean);
   if (clean) streak++;
-  else if (misses) streak = Math.floor(streak / 2); // a slip costs half, not everything
+  else if (misses && !hasPower('shield')) streak = Math.floor(streak / 2); // a slip costs half, not everything
   review = review.filter(r => r.key !== q.key);
   if ((sub === 'read' || q.fact) && !q.story) {
     const [list, learned] = practice(tricky, q, misses, clean && !listened, today());
@@ -297,13 +297,15 @@ function correct() {
     review = [...review, keep].slice(-6);
   }
   const leftover = misses && q.opts?.length === 2; // only one button was left
-  const won = leftover ? 1 : (stepsFor(clean, streak, misses) + (q.hard && misses < 2 ? 3 : 0)) * (gold ? 2 : 1);
+  const roll = hasPower('fire') && streak === 2 ? 3 : streak, // the fire power gets there one sooner
+    bonus = clean ? (hasPower('boots') ? 2 : 0) : hasPower('heart') ? 3 : 0;
+  const won = leftover ? 1 : (stepsFor(clean, roll, misses) + (q.hard && misses < 2 ? 3 : 0) + bonus) * (gold ? 2 : 1);
   steps += won;
   const base = Math.min(streak, 10) * 30; // the tune climbs with the streak
   beep(523 + base, 659 + base, 784 + base);
-  $('say').textContent = `${clean && streak >= 3 ? '🔥 On a roll! ' : 'Yes! '}+${won} ${won === 1 ? 'step' : 'steps'}`;
+  $('say').textContent = `${clean && roll >= 3 ? '🔥 On a roll! ' : 'Yes! '}+${won} ${won === 1 ? 'step' : 'steps'}`;
   if (bossAwake() && world.shield) $('say').textContent += `. ${moodTip()}`;
-  if (clean && !listened) points[pointsFor(sub)] += 1;
+  if (clean && !listened) points[pointsFor(sub)] += hasPower('star') ? 2 : 1;
   if (q.tale) {
     const [next, end] = turnPage(tale, listening() ? 1 : levels.read);
     tale = next;
@@ -331,7 +333,7 @@ function correct() {
     toast(`🔥 ${streak} in a row! You got ${t ? 'a' : 'an'} ${TOOLS[t].name}!`);
     beep(659, 880, 1047, 1319);
   }
-  if (bossAwake()) giveTickles(tickles(clean, streak) + (q.hard ? 1 : 0));
+  if (bossAwake()) giveTickles(tickles(clean, roll) + (q.hard ? 1 : 0) + (clean && hasPower('feather') ? 1 : 0));
   else sync();
   if (!clean && counts) slipped[sub] = true;
   moveLevel(sub, at);
@@ -415,8 +417,8 @@ function winRound() {
   addGems(ROUND_GEMS);
   toast(
     first
-      ? `🏆 YOU BEAT WORD HOP! You win the GOLDEN AXE and ${ROUND_GEMS} 💎! Next is the ${next.icon} ${next.name}!`
-      : `🏆 You beat round ${roundOf(world.island)}! You win a trophy and ${ROUND_GEMS} 💎! Next is the ${next.icon} ${next.name}!`,
+      ? `🏆 YOU BEAT WORD HOP! You win the GOLDEN AXE and ${ROUND_GEMS} 💎! Now pick a power!`
+      : `🏆 You beat round ${roundOf(world.island)}! You win a trophy and ${ROUND_GEMS} 💎! ${powerOffer().length ? 'Now pick a power!' : `Next is the ${next.icon} ${next.name}!`}`,
   );
   for (const [c, n] of [
     [me.cell, 90],
@@ -424,6 +426,7 @@ function winRound() {
   ])
     burst(X(c), Y(c) - 12, n, PARTY, 130);
   drawTools();
+  drawPowers();
   if (first) setTimeout(() => world && emote(EMOTES.length - 1, GOLD_AXE)); // after this update has finished
   save();
 }

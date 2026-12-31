@@ -43,6 +43,8 @@ function enterIsland(from, sailed) {
       ? `🏝️ Welcome to ${theme().name}!`
       : `🏆 Befriend all ${ADVENTURES.length} monsters to win the golden axe!`;
   if (!from) return tellNews(hello);
+  powersOnIsland();
+  drawTools();
   beep(523, 659, 784, 1047);
   const trip = TRIP + (sailed ? SAIL : 0);
   openMap(from, trip, sailed);
@@ -112,7 +114,7 @@ function celebrate(before) {
     const b = bossAt || bossSpot();
     burst(b.x, b.y - 20, 70, PARTY, 110);
     beep(523, 659, 784, 1047, 1319);
-    addGems(5 + (twistOf(world.island)?.gems || 0));
+    addGems(5 + (twistOf(world.island)?.gems || 0) + (hasPower('coin') ? 5 : 0));
     taleDue = true; // the next question is a page of the story
     const gift = treasure(`💖 ${theme().boss} is your friend!`);
     tellNews((royal() ? treasure(gift) : gift) + (sailing() ? ' ⛵ Ride the rainbow to set sail!' : ' 🌈 Go to the rainbow!')); // a crowned monster gives two
@@ -238,6 +240,7 @@ function sync() {
     decor,
     floors,
     wins,
+    powers,
     best: Math.max(world?.island || 1, reached(me.name)),
     pets: bitsOf('pet'),
     titles: bitsOf('cape'),
@@ -294,6 +297,7 @@ const cleanPlayer = p => ({
   best: Math.max(1, int(p?.best, 1e6)),
   floors: int(p?.floors, 1e5),
   wins: int(p?.wins, 1e5),
+  powers: int(p?.powers, 2 ** POWERS.length - 1),
   pets: int(p?.pets, 2 ** PARTS.pet.length - 1),
   titles: int(p?.titles, 2 ** PARTS.cape.length - 1),
   acts: int(p?.acts, 1e6),

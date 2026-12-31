@@ -82,6 +82,7 @@
           <div id="steps" role="status"></div>
           <div id="fire"></div>
         </div>
+        <div id="powers" hidden></div>
         <p id="ask"></p>
         <div id="prompt"></div>
         <button id="speak">🔊 Hear it</button>
@@ -101,7 +102,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 27;
+      const VERSION = 28;
       for (const file of [
         'lib/peerjs.min',
         'js/util',
@@ -120,6 +121,7 @@
         'js/atlas',
         'js/home',
         'js/wear',
+        'js/powers',
         'js/world',
         'js/net',
         'js/lobby',

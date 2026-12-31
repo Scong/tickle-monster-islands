@@ -402,6 +402,7 @@ header button {
   min-height: 44px;
   padding: 2px 14px;
 }
+#home:not([hidden]) ~ *, /* one thing at a time: the question waits while a home is open */
 #game.visiting header,
 #game.visiting #card > :not(#home) {
   display: none;
@@ -418,10 +419,28 @@ header button {
   justify-content: center;
   font-weight: bold;
 }
+#home .actions {
+  flex-basis: 100%;
+  align-items: center;
+}
 #home .wallet {
   flex-basis: 100%;
   white-space: pre-wrap;
 }
+#powers {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  margin-bottom: 14px;
+  padding: 10px;
+  border: 3px solid var(--ink);
+  background: #ffe14d;
+}
+#powers button {
+  min-height: 44px;
+  padding: 4px 12px;
+}
+#powers[hidden],
 #home[hidden] {
   display: none;
 }

@@ -39,6 +39,7 @@ function save() {
     decor,
     floors,
     wins,
+    powers,
     points,
     passed,
     tale,
@@ -183,6 +184,7 @@ let me = {
   give: { to: '', n: 0, kind: 0, note: 0 }, // a gift for a friend's island
   floors: 0,
   wins: 0,
+  powers: 0,
   best: 1, // the furthest island I have reached
   pets: 0,
   titles: 0,
@@ -218,6 +220,7 @@ let levels = cleanLevels(),
   home = 0, // what I have built, one bit for each item
   floors = 0, // floors in my tower
   decor = me.decor, // how I have arranged my island, and gifts from friends
+  powers = 0, // kept from rounds won, one bit for each
   wins = 0, // rounds I have won, a trophy each
   gild = 0, // which of those are golden
   visit = null, // whose home is on screen: 'me', a friend's id, or null

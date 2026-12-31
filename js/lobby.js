@@ -11,6 +11,7 @@ function startGame() {
   scrollTo(0, 0);
   if (history.state !== 'play') history.pushState('play', ''); // something for the back button to use up
   hud();
+  drawPowers();
   ask();
 }
 // A sleeping screen would end the game for everyone. Browsers only allow this on https pages.
@@ -261,6 +262,7 @@ $('name').oninput = () => {
   decor = cleanDecor(s?.decor);
   floors = int(s?.floors, 1e5);
   wins = int(s?.wins, 1e5) || (hasGoldAxe() ? 1 : 0); // the axe is older than the trophies
+  powers = int(s?.powers, 2 ** POWERS.length - 1);
   gild = int(s?.gild, 2 ** HOME.length - 1) & home;
   points = cleanPoints(s?.points || pointsFrom(stats));
   passed = cleanPoints(s?.passed);

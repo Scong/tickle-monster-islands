@@ -217,7 +217,7 @@ async function main() {
       1,
     ]);
     assert.equal(await host.run('return decor.gifts.length'), 0, 'only the friend it was for gets it');
-    assert.equal(await ann.run("const n = $('home').querySelectorAll('.actions').length; closeHome(); return n"), 0, 'one gift each');
+    assert.equal(await ann.run("const n = $('home').textContent.includes('Pick a note'); closeHome(); return n"), false, 'one gift each');
     assert.deepEqual(
       await bo.run(
         'closeHome(); return cleanDecor({ spots: [-5, 999999, "x"], land: 99, isle: 1e9, gifts: [{ from: "a".repeat(99) }] }).gifts[0].from.length',
@@ -275,6 +275,18 @@ async function main() {
         'setWorld(newWorld(11)); const n = wins; winRound(); return [wins - n, JSON.parse(localStorage.wordhop)[me.name].wins - wins]',
       ),
       [1, 0],
+    );
+    // A win gives a power to keep. The same three wait until one is picked, and it is saved and does its job.
+    assert.deepEqual(
+      await ann.run(`
+        wins = 1; powers = 0; drawPowers();
+        const three = powerOffer().join(), shown = !$('powers').hidden;
+        const same = powerOffer().join() === three;
+        takePower(powerOffer()[0]);
+        const after = [$('powers').hidden, powerCount(JSON.parse(localStorage.wordhop)[me.name].powers)];
+        const one = makeQuestion('read', 1, null), gain = mask => { powers = mask; q = { ...one, done: false }; clean = true; misses = 0; streak = 0; gold = false; steps = 0; correct(); return steps; };
+        return [shown, same, ...after, gain(1) - gain(0)]`),
+      [true, true, true, 1, 2],
     );
     for (const p of pages) assert.deepEqual(p.errors, []);
     console.log('ok');

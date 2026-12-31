@@ -732,6 +732,8 @@ function showScore(id) {
   TITLES.forEach((x, i) => x && has(titles, i) && line(x[0]));
   const town = id === 'me' ? { home, gild } : p;
   line(`🏠 ${rankOf(town)}`);
+  if (p.wins) line(`🏆 ${p.wins} ${p.wins === 1 ? 'win' : 'wins'}`);
+  if (p.powers) line(`💪 Powers: ${powerIcons(p.powers)}`);
   line(`⭐ ${p.right} right`);
   line(`🔥 Best: ${p.top} in a row`);
   line(`🎁 ${p.loot} ${p.loot === 1 ? 'treasure' : 'treasures'}`);

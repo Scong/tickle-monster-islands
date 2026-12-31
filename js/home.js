@@ -310,7 +310,7 @@ const HOME = [
   ],
 ];
 const LEARNING = HOME.findIndex(x => x[0] === 'castle'); // items before this are on the first island
-const sideOf = i => (i < LEARNING ? 0 : 1);
+const sideOf = i => (i < LEARNING || i === TOWER_AT ? 0 : 1);
 let choice = 0,
   side = 0; // which of the two islands is on screen
 // What an item costs: gems, or points from one subject.
@@ -413,6 +413,11 @@ function tapHome(px, py) {
   const hit = HOME.map(([, , , , w, h], i) => ({ i, w, h, at: spotOf(d, i) }))
     .filter(({ i, w, h, at: [x, y] }) => sideOf(i) === side && has(home, i) && Math.abs(px - x) <= w / 2 && py <= y && py >= y - h)
     .sort((a, b) => b.at[1] - a.at[1])[0];
+  const [towerX, towerY] = spotOf(d, TOWER_AT);
+  if (!hit && !side && floors && Math.abs(px - towerX) < 14 && py <= towerY && py > towerY - 80) {
+    choice = TOWER_AT;
+    return drawShop();
+  }
   if (!hit) return;
   choice = hit.i;
   drawShop();
@@ -440,13 +445,12 @@ const rowOf = (...items) => {
   return e;
 };
 // The page for the island's name and ground, and the notes friends have left.
-function decorRows(text) {
+function decorRows() {
   const n = Math.max(0, decor.isle - 1),
     a = Math.floor(n / ISLE_2.length),
     b = n % ISLE_2.length,
     turn = (x, y) => () => setDecor({ isle: 1 + (x % ISLE_1.length) * ISLE_2.length + (y % ISLE_2.length) }),
-    notes = decor.gifts.map(g => text(giftText(g)));
-  for (const e of notes) e.className = 'wallet';
+    notes = decor.gifts.map(g => wide(giftText(g)));
   return [
     text('Name your island:'),
     rowOf(
@@ -503,10 +507,8 @@ function openHome(id = 'me') {
     $('game').classList.add('visiting');
     scrollTo(0, 0);
   }
-  choice = Math.max(
-    0,
-    HOME.findIndex((_, i) => !has(home, i)),
-  );
+  const next = HOME.findIndex((_, i) => !has(home, i));
+  choice = next < 0 ? TOWER_AT : next; // the first thing still to build
   side = id === 'me' ? sideOf(choice) : 0;
   drawShop();
 }
@@ -533,67 +535,117 @@ function closeHome() {
     drawNote();
   }
 }
+const text = t => Object.assign(document.createElement('span'), { textContent: t });
+const wide = t => Object.assign(text(t), { className: 'wallet' }); // on a line of its own
+// The panel beside the island. It shows one page at a time: a friend's home, moving, my island, or one thing to build.
 function drawShop() {
   const back = button(world ? 'Back to the game' : 'Back', closeHome),
-    [name, price] = HOME[choice],
-    mine = has(home, choice),
-    money = coin(choice),
-    text = t => Object.assign(document.createElement('span'), { textContent: t }),
-    turn = d => () => {
-      choice = (choice + d + HOME.length) % HOME.length;
-      side = sideOf(choice);
-      drawShop();
-    },
     cross = button('⛵ Other island', () => {
       side = 1 - side;
       if (visit === 'me') choice = side ? LEARNING : 0;
       drawShop();
-    });
+    }),
+    show = (...rows) => $('home').replaceChildren(...rows);
   $('home').hidden = false;
-  if (visit !== 'me') {
-    const who = players[visit]?.name,
-      gave = gaveAt[visit] === world?.seed;
-    return $('home').replaceChildren(
-      text(`🏠 This is ${who}'s home!`),
-      ...(gave
-        ? [text('🎁 You left a gift! You can leave one more on the next island.')]
-        : [
-            text('Pick a note, then leave a gift:'),
-            button(`💬 ${NOTES[note]} ▶`, () => {
-              note = (note + 1) % NOTES.length;
-              drawShop();
-            }),
-            rowOf(...GIFT_KINDS.map((g, i) => button(g, () => leaveGift(i), `Leave ${['a flower', 'a balloon', 'a shell', 'a star'][i]}`))),
-          ]),
-      cross,
-      back,
-    );
-  }
-  if (moving >= 0)
-    return $('home').replaceChildren(
-      text(`✋ Tap where the ${moving === TOWER_AT ? 'tower' : HOME[moving][0]} goes!`),
-      button('✅ Done', () => {
-        moving = -1;
-        drawShop();
-      }),
-      button('↩ Put it back', () => {
-        const spots = decor.spots.map((n, i) => (i === moving ? 0 : n));
-        moving = -1;
-        setDecor({ spots });
-      }),
-    );
+  if (visit !== 'me') return show(...visitRows(), rowOf(cross, back));
+  if (moving >= 0) return show(...moveRows());
   const swap = button(decorating ? '🔨 Build' : '🎨 My island', () => {
-    decorating = !decorating;
-    drawShop();
-  });
-  if (decorating) return $('home').replaceChildren(...decorRows(text), swap, cross, back);
-  const startMove = i => () => {
-    moving = i;
-    side = i === TOWER_AT ? 0 : sideOf(i);
-    drawShop();
-  };
-  const shift = button('✋ Move it', startMove(choice));
-  shift.hidden = !mine;
+      decorating = !decorating;
+      drawShop();
+    }),
+    foot = rowOf(swap, cross, back);
+  if (decorating) return show(...decorRows(), foot);
+  const turn = d => () => {
+      choice = (choice + d + HOME.length + 1) % (HOME.length + 1);
+      side = sideOf(choice);
+      drawShop();
+    },
+    next = nextRank(),
+    left = next && next[0] - countBits(home) - countBits(gild),
+    isTower = choice === TOWER_AT,
+    shift = button('✋ Move it', () => {
+      moving = choice;
+      side = sideOf(choice);
+      drawShop();
+    });
+  shift.hidden = isTower ? !floors : !has(home, choice);
+  show(
+    wide(`👑 ${rankOf({ home, gild })}` + (next ? `. ${left} more to be a ${next[1]}!` : '. You did it all!')),
+    wide(['💎\u00a0' + purse, ...Object.entries(points).map(([k, n]) => `${SUBJECTS[k].icon}\u00a0${n}`)].join('  ')),
+    rowOf(button('◀', turn(-1), 'Back one'), text(isTower ? 'tower' : HOME[choice][0]), button('▶', turn(1), 'Next one')),
+    ...(isTower ? towerRows() : itemRows()),
+    shift,
+    foot,
+  );
+}
+// Visiting a friend: leave a gift.
+function visitRows() {
+  const who = players[visit]?.name,
+    gave = gaveAt[visit] === world?.seed;
+  return [
+    text(`🏠 This is ${who}'s home!`),
+    ...(gave
+      ? [text('🎁 You left a gift! You can leave one more on the next island.')]
+      : [
+          text('Pick a note, then leave a gift:'),
+          button(`💬 ${NOTES[note]} ▶`, () => {
+            note = (note + 1) % NOTES.length;
+            drawShop();
+          }),
+          rowOf(...GIFT_KINDS.map((g, i) => button(g, () => leaveGift(i), `Leave ${['a flower', 'a balloon', 'a shell', 'a star'][i]}`))),
+        ]),
+  ];
+}
+function moveRows() {
+  return [
+    text(`✋ Tap where the ${moving === TOWER_AT ? 'tower' : HOME[moving][0]} goes!`),
+    button('✅ Done', () => {
+      moving = -1;
+      drawShop();
+    }),
+    button('↩ Put it back', () => {
+      const spots = decor.spots.map((n, i) => (i === moving ? 0 : n));
+      moving = -1;
+      setDecor({ spots });
+    }),
+  ];
+}
+function towerRows() {
+  // A floor can be paid for with gems or with any subject's points.
+  const cost = floorPrice(),
+    built = countBits(home),
+    tower = text(
+      built < TOWER_FROM ? `🗼 Build ${TOWER_FROM - built} more to start a tower!` : `🗼 Tower floor ${floors + 1}. Pay ${cost} with:`,
+    ),
+    coins = Object.assign(document.createElement('div'), { className: 'actions' });
+  coins.hidden = built < TOWER_FROM;
+  coins.append(
+    ...['gems', ...Object.keys(points)].map(k => {
+      const icon = SUBJECTS[k]?.icon || '💎',
+        have = SUBJECTS[k] ? points[k] : purse;
+      return button(
+        icon,
+        () => {
+          if (have < cost) return toast(`You need ${cost - have} more ${icon}.`);
+          SUBJECTS[k] ? (points[k] -= cost) : (purse -= cost);
+          floors++;
+          side = 0; // where it stands
+          beep(440 + (floors % 12) * 40, 660 + (floors % 12) * 40);
+          saveHome();
+          drawShop();
+          if (floors % 10 === 0) toast(`🗼 ${floors} floors! What a tower!`);
+        },
+        `Pay with ${SUBJECTS[k] ? SUBJECTS[k].name + ' points' : 'gems'}`,
+      );
+    }),
+  );
+  return [tower, coins];
+}
+// One thing to build, wear and turn to gold.
+function itemRows() {
+  const [, price] = HOME[choice],
+    mine = has(home, choice),
+    money = coin(choice);
   const pay = n => (HOME[choice][7] ? (points[HOME[choice][7]] -= n) : (purse -= n)),
     grew = was => {
       const now = rankOf({ home, gild });
@@ -630,58 +682,8 @@ function drawShop() {
     drawShop();
     grew(was);
   });
-  // A floor can be paid for with gems or with any subject's points.
-  const cost = floorPrice(),
-    built = countBits(home),
-    tower = text(built < TOWER_FROM ? `🗼 Build ${TOWER_FROM - built} more to start a tower!` : `🗼 Tower floor ${floors + 1}: ${cost} of`),
-    coins = Object.assign(document.createElement('div'), { className: 'actions' });
-  coins.hidden = built < TOWER_FROM;
-  coins.append(
-    ...['gems', ...Object.keys(points)].map(k => {
-      const icon = SUBJECTS[k]?.icon || '💎',
-        have = SUBJECTS[k] ? points[k] : purse;
-      return button(
-        icon,
-        () => {
-          if (have < cost) return toast(`You need ${cost - have} more ${icon}.`);
-          SUBJECTS[k] ? (points[k] -= cost) : (purse -= cost);
-          floors++;
-          side = 0; // where it stands
-          beep(440 + (floors % 12) * 40, 660 + (floors % 12) * 40);
-          saveHome();
-          drawShop();
-          if (floors % 10 === 0) toast(`🗼 ${floors} floors! What a tower!`);
-        },
-        `Pay with ${SUBJECTS[k] ? SUBJECTS[k].name + ' points' : 'gems'}`,
-      );
-    }),
-  );
-  if (floors) coins.append(button('✋', startMove(TOWER_AT), 'Move the tower'));
   plate.hidden = !mine || has(gild, choice);
-  const extra = text(mine ? what : `You also get: ${what}`);
-  extra.className = 'wallet';
-  const next = nextRank(),
-    left = next && next[0] - countBits(home) - countBits(gild),
-    rank = text(`👑 ${rankOf({ home, gild })}` + (next ? `. ${left} more to be a ${next[1]}!` : '. You did it all!'));
-  rank.className = 'wallet';
-  const wallet = text(['💎\u00a0' + purse, ...Object.entries(points).map(([k, n]) => `${SUBJECTS[k].icon}\u00a0${n}`)].join('  '));
-  wallet.className = 'wallet';
-  $('home').replaceChildren(
-    rank,
-    wallet,
-    button('◀', turn(-1), 'Back one'),
-    text(name),
-    button('▶', turn(1), 'Next one'),
-    buy,
-    extra,
-    shift,
-    plate,
-    tower,
-    coins,
-    swap,
-    cross,
-    back,
-  );
+  return [buy, wide(mine ? what : `You also get: ${what}`), plate];
 }
 function saveHome() {
   if (world) {
