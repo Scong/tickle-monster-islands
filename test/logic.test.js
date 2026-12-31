@@ -280,6 +280,15 @@ SUBJECTS.read.levels.forEach(L =>
     assert(s.qs.length === 2 && s.qs.every(q => q.ask && q.opts.length >= 2 && new Set(q.opts).size === q.opts.length), s.text),
   ),
 );
+// Every level's stories are about the people of the valley, and none of them gives the mystery away.
+const VALLEY = /Fig|Pip|Gus|Mud Blob|Sand Grump|Frost Chomp|Moon Munch|Lava Lump/;
+SUBJECTS.read.levels
+  .slice(5)
+  .forEach(L => assert(L.stories.length === 6 && L.stories.filter(s => VALLEY.test(s.text)).length >= 5, L.name));
+for (const t of [...SUBJECTS.read.levels.flatMap(L => L.stories.map(s => s.text)), ...ORDERS.flat(2)]) {
+  assert(!/\bpuff\b|small cloud/i.test(t), t);
+  assert(!/(Fig|she) (read|reread|wrote)\b/.test(t) || !/Fig/.test(t), t);
+}
 const real = new Set(SUBJECTS.read.levels.flatMap(L => [...(L.words || []), ...(L.more || [])].map(x => x.word)));
 SUBJECTS.read.levels.slice(0, 8).forEach((L, i) => {
   const n = L.words.length + L.more.length + L.fill.length + L.silly.length + L.riddles.length + L.stories.length;

@@ -22,7 +22,6 @@ function drawRounds() {
   $('otherRound').hidden = !canSail() || roundOf(furthest()) < 2;
   $('otherRound').textContent = `🗺️${next}`;
   $('otherRound').setAttribute('aria-label', `Map of round ${next}`);
-  $('goHome').textContent = $('otherRound').hidden ? '🏠 Home' : '🏠'; // both have to fit over the trophy
   $('otherRound').onclick = () => {
     atlas.round = next;
     drawRounds();

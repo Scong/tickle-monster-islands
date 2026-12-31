@@ -82,7 +82,9 @@ function storyRows() {
 const asking = () => !$('rest').hidden && !$('rest').querySelector('.said'); // the box holds a question, not just somebody talking
 function speakUp(who, text, img) {
   if (asking()) return tellNews(text); // a question is open there, and it comes first
-  const face = img ? Object.assign(new Image(), { src: img.toDataURL(), alt: '', className: 'face' }) : '🔎';
+  const face = img
+    ? Object.assign(new Image(), { src: img.toDataURL(), alt: '', className: 'face' })
+    : Object.assign(document.createElement('span'), { textContent: '🔎', className: 'face' });
   $('rest').replaceChildren(
     face,
     Object.assign(document.createElement('b'), { textContent: who }),
