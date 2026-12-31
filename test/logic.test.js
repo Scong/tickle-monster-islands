@@ -412,6 +412,8 @@ for (let level = 1; level <= 4; level++)
       assert.equal(j.opts.length, ease < level ? 3 : 2);
     }
 assert.equal(picFor('cat'), '🐱');
+const page = require('fs').readFileSync(require('path').join(__dirname, '../index.html'), 'utf8');
+assert.equal(page.match(/style\.css\?v=(\d+)/)[1], page.match(/VERSION = (\d+)/)[1], 'new styles come with each new version');
 assert.equal(LEVELS.length, 13);
 // Parts: a new reader is never asked to read a pattern that has not been taught, and every part has enough to do.
 for (let level = 1; level <= 13; level++)
