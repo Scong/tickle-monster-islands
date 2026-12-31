@@ -37,7 +37,7 @@ function ready() {
   const level = Number($('level').value);
   if (level !== levels[subject]) hist[subject] = []; // a new level starts fresh
   levels[subject] = level;
-  me.lvl = levels.read;
+  me.lvl = puzzleLevel();
   drawHand();
   save();
   return true;
@@ -235,6 +235,13 @@ $('join').onclick = () => {
   $('code').value = code.replaceAll('-', ' '); // show the fixed spelling
   if (ready()) join(code);
 };
+$('resume').onclick = () => {
+  if (ready()) resume();
+};
+if (keptGame()) {
+  $('resume').hidden = false;
+  $('resume').textContent = `▶ Go back to my game: ${keptGame().code.replaceAll('-', ' ')}`;
+}
 surprise();
 try {
   $('name').value = sessionStorage.who || '';

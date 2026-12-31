@@ -41,6 +41,8 @@
             >Start on island
             <select id="where"></select
           ></label>
+          <button id="update" class="main" hidden>🔄 New version! Tap to update</button>
+          <button id="resume" class="main" hidden></button>
           <button id="host" class="main">Start a new game</button>
           <label
             >Or join a game. Type its 3 secret words
@@ -94,7 +96,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 21;
+      const VERSION = 22;
       for (const file of [
         'lib/peerjs.min',
         'js/util',

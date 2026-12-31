@@ -142,6 +142,9 @@ let levels = cleanLevels(),
   own = [], // extra words from a grown-up
   stats = cleanStats(),
   misses = 0;
+// Someone playing Sounds isn't reading yet: puzzles are spoken, with pictures, and shared ones stay at level 1.
+const listening = () => subject === 'sounds';
+const puzzleLevel = () => (listening() ? 1 : levels.read);
 const today = () => {
   const d = new Date();
   return Math.floor((d - d.getTimezoneOffset() * 60000) / 864e5);

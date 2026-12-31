@@ -9,6 +9,8 @@ const {
   practice,
   readQuestion,
   SUBJECTS,
+  soundJob,
+  picFor,
   meaning,
   RHYMES,
   STARTS,
@@ -252,6 +254,15 @@ for (const [i, L] of LEVELS.slice(0, 5).entries())
         assert(new Set(q.opts.map(o => o.word)).size === 3 && !q.opts.some(o => o.word !== x.word && alike(o.word, x.word)), x.word);
     }
   }
+// Star jobs for children who are not reading yet can always be made easier, and always have one right answer.
+for (let level = 1; level <= 4; level++)
+  for (let ease = 0; ease < 7; ease++)
+    for (let n = 0; n < 40; n++) {
+      const j = soundJob(level, ease);
+      assert(j.say && j.text && new Set(j.opts).size === j.opts.length && j.opts.filter(o => o === j.answer).length === 1, j.title);
+      assert.equal(j.opts.length, ease < level ? 3 : 2);
+    }
+assert.equal(picFor('cat'), '🐱');
 assert.equal(LEVELS.length, 13);
 for (const L of LEVELS.slice(8))
   for (const { word } of L.words) {

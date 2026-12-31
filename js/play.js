@@ -105,7 +105,7 @@ function showLevel() {
 }
 function setLevel(sub, n) {
   levels[sub] = n;
-  me = { ...me, lvl: levels.read };
+  me = { ...me, lvl: puzzleLevel() };
   hist[sub] = [];
   review = review.filter(r => r.subject !== sub);
   save();

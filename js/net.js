@@ -17,17 +17,71 @@ function openPeer(id) {
   );
   return p;
 }
+// Only the same version can play together, so say when this page is old.
+async function checkVersion() {
+  try {
+    const page = await (await fetch(location.pathname, { cache: 'no-store' })).text(),
+      old = Number(page.match(/VERSION = (\d+)/)?.[1]) > VERSION;
+    $('update').hidden = !old;
+    if (old && isHost && !$('refresh')) {
+      const b = button('🔄 Update', () => location.reload()); // the game comes back afterwards
+      b.id = 'refresh';
+      $('invite').append(' New version! ', b);
+    }
+  } catch {} // no internet: nothing to compare with
+}
+$('update').onclick = () => location.reload();
+checkVersion();
+setInterval(checkVersion, 60000);
+document.addEventListener('visibilitychange', () => document.hidden || checkVersion());
+
+// The host's game is kept in this tab, so an accidental reload doesn't end it for everyone.
+let hostCode = '';
+function keepGame() {
+  try {
+    if (hostCode) sessionStorage.game = JSON.stringify({ code: hostCode, world });
+  } catch {}
+}
+function keptGame() {
+  try {
+    const g = JSON.parse(sessionStorage.game);
+    return g.world && parseCode(g.code) ? g : null;
+  } catch {
+    return null;
+  }
+}
+function resume() {
+  const g = keptGame();
+  stopWaiting();
+  isHost = true;
+  setWorld(cleanWorld(g.world));
+  startGame();
+  invite(parseCode(g.code), 12);
+}
+// Guests whose host vanished keep looking for a while, in case it was only a reload.
+let waitUntil = 0,
+  waitTimer;
+function stopWaiting() {
+  waitUntil = 0;
+  clearTimeout(waitTimer);
+  const p = peer;
+  peer = hostConn = null;
+  p?.destroy();
+}
 function host() {
+  stopWaiting();
   isHost = true;
   setWorld(newWorld(Math.min(Number($('where').value) || 1, reached(me.name))));
   startGame();
   invite();
 }
-function invite() {
-  const code = newCode();
+// tries: how often to ask for the same words again. After a reload the old page may still be holding them.
+function invite(code = newCode(), tries = 0) {
   $('invite').textContent = 'Getting your secret words…';
   const p = (peer = openPeer(PREFIX + code));
   p.on('open', () => {
+    hostCode = code;
+    keepGame();
     const link = location.href.split('#')[0] + '#' + code;
     const b = button('🔗 Copy link', async () => {
       try {
@@ -45,7 +99,8 @@ function invite() {
   p.on('error', e => {
     if (e.type === 'unavailable-id') {
       p.destroy();
-      invite();
+      if (tries) setTimeout(() => invite(code, tries - 1), 2500);
+      else invite();
     } else if (!p.open && !guests.size) $('invite').textContent = 'Playing alone (no internet)';
   });
   p.on('connection', c => {
@@ -88,9 +143,12 @@ function invite() {
   });
 }
 const CANT = 'We could not link up. Be on the same Wi-Fi. Grown-ups: turn off any VPN (like WARP), then join again.';
-function join(code) {
-  $('msg').textContent = `Looking for ${code.replaceAll('-', ' ')}…`;
-  $('join').disabled = $('host').disabled = true;
+function join(code, again = false) {
+  if (!again) {
+    stopWaiting();
+    $('msg').textContent = `Looking for ${code.replaceAll('-', ' ')}…`;
+    $('join').disabled = $('host').disabled = true;
+  }
   history.replaceState(null, '', '#' + code); // a page reload keeps the code
   const mine = (peer = openPeer());
   let started = false;
@@ -107,13 +165,20 @@ function join(code) {
     $('game').hidden = true;
     $('lobby').hidden = false;
     $('msg').textContent = text;
+    checkVersion();
+    if (started) waitUntil = Date.now() + 90000;
+    if (Date.now() < waitUntil) {
+      $('msg').textContent = '⏳ The game stopped. Waiting for it to come back…';
+      waitTimer = setTimeout(() => join(code, true), 3000);
+    } else if (again) $('msg').textContent = 'The game stopped. You can join again.';
     drawParts();
   };
-  const timer = setTimeout(() => fail(CANT), 20000);
+  const timer = setTimeout(() => fail(CANT), again ? 9000 : 20000);
   mine.on('open', () => {
-    if (hostConn) return; // matchmaker reconnect, already joined
+    if (hostConn || peer !== mine) return; // matchmaker reconnect, already joined
     const c = (hostConn = mine.connect(PREFIX + code, { reliable: true }));
     c.on('data', d => {
+      if (peer !== mine) return;
       if (d?.full) return fail('That game is full.');
       if (!d?.world) return;
       clearTimeout(timer);
@@ -130,6 +195,8 @@ function join(code) {
       if (!world.shield) zappers.forEach(zap);
       if (!started) {
         started = true;
+        waitUntil = 0;
+        $('join').disabled = $('host').disabled = false;
         startGame();
         $('invite').textContent = '';
         sync();
@@ -143,7 +210,7 @@ function join(code) {
     if (started) return;
     fail(
       e.type === 'peer-unavailable'
-        ? 'No game has those words. Check them, or reload both pages and try again.'
+        ? 'No game has those words. Check them. Still stuck? Everyone reload the page, then start a new game.'
         : 'We could not connect. Check the internet and try again.',
     );
   });

@@ -92,3 +92,13 @@ function soundQuestion(level, last) {
 }
 // The voice names the pictures in the order they are shown.
 const sayAll = q => (q.lead ? { ...q, say: q.lead + (q.names ? ` ${q.opts.map(o => o.word).join('. ')}.` : '') } : q);
+// A star job made from a sound question, for children who are not reading yet. Easier ones go back a level, then drop an answer.
+function soundJob(level, ease = 0) {
+  const q = soundQuestion(Math.max(1, level - ease)),
+    show = o => o.label || o.word,
+    right = q.opts.find(o => o.word === q.answer),
+    opts = shuffle(q.opts.filter(o => o === right || ease < level || o !== q.opts.find(x => x !== right)));
+  return { mode: 'choose', title: q.ask, text: q.prompt, answer: show(right), opts: opts.map(show), say: sayAll({ ...q, opts }).say };
+}
+// The picture for a word, if the game has one.
+const picFor = word => [...LEVELS.flatMap(l => l.words), ...RHYMES.flat(), ...STARTS.flat()].find(x => x.word === word)?.pic || '';

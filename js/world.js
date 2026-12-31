@@ -13,6 +13,11 @@ function setWorld(next) {
   hud();
   drawNote();
 }
+// Island news is read aloud to someone who isn't reading yet.
+function tellNews(news) {
+  toast(news);
+  if (listening()) speak(news.replace(/\p{Extended_Pictographic}/gu, '') + (stage()?.type === 'sort' ? ` ${stage().ask}.` : ''));
+}
 function enterIsland(from, sailed) {
   // from: the island we just left, if any
   map = makeMap(world.seed, world.gems, world.layout);
@@ -32,12 +37,12 @@ function enterIsland(from, sailed) {
     : from || hasGoldAxe()
       ? `🏝️ Welcome to ${theme().name}!`
       : `🏆 Befriend all ${ADVENTURES.length} monsters to win the golden axe!`;
-  if (!from) return toast(news);
+  if (!from) return tellNews(news);
   beep(523, 659, 784, 1047);
   const trip = TRIP + (sailed ? SAIL : 0);
   openMap(from, trip, sailed);
   const { seed } = world;
-  setTimeout(() => world?.seed === seed && toast(news), trip * 1000); // once the map is out of the way
+  setTimeout(() => world?.seed === seed && tellNews(news), trip * 1000); // once the map is out of the way
 }
 // Compare with a moment ago, and show everyone what just happened.
 function celebrate(before) {
@@ -113,7 +118,7 @@ function newWorld(island) {
     seed = 1 + Math.floor(Math.random() * 2 ** 31),
     gems = stages.length ? 0 : 3 + 3 * n;
   // Shared puzzles use the lowest reading level here, so everyone can join in.
-  const level = Math.min(levels.read, ...Object.values(players).map(p => p.lvl));
+  const level = Math.min(me.lvl, ...Object.values(players).map(p => p.lvl));
   return {
     island,
     seed,
@@ -150,6 +155,7 @@ function sync() {
     if (hostConn?.open) hostConn.send(me);
     return;
   }
+  keepGame();
   const here = [me, ...Object.values(players)].filter(p => p.seed === world.seed);
   const found = map.items.flatMap((t, i) => (!world.taken.includes(i) && here.some(p => p.cell === t.cell) ? [i] : []));
   if (found.length) setWorld({ ...world, taken: [...world.taken, ...found] });

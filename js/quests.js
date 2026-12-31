@@ -56,7 +56,7 @@ function checkQuest(here) {
 function questGoal() {
   const st = stage(),
     d = world.done;
-  if (st.type === 'spell') return `Spell ${st.pic} ${[...st.word].map((c, i) => (i < d.length ? c : '_')).join(' ')}`;
+  if (st.type === 'spell') return `Spell ${st.pic} ${[...st.word].map((c, i) => (i < d.length || listening() ? c : '_')).join(' ')}`;
   if (st.type === 'sort') return `${st.ask} (${d.length} of ${st.good.length})`;
   if (st.type === 'jobs') return `⭐ Star jobs (${d.length} of ${st.cells.length})`;
   if (st.type === 'code') return '🔐 Read the 3 signs, then open the lock';
@@ -82,16 +82,27 @@ function drawNote() {
   const hear = t => {
     // same voice rule as the questions
     const b = button('🔊', () => speak(t), 'Hear it');
-    b.hidden = voice === 'try';
+    b.hidden = voice === 'try' && !listening();
     if (b.hidden) noteTimer = setTimeout(() => (b.hidden = false), STUCK);
     return b;
   };
   const notebook = st => [...found].sort().map(n => p('📓 ' + st.texts[n], 'clue')); // what I have read so far
   const tell = Object.keys(players).length ? ' Tell your friends!' : '';
+  if (listening() && st.type !== 'jobs')
+    speak(
+      st.type === 'sort'
+        ? `${st.words[i]}. ${st.ask}. Is ${st.words[i]} right?`
+        : i < 3
+          ? st.texts[i]
+          : st.type === 'code'
+            ? 'What is the code?'
+            : `I am ${st.suspects[i - 3].name}. Did I do it?`,
+    );
   if (st.type === 'jobs') drawJob(i, p, hear);
   else if (st.type === 'sort')
     box.replaceChildren(
-      p(st.words[i]),
+      p(`${listening() ? picFor(st.words[i]) : ''} ${st.words[i]}`.trim()),
+      ...(listening() ? [hear(`${st.words[i]}. ${st.ask}.`)] : []),
       button('This one!', () => {
         if (st.good.includes(i)) return answerQuest(i);
         beep(220);
@@ -104,6 +115,7 @@ function drawNote() {
     beep(494, 587);
     box.replaceChildren(
       p(st.texts[i]),
+      ...(listening() && st.type === 'code' ? [p([0, 1, 2].map(k => (k === i ? String(st.code)[k] : '_')).join(' '))] : []),
       p((st.type === 'code' ? 'Remember it!' : `Clue ${found.size} of 3.`) + tell, 'clue'),
       hear(st.texts[i]),
     );
@@ -163,7 +175,8 @@ const later = () =>
 // Your character's own puzzle. It's made here, at your level, so nobody else sees how hard yours is.
 let job = null;
 function drawJob(spot, p, hear, ease = 0) {
-  job = makeJob(PARTS.kind[me.look.kind], levels.read, ease);
+  job = listening() ? soundJob(levels.sounds, ease) : makeJob(PARTS.kind[me.look.kind], levels.read, ease);
+  if (job.say) speak(job.say);
   const box = $('note'),
     row = document.createElement('div'),
     done = () => {
@@ -196,7 +209,13 @@ function drawJob(spot, p, hear, ease = 0) {
         return b;
       }),
     );
-    box.replaceChildren(p(job.title), ...(job.text ? [p(job.text, 'clue')] : []), row, hear(job.text || job.opts.join(' ')), easier);
+    box.replaceChildren(
+      p(job.title),
+      ...(job.text ? [p(job.text, 'clue')] : []),
+      row,
+      hear(job.say || job.text || job.opts.join(' ')),
+      easier,
+    );
   } else {
     const line = document.createElement('div');
     line.className = 'line';
