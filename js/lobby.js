@@ -263,6 +263,9 @@ $('name').oninput = () => {
   floors = int(s?.floors, 1e5);
   wins = int(s?.wins, 1e5) || (hasGoldAxe() ? 1 : 0); // the axe is older than the trophies
   powers = int(s?.powers, 2 ** POWERS.length - 1);
+  gave = int(s?.gave, 1e6);
+  castleSeen = int(s?.castleSeen, OUR_CASTLE.length);
+  friends = cleanKin(s?.friends);
   gild = int(s?.gild, 2 ** HOME.length - 1) & home;
   points = cleanPoints(s?.points || pointsFrom(stats));
   passed = cleanPoints(s?.passed);

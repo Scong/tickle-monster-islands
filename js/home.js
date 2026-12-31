@@ -403,7 +403,8 @@ function nudgeItem(key) {
   return true;
 }
 function tapHome(px, py) {
-  const d = visit === 'me' ? decor : players[visit]?.decor;
+  if (visit === 'kingdom') return tapKingdom(px, py);
+  const d = homeOf(visit)?.decor;
   if (!d) return;
   if (moving >= 0) return moveTo(px, py + 8); // things stand on the spot, so aim for their middle
   const gift = side ? -1 : d.gifts.findIndex((_, i) => Math.hypot(px - giftX(i), py - 36) < 10);
@@ -470,7 +471,8 @@ function decorRows() {
   ];
 }
 const has = (built, i) => ((built >> i) & 1) === 1;
-const bitsOf = kind => owned.reduce((n, x) => (x.startsWith(kind + ':') ? n | (1 << Number(x.split(':')[1])) : n), 0); // which pets or capes I have
+const bitsOf = (kind, list = owned) =>
+  list.reduce((n, x) => (String(x).startsWith(kind + ':') ? n | (1 << Number(x.split(':')[1])) : n), 0); // which pets or capes I have
 // The more you build and the more of it is golden, the grander your island.
 const RANKS = [
   [0, 'Camp'],
@@ -537,23 +539,38 @@ function closeHome() {
 }
 const text = t => Object.assign(document.createElement('span'), { textContent: t });
 const wide = t => Object.assign(text(t), { className: 'wallet' }); // on a line of its own
+const myWallet = () => wide(['💎\u00a0' + purse, ...Object.entries(points).map(([k, n]) => `${SUBJECTS[k].icon}\u00a0${n}`)].join('  '));
 // The panel beside the island. It shows one page at a time: a friend's home, moving, my island, or one thing to build.
 function drawShop() {
   const back = button(world ? 'Back to the game' : 'Back', closeHome),
-    cross = button('⛵ Other island', () => {
-      side = 1 - side;
-      if (visit === 'me') choice = side ? LEARNING : 0;
-      drawShop();
-    }),
+    cross = button(
+      visit === 'me' ? '⛵' : '⛵ Other island',
+      () => {
+        side = 1 - side;
+        if (visit === 'me') choice = side ? LEARNING : 0;
+        drawShop();
+      },
+      'Other island',
+    ),
     show = (...rows) => $('home').replaceChildren(...rows);
   $('home').hidden = false;
-  if (visit !== 'me') return show(...visitRows(), rowOf(cross, back));
+  const kingdom = button('🌉 Kingdom', () => openHome('kingdom'));
+  if (visit === 'kingdom')
+    return show(
+      myWallet(),
+      ...kingdomRows(),
+      rowOf(
+        button('🏠 My home', () => openHome()),
+        back,
+      ),
+    );
+  if (visit !== 'me') return show(...visitRows(), rowOf(cross, kingdom, back));
   if (moving >= 0) return show(...moveRows());
   const swap = button(decorating ? '🔨 Build' : '🎨 My island', () => {
       decorating = !decorating;
       drawShop();
     }),
-    foot = rowOf(swap, cross, back);
+    foot = rowOf(swap, kingdom, back);
   if (decorating) return show(...decorRows(), foot);
   const turn = d => () => {
       choice = (choice + d + HOME.length + 1) % (HOME.length + 1);
@@ -571,8 +588,8 @@ function drawShop() {
   shift.hidden = isTower ? !floors : !has(home, choice);
   show(
     wide(`👑 ${rankOf({ home, gild })}` + (next ? `. ${left} more to be a ${next[1]}!` : '. You did it all!')),
-    wide(['💎\u00a0' + purse, ...Object.entries(points).map(([k, n]) => `${SUBJECTS[k].icon}\u00a0${n}`)].join('  ')),
-    rowOf(button('◀', turn(-1), 'Back one'), text(isTower ? 'tower' : HOME[choice][0]), button('▶', turn(1), 'Next one')),
+    myWallet(),
+    rowOf(button('◀', turn(-1), 'Back one'), text(isTower ? 'tower' : HOME[choice][0]), button('▶', turn(1), 'Next one'), cross),
     ...(isTower ? towerRows() : itemRows()),
     shift,
     foot,
@@ -580,11 +597,12 @@ function drawShop() {
 }
 // Visiting a friend: leave a gift.
 function visitRows() {
-  const who = players[visit]?.name,
-    gave = gaveAt[visit] === world?.seed;
+  if (!players[visit]) return [text(`🏠 This is ${homeOf(visit)?.name}'s home!`), wide('This is how it was the last time you met.')];
+  const who = players[visit].name,
+    left = gaveAt[visit] === world?.seed;
   return [
     text(`🏠 This is ${who}'s home!`),
-    ...(gave
+    ...(left
       ? [text('🎁 You left a gift! You can leave one more on the next island.')]
       : [
           text('Pick a note, then leave a gift:'),
@@ -610,16 +628,9 @@ function moveRows() {
     }),
   ];
 }
-function towerRows() {
-  // A floor can be paid for with gems or with any subject's points.
-  const cost = floorPrice(),
-    built = countBits(home),
-    tower = text(
-      built < TOWER_FROM ? `🗼 Build ${TOWER_FROM - built} more to start a tower!` : `🗼 Tower floor ${floors + 1}. Pay ${cost} with:`,
-    ),
-    coins = Object.assign(document.createElement('div'), { className: 'actions' });
-  coins.hidden = built < TOWER_FROM;
-  coins.append(
+// One button for each thing you can pay with: gems, or any subject's points.
+function payRow(cost, then) {
+  return rowOf(
     ...['gems', ...Object.keys(points)].map(k => {
       const icon = SUBJECTS[k]?.icon || '💎',
         have = SUBJECTS[k] ? points[k] : purse;
@@ -628,17 +639,28 @@ function towerRows() {
         () => {
           if (have < cost) return toast(`You need ${cost - have} more ${icon}.`);
           SUBJECTS[k] ? (points[k] -= cost) : (purse -= cost);
-          floors++;
-          side = 0; // where it stands
-          beep(440 + (floors % 12) * 40, 660 + (floors % 12) * 40);
+          then();
           saveHome();
           drawShop();
-          if (floors % 10 === 0) toast(`🗼 ${floors} floors! What a tower!`);
         },
         `Pay with ${SUBJECTS[k] ? SUBJECTS[k].name + ' points' : 'gems'}`,
       );
     }),
   );
+}
+function towerRows() {
+  const cost = floorPrice(),
+    built = countBits(home),
+    tower = text(
+      built < TOWER_FROM ? `🗼 Build ${TOWER_FROM - built} more to start a tower!` : `🗼 Tower floor ${floors + 1}. Pay ${cost} with:`,
+    ),
+    coins = payRow(cost, () => {
+      floors++;
+      side = 0; // where it stands
+      beep(440 + (floors % 12) * 40, 660 + (floors % 12) * 40);
+      if (floors % 10 === 0) toast(`🗼 ${floors} floors! What a tower!`);
+    });
+  coins.hidden = built < TOWER_FROM;
   return [tower, coins];
 }
 // One thing to build, wear and turn to gold.
@@ -698,6 +720,7 @@ function saveHome() {
     home,
     gild,
     decor,
+    gave,
     floors,
     points,
     look: me.look,
@@ -790,20 +813,34 @@ function golden(name) {
 }
 $('goHome').onclick = () => openHome();
 $('myHome').onclick = () => openHome();
-function drawHome(t) {
-  const p =
-    visit === 'me'
-      ? { ...me, home, gild, decor, floors, wins, best: Math.max(me.best, reached(me.name || readerName())), pets: bitsOf('pet') }
-      : players[visit];
-  if (!p) return closeHome(); // they left
-  const [, , edge, beach, soil, specks] = LANDS[p.decor.land];
+function drawSea(t) {
   cam.x = cam.y = 0;
+  ctx.fillStyle = '#4aa3df';
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  ctx.fillStyle = '#8fd0f5';
+  for (let i = 0; i < 40; i++) ctx.fillRect(Math.round((i * 71 + (calm ? 0 : t * 3)) % VIEW_W), (i * 37) % VIEW_H, 6, 1);
+}
+function drawHome(t) {
+  if (visit === 'kingdom') return drawKingdom(t);
+  const p = homeOf(visit);
+  if (!p) return closeHome(); // they left
+  drawSea(t);
+  drawIsland(p, t, side);
+  label(
+    `👑 ${isleName(p.decor.isle) || p.name || 'My'}: ${rankOf(p)}`,
+    VIEW_W / 2,
+    14,
+    Math.max(8, (13 * VIEW_W) / $('map').clientWidth),
+    '#ffe89a',
+  );
+}
+// Anyone's island. side: which of their two.
+function drawIsland(p, t, side) {
+  const [, , edge, beach, soil, specks] = LANDS[p.decor.land];
   const box = (x, y, w, h, c) => {
     ctx.fillStyle = c;
     ctx.fillRect(x, y, w, h);
   };
-  box(0, 0, VIEW_W, VIEW_H, '#4aa3df');
-  for (let i = 0; i < 40; i++) box(Math.round((i * 71 + (calm ? 0 : t * 3)) % VIEW_W), (i * 37) % VIEW_H, 6, 1, '#8fd0f5');
   for (const [m, c] of [
     [0, edge],
     [3, beach],
@@ -817,7 +854,7 @@ function drawHome(t) {
     if (sideOf(i) !== side) return [];
     const [x, y] = spotOf(p.decor, i);
     const bob = name === 'balloon' && !calm ? Math.round(Math.sin(t) * 3) : 0;
-    const ghost = visit === 'me' && i === choice && !has(p.home, i);
+    const ghost = visit === 'me' && !decorating && i === choice && !has(p.home, i);
     return has(p.home, i) || ghost
       ? [
           [
@@ -893,11 +930,4 @@ function drawHome(t) {
     ctx.ellipse(x, y, 20 + (calm ? 0 : Math.sin(t * 5) * 2), 8, 0, 0, 7);
     ctx.stroke();
   }
-  label(
-    `👑 ${isleName(p.decor.isle) || p.name || readerName() || 'My'}: ${rankOf(p)}`,
-    VIEW_W / 2,
-    14,
-    Math.max(8, (13 * VIEW_W) / $('map').clientWidth),
-    '#ffe89a',
-  );
 }

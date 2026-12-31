@@ -224,12 +224,33 @@ async function main() {
       ),
       12,
     );
+    // Both give to the castle: it adds up the same for each of them.
+    await bo.run('points.math = 50; openHome("kingdom"); $("home").querySelectorAll("button")[2].click(); closeHome()');
+    await ann.run('purse = 50; openHome("kingdom"); $("home").querySelectorAll("button")[0].click(); closeHome()');
+    await sleep(700);
+    const castle = 'return [givenBy(family()), family().length]';
+    assert.deepEqual(
+      [await host.run(castle), await ann.run(castle), await bo.run(castle)],
+      [
+        [20, 3],
+        [20, 3],
+        [20, 3],
+      ],
+    );
+    assert.deepEqual(await bo.run('return [points.math, gave]'), [40, 10]);
     // Someone leaves: the monster gets smaller for those who stay.
     const big = await host.run('return world.max');
     await bo.run('peer.destroy()');
     await sleep(700);
     const [max, left] = await host.run('return [world.max, Object.keys(players).length]');
     assert(left === 1 && max < big, `${left} left, ${max} of ${big}`);
+    // Bo has gone, but Bo's island and what Bo gave are remembered, even after a reload.
+    assert.deepEqual(
+      await ann.run(
+        "save(); friends = cleanKin(JSON.parse(localStorage.wordhop)[me.name].friends); const b = homeOf('kin:' + friends.find(f => f.decor.land === 2).name); return [givenBy(family()), isleName(b.decor.isle), spotOf(b.decor, 0)]",
+      ),
+      [20, 'Happy Hill', [100, 100]],
+    );
     // The game stops while Ann is looking at her home: she keeps her level, and can play again.
     await ann.run('levels.read = unlocked.read = 4; openHome()');
     await host.run('peer.destroy()');

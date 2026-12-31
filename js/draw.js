@@ -186,6 +186,7 @@ const shadow = (x, y, w) => {
 };
 // pin: when it is off the screen, show it at the edge with an arrow.
 function label(text, x, y, size, bg = '#fffdf7', pin = false) {
+  if (miniature) return;
   const right = cam.x + VIEW_W,
     bottom = cam.y + VIEW_H,
     off = [x < cam.x - 8, x > right + 8, y < cam.y - 40, y > bottom + 8];

@@ -40,6 +40,9 @@ function save() {
     floors,
     wins,
     powers,
+    gave,
+    castleSeen,
+    friends: rememberFriends(),
     points,
     passed,
     tale,
@@ -185,6 +188,7 @@ let me = {
   floors: 0,
   wins: 0,
   powers: 0,
+  gave: 0,
   best: 1, // the furthest island I have reached
   pets: 0,
   titles: 0,
@@ -221,6 +225,9 @@ let levels = cleanLevels(),
   floors = 0, // floors in my tower
   decor = me.decor, // how I have arranged my island, and gifts from friends
   powers = 0, // kept from rounds won, one bit for each
+  gave = 0, // what I have given to the family castle
+  castleSeen = 0, // how much of the castle I have had a treasure for
+  friends = [], // islands of people I have played with, newest first
   wins = 0, // rounds I have won, a trophy each
   gild = 0, // which of those are golden
   visit = null, // whose home is on screen: 'me', a friend's id, or null
