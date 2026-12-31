@@ -122,7 +122,7 @@ const ALOUD_GEMS = 5,
   ALOUD_WAIT = 45000;
 function offerAloud() {
   const b = $('aloud');
-  b.hidden = !q.tale || q.talk || q.level > 8; // for the children's stories
+  b.hidden = !q.tale || q.chat || q.talk || q.level > 8; // for the children's stories
   b.textContent = '📣 Read it to a grown-up';
   b.onclick = () => {
     b.textContent = `👍 Grown-up: tap when they have read it! +${ALOUD_GEMS} 💎`;
