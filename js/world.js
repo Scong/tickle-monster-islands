@@ -25,7 +25,6 @@ function enterIsland(from, sailed) {
   map = makeMap(world.seed, world.gems, world.layout);
   for (const c of world.cut) map.blocked.delete(c);
   me = { ...me, cell: map.start, seed: world.seed, tickles: 0 };
-  again = world.island < reached(me.name);
   $('rest').hidden = true;
   steps += Math.max(0, Math.round((W * H - 150) / 20)); // big islands need more walking
   walking++;
@@ -48,6 +47,7 @@ function enterIsland(from, sailed) {
     tellNews(hello);
     if (stormy()) tellNews(`${snowy() ? '🌨️ A snow storm' : '⛈️ A storm'}! Befriend ${theme().boss} to make it stop!`, stormy);
   };
+  if (portalOpen()) offerRoom(); // back after a reload
   if (!from || inRoom()) return greet();
   powersOnIsland();
   drawTools();
@@ -112,6 +112,7 @@ function celebrate(before) {
     if (was === 'tag') addGems(3);
     beep(988, 1319);
   }
+  if (!before.door && world.door && !isHost) tellNews(`🗝️ A secret door! ${players.host?.name || 'Your friend'} can open it!`);
   if (!before.go && world.go) {
     tellNews('🌈 Time to go! Come to the rainbow!');
     beep(784, 988);
@@ -162,16 +163,18 @@ function announceQuest(before) {
     }
   }
 }
+// Shared puzzles use the lowest reading level here, so everyone can join in.
+const sharedLevel = () => Math.min(me.lvl, ...Object.values(players).map(p => p.lvl));
 function newWorld(island, plan = adventure(island)) {
   const n = Object.keys(players).length + 1, // whoever is really here
     max = bossSize(n, island);
   const { layout, stages } = plan,
     seed = 1 + Math.floor(Math.random() * 2 ** 31),
     gems = stages.length ? 0 : 3 + 3 * n;
-  // Shared puzzles use the lowest reading level here, so everyone can join in.
-  const level = Math.min(me.lvl, ...Object.values(players).map(p => p.lvl));
+  const level = sharedLevel();
   return {
     island,
+    again: island < reached(me.name), // finished before
     seed,
     gems,
     layout,
@@ -230,7 +233,7 @@ function leaveTogether(here) {
   // host only
   if (!portalOpen() || !(world.go || here.some(p => p.cell === map.portal))) return;
   if (here.every(p => apart(p.cell, map.portal) <= 2) || (world.go && Date.now() >= leaveAt)) return setWorld(newWorld(world.island + 1));
-  if (world.go) return;
+  if (world.go || world.door) return; // the host is still choosing
   leaveAt = Date.now() + LEAVE_WAIT;
   setWorld({ ...world, go: true });
 }
@@ -320,30 +323,39 @@ const cleanPlayer = p => ({
   firsts: int(p?.firsts, 1e6),
   loot: int(p?.loot, 99),
 });
+// Every place on the map needs its text.
+function fitCells(st) {
+  const each = { lock: st.texts, order: st.texts, sort: st.words, trail: st.words, mystery: [0, 0, 0, ...st.suspects] }[st.type];
+  if (each) st.cells.length = Math.min(st.cells.length, each.length);
+  if (['secret', 'code', 'mystery'].includes(st.type)) while (st.texts.length < 3) st.texts.push('');
+  return st;
+}
 function cleanStage(q) {
   const text = (v, n = 80) => String(v ?? '').slice(0, n),
     list = (v, f) => (Array.isArray(v) ? v.slice(0, 12).map(f) : []);
-  return {
+  return fitCells({
     type: Object.keys(STAGES).includes(q?.type) ? q.type : 'spell',
     cells: list(q?.cells, c => int(c, MAX_CELLS - 1)),
     word: text(q?.word, 12),
     pic: text(q?.pic),
     thing: text(q?.thing, 12),
     ask: text(q?.ask),
-    letters: list(q?.letters, l => text(l, 14)),
-    words: list(q?.words, l => text(l, 14)),
+    letters: list(q?.letters, l => text(l, 20)),
+    words: list(q?.words, l => text(l, 20)),
     texts: list(q?.texts, l => text(l)),
     good: list(q?.good, n => int(n, 20)),
     code: int(q?.code, 999),
     who: int(q?.who, 4),
     suspects: list(q?.suspects, x => ({ name: text(x?.name, 12), look: cleanLook(x?.look), alibi: int(x?.alibi, 2) })),
-  };
+  });
 }
 function cleanWorld(w) {
   const max = Math.max(1, int(w.max, 1000));
   return {
     seed: int(w.seed, 2 ** 31) || 1, // a map is never finished for half a number
     island: Math.max(1, int(w.island, 1e6)),
+    again: w.again === true,
+    door: w.door === true,
     gems: int(w.gems, 50),
     taken: Array.isArray(w.taken) ? w.taken.filter(Number.isInteger).slice(0, 50) : [],
     hp: Math.min(int(w.hp, 1000), max),

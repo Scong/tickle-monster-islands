@@ -38,6 +38,28 @@ const mini = (img, x, y, size) => {
   put(img, 0, 0);
   ctx.restore();
 };
+// Whoever started the game can tap an island they have reached, to play it again or to come back.
+const canSail = () => isHost && atlas?.end === Infinity;
+function tapSea(px, py) {
+  const base = (roundOf(atlas.from) - 1) * ROUND,
+    n = ADVENTURES.findIndex((_, i) => Math.abs(stop(i + 1).x - px) < 30 && Math.abs(stop(i + 1).y - 4 - py) < 24) + 1,
+    to = base + n,
+    ok = canSail() && n && to !== world.island && to <= Math.max(islandNow(), reached(me.name));
+  closeMap();
+  if (!ok) return;
+  const say = `Go to island ${n}?`,
+    stay = () => {
+      $('rest').hidden = true;
+      if (portalOpen()) offerRoom();
+    };
+  $('rest').replaceChildren(
+    Object.assign(document.createElement('b'), { textContent: `🗺️ ${say}` }),
+    button('⛵ Go', () => setWorld(newWorld(to))),
+    button('Stay here', stay),
+    button('🔊', () => speak(say), 'Hear it'),
+  );
+  $('rest').hidden = false;
+}
 // The whole crew, new monster friend included, sails off. k goes from 0 to 1.
 function drawSail(t, k) {
   const box = (x, y, w, h, col) => {
@@ -147,6 +169,7 @@ function drawAtlas(t) {
     }
     label(n === last ? '🏆' : n < here ? `✓ ${n}` : String(n), x, y + 15, small, n < here ? '#9be3a5' : n === here ? '#ffe14d' : '#ffffff');
   }
+  if (canSail() && reached(me.name) > 1) label('Tap an island to go there', VIEW_W / 2, round > 1 || done ? 25 : 14, small, '#ffe89a');
   // Everyone hops along together.
   const go = calm ? 1 : Math.min(1, Math.max(0, (t - atlas.start - 0.4) / 1.5)),
     a = stop(placeOf(atlas.from)),

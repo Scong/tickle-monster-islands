@@ -7,7 +7,7 @@ const QUEST_NEWS = {
   spell: () => '🔤 Walk on the letters to spell the picture!',
   sort: () => '🧺 Word hunt! Split up and find the right words!',
   code: () => '🔐 Locked in! Read the signs to find the code!',
-  lock: () => '🗝️ A secret room! The locks ask about your notebook 📓!',
+  lock: () => `🔒 The locks ask about ${whoseBook()} notebook 📓!`,
   secret: () => '🔣 A secret message! Find the 3 signs that crack it!',
   order: () => '📜 Mixed-up story! Find what comes first!',
   trail: st => `🗝️ Riddle trail! ${st.texts[0]}`,
@@ -71,7 +71,7 @@ function questGoal() {
   if (st.type === 'jobs') return `⭐ Star jobs (${d.length} of ${st.cells.length})`;
   if (st.type === 'order') return `📜 What comes ${['first', 'next', 'next', 'last'][d.length]}?`;
   if (st.type === 'trail') return `🗝️ ${st.texts[d.length]}`;
-  if (st.type === 'lock') return `🔒 Open the locks! Look in your notebook 📓 (${d.length} of ${st.good.length})`;
+  if (st.type === 'lock') return `🔒 Open the locks! Look in ${whoseBook()} notebook 📓 (${d.length} of ${st.good.length})`;
   if (st.type === 'secret') return '🔣 Read the 3 signs, then read the secret message';
   if (st.type === 'code') return '🔐 Read the 3 signs, then open the lock';
   return `🔎 Who hid the ${st.thing}? Read the clues!`;
@@ -86,7 +86,7 @@ function drawNote() {
     i = st ? st.cells.indexOf(me.cell) : -1,
     box = $('note');
   const show = i >= 0 && st.type !== 'spell' && !world.done.includes(st.type === 'mystery' ? i - 3 : i);
-  const reader = show && i < 3 ? signFor(st, i) : null;
+  const reader = show && i < 3 && !found.has(i) ? signFor(st, i) : null;
   const key = show ? `${reader?.name || ''}/${world.seed}/${world.stage}/${i}/${IN_TURN.includes(st.type) ? world.done.length : ''}` : '';
   if (key === noteKey) return;
   noteKey = key;
@@ -105,25 +105,18 @@ function drawNote() {
   const tell = Object.keys(players).length ? ' Tell your friends!' : '';
   if (reader) {
     box.replaceChildren(p(`🤫 This one is for ${reader.name}. Ask them to read it out loud!`), later());
+    // they may be busy, so nobody waits for long
+    noteTimer = setTimeout(() => {
+      const b = button(`📖 Read it for ${reader.name}`, () => {
+        found.add(i);
+        noteKey = '';
+        drawNote();
+      });
+      box.lastElementChild.before(b);
+    }, STUCK);
     return;
   }
-  if (listening() && IN_TURN.includes(st.type)) speak(st.type === 'order' ? st.texts[i] : `${st.words[i]}. ${st.texts[world.done.length]}`);
-  else if (listening() && st.type !== 'jobs')
-    speak(
-      st.type === 'sort'
-        ? `${st.words[i]}. ${st.ask}. Is ${st.words[i]} right?`
-        : i < 3
-          ? st.type === 'lock'
-            ? st.texts[i].split(': ')[1].replace('___', 'something')
-            : st.type === 'secret'
-              ? keySounds(st.texts[i])
-              : st.texts[i]
-          : st.type === 'secret'
-            ? st.ask.replace('___', 'something')
-            : st.type === 'code'
-              ? 'What is the code?'
-              : `I am ${st.suspects[i - 3].name}. Did I hide it?`,
-    );
+  if (listening()) speak(SAY[st.type]?.(st, i) || '');
   if (st.type === 'jobs') drawJob(i, p, hear);
   else if (IN_TURN.includes(st.type)) {
     const story = st.type === 'order',
@@ -137,6 +130,8 @@ function drawNote() {
       p(`${!story && listening() ? picFor(line) : ''} ${line}`.trim()),
       hear(line),
       button(story ? `This comes ${world.done.length ? 'next' : 'first'}!` : 'This one!', () => {
+        if (story && !Object.keys(players).length && new Set([...found, ...world.done]).size < 4)
+          return toast('📖 Read all 4 signs first!');
         if (st.good[world.done.length] === i) return answerQuest(i);
         beep(220);
         toast(story ? 'Not yet! Read the other signs.' : `Not "${line}". Read the riddle again!`);
@@ -155,9 +150,9 @@ function drawNote() {
   else if (st.type === 'lock')
     box.replaceChildren(
       p(`🔒 ${st.texts[i]}`),
-      button('📓 My notebook', openNotebook),
+      isHost ? button('📓 My notebook', openNotebook) : p(`📓 Ask to hear ${whoseBook()} notebook!`, 'clue'),
       ...tileRow(st.letters, [st.words[i]], '', () => answerQuest(i)),
-      hear(st.texts[i].split(': ')[1].replace('___', 'something')),
+      hear(SAY.lock(st, i)),
     );
   else if (i < 3) {
     // a sign or a clue
@@ -168,7 +163,7 @@ function drawNote() {
       ...(listening() && st.type === 'code' ? [p([0, 1, 2].map(k => (k === i ? String(st.code)[k] : '_')).join(' '))] : []),
       p(
         (shared()
-          ? '🤫 Only you can see this. Read it out loud!'
+          ? '🤫 This one is yours. Read it out loud!'
           : st.type === 'code'
             ? 'Remember it!'
             : st.type === 'secret'
@@ -191,8 +186,8 @@ function drawNote() {
           .join('   '),
         'clue',
       ),
-      ...(ready ? tileRow(st.letters, st.words, '', () => answerQuest(st.code)) : [p('Find all 3 signs first.', 'clue')]),
-      hear(st.ask.replace('___', 'something')),
+      ...(ready ? tileRow(st.letters, [st.words.join('')], '', () => answerQuest(st.code)) : [p('Find all 3 signs first.', 'clue')]),
+      hear(SAY.secret(st, i)),
     );
   } else if (st.type === 'code') {
     const row = document.createElement('div'),
@@ -250,6 +245,19 @@ function signFor(st, i) {
     id = all[(i + world.stage * 3) % all.length];
   return id === mine ? null : players[id];
 }
+// What the voice says at each place of a puzzle.
+const withGap = text => text.split(': ').pop().replace('___', 'something');
+const SAY = {
+  order: (st, i) => st.texts[i],
+  trail: (st, i) => `${st.words[i]}. ${st.texts[world.done.length]}`,
+  sort: (st, i) => `${st.words[i]}. ${st.ask}. Is ${st.words[i]} right?`,
+  lock: (st, i) => withGap(st.texts[i]),
+  secret: (st, i) => (i < 3 ? keySounds(st.texts[i]) : withGap(st.ask)),
+  code: (st, i) => (i < 3 ? st.texts[i] : 'What is the code?'),
+  mystery: (st, i) => (i < 3 ? st.texts[i] : `I am ${st.suspects[i - 3].name}. Did I hide it?`),
+};
+// The locks ask about the notebook of whoever started the game.
+const whoseBook = () => (isHost ? 'your' : `${players.host?.name || 'your friend'}'s`);
 // Puts the note away, so it never blocks the map. Step off and back on to see it again.
 const later = () =>
   button('Later', () => {

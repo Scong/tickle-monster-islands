@@ -65,6 +65,7 @@ const {
   SECRETS,
   secretText,
   secretRoom,
+  secretBand,
   THANKS,
   makeJob,
   JOBS,
@@ -412,27 +413,34 @@ for (const L of LEVELS.slice(8))
   }
 assert.equal(SORTS.length, 10);
 assert.equal(ORDERS.length, 8);
-// Secret messages come in order. The three signs hold the whole key, but for one part on the hardest, and it spells the word.
+// Secret messages come in order, and never from a chapter that is too hard. The signs hold the key, but for one part on the hardest.
+assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 13].map(secretBand), [0, 0, 1, 1, 2, 3, 4, 4, 5, 5]);
 for (let level = 1; level <= 13; level++) {
   const m = makeMap(1, 0, 'meadow'),
+    top = secretBand(level),
     read = [];
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 60; i++) {
     const q = makeQuest(['secret'], m, level, 2, read)[0],
       key = Object.fromEntries(q.texts.flatMap(t => t.split('   ')).map(x => x.split(' = '))),
-      parts = q.pic.split(' ').map(x => key[x]);
-    assert.equal(q.thing.split('-')[1], String(i < 8 ? i : q.thing.split('-')[1]));
+      parts = q.pic.split(' ').map(x => key[x]),
+      [band, n] = q.thing.slice(1).split('-').map(Number);
+    assert(band <= top);
+    if (i < 8 * (top + 1)) assert(!read.includes(q.thing) && (!n || read.includes(`s${band}-${n - 1}`)), q.thing);
     read.push(q.thing);
-    assert.equal(parts.filter(x => x === '?').length, level > 8 ? 1 : 0);
+    assert.equal(parts.filter(x => x === '?').length, band > 4 ? 1 : 0);
     assert(parts.every((x, k) => x === '?' || x === q.words[k]) && q.ask.includes('___') && q.ask.length <= 80, q.ask);
-    assert(new Set(q.letters).size === q.letters.length && q.letters.every(x => x.length <= 10) && q.pic.length <= 80);
+    assert(
+      new Set(q.letters).size === 6 && q.letters.includes(q.words.join('')) && q.letters.every(x => x.length <= 20) && q.pic.length <= 80,
+    );
   }
+  assert.equal(new Set(read).size, 8 * (top + 1), 'every chapter up to this level gets full');
 }
 // A secret room: every puzzle fits in its chamber, and each lock asks for one page that is in the notebook.
 for (let i = 0; i < 400; i++) {
   const read = ['s0-0', 's0-7', 's3-2', 's5-6', 'm-cake', 'r-1'].slice(0, 2 + (i % 5)),
-    { layout, stages } = secretRoom(),
+    { layout, stages } = secretRoom(true),
     m = makeMap(i + 1, 0, layout),
-    quest = makeQuest(stages, m, 1 + (i % 13), 2, read),
+    quest = makeQuest(stages, m, 9 + (i % 5), 2, read),
     lock = quest[0];
   assert.equal(lock.texts.length, Math.min(3, read.filter(x => x[0] === 's').length));
   assert(lock.words.every(x => lock.letters.includes(x)) && new Set(lock.letters).size === 6 && lock.texts.every(t => t.length <= 80));
@@ -446,6 +454,12 @@ for (let i = 0; i < 400; i++) {
   });
 }
 assert.equal(THANKS.length, SECRETS.length);
+assert(!secretRoom(false).stages.includes('lock') && secretRoom(false).stages.length === 3);
+assert.deepEqual(
+  makeQuest(['lock'], makeMap(1, 0, 'room'), 1, 2, ['s0-0', 's0-2', 's4-0', 's5-1'])[0].words.sort(),
+  ['cat', 'fan'],
+  'no page is too hard',
+);
 for (const band of SECRETS) assert(band.length === 8 && band.every(x => new Set(x.parts).size === x.parts.length && x.parts.length > 1));
 for (const band of ORDERS)
   assert(band.length >= 8 && band.every(s => s.length === 4 && new Set(s).size === 4 && s.every(x => x.length <= 80)));

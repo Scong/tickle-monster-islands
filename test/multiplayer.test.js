@@ -98,14 +98,16 @@ async function main() {
       await ann.run(`
         ${WALK} const st = stage(); for (const c of st.cells) { await go(c); drawNote(); }
         const tap = t => [...$('note').querySelectorAll('button')].find(b => b.textContent === t).click();
-        for (const x of st.words) tap(x);
+        tap(st.words.join(''));
         return [st.type, st.thing]`),
       ['secret', 's0-0'],
     );
     await sleep(400);
     assert.deepEqual(await Promise.all(pages.map(p => p.run('return [bossAwake(), notes.includes("s0-0")]'))), Array(3).fill([true, true]));
     // In a secret room, a friend opens the locks with the host's notebook, and the door opens for everybody.
-    await host.run("notes = ['s0-0', 's1-2']; setWorld(newWorld(5, { layout: 'room', stages: ['lock', 'secret', 'code'] })); sync()");
+    await host.run(
+      "notes = ['s0-0', 's0-2', 's1-2']; setWorld(newWorld(5, { layout: 'room', stages: ['lock', 'secret', 'code'] })); sync()",
+    );
     await sleep(250);
     assert.deepEqual(
       await ann.run(
@@ -122,6 +124,18 @@ async function main() {
       [1, 1, 1],
     );
     assert.deepEqual(readers.flat().sort(), [0, 1, 2]);
+    // A secret door: friends hear of it, and can't leave without the host, who is still choosing.
+    await host.run('setWorld({ ...newWorld(1), again: true, quest: [], gems: 0 }); sync()');
+    await sleep(250);
+    await host.run('setWorld({ ...world, taken: map.items.map((_, i) => i), hp: 1 }); setWorld({ ...world, hp: 0 }); sync()');
+    await sleep(250);
+    assert.equal(await ann.run('return world.door'), true, 'friends hear of the door');
+    await ann.run(`${WALK} await go(map.portal)`);
+    await sleep(500);
+    assert.equal(await host.run('return world.go'), false, 'nobody leaves while the host is choosing');
+    await host.run("[...$('rest').querySelectorAll('button')].find(b => b.textContent === 'Not now').click()");
+    await sleep(600);
+    assert.equal(await host.run('return world.go || world.island === 2'), true, 'then they can');
     // Tapping a friend shows their score card, and progress to the next level survives a new game.
     const card = await host.run("showScore(Object.keys(players).find(id => players[id].name === 'Ann')); return $('score').innerText");
     assert.match(card, /Ann[^]*[1-9]\d* right/);
@@ -194,7 +208,9 @@ async function main() {
       return [world.stage, world.done.length]`);
     assert.deepEqual(spoiled, [1, 0]);
     // One player on the rainbow calls the others, and the island only changes once everyone is there.
-    await host.run('setWorld(newWorld(2)); setWorld({ ...world, stage: world.quest.length, done: [], hp: 0 }); sync()');
+    await host.run(
+      'setWorld({ ...newWorld(2), again: false }); setWorld({ ...world, stage: world.quest.length, done: [], hp: 0 }); sync()',
+    );
     await sleep(300);
     await ann.run('me = { ...me, cell: map.portal }; sync()');
     await sleep(400);

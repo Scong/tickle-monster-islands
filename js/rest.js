@@ -26,7 +26,7 @@ setInterval(() => {
   if (world && !document.hidden) played++;
 }, 60000);
 function offerRest() {
-  if (played < REST_AFTER || !world || !portalOpen() || powerOffer().length) return; // one thing at a time
+  if (played < REST_AFTER || !world || !portalOpen() || powerOffer().length || !$('rest').hidden) return; // one thing at a time
   played = 0;
   const say = 'You read a lot! Time for a rest? It is all saved.';
   $('rest').replaceChildren(

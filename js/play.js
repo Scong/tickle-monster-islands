@@ -578,7 +578,7 @@ $('map').onclick = e => {
     py = ((e.clientY - r.top - 4) / (r.height - 8)) * VIEW_H + cam.y;
   if (visit) return tapHome(px, py);
   if (!map) return;
-  if (atlas) return closeMap();
+  if (atlas) return tapSea(px, py);
   const x = Math.floor(px / T) - 1,
     y = Math.floor(py / T) - 1;
   if (x < 0 || y < 0 || x >= W || y >= H) return;

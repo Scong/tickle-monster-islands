@@ -68,19 +68,27 @@ const THANKS = [
   'Surprise! It is sunset, and the whole island is here. Once we were unfriendly, and you answered with laughter. Every word you read brought us closer. Thank you for your friendship!',
 ];
 const SYMBOLS = ['🌙', '⭐', '🔥', '🍄', '🐚', '🌵', '⚡', '🍀', '🔔', '🧊'];
-const secretBand = level => (level < 2 ? 0 : level < 8 ? level >> 1 : level < 9 ? 4 : 5);
+// The hardest chapter for a level. Its sounds are all taught by then.
+const secretBand = level => [0, 0, 0, 1, 1, 2, 3, 4, 4][level] ?? 5;
+const wordOf = x => x.parts.join('');
 const secretText = ({ ask, parts }, gap = parts.join('')) => ask.replace('___', gap);
 // A page of the detective notebook: a secret message ('s0-3') or a mystery that was solved ('m-cake').
 const noteOf = st => (st?.type === 'secret' ? st.thing : st?.type === 'mystery' ? `m-${st.thing}` : '');
-// The next message of the chapter that is not in the notebook yet. Once it is full, any of them.
+// A message that is not in the notebook yet. Once they all are, any from this level's chapter.
 function secretStage(level, notes) {
-  const band = secretBand(level),
+  const top = secretBand(level),
+    unread = b => SECRETS[b].findIndex((_, i) => !notes.includes(`s${b}-${i}`)),
+    open = SECRETS.map((_, b) => b).filter(b => b <= top && unread(b) >= 0),
+    // by turns: the earliest chapter with a page missing, and the one for this level
+    band = open.length ? (secretPages(notes).length % 2 && open.includes(top) ? top : open[0]) : top,
     all = SECRETS[band],
-    next = all.findIndex((_, i) => !notes.includes(`s${band}-${i}`)),
-    n = next < 0 ? all.indexOf(rested(all, x => x.ask)) : next,
+    n = open.length ? unread(band) : all.indexOf(rested(all, x => x.ask)),
     { ask, parts } = all[n],
     extra = shuffle([...new Set(all.flatMap(x => x.parts))].filter(x => !parts.includes(x))).slice(0, Math.max(2, 6 - parts.length)),
     tiles = shuffle([...parts, ...extra]),
+    // whole words to pick from, the most alike first, so the parts have to be put together
+    like = x => x.parts.filter(y => parts.includes(y)).length,
+    others = shuffle(all.filter(x => x !== all[n])).sort((a, b) => like(b) - like(a)),
     marks = shuffle(SYMBOLS),
     symbol = x => marks[tiles.indexOf(x)],
     lost = band === 5 ? pick(parts) : '', // the hardest keys have a hole in them
@@ -90,7 +98,16 @@ function secretStage(level, notes) {
         .map(x => `${symbol(x)} = ${x === lost ? '?' : x}`)
         .join('   '),
     );
-  return { type: 'secret', ask, words: parts, letters: tiles, pic: parts.map(symbol).join(' '), texts, thing: `s${band}-${n}`, code: 1 };
+  return {
+    type: 'secret',
+    ask,
+    words: parts,
+    letters: shuffle([all[n], ...others.slice(0, 5)]).map(wordOf),
+    pic: parts.map(symbol).join(' '),
+    texts,
+    thing: `s${band}-${n}`,
+    code: 1,
+  };
 }
 // Locks for a secret room: each asks for the missing word of a page in the notebook.
 const LOCKS = 2; // pages with secret messages needed to open a room
@@ -99,10 +116,11 @@ const secretPages = notes =>
     .map(n => n.match(/^s(\d)-(\d)$/))
     .filter(Boolean)
     .map(([, b, i]) => ({ band: Number(b), n: Number(i), ...SECRETS[b][i] }));
-function lockStage(notes) {
-  const pages = shuffle(secretPages(notes)).slice(0, 3),
-    words = pages.map(x => x.parts.join('')),
-    more = shuffle(pages.flatMap(x => SECRETS[x.band].map(y => y.parts.join('')))).filter(x => !words.includes(x));
+const lockPages = (notes, level) => secretPages(notes).filter(x => x.band <= secretBand(level));
+function lockStage(notes, level) {
+  const pages = shuffle(lockPages(notes, level)).slice(0, 3),
+    words = pages.map(wordOf),
+    more = shuffle(pages.flatMap(x => SECRETS[x.band].map(wordOf))).filter(x => !words.includes(x));
   return {
     type: 'lock',
     texts: pages.map(x => `Part ${x.band + 1}, page ${x.n + 1}: ${x.ask}`),

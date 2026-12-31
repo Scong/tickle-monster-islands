@@ -68,6 +68,19 @@ function persist(name) {
     localStorage.tickle = JSON.stringify(saves);
   } catch {}
 }
+// On the start screen, take in what another tab saved, or this old page would write over it.
+function freshSaves() {
+  if (world || document.hidden) return;
+  try {
+    const now = JSON.parse(localStorage.tickle || '{}');
+    if (JSON.stringify(now) === JSON.stringify(saves)) return;
+    saves = now;
+    $('name').oninput();
+  } catch {}
+}
+addEventListener('storage', freshSaves);
+addEventListener('focus', freshSaves);
+document.addEventListener('visibilitychange', freshSaves);
 // The name on the start screen. "sam" is the same reader as "Sam".
 function readerName() {
   const typed = $('name').value.trim(),

@@ -76,6 +76,7 @@ const LAYOUTS = {
         : rnd() < 0.15,
   },
   room: {
+    hello: '🗝️ A secret room! ',
     size: [ROOM_W, 9],
     start: 4 * ROOM_W + 1,
     portal: 4 * ROOM_W + 20,
@@ -372,7 +373,7 @@ const hardWords = (level, longest) =>
     .filter(x => x.means.length <= 76);
 const STAGES = {
   lock(cells, level, n, notes) {
-    const st = lockStage(notes);
+    const st = lockStage(notes, level);
     return { ...st, cells: spread(cells, st.texts.length, 3) };
   }, // only in secret rooms
   secret(cells, level, n, notes) {
@@ -416,7 +417,7 @@ const STAGES = {
   },
   order(cells, level) {
     // a story in four parts, out of order. good: where each part is, in the right order.
-    const parts = rested(ORDERS[level < 4 ? level - 1 : level < 9 ? (level >> 1) + 1 : level < 11 ? 6 : 7], x => x[0]),
+    const parts = rested(ORDERS[level < 4 ? level - 1 : level < 5 ? 2 : level < 9 ? (level >> 1) + 1 : level < 11 ? 6 : 7], x => x[0]),
       texts = shuffle(parts);
     return { type: 'order', texts, good: parts.map(x => texts.indexOf(x)), cells: spread(cells, 4, 4) };
   },
@@ -657,8 +658,11 @@ const roundOf = island => Math.ceil(island / ROUND);
 const placeOf = island => ((island - 1) % ROUND) + 1;
 const islandName = island => `${island > ROUND ? `Round ${roundOf(island)}:` : 'Island'} ${placeOf(island)} of ${ROUND}`;
 const PUZZLES = Object.keys(STAGES).filter(k => k !== 'lock');
-// The first locks ask about the notebook. The rest is new each time.
-const secretRoom = () => ({ layout: 'room', stages: ['lock', ...shuffle(['secret', 'code', 'mystery', 'order', 'trail']).slice(0, 2)] });
+// The first locks ask about the notebook, if it has pages everyone here can read. The rest is new each time.
+const secretRoom = withLock => ({
+  layout: 'room',
+  stages: [...(withLock ? ['lock'] : []), ...shuffle(['secret', 'code', 'mystery', 'order', 'trail'])].slice(0, 3),
+});
 function adventure(island) {
   if (island <= ROUND) return ADVENTURES[island - 1];
   const maps = Object.keys(LAYOUTS).filter(k => k !== 'room' && (LAYOUTS[k].doors || !twistOf(island).puzzles)),

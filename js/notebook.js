@@ -87,18 +87,23 @@ function drawParty(t) {
 }
 // ---------- secret rooms ----------
 // Finish an island you had already finished, and there is a door to a secret room under it.
-let again = false; // this island was finished before
 const inRoom = () => world?.layout === 'room';
 function offerRoom() {
-  if (!isHost || !again || inRoom()) return false;
-  const say =
-      secretPages(notes).length < LOCKS
-        ? 'There is a secret door, but it will not open. Find more secret messages!'
-        : 'You found the door to a secret room!',
-    later = button(secretPages(notes).length < LOCKS ? 'OK' : 'Not now', () => ($('rest').hidden = true));
+  if (!isHost || !world.again || inRoom()) return false;
+  const shut = secretPages(notes).length < LOCKS,
+    sounds = [me, ...Object.values(players)].some(p => SUBS[p.sub] === 'sounds'), // not reading whole pages yet
+    withLock = !sounds && lockPages(notes, sharedLevel()).length >= LOCKS,
+    say = shut ? 'There is a secret door, but it will not open. Find more secret messages!' : 'You found the door to a secret room!',
+    later = button(shut ? 'OK' : 'Not now', () => {
+      $('rest').hidden = true;
+      world = { ...world, door: false };
+      sync();
+      offerRest(); // it waited for this
+    });
+  world = { ...world, door: !shut }; // friends hear about it, and nobody leaves without us
   $('rest').replaceChildren(
     Object.assign(document.createElement('b'), { textContent: `🗝️ ${say}` }),
-    ...(secretPages(notes).length < LOCKS ? [] : [button('🗝️ Go in', () => setWorld(newWorld(world.island, secretRoom())))]),
+    ...(shut ? [] : [button('🗝️ Go in', () => setWorld(newWorld(world.island, secretRoom(withLock))))]),
     later,
     button('🔊', () => speak(say), 'Hear it'),
   );
@@ -132,7 +137,10 @@ function notebookRows() {
       return [
         wide(`🔣 Secret plan, part ${b + 1} (${mine.length} of ${all.length})`),
         ...mine.map(([x, i]) => {
-          const row = button(`${i + 1}. ${secretText(x)}`, () => speak(secretText(x)));
+          const row = button(`${i + 1}. ${secretText(x)}`, () =>
+            // not a way around reading it for a lock
+            stage()?.type === 'lock' && voice === 'try' ? toast('📖 Read this one yourself!') : speak(secretText(x)),
+          );
           row.className = 'page';
           return row;
         }),
@@ -143,7 +151,7 @@ function notebookRows() {
     wide(
       rooms.length
         ? `🗝️ Secret rooms: ${rooms.join(', ')} (${rooms.length} of ${ROUND})`
-        : '🗝️ Finish an island again to find its secret room!',
+        : '🗝️ Tap 🗺️, then an island you have finished. Finish it again to find its secret room!',
     ),
   ];
 }

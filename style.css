@@ -494,6 +494,20 @@ header button {
   font-weight: bold;
   font-size: 1.2rem;
 }
+#note .line:empty {
+  display: none;
+}
+/* On a very small screen a note may cover the question too. */
+@media (max-width: 350px), (max-height: 420px) {
+  #over:has(#note:not([hidden])) {
+    position: fixed;
+    inset: auto 4px 4px;
+    z-index: 5;
+  }
+  #note {
+    max-height: calc(100vh - 8px);
+  }
+}
 #note p.secret {
   font-size: 1.15rem;
   line-height: 1.7;
@@ -993,4 +1007,9 @@ details > button {
     width: 14px;
     height: 14px;
   }
+}
+/* over the trophy, so every island can be tapped */
+#over #goHome {
+  justify-self: end;
+  padding: 4px 6px;
 }

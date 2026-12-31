@@ -24,6 +24,7 @@ for (let level = 1; level <= 13; level++)
   'You found the door to a secret room!',
   'There is a secret door, but it will not open. Find more secret messages!',
   'What is the code?',
+  ...G.ADVENTURES.map((_, i) => `Go to island ${i + 1}?`),
   'Did I hide it?',
   ...G.NAMES.map(n => `I am ${n}.`),
 ].forEach(add);

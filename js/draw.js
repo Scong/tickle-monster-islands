@@ -260,6 +260,8 @@ function frame(now) {
     ctx.translate(0, Math.round(Math.sin(t * 2) * 1.5)); // the ship rocks, ready to go
   else if (world.layout === 'ship' && !calm) ctx.translate(0, Math.round(Math.sin(t))); // and a little in the storm
   ctx.translate(-cam.x, -cam.y);
+  ctx.fillStyle = th.water; // a small place leaves a gap
+  ctx.fillRect(cam.x, cam.y, VIEW_W, VIEW_H);
   ctx.drawImage(ground, 0, 0);
   drawWaves(th, t);
   if (world.layout === 'ship') drawShipSea(th, t);
