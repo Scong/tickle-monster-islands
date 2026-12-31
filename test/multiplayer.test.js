@@ -112,7 +112,7 @@ async function main() {
     await sleep(400);
     assert.equal(await bo.run("return EMOTES[Object.values(players).find(p => p.name === 'Ann').emote]"), '🦖', 'friends see a roar');
     // Two friends right at about the same time make a team move, once, and everyone sees it.
-    const right = 'me = { ...me, right: me.right + 1, streak: me.streak + 1 }; sync()';
+    const right = 'me = { ...me, right: me.right + 1, firsts: me.firsts + 1 }; sync()';
     await sleep(200);
     await Promise.all([ann.run(right), bo.run(right)]);
     await sleep(400);
@@ -238,6 +238,20 @@ async function main() {
       ],
     );
     assert.deepEqual(await bo.run('return [points.math, gave]'), [40, 10]);
+    // Island 6: splats do nothing while the monster sleeps, so they are out of sight. A tap on it roars, and then they work.
+    assert.deepEqual(
+      await host.run(`
+        const drawn = () => { const real = ctx.fillRect; let n = 0; ctx.fillRect = () => n++; drawSplats(theme()); ctx.fillRect = real; return n > 0; };
+        setWorld(newWorld(6)); closeMap();
+        setWorld({ ...world, stage: world.quest.length, done: [], taken: map.items.flatMap((t, i) => (t.kind === 'gem' ? [i] : [])) });
+        nextMove = 1e15; tickle(999);
+        const asleep = [world.shield, moodNow()], hp = world.hp;
+        setWorld({ ...world, splats: [me.cell] }); sync();
+        const same = world.hp === hp && world.splats.length === 1, hidden = !drawn();
+        tapMonster(); sync();
+        return [...asleep, same, hidden, world.shield, world.hp < hp, world.splats.length]`),
+      [true, 'sleepy', true, true, false, true, 0],
+    );
     // Someone leaves: the monster gets smaller for those who stay.
     const big = await host.run('return world.max');
     await bo.run('peer.destroy()');
@@ -308,6 +322,19 @@ async function main() {
         const one = makeQuestion('read', 1, null), gain = mask => { powers = mask; q = { ...one, done: false }; clean = true; misses = 0; streak = 0; gold = false; steps = 0; correct(); return steps; };
         return [shown, same, ...after, gain(1) - gain(0)]`),
       [true, true, true, 1, 2],
+    );
+    // A streak grows at your own level, waits at an easier one, and is still there next time. Harder levels win more.
+    assert.deepEqual(
+      await ann.run(`
+        powers = 0; owned = owned.filter(x => x !== 'cape:' + STREAK_CAPE);
+        levels.read = unlocked.read = marks.read = 5; streak = 24; prized = 0; me = { ...me, top: 0 }; purse = 0;
+        const grew = countStreak('read', true, 0); streakPrize('read'); const paid = purse; streakPrize('read');
+        levels.read = 1; countStreak('read', true, 0); countStreak('read', false, 1); const waited = streak;
+        levels.read = 5; countStreak('read', false, 1); const half = streak;
+        streak = 99; countStreak('read', true, 0); streakPrize('read');
+        save(); const name = me.name; me = { ...me, name: '', top: 0 }; streak = 0; $('level').value = 5; ready();
+        return [grew, paid, purse === paid + prizeFor(100, 5), waited, half, streak, me.top, me.topAt, hasCape(STREAK_CAPE), prizeFor(25, 11) > prizeFor(25, 1)]`),
+      [true, 23, true, 25, 12, 100, 100, 5, true, true],
     );
     for (const p of pages) assert.deepEqual(p.errors, []);
     console.log('ok');

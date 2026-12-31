@@ -159,13 +159,16 @@ function setLevel(sub, n) {
 }
 $('easier').onclick = () => {
   if (!q.done) {
+    const was = atOwnLevel(q.subject);
     setLevel(q.subject, levels[q.subject] - 1);
+    if (was && streak) toast(`🔥 Your streak waits at ${streak}. It grows at Level ${marks[q.subject]}.`);
     ask();
   }
 };
 $('harder').onclick = () => {
   if (levels[q.subject] >= unlocked[q.subject]) return toast(`🔒 Get 8 green boxes to open Level ${unlocked[q.subject] + 1}!`);
   if (!q.done) {
+    climbTo(q.subject, levels[q.subject] + 1);
     setLevel(q.subject, levels[q.subject] + 1);
     ask();
   }
@@ -271,6 +274,8 @@ function moveLevel(sub, at) {
     beep(523, 659, 784, 1047, 1319);
     sync();
   }
+  if (next > levels[sub]) climbTo(sub, next);
+  if (next < levels[sub]) marks[sub] = next;
   if (next !== levels[sub]) setLevel(sub, next);
   else checkTitles(sub);
 }
@@ -284,8 +289,7 @@ function correct() {
   const counts = !q.own && !q.tale && !q.back && !heard && q.level === levels[sub]; // says something about this level
   if (counts) hist[sub] = [...(hist[sub] || []), clean]; // a grown-up's words can be any difficulty, so they never move the level
   record(sub, q.own || q.tale || heard ? 0 : q.level, clean);
-  if (clean) streak++;
-  else if (misses && !hasPower('shield')) streak = Math.floor(streak / 2); // a slip costs half, not everything
+  const grew = countStreak(sub, clean, misses);
   review = review.filter(r => r.key !== q.key);
   if ((sub === 'read' || q.fact) && !q.story) {
     const [list, learned] = practice(tricky, q, misses, clean && !listened, today());
@@ -297,7 +301,8 @@ function correct() {
     review = [...review, keep].slice(-6);
   }
   const leftover = misses && q.opts?.length === 2; // only one button was left
-  const roll = hasPower('fire') && streak === 2 ? 3 : streak, // the fire power gets there one sooner
+  const run = grew ? streak : 0,
+    roll = hasPower('fire') && run === 2 ? 3 : run, // the fire power gets there one sooner
     bonus = clean ? (hasPower('boots') ? 2 : 0) : hasPower('heart') ? 3 : 0;
   const won = leftover ? 1 : (stepsFor(clean, roll, misses) + (q.hard && misses < 2 ? 3 : 0) + bonus) * (gold ? 2 : 1);
   steps += won;
@@ -326,12 +331,13 @@ function correct() {
   speak(q.after);
   const at = actors.me;
   if (at) burst(at.x, at.y - 10, 10 + Math.min(streak, 10) * 3, streak >= 8 ? PARTY : ['#ffe14d', '#fff', '#ffa53d']);
-  me = { ...me, streak, right: me.right + 1, top: Math.max(me.top, streak), loot: owned.length };
-  if (clean && streak % TOOL_EVERY === 0) {
+  me = { ...me, streak, right: me.right + 1, firsts: me.firsts + clean, loot: owned.length };
+  if (grew && streak % TOOL_EVERY === 0) {
     const t = pick([...TOOLS.keys()].filter(i => !endless(i)));
     tools[t] = Math.min(9, tools[t] + 1);
     toast(`🔥 ${streak} in a row! You got ${t ? 'a' : 'an'} ${TOOLS[t].name}!`);
     beep(659, 880, 1047, 1319);
+    streakPrize(sub);
   }
   if (bossAwake()) giveTickles(tickles(clean, roll) + (q.hard ? 1 : 0) + (clean && hasPower('feather') ? 1 : 0));
   else sync();
@@ -524,7 +530,11 @@ const moodTip = () =>
     sleepy: `🦖 ROAR to wake ${theme().boss} up!`,
     tag: `Tag! Catch ${theme().boss}!`,
   })[moodNow()];
-// Tapping the monster says what to do about it.
+// Tapping the monster says what to do about it, or wakes it from a nap.
+function tapMonster() {
+  if (world.shield && moodNow() === 'sleepy') emote(ROAR);
+  else toast(monsterTip());
+}
 const monsterTip = () =>
   world.shield
     ? moodTip()
@@ -545,7 +555,7 @@ $('map').onclick = e => {
   const friend = playerAt((x + 1) * T, (y + 1) * T);
   if (friend) return showScore(friend);
   showScore(null);
-  if (apart(to, bossCell()) <= 1 && !portalOpen()) toast(monsterTip());
+  if (apart(to, bossCell()) <= 1 && !portalOpen()) tapMonster();
   if (solid().has(to)) {
     // tapped a tree or the monster: go beside it
     const reach = flood(solid(), me.cell);

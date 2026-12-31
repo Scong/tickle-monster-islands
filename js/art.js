@@ -65,7 +65,7 @@ const PARTS = {
   // from building at home, and from mastering subjects: see wear.js
   glow: ['none', 'petals', 'bubbles', 'sparks', 'leaves', 'letters', 'numbers', 'snow', 'moons', 'stars', 'golden'],
   extra: ['none', 'bow', 'scarf', 'flower', 'big', 'jumpy', 'sailor', 'crown', 'glasses', 'backpack', 'wings'],
-  cape: ['none', 'star reader', 'reading', 'math', 'science', 'world', 'grand master'],
+  cape: ['none', 'star reader', 'reading', 'math', 'science', 'world', 'grand master', 'streak'],
 };
 const FREE_HATS = 4; // the first four hats are free, the rest are treasure
 const HATS = {

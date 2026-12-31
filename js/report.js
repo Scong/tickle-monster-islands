@@ -134,17 +134,17 @@ function readerPanels(name) {
   );
   const start = button('Start over', () => {
     if (start.textContent === 'Start over') return (start.textContent = `Yes, move ${name} to level 1`);
-    const { levels, open, hist, slipped } = s,
+    const { levels, open, hist, slipped, marks, streak } = s,
       put = x => {
         Object.assign(saves[name], x);
         persist(name);
       };
-    put({ levels: {}, open: {}, hist: {}, slipped: {} });
+    put({ levels: {}, open: {}, hist: {}, slipped: {}, marks: {}, streak: 0 }); // a new climb gets a new streak
     again.replaceChildren(
       again.firstChild,
       el('p', `✅ ${name} starts at level 1 next game.`),
       button('Undo', () => {
-        put({ levels, open, hist, slipped });
+        put({ levels, open, hist, slipped, marks, streak });
         showReport(name);
       }),
     );

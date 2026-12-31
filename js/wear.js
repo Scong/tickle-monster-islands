@@ -40,7 +40,9 @@ const TITLES = [
   ['🔬 Science Master', '#46b080'],
   ['🌍 World Master', '#a070e8'],
   ['👑 Grand Master', '#ffc93c'],
+  ['🔥 Streak Hero', '#ff7a2f'],
 ];
+const STREAK_CAPE = TITLES.length - 1;
 const MASTERS = ['read', 'math', 'science', 'world'],
   MASTER_LEVELS = 8; // a subject needs this many levels before it has a master
 const hasCape = i => owned.includes('cape:' + i);

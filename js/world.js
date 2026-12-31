@@ -194,7 +194,7 @@ function farCell() {
 }
 // Two or more players right first time within a few seconds make a team move. Everyone answers at their own level, so all count the same.
 const heardFrom = new Map(), // emotes seen from each player, to notice a new roar
-  scored = new Map(); // id: { right, streak, at }
+  scored = new Map(); // id: { firsts, at }
 const TEAM_TIME = 6000,
   TEAM_REST = 15000;
 let lastTeam = 0;
@@ -203,7 +203,7 @@ function teamMove(here) {
   const now = Date.now();
   for (const p of here) {
     const old = scored.get(p.id);
-    scored.set(p.id, { right: p.right, streak: p.streak, at: old && p.right > old.right && p.streak > old.streak ? now : old?.at || 0 });
+    scored.set(p.id, { firsts: p.firsts, at: old && p.firsts > old.firsts ? now : old?.at || 0 });
   }
   const team = here.filter(p => now - scored.get(p.id).at < TEAM_TIME);
   if (team.length < 2 || now - lastTeam < TEAM_REST) return;
@@ -305,7 +305,8 @@ const cleanPlayer = p => ({
   acts: int(p?.acts, 1e6),
   on: int(p?.on, 9),
   right: int(p?.right, 1e6),
-  top: int(p?.top, 1e6),
+  ...cleanTop(p),
+  firsts: int(p?.firsts, 1e6),
   loot: int(p?.loot, 99),
 });
 function cleanStage(q) {

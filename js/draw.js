@@ -327,7 +327,8 @@ const SPLAT = [
   [5, 4, 2, 2],
 ];
 function drawSplats(th) {
-  if (bossAwake())
+  // nothing can tickle it during a nap or behind a bubble, so the splats wait out of sight
+  if (bossAwake() && !world.shield)
     for (const c of world.splats) {
       // splats lie flat on the ground
       const x = X(c),
@@ -746,7 +747,7 @@ function showScore(id) {
   if (p.wins) line(`🏆 ${p.wins} ${p.wins === 1 ? 'win' : 'wins'}`);
   if (p.powers) line(`💪 Powers: ${powerIcons(p.powers)}`);
   line(`⭐ ${p.right} right`);
-  line(`🔥 Best: ${p.top} in a row`);
+  line(`🔥 Best: ${p.top} in a row${p.top ? `, ${SUBJECTS[SUBS[p.topSub]].icon} level ${p.topAt}` : ''}`);
   line(`🎁 ${p.loot} ${p.loot === 1 ? 'treasure' : 'treasures'}`);
   const s = SUBJECTS[SUBS[p.sub]],
     n = Math.min(p.at, s.levels.length);
@@ -781,8 +782,9 @@ function hud() {
   if (inspecting) showScore(inspecting);
   const total = map.items.filter(t => t.kind === 'gem').length,
     left = gemsLeft();
+  const waits = streak > 0 && !atOwnLevel(subject);
   $('fire').replaceChildren(
-    `🔥 ${streak}`,
+    `🔥 ${streak}${waits ? ' 💤' : ''}`,
     ...[...Array(TOOL_EVERY).keys()].map(i => {
       const e = document.createElement('i');
       e.className = streak && i <= (streak - 1) % TOOL_EVERY ? 'on' : '';
@@ -790,7 +792,7 @@ function hud() {
     }),
     '🧰',
   );
-  $('fire').setAttribute('aria-label', `${streak} in a row`);
+  $('fire').setAttribute('aria-label', `${streak} in a row${waits ? '. It waits here, as this is an easier level.' : ''}`);
   $('card').classList.toggle('hot', streak >= 3);
   $('steps').textContent = `👣 ${steps} ${steps === 1 ? 'step' : 'steps'}`;
   $('island').textContent = `${islandName(world.island)}: ${twistOf(world.island)?.icon || ''} ${theme().name}`.replace('  ', ' ');

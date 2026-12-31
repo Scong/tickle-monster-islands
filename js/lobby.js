@@ -33,8 +33,11 @@ function ready() {
   try {
     sessionStorage.who = name; // if this page is reloaded, the name is already filled in
   } catch {}
-  me = { ...me, name, streak: 0, lvl: 1, right: 0, top: 0, loot: owned.length };
-  streak = 0;
+  const last = saves[name];
+  streak = int(last?.streak, 1e6); // a streak goes on from last time
+  prized = int(last?.prized, 1e6);
+  marks = cleanMarks(last?.marks);
+  me = { ...me, name, streak, lvl: 1, right: 0, firsts: 0, ...cleanTop(last?.bestRun), loot: owned.length };
   steps = 6;
   tools = TOOLS.map(() => 1);
   hist = Object.fromEntries(SUBS.map(k => [k, Array.isArray(saves[name]?.hist?.[k]) ? saves[name].hist[k].slice(-20).map(Boolean) : []]));
@@ -44,6 +47,7 @@ function ready() {
   const level = Number($('level').value);
   if (level !== levels[subject]) hist[subject] = []; // a new level starts fresh
   levels[subject] = level;
+  climbTo(subject, level);
   me.lvl = puzzleLevel();
   drawHand();
   save();

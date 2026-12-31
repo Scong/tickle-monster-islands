@@ -30,6 +30,10 @@ function save() {
     tricky,
     hist,
     slipped,
+    marks,
+    streak,
+    prized,
+    bestRun: { top: me.top, topSub: me.topSub, topAt: me.topAt },
     own,
     stats,
     listens,
@@ -193,7 +197,10 @@ let me = {
   pets: 0,
   titles: 0,
   right: 0,
-  top: 0,
+  top: 0, // best streak, and the subject and level it was at
+  topSub: 0,
+  topAt: 1,
+  firsts: 0, // right first time, for team moves
   loot: 0,
 };
 let owned = []; // treasure this reader has found, such as 'hat:4' or 'pet:2'
@@ -215,6 +222,8 @@ let levels = cleanLevels(),
   unlocked = cleanUnlocked(),
   subject = 'read',
   hist = {},
+  marks = { ...levels }, // my own level in each subject, where a streak grows
+  prized = 0, // the last streak prize in this run
   slipped = {}, // subjects with a miss, where the fast climb is over
   tools = [],
   voice = 'try',
