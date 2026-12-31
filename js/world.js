@@ -54,7 +54,8 @@ function enterIsland(from, sailed, won) {
   drawTools();
   beep(523, 659, 784, 1047);
   const trip = TRIP + (sailed ? SAIL : 0);
-  openMap(from, trip, sailed);
+  const near = world.island === from + 1 || roundOf(from) === roundOf(world.island); // else only show where we land
+  openMap(near ? from : world.island, trip, sailed);
   const { seed } = world;
   setTimeout(() => world?.seed === seed && greet(), trip * 1000); // once the map is out of the way
 }

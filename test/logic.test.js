@@ -429,6 +429,7 @@ for (let level = 1; level <= 13; level++) {
     if (i < 8 * (top + 1)) assert(!read.includes(q.thing) && (!n || read.includes(`s${band}-${n - 1}`)), q.thing);
     read.push(q.thing);
     assert.equal(parts.filter(x => x === '?').length, band > 4 ? 1 : 0);
+    assert(!parts.slice(1, -1).includes('?'), 'un-?-able could be two words');
     assert(parts.every((x, k) => x === '?' || x === q.words[k]) && q.ask.includes('___') && q.ask.length <= 80, q.ask);
     assert(
       new Set(q.letters).size === 6 && q.letters.includes(q.words.join('')) && q.letters.every(x => x.length <= 20) && q.pic.length <= 80,

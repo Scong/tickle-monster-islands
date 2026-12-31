@@ -184,6 +184,7 @@ function openHome(id = 'me') {
   if (atlas) closeMap();
   showScore(null);
   $('toast').hidden = $('note').hidden = true;
+  $('over').classList.remove('tall');
   visit = id;
   moving = -1;
   decorating = planning = noting = false;
@@ -218,7 +219,7 @@ function closeHome() {
     $('lobby').hidden = false;
     drawParts();
   } else {
-    noteKey = '';
+    showNote();
     drawNote();
   }
 }

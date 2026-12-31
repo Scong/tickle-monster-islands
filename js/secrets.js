@@ -101,7 +101,7 @@ function secretStage(level, notes) {
     others = shuffle(all.map(wordOf).filter(x => x !== wordOf(all[n]) && !near.includes(x))).slice(0, 3),
     marks = shuffle(SYMBOLS),
     symbol = x => marks[tiles.indexOf(x)],
-    lost = band === 5 ? pick(parts) : '', // the hardest keys have a hole in them
+    lost = band === 5 ? pick([parts[0], parts.at(-1)]) : '', // the hardest keys have a hole, but not in the middle, where two words could fit
     texts = [0, 1, 2].map(i =>
       tiles
         .filter((_, k) => k % 3 === i)

@@ -6,7 +6,8 @@ let atlas = null; // { from, start, end, sail }, times in seconds. end is Infini
 const mapNow = () => performance.now() / 1000;
 function openMap(from = world.island, seconds = Infinity, sail = false) {
   setZoom(1);
-  $('toast').hidden = true; // it would cover the last row
+  $('toast').hidden = $('note').hidden = true; // they would cover the islands
+  $('over').classList.remove('tall');
   atlas = { from, start: mapNow() + (sail ? SAIL : 0), end: mapNow() + seconds, sail };
   $('atlas').setAttribute('aria-pressed', true);
   $('mapButtons').hidden = seconds !== Infinity;
@@ -28,6 +29,7 @@ function drawRounds() {
   };
 }
 function closeMap() {
+  if (atlas) showNote();
   atlas = null;
   $('mapButtons').hidden = true;
   $('atlas').setAttribute('aria-pressed', false);
@@ -62,6 +64,7 @@ function tapSea(px, py) {
     ok = canSail() && n && to !== world.island && to <= furthest();
   closeMap();
   if (!ok) return;
+  shutNote(); // room for the question
   const say = `Go to island ${n}?`,
     stay = () => {
       $('rest').hidden = true;

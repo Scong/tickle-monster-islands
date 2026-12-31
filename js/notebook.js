@@ -95,6 +95,7 @@ function offerRoom() {
     later = button(shut ? 'OK' : 'Not now', () => {
       $('rest').hidden = true;
       world = { ...world, door: false };
+      hud();
       sync();
       offerRest(); // it waited for this
     });

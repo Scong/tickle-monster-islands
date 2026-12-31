@@ -90,6 +90,7 @@ function drawNote() {
   const key = show ? `${reader?.name || ''}/${world.seed}/${world.stage}/${i}/${IN_TURN.includes(st.type) ? world.done.length : ''}` : '';
   if (key === noteKey) return;
   noteKey = key;
+  noteShut = false;
   box.hidden = !show;
   $('over').classList.remove('tall');
   clearTimeout(noteTimer);
@@ -272,12 +273,20 @@ const SAY = {
 // The locks ask about the notebook of whoever started the game.
 const whoseBook = () => (isHost ? 'your' : `${players.host?.name || 'your friend'}'s`);
 // Puts the note away, so it never blocks the map. Step off and back on to see it again.
-const later = () =>
-  button('Later', () => {
-    $('note').hidden = true;
-    $('over').classList.remove('tall');
-    clearTimeout(noteTimer);
-  });
+let noteShut = false; // put away with "Later"
+function shutNote() {
+  noteShut = true;
+  $('note').hidden = true;
+  $('over').classList.remove('tall');
+  clearTimeout(noteTimer);
+}
+const later = () => button('Later', shutNote);
+// Back from home or the sea map: the same note as before, with its tiles still resting.
+function showNote() {
+  if (!noteKey || noteShut) return;
+  $('note').hidden = false;
+  fitNote();
+}
 
 const oops = b => {
   beep(220);

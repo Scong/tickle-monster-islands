@@ -85,6 +85,7 @@ function freshSaves() {
   if (world || document.hidden) return;
   try {
     const now = JSON.parse(localStorage.tickle || '{}');
+    if (JSON.stringify(now) === JSON.stringify(saves)) return;
     const mine = JSON.stringify(saves[readerName()]);
     saves = now;
     if (JSON.stringify(now[readerName()]) !== mine) $('name').oninput();
