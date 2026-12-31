@@ -1,6 +1,6 @@
 // Run: node test/logic.test.js
 const assert = require('assert');
-const { startOf, likeWord, legAt, legsOf, cleanSaved, wrongStep, HOME, SEATS } = require('./load.js');
+const { startOf, likeWord, legAt, legsOf, cleanSaved, wrongStep, HOME, SEATS, FAKES, UNTAUGHT, mysteryQuestion } = require('./load.js');
 const {
   ownQuestion,
   cleanWords,
@@ -478,6 +478,23 @@ assert.deepEqual(
     ],
   ],
 );
+// Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.
+const taught = ['words', 'sounds', 'passages', 'tales', 'questions', 'plans', 'buildings']
+  .map(f => require('fs').readFileSync(`${__dirname}/../js/${f}.js`, 'utf8').toLowerCase())
+  .join(' ');
+for (const band of UNTAUGHT) for (const x of band) assert(!new RegExp(`\\b${x.word}s?\\b`).test(taught), `${x.word} is taught`);
+for (const [word, foils] of FAKES.flatMap(Object.entries)) {
+  assert.equal(new Set([word, ...foils]).size, 4, word);
+  assert(!new RegExp(`\\b${word}\\b`).test(taught), `${word} is in the game`);
+  assert(require('fs').existsSync(`${__dirname}/../audio/${word}.mp3`), `no clip for ${word}`);
+}
+for (let level = 1; level <= 8; level++)
+  for (let i = 0; i < 300; i++) {
+    const m = mysteryQuestion(level, ['yak', 'vam']);
+    assert.equal(m.opts.filter(o => o.word === m.answer).length, 1);
+    assert.equal(new Set(m.opts.map(o => o.label || o.word)).size, 4);
+    assert(!['yak', 'vam'].includes(m.answer), 'a new one while there are new ones');
+  }
 const want = [
   [12, 5],
   [1, 0],

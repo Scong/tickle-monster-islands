@@ -341,6 +341,22 @@ async function main() {
         delete saves.Sam; pickReader(mine); me = was; $('msg').textContent = ''; return out`),
       [['', false, true, 1], false, ['Sam', true, false, 3], '⚙️ 📖 Reading, Level 3, Island 1'],
     );
+    // A mystery word is one try, leaves the level and the streak alone, and is written down for the grown-up page. So is time.
+    assert.deepEqual(
+      await ann.run(`
+        const was = q, h = hist.read.length, st = streak, old = stats; stats = cleanStats({}); subject = 'read'; const out = [];
+        const go = right => {
+          q = null; sinceMystery = 99; const dice = Math.random; Math.random = () => 0.2; const lv = levels.read; levels.read = 1; const st2 = world;
+          world = { ...world, hp: 0 }; ask(); Math.random = dice; world = st2; levels.read = lv;
+          const i = q.opts.findIndex(o => (o.word === q.answer) === right); out.push(!!q.mystery); choose(q.opts[i], $('opts').children[i]);
+        };
+        go(true); go(false);
+        const [k, v] = Object.entries(stats.fresh)[0];
+        out.push(v, hist.read.length - h, streak - st, stats.asked.length, cleanStats(stats).fresh[k]);
+        touched = performance.now(); wasAt = me.cell; countTime(); visit = 'me'; countTime(); visit = null; out.push(stats.time[today()]);
+        stats = old; q = was; return out`),
+      [true, true, [1, 2], 0, 0, 2, [1, 2], [5, 0, 5]],
+    );
     // A new name typed after a saved one starts at level 1, with nothing left of the other reader's choices.
     assert.deepEqual(
       await ann.run(`

@@ -59,7 +59,18 @@ function readerPanels(name) {
         ? `${total} ${total === 1 ? 'answer' : 'answers'} on ${week.filter(Boolean).length} ${week.filter(Boolean).length === 1 ? 'day' : 'days'}. A little most days works best.`
         : 'No answers yet.',
     ),
+    ...(timeRow(st, now) ? [el('p', timeRow(st, now))] : []),
   );
+  const rows = mysteryRows(st),
+    mystery = panel(
+      '🕵️ Mystery words',
+      el(
+        'p',
+        'Now and then the game asks about a word it never teaches. More right over the months means the skill is growing, not just memory.',
+      ),
+      ...(rows.length ? rows.map(r => el('p', r)) : [el('p', 'None yet. They come about once in 15 reading questions, up to Level 8.')]),
+      el('p', 'Guessing gets about 1 in 4, so wait for 20 or more before you read much into it.'),
+    );
   const levelRows = Object.entries(st.levels).flatMap(([k, [right, all]]) => {
     const [sub, n] = k.split(':'),
       l = SUBJECTS[sub]?.levels[n - 1];
@@ -150,7 +161,7 @@ function readerPanels(name) {
     );
   });
   again.append(start);
-  return [practice, list, right, play, again];
+  return [practice, list, mystery, right, play, again];
 }
 
 function backupPanel() {
@@ -162,7 +173,7 @@ function backupPanel() {
     try {
       const names = loadBackup(await file.files[0].text());
       showReport(names[0]);
-      $('names').replaceChildren(...Object.keys(saves).map(n => new Option(n)));
+      drawReaders();
       $('report').lastChild.append(el('p', `✅ Loaded ${names.join(', ')}.`));
     } catch (e) {
       note.textContent = e.message === 'no' ? 'Nothing was changed.' : 'That is not a Word Hop backup file.';

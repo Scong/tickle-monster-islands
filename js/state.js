@@ -138,6 +138,7 @@ const cleanTricky = (t, own) =>
       ]),
   );
 // For the grown-up page. days: answers per day. levels: [right first time, all] per level. mix: words picked by mistake.
+const MAX_ASKED = 100;
 const cleanStats = s => ({
   days: Object.fromEntries(
     Object.entries(s?.days || {})
@@ -153,6 +154,19 @@ const cleanStats = s => ({
     .filter(Array.isArray)
     .map(m => m.slice(0, 2).map(x => String(x).slice(0, 20)))
     .slice(-80),
+  // mystery words: month and band: [right, all]. asked: the ones this reader has had. time: seconds each day.
+  fresh: Object.fromEntries(
+    Object.entries(s?.fresh || {})
+      .filter(([k, v]) => /^\d{5}:[0-3]$/.test(k) && Array.isArray(v))
+      .map(([k, v]) => [k, [int(v[0], 1e5), int(v[1], 1e5)]]),
+  ),
+  asked: (Array.isArray(s?.asked) ? s.asked : []).map(x => String(x).slice(0, 20)).slice(-MAX_ASKED),
+  time: Object.fromEntries(
+    Object.entries(s?.time || {})
+      .filter(([, v]) => Array.isArray(v))
+      .map(([d, v]) => [Number(d) || 0, [0, 1, 2].map(i => int(v[i], 86400))])
+      .slice(-60),
+  ),
 });
 // Points from before points existed: one for each question that was right first time.
 function pointsFrom(stats) {
@@ -320,7 +334,20 @@ function roar() {
 // polite: wait for island news to finish. Anything else starts right away.
 let newsVoice = null,
   cutOff = false; // a question was being read out when the news came
+// A few things have a clip of their own, for sounds a device's voice would have to guess.
+const clip = new Audio();
+const hasClip = text => FAKES.some(band => Object.hasOwn(band, text));
 function speak(text, polite = false) {
+  clip.pause();
+  if (hasClip(text)) {
+    window.speechSynthesis?.cancel();
+    clip.src = `audio/${text}.mp3?v=${VERSION}`;
+    clip.play().catch(e => e.name === 'AbortError' || sayIt(text)); // the clip is lost: better the device's voice than none
+    return;
+  }
+  return sayIt(text, polite);
+}
+function sayIt(text, polite) {
   if (!window.speechSynthesis) return;
   if (!(polite && newsVoice)) {
     newsVoice = null; // cut short, so it must not start anything when it ends

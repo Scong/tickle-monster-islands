@@ -1,3 +1,24 @@
+// Time: how it was spent, and a gentle place to stop.
+
+// ---------- time ----------
+// Seconds each day: reading and puzzles, walking about, and at home.
+const TICK = 5,
+  AWAY = 90000; // nothing touched for this long: not playing
+let touched = 0,
+  ticks = 0,
+  wasAt;
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => (touched = performance.now()), true);
+function countTime() {
+  if (document.hidden || !(world || visit) || performance.now() - touched > AWAY) return;
+  const kind = visit ? 2 : me.cell !== wasAt ? 1 : 0,
+    t = stats.time[today()] || [0, 0, 0];
+  wasAt = me.cell;
+  stats.time[today()] = t.map((n, i) => n + (i === kind ? TICK : 0));
+  if (++ticks % (60 / TICK) === 0) world ? save() : saveHome();
+}
+setInterval(countTime, TICK * 1000);
+
+// ---------- a place to stop ----------
 // A gentle place to stop: after a while, winning over a monster also offers to save and stop. Nobody is made to.
 const REST_AFTER = 20; // minutes of play
 let played = 0;

@@ -30,6 +30,7 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | `js/wear.js` | Glows, pet extras and master capes |
 | `js/tales.js` | Chapter stories, one page after each monster |
 | `js/buildings.js` | Everything you can build at home: art, prices, places |
+| `js/progress.js`, `audio/` | Mystery words that show if the skill is growing, and clips of the made-up ones |
 | `js/home.js` | Home islands: spending gems and visiting friends |
 | `js/powers.js` | Powers to keep, one for each round won |
 | `js/streak.js` | Streaks, when they grow, and their prizes |

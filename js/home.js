@@ -429,6 +429,7 @@ function saveHome() {
     decor,
     jobsPaid,
     savedPlans,
+    stats,
     gave,
     floors,
     points,

@@ -8,7 +8,8 @@ function ask() {
     tale = tale || nextTale(sub === 'read' ? levels.read : puzzleLevel());
     q = { ...taleQuestion(tale), talk: listening() };
     taleDue = false;
-  } else {
+  } else if (mysteryDue()) q = mysteryQuestion(levels.read, stats.asked);
+  else {
     // Now and then a question from an earlier level, so old learning stays fresh. It never moves the level up or down.
     const more = q?.next && q.subject === sub && q.back, // the second half of a story
       back = more || (!q?.next && levels[sub] > 1 && Math.random() < 0.15),
@@ -20,7 +21,7 @@ function ask() {
   clean = true;
   listened = helped = false;
   misses = 0;
-  gold = Math.random() < (hasPower('gold') ? 0.24 : 0.12);
+  gold = !q.mystery && Math.random() < (hasPower('gold') ? 0.24 : 0.12);
   $('card').classList.toggle('gold', gold);
   $('ask').textContent = (gold ? '✨ Gold question! ' : q.comeback ? '💪 You can get this one now! ' : '') + q.ask;
   $('prompt').textContent = q.prompt;
@@ -89,12 +90,21 @@ function lockVoice(stuck = false) {
   clearTimeout(stuckTimer);
   if (!q) return; // the game stopped
   const waits =
-      !listened && voice === 'try' && clean && !q.done && q.subject !== 'math' && !q.open && !q.talk && !q.input && q.style !== 'long',
+      !listened &&
+      voice === 'try' &&
+      clean &&
+      !q.done &&
+      q.subject !== 'math' &&
+      !q.open &&
+      !q.mystery &&
+      !q.talk &&
+      !q.input &&
+      q.style !== 'long',
     start = waits && startOf(q);
   offer = listens > 0 && !listened && clean && !q.done && (waits || !q.free);
   starter = stuck && !offer && start;
   $('speak').textContent = offer ? `🔊 Free listen (${listens})` : starter ? '👄 Help me start' : '🔊 Hear it';
-  $('speak').style.visibility = waits && !offer && !(stuck && (starter || !start)) ? 'hidden' : ''; // keeps its space, so nothing jumps
+  $('speak').style.visibility = (q.mystery && !q.talk) || (waits && !offer && !(stuck && (starter || !start))) ? 'hidden' : ''; // keeps its space, so nothing jumps
   if (waits && !stuck) stuckTimer = setTimeout(() => lockVoice(true), STUCK);
 }
 // Reading a story page out loud to a grown-up. The game can't hear it, so the grown-up says so, once for each page.
@@ -208,6 +218,7 @@ function miss(text, e) {
 }
 function choose(o, b) {
   if (q.done) return;
+  if (q.mystery) return solveMystery(o, b);
   if (o.word === q.answer) {
     b.classList.add('right');
     return correct();
@@ -394,7 +405,8 @@ const TOOLS = [
     icon: '💡',
     name: 'light',
     does: 'It gives you a hint.',
-    can: () => q && !q.done && (!q.opts || [...$('opts').children].some((b, i) => !b.disabled && q.opts[i].word !== q.answer)),
+    can: () =>
+      q && !q.done && !q.mystery && (!q.opts || [...$('opts').children].some((b, i) => !b.disabled && q.opts[i].word !== q.answer)),
     why: 'Wait for the next question.',
   },
 ];
