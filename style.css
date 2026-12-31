@@ -243,6 +243,7 @@ header button {
   display: flex;
   gap: 4px;
 }
+#home [aria-pressed='true'],
 #emotes [aria-pressed='true'] {
   background: #ffe14d;
 }
@@ -350,6 +351,8 @@ header button {
 }
 #climb {
   display: flex;
+  flex-wrap: wrap;
+  max-width: 176px; /* rows of 10 */
   gap: 4px;
 }
 #climb i {

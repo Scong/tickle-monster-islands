@@ -79,15 +79,17 @@ function celebrate(before) {
     beep(196, 165, 131, 196);
     shake = 0.6;
   }
+  const rain = twistOf(world.island)?.rain;
   for (const c of before.splats)
     if (!world.splats.includes(c)) {
       burst(X(c), Y(c) - 4, 14, [theme().bossColor, '#fff']);
-      bits.push({ x: X(c), y: Y(c) - 16, vx: 0, vy: -14, life: 1.4, text: '+1 tickle!' });
+      bits.push({ x: X(c), y: Y(c) - 16, vx: 0, vy: -14, life: 1.4, text: rain ? '+1 💎' : '+1 tickle!' });
+      if (rain) addGems(1); // for everyone
       beep(330, 262);
     }
   if (!before.splats.length && world.splats.length && !toldSplats) {
     toldSplats = true;
-    tellNews('💦 Stomp the splats to tickle it!');
+    tellNews(rain ? '💎 It drops gems! Run and grab them!' : '💦 Stomp the splats to tickle it!');
   }
   if (!before.shield && world.shield) {
     const { seed, pops } = world; // old news once it has been solved
@@ -224,11 +226,16 @@ function shrinkBoss() {
   const max = bossSize(Object.keys(players).length + 1, world.island);
   if (max < world.max) setWorld({ ...world, max, hp: Math.ceil((world.hp * max) / world.max) });
 }
+function climbNow() {
+  const goal = goalFor(unlocked[subject] > levels[subject]);
+  return Math.floor((8 * (hist[subject] || []).slice(-goal.of).filter(Boolean).length) / goal.right);
+}
 function sync() {
   me = {
     ...me,
     home,
     gild,
+    decor,
     floors,
     wins,
     best: Math.max(world?.island || 1, reached(me.name)),
@@ -236,7 +243,7 @@ function sync() {
     titles: bitsOf('cape'),
     sub: SUBS.indexOf(subject),
     at: levels[subject],
-    climb: (hist[subject] || []).slice(-10).filter(Boolean).length,
+    climb: climbNow(), // in eighths
   };
   if (!isHost) {
     if (hostConn?.open) hostConn.send(me);
@@ -282,6 +289,8 @@ const cleanPlayer = p => ({
   climb: int(p?.climb, 10),
   home: int(p?.home, 2 ** HOME.length - 1),
   gild: int(p?.gild, 2 ** HOME.length - 1),
+  decor: cleanDecor(p?.decor),
+  give: { to: String(p?.give?.to ?? '').slice(0, 60), n: int(p?.give?.n, 1e6), ...cleanGift(p?.give) },
   best: Math.max(1, int(p?.best, 1e6)),
   floors: int(p?.floors, 1e5),
   wins: int(p?.wins, 1e5),
@@ -337,8 +346,9 @@ function cleanWorld(w) {
 // How many new tickles this player has made since we last heard from them.
 const newTickles = (old, p) => (!old || p.seed !== world.seed ? 0 : Math.max(0, p.tickles - (old.seed === p.seed ? old.tickles : 0)));
 
-// Tell everyone about a friend's big streak.
+// Tell everyone about a friend's big streak, and take in their gifts.
 function cheer(old, p) {
+  if (old && p.give.n > old.give.n && p.give.to === (isHost ? 'host' : peer?.id)) gotGift(p);
   if (old && p.streak > old.streak && p.streak % 5 === 0) {
     toast(`🔥 ${p.name} got ${p.streak} in a row!`);
     beep(659, 880, 1047);
@@ -349,14 +359,18 @@ let nextMove = 0,
   toldSplats = false;
 setInterval(() => {
   if (!isHost || !world || !bossAwake() || Date.now() < nextMove) return;
-  nextMove = Date.now() + Math.max(900, 2600 - world.island * 150);
+  const twist = twistOf(world.island);
+  nextMove = Date.now() + Math.max(900, 2600 - world.island * 150) * (twist?.quick ? 0.7 : 1);
   const at = bossCell(),
     can = tricks(world.island);
   const mood = moodNow();
   if (world.shield && (mood === 'shy' || mood === 'sleepy' || Math.random() < (mood === 'thief' ? 0.2 : 0.6))) return; // easier to catch in its bubble
   const boss =
-    can.dash && !world.shield && Math.random() < 0.15 ? farCell() : (pick(near4(at).filter(c => c && !map.blocked.has(c))) ?? at);
-  const drop = can.splats && at !== map.portal && world.splats.length < 5 && !world.splats.includes(at) && Math.random() < 0.5;
+    can.dash && !world.shield && Math.random() < (twist?.quick ? 0.3 : 0.15)
+      ? farCell()
+      : (pick(near4(at).filter(c => c && !map.blocked.has(c))) ?? at);
+  const drop =
+    can.splats && at !== map.portal && world.splats.length < (twist?.rain ? 8 : 5) && !world.splats.includes(at) && Math.random() < 0.5;
   setWorld({ ...world, boss, splats: drop ? [...world.splats, at] : world.splats });
   sync();
 }, 300);

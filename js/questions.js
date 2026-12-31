@@ -1261,10 +1261,14 @@ function makeQuestion(subject, level, last, review = [], due = [], boss = false,
 // Everyone starts at level 1 and climbs. hist: this level's answers, true = right first time with no help.
 // fast: no misses yet, so a strong reader gets to the right level quickly.
 // back: this level was passed before, so it takes a surer score to leave it again, and nobody bounces up and down.
+// back: this level was passed before, so going up again takes 19 of the last 20. Otherwise a steady reader bounces between two levels.
+const goalFor = back => (back ? { right: 19, of: 20 } : { right: 8, of: 10 });
 function nextLevel(level, hist, max, fast = false, back = false) {
-  const right = n => hist.slice(-n).filter(Boolean).length;
-  if (level < max && ((hist.length >= 10 && right(10) >= (back ? 9 : 8)) || (fast && right(5) === 5))) return level + 1;
-  if (level > 1 && ((hist.length >= 6 && right(6) <= 1) || (hist.length >= 10 && right(10) <= 4))) return level - 1;
+  const right = n => hist.slice(-n).filter(Boolean).length,
+    goal = goalFor(back),
+    low = (n, most) => hist.length >= n && right(n) <= most;
+  if (level < max && ((hist.length >= goal.of && right(goal.of) >= goal.right) || (fast && right(5) === 5))) return level + 1;
+  if (level > 1 && (low(6, 1) || low(10, 3) || low(15, 6))) return level - 1;
   return level;
 }
 

@@ -137,12 +137,15 @@ function showLevel() {
   const L = SUBJECTS[q.subject].levels,
     n = levels[q.subject];
   $('lvlname').textContent = `Level ${n}: ${L[n - 1].name}`;
-  // The last 10 answers here. 8 green ones move you up.
-  const last = (hist[q.subject] || []).slice(-10);
+  // The last answers here. Enough green ones move you up.
+  const goal = goalFor(unlocked[q.subject] > n),
+    last = (hist[q.subject] || []).slice(-goal.of);
   $('climb').replaceChildren(
-    ...[...Array(10).keys()].map(i => Object.assign(document.createElement('i'), { className: last[i] ? 'yes' : i in last ? 'try' : '' })),
+    ...[...Array(goal.of).keys()].map(i =>
+      Object.assign(document.createElement('i'), { className: last[i] ? 'yes' : i in last ? 'try' : '' }),
+    ),
   );
-  $('climb').setAttribute('aria-label', `${last.filter(Boolean).length} right first time. 8 of 10 moves you up.`);
+  $('climb').setAttribute('aria-label', `${last.filter(Boolean).length} right first time. ${goal.right} of ${goal.of} moves you up.`);
   $('easier').disabled = n === 1;
   $('harder').disabled = n === L.length;
   $('harder').textContent = n < L.length && n >= unlocked[q.subject] ? '🔒' : '+';
@@ -526,11 +529,14 @@ const monsterTip = () =>
       ? `😈 Answer questions to tickle ${theme().boss}!`
       : `💤 ${theme().boss} is asleep. ${stage() ? 'Solve the puzzle' : 'Get all the gems'} to wake it up!`;
 $('map').onclick = e => {
-  if (visit || !map) return;
+  const r = $('map').getBoundingClientRect(), // includes the 4px border
+    px = ((e.clientX - r.left - 4) / (r.width - 8)) * VIEW_W + cam.x,
+    py = ((e.clientY - r.top - 4) / (r.height - 8)) * VIEW_H + cam.y;
+  if (visit) return tapHome(px, py);
+  if (!map) return;
   if (atlas) return closeMap();
-  const r = $('map').getBoundingClientRect(); // includes the 4px border
-  const x = Math.floor((((e.clientX - r.left - 4) / (r.width - 8)) * VIEW_W + cam.x) / T) - 1,
-    y = Math.floor((((e.clientY - r.top - 4) / (r.height - 8)) * VIEW_H + cam.y) / T) - 1;
+  const x = Math.floor(px / T) - 1,
+    y = Math.floor(py / T) - 1;
   if (x < 0 || y < 0 || x >= W || y >= H) return;
   let to = y * W + x;
   const friend = playerAt((x + 1) * T, (y + 1) * T);
@@ -547,6 +553,7 @@ $('map').onclick = e => {
 let lastKey = 0;
 addEventListener('keydown', e => {
   const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -W, ArrowDown: W }[e.key];
+  if (d && nudgeItem(e.key)) return e.preventDefault();
   if (!d || !map || visit || /INPUT|SELECT/.test(e.target.tagName)) return;
   e.preventDefault();
   if (Date.now() - lastKey < 150) return; // key repeat walks at normal speed

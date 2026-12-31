@@ -36,7 +36,7 @@ function ready() {
   streak = 0;
   steps = 6;
   tools = TOOLS.map(() => 1);
-  hist = Object.fromEntries(SUBS.map(k => [k, Array.isArray(saves[name]?.hist?.[k]) ? saves[name].hist[k].slice(-10).map(Boolean) : []]));
+  hist = Object.fromEntries(SUBS.map(k => [k, Array.isArray(saves[name]?.hist?.[k]) ? saves[name].hist[k].slice(-20).map(Boolean) : []]));
   review = [];
   subject = chosen;
   voice = $('voice').value;
@@ -258,6 +258,7 @@ $('name').oninput = () => {
   tricky = cleanTricky(s?.tricky, own);
   stats = cleanStats(s?.stats);
   home = int(s?.home, 2 ** HOME.length - 1);
+  decor = cleanDecor(s?.decor);
   floors = int(s?.floors, 1e5);
   wins = int(s?.wins, 1e5) || (hasGoldAxe() ? 1 : 0); // the axe is older than the trophies
   gild = int(s?.gild, 2 ** HOME.length - 1) & home;

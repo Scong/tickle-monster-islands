@@ -485,7 +485,8 @@ const placeOf = island => ((island - 1) % ROUND) + 1;
 const islandName = island => `${island > ROUND ? `Round ${roundOf(island)}:` : 'Island'} ${placeOf(island)} of ${ROUND}`;
 function adventure(island) {
   if (island <= ROUND) return ADVENTURES[island - 1];
-  const layout = island % ROUND ? pick(Object.keys(LAYOUTS)) : 'castle'; // each round ends at a castle
+  const maps = Object.keys(LAYOUTS).filter(k => LAYOUTS[k].doors || !twistOf(island).puzzles),
+    layout = island % ROUND ? pick(maps) : 'castle'; // each round ends at a castle
   return { layout, stages: shuffle(Object.keys(STAGES)).slice(0, LAYOUTS[layout].doors ? 2 : roll(0, 4) ? 1 : 0) };
 }
 // Build each stage in the part of the map players can reach by then.
@@ -508,8 +509,20 @@ const TWISTS = [
   { icon: '🎭', name: 'Surprise round', gems: 3 },
   { icon: '🌙', name: 'Night round', dark: true, gems: 5 },
   { icon: '🏔️', name: 'Giant round', big: 1.2, health: 1.4, gems: 10 },
+  { icon: '☔', name: 'Gem rain round', rain: true, gems: 3 }, // splats are gems
+  { icon: '🐭', name: 'Tiny round', big: 0.55, quick: true, gems: 5 },
+  { icon: '🧩', name: 'Puzzle round', puzzles: true, gems: 8 }, // two puzzles on every island
 ];
-const twistOf = island => (island > ROUND ? TWISTS[(roundOf(island) - 2) % TWISTS.length] : null);
+// Once each twist has had its round, they come two at a time: 30 different pairs before any comes back.
+function twistOf(island) {
+  const n = roundOf(island) - 2,
+    many = TWISTS.length;
+  if (n < 0) return null;
+  const a = TWISTS[n % many];
+  if (n < many) return a;
+  const b = TWISTS[(n + 1 + (Math.floor(n / many - 1) % (many - 1))) % many];
+  return { ...a, ...b, icon: a.icon + b.icon, name: `${a.name.replace(' round', '')} and ${b.name}`, gems: a.gems + b.gems };
+}
 
 // What each island's monster can do. Tricks build up, and none of them ever takes anything away.
 // How a monster acts when tickling has to stop for a moment: it blows a bubble, hides, naps, or runs off with a gem.

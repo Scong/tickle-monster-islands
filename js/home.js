@@ -320,6 +320,151 @@ const coin = i => {
     ? { icon: SUBJECTS[sub].icon, have: points[sub], how: `Play ${SUBJECTS[sub].name} to get more!` }
     : { icon: '💎', have: purse, how: 'Tickle monsters to get more!' };
 };
+// ---------- making it yours ----------
+const TOWER_AT = HOME.length; // the tower can be moved too, so it has the last place in the list
+const spotOf = (d, i) =>
+  d.spots[i] ? [d.spots[i] % 1000, Math.floor(d.spots[i] / 1000)] : i === TOWER_AT ? [158, 106] : [HOME[i][2], HOME[i][3]];
+const LANDS = [
+  // name, icon, edge, beach, ground, specks
+  ['Grass', '🌱', '#c9b273', '#f2dc9b', '#8ccf5f', '#6db044'],
+  ['Sand', '🏖️', '#b8905a', '#e3bf78', '#f7e3a8', '#d9b877'],
+  ['Snow', '❄️', '#8fb4d6', '#cfe6f7', '#f4fbff', '#b9d6ea'],
+  ['Moon', '🌙', '#5a5a86', '#8c8cb5', '#b9b7dd', '#908dc4'],
+  ['Candy', '🍭', '#c9568a', '#ffb3d1', '#ffe3ef', '#f593bb'],
+];
+const ISLE_1 = [
+    'Happy',
+    'Sunny',
+    'Red',
+    'Big',
+    'Magic',
+    'Lost',
+    'Golden',
+    'Secret',
+    'Silly',
+    'Brave',
+    'Frosty',
+    'Dragon',
+    'Pirate',
+    'Star',
+  ],
+  ISLE_2 = ['Hill', 'Land', 'Rock', 'Bay', 'Camp', 'Nest', 'Cove', 'Forest', 'Castle', 'Town', 'Garden'];
+// isle: 0 for no name yet, or 1 + first word * 11 + second word
+const isleName = n => (n ? `${ISLE_1[Math.floor((n - 1) / ISLE_2.length)]} ${ISLE_2[(n - 1) % ISLE_2.length]}` : '');
+// Gifts to leave on a friend's island. The notes are ready-made, so nobody can be unkind.
+const GIFT_KINDS = ['🌷', '🎈', '🐚', '⭐'];
+const NOTES = [
+  'I like your island!',
+  'You are a good friend!',
+  'I had fun with you!',
+  'You read so well!',
+  'What a big job! Well done!',
+  'Your pets are the best!',
+  'Come and see my island!',
+  'Let us play again soon!',
+];
+const MAX_GIFTS = 6;
+const cleanGift = g => ({ kind: int(g?.kind, GIFT_KINDS.length - 1), note: int(g?.note, NOTES.length - 1) });
+const cleanDecor = d => ({
+  spots: Array.isArray(d?.spots)
+    ? Array.from({ length: HOME.length + 1 }, (_, i) => {
+        const n = int(d.spots[i], 999999);
+        return n ? placeAt(n % 1000, Math.floor(n / 1000)) : 0;
+      })
+    : [],
+  land: int(d?.land, LANDS.length - 1),
+  isle: int(d?.isle, ISLE_1.length * ISLE_2.length),
+  gifts: Array.isArray(d?.gifts)
+    ? d.gifts.slice(0, MAX_GIFTS).map(g => ({ from: String(g?.from ?? '').slice(0, 12), ...cleanGift(g) }))
+    : [],
+});
+// A place on the island as one number, never out at sea.
+const placeAt = (x, y) => Math.round(Math.min(246, Math.max(26, x))) + 1000 * Math.round(Math.min(182, Math.max(56, y)));
+let moving = -1, // the item being moved
+  decorating = false,
+  note = 0;
+const gaveAt = {}; // friend's id: the island we were on, so it is one gift each for every island
+function setDecor(change) {
+  decor = { ...decor, ...change };
+  saveHome();
+  drawShop();
+}
+function moveTo(x, y) {
+  const spots = Array.from({ length: HOME.length + 1 }, (_, i) => decor.spots[i] || 0);
+  spots[moving] = placeAt(x, y);
+  beep(660);
+  setDecor({ spots });
+}
+// Arrow keys move an item too.
+function nudgeItem(key) {
+  if (visit !== 'me' || moving < 0) return false;
+  const [x, y] = spotOf(decor, moving);
+  moveTo(x + ({ ArrowLeft: -8, ArrowRight: 8 }[key] || 0), y + ({ ArrowUp: -8, ArrowDown: 8 }[key] || 0));
+  return true;
+}
+function tapHome(px, py) {
+  const d = visit === 'me' ? decor : players[visit]?.decor;
+  if (!d) return;
+  if (moving >= 0) return moveTo(px, py + 8); // things stand on the spot, so aim for their middle
+  const gift = side ? -1 : d.gifts.findIndex((_, i) => Math.hypot(px - giftX(i), py - 36) < 10);
+  if (gift >= 0) return toast(giftText(d.gifts[gift]));
+  if (visit !== 'me' || decorating) return;
+  // tapping something you own picks it, the nearest in front first
+  const hit = HOME.map(([, , , , w, h], i) => ({ i, w, h, at: spotOf(d, i) }))
+    .filter(({ i, w, h, at: [x, y] }) => sideOf(i) === side && has(home, i) && Math.abs(px - x) <= w / 2 && py <= y && py >= y - h)
+    .sort((a, b) => b.at[1] - a.at[1])[0];
+  if (!hit) return;
+  choice = hit.i;
+  drawShop();
+}
+const giftText = g => `${GIFT_KINDS[g.kind]} ${g.from}: ${NOTES[g.note]}`;
+const giftX = i => 46 + i * 36;
+function gotGift(p) {
+  decor = { ...decor, gifts: [{ from: p.name, kind: p.give.kind, note: p.give.note }, ...decor.gifts].slice(0, MAX_GIFTS) };
+  save();
+  if (visit === 'me' && moving < 0) drawShop();
+  tellNews(`🎁 ${p.name} left a gift at your home!`);
+  beep(784, 988, 1175);
+}
+function leaveGift(kind) {
+  gaveAt[visit] = world.seed;
+  me = { ...me, give: { to: visit, n: me.give.n + 1, kind, note } };
+  toast(`${GIFT_KINDS[kind]} You left a gift for ${players[visit].name}!`);
+  beep(784, 988, 1175);
+  sync();
+  drawShop();
+}
+const rowOf = (...items) => {
+  const e = Object.assign(document.createElement('div'), { className: 'actions' });
+  e.append(...items);
+  return e;
+};
+// The page for the island's name and ground, and the notes friends have left.
+function decorRows(text) {
+  const n = Math.max(0, decor.isle - 1),
+    a = Math.floor(n / ISLE_2.length),
+    b = n % ISLE_2.length,
+    turn = (x, y) => () => setDecor({ isle: 1 + (x % ISLE_1.length) * ISLE_2.length + (y % ISLE_2.length) }),
+    notes = decor.gifts.map(g => text(giftText(g)));
+  for (const e of notes) e.className = 'wallet';
+  return [
+    text('Name your island:'),
+    rowOf(
+      button(`${decor.isle ? ISLE_1[a] : '?'} ▶`, turn(decor.isle ? a + 1 : 0, b), 'Change the first word'),
+      button(`${decor.isle ? ISLE_2[b] : '?'} ▶`, turn(a, decor.isle ? b + 1 : 0), 'Change the last word'),
+    ),
+    text('Pick the ground:'),
+    rowOf(
+      ...LANDS.map(([name, icon], i) => {
+        const e = button(icon, () => setDecor({ land: i }), name);
+        e.setAttribute('aria-pressed', i === decor.land);
+        return e;
+      }),
+    ),
+    text(notes.length ? '🎁 From your friends:' : '🎁 Friends can leave gifts here when they visit!'),
+    ...notes,
+  ];
+}
 const has = (built, i) => ((built >> i) & 1) === 1;
 const bitsOf = kind => owned.reduce((n, x) => (x.startsWith(kind + ':') ? n | (1 << Number(x.split(':')[1])) : n), 0); // which pets or capes I have
 // The more you build and the more of it is golden, the grander your island.
@@ -349,6 +494,8 @@ function openHome(id = 'me') {
   showScore(null);
   $('toast').hidden = $('note').hidden = true;
   visit = id;
+  moving = -1;
+  decorating = false;
   if (!world) {
     // from the start screen
     $('lobby').hidden = true;
@@ -366,11 +513,15 @@ function openHome(id = 'me') {
 // A game started or stopped while a home was on screen.
 function leaveHome() {
   visit = null;
+  moving = -1;
+  decorating = false;
   $('home').hidden = true;
   $('game').classList.remove('visiting');
 }
 function closeHome() {
   visit = null;
+  moving = -1;
+  decorating = false;
   $('home').hidden = true;
   if (!world) {
     $('game').classList.remove('visiting');
@@ -399,7 +550,50 @@ function drawShop() {
       drawShop();
     });
   $('home').hidden = false;
-  if (visit !== 'me') return $('home').replaceChildren(text(`🏠 This is ${players[visit]?.name}'s home!`), cross, back);
+  if (visit !== 'me') {
+    const who = players[visit]?.name,
+      gave = gaveAt[visit] === world?.seed;
+    return $('home').replaceChildren(
+      text(`🏠 This is ${who}'s home!`),
+      ...(gave
+        ? [text('🎁 You left a gift! You can leave one more on the next island.')]
+        : [
+            text('Pick a note, then leave a gift:'),
+            button(`💬 ${NOTES[note]} ▶`, () => {
+              note = (note + 1) % NOTES.length;
+              drawShop();
+            }),
+            rowOf(...GIFT_KINDS.map((g, i) => button(g, () => leaveGift(i), `Leave ${['a flower', 'a balloon', 'a shell', 'a star'][i]}`))),
+          ]),
+      cross,
+      back,
+    );
+  }
+  if (moving >= 0)
+    return $('home').replaceChildren(
+      text(`✋ Tap where the ${moving === TOWER_AT ? 'tower' : HOME[moving][0]} goes!`),
+      button('✅ Done', () => {
+        moving = -1;
+        drawShop();
+      }),
+      button('↩ Put it back', () => {
+        const spots = decor.spots.map((n, i) => (i === moving ? 0 : n));
+        moving = -1;
+        setDecor({ spots });
+      }),
+    );
+  const swap = button(decorating ? '🔨 Build' : '🎨 My island', () => {
+    decorating = !decorating;
+    drawShop();
+  });
+  if (decorating) return $('home').replaceChildren(...decorRows(text), swap, cross, back);
+  const startMove = i => () => {
+    moving = i;
+    side = i === TOWER_AT ? 0 : sideOf(i);
+    drawShop();
+  };
+  const shift = button('✋ Move it', startMove(choice));
+  shift.hidden = !mine;
   const pay = n => (HOME[choice][7] ? (points[HOME[choice][7]] -= n) : (purse -= n)),
     grew = was => {
       const now = rankOf({ home, gild });
@@ -462,6 +656,7 @@ function drawShop() {
       );
     }),
   );
+  if (floors) coins.append(button('✋', startMove(TOWER_AT), 'Move the tower'));
   plate.hidden = !mine || has(gild, choice);
   const extra = text(mine ? what : `You also get: ${what}`);
   extra.className = 'wallet';
@@ -479,9 +674,11 @@ function drawShop() {
     button('▶', turn(1), 'Next one'),
     buy,
     extra,
+    shift,
     plate,
     tower,
     coins,
+    swap,
     cross,
     back,
   );
@@ -498,6 +695,7 @@ function saveHome() {
     purse,
     home,
     gild,
+    decor,
     floors,
     points,
     look: me.look,
@@ -550,6 +748,30 @@ function drawTrophies(won) {
     label(`${i + 1}`, x, 178, 6, '#ffe89a');
   }
 }
+// Gifts stand in a row on the far beach, each with the name of who left it.
+const GIFT_ART = [
+  r => (r(5, 0, 4, 2, '#e8483f'), r(4, 2, 6, 4, '#ff6fae'), r(6, 6, 2, 8, LEAF), r(3, 9, 3, 2, LEAF), r(8, 8, 3, 2, LEAF)),
+  r => (r(4, 0, 6, 1, '#5a55c9'), r(3, 1, 8, 6, '#7a75ee'), r(5, 7, 4, 1, '#5a55c9'), r(4, 2, 2, 2, '#ffffff'), r(6, 8, 1, 6, '#ffffff')),
+  r => (
+    r(5, 4, 4, 1, '#f59a23'),
+    r(3, 5, 8, 3, '#ffc98a'),
+    r(1, 8, 12, 4, '#ffb066'),
+    r(4, 6, 1, 6, '#e0812f'),
+    r(9, 6, 1, 6, '#e0812f'),
+    r(5, 12, 4, 2, '#f59a23')
+  ),
+  r => (
+    r(6, 1, 2, 3, '#ffc93c'),
+    r(1, 4, 12, 3, '#ffe14d'),
+    r(3, 7, 8, 3, '#ffe14d'),
+    r(2, 10, 4, 3, '#ffc93c'),
+    r(8, 10, 4, 3, '#ffc93c')
+  ),
+];
+function drawGift(g, x, y, t) {
+  put(sprite('gift-' + g.kind, 14, 14, GIFT_ART[g.kind]), x, y - 4 - (calm ? 0 : Math.abs(Math.sin(t * 2))));
+  label(g.from, x, y + 3, 5.5, '#ffe89a');
+}
 // A gold shape that peeks out from behind a golden building.
 function golden(name) {
   const key = 'gold-' + name;
@@ -569,9 +791,10 @@ $('myHome').onclick = () => openHome();
 function drawHome(t) {
   const p =
     visit === 'me'
-      ? { ...me, home, gild, floors, wins, best: Math.max(me.best, reached(me.name || readerName())), pets: bitsOf('pet') }
+      ? { ...me, home, gild, decor, floors, wins, best: Math.max(me.best, reached(me.name || readerName())), pets: bitsOf('pet') }
       : players[visit];
   if (!p) return closeHome(); // they left
+  const [, , edge, beach, soil, specks] = LANDS[p.decor.land];
   cam.x = cam.y = 0;
   const box = (x, y, w, h, c) => {
     ctx.fillStyle = c;
@@ -580,16 +803,17 @@ function drawHome(t) {
   box(0, 0, VIEW_W, VIEW_H, '#4aa3df');
   for (let i = 0; i < 40; i++) box(Math.round((i * 71 + (calm ? 0 : t * 3)) % VIEW_W), (i * 37) % VIEW_H, 6, 1, '#8fd0f5');
   for (const [m, c] of [
-    [0, '#c9b273'],
-    [3, '#f2dc9b'],
-    [10, '#8ccf5f'],
+    [0, edge],
+    [3, beach],
+    [10, soil],
   ]) {
     box(14 + m, 26 + m, 236 - 2 * m, 148 - 2 * m, c);
     box(22 + m, 20 + m, 220 - 2 * m, 160 - 2 * m, c);
   }
-  for (let i = 0; i < 50; i++) box(34 + ((i * 47) % 200), 40 + ((i * 29) % 118), 2, 1, '#6db044');
-  const list = HOME.flatMap(([name, , x, y, w, h, draw], i) => {
+  for (let i = 0; i < 50; i++) box(34 + ((i * 47) % 200), 40 + ((i * 29) % 118), 2, 1, specks);
+  const list = HOME.flatMap(([name, , , , w, h, draw], i) => {
     if (sideOf(i) !== side) return [];
+    const [x, y] = spotOf(p.decor, i);
     const bob = name === 'balloon' && !calm ? Math.round(Math.sin(t) * 3) : 0;
     const ghost = visit === 'me' && i === choice && !has(p.home, i);
     return has(p.home, i) || ghost
@@ -629,7 +853,9 @@ function drawHome(t) {
     ]);
   });
   if (!side) list.push([170, () => drawTrophies(p.wins)]);
-  if (!side && p.floors) list.push([106, () => drawTower(p.floors, 158, 106, t)]);
+  const [towerX, towerY] = spotOf(p.decor, TOWER_AT);
+  if (!side && p.floors) list.push([towerY, () => drawTower(p.floors, towerX, towerY, t)]);
+  if (!side) list.push([999, () => p.decor.gifts.forEach((g, i) => drawGift(g, giftX(i), 42, t + i))]);
   // monsters you have befriended move in, three on each side of the sea. Befriend one again and it gets a crown.
   for (let i = side * 3; i < side * 3 + 3 && i < p.best - 1; i++) {
     const [x, y] = roam(i + 11, calm ? 0 : 0.16),
@@ -656,5 +882,20 @@ function drawHome(t) {
     },
   ]);
   list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
-  label(`👑 ${p.name || readerName() || 'My'}: ${rankOf(p)}`, VIEW_W / 2, 14, Math.max(8, (13 * VIEW_W) / $('map').clientWidth), '#ffe89a');
+  if (visit === 'me' && moving >= 0) {
+    // a ring under the thing being moved
+    const [x, y] = spotOf(p.decor, moving);
+    ctx.strokeStyle = '#e8483f';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(x, y, 20 + (calm ? 0 : Math.sin(t * 5) * 2), 8, 0, 0, 7);
+    ctx.stroke();
+  }
+  label(
+    `👑 ${isleName(p.decor.isle) || p.name || readerName() || 'My'}: ${rankOf(p)}`,
+    VIEW_W / 2,
+    14,
+    Math.max(8, (13 * VIEW_W) / $('map').clientWidth),
+    '#ffe89a',
+  );
 }

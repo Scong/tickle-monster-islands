@@ -317,6 +317,10 @@ function drawSplats(th) {
       const x = X(c),
         y = Y(c) - 6,
         col = th.bossColor;
+      if (twistOf(world.island)?.rain) {
+        put(gem(th.gem), x, y + 4);
+        continue;
+      }
       for (const [dx, dy, w, h] of SPLAT) {
         ctx.fillStyle = INK;
         ctx.fillRect(x + dx - 1, y + dy - 1, w + 2, h + 2);

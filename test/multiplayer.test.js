@@ -202,6 +202,28 @@ async function main() {
       ),
       ['Level up!', 'fresh', false],
     );
+    // Bo arranges the island, Ann visits, sees it that way and leaves a gift. One gift for each island they play.
+    await bo.run('home = 7; openHome(); choice = 0; moving = 0; moveTo(100, 100); moving = -1; setDecor({ land: 2, isle: 1 })');
+    await sleep(500);
+    const id = await ann.run('return Object.keys(players).find(id => players[id].decor.land === 2)');
+    assert.deepEqual(await ann.run(`return [spotOf(players['${id}'].decor, 0), isleName(players['${id}'].decor.isle)]`), [
+      [100, 100],
+      'Happy Hill',
+    ]);
+    await ann.run(`openHome('${id}'); note = 3; drawShop(); leaveGift(1)`);
+    await sleep(700);
+    assert.deepEqual(await bo.run('return [decor.gifts.map(giftText), JSON.parse(localStorage.wordhop)[me.name].decor.gifts.length]'), [
+      [`🎈 ${await ann.run('return me.name')}: You read so well!`],
+      1,
+    ]);
+    assert.equal(await host.run('return decor.gifts.length'), 0, 'only the friend it was for gets it');
+    assert.equal(await ann.run("const n = $('home').querySelectorAll('.actions').length; closeHome(); return n"), 0, 'one gift each');
+    assert.deepEqual(
+      await bo.run(
+        'closeHome(); return cleanDecor({ spots: [-5, 999999, "x"], land: 99, isle: 1e9, gifts: [{ from: "a".repeat(99) }] }).gifts[0].from.length',
+      ),
+      12,
+    );
     // Someone leaves: the monster gets smaller for those who stay.
     const big = await host.run('return world.max');
     await bo.run('peer.destroy()');
@@ -249,7 +271,9 @@ async function main() {
     );
     // A round won gives its trophy at once, and it is saved.
     assert.deepEqual(
-      await ann.run('setWorld(newWorld(11)); const n = wins; winRound(); return [wins - n, JSON.parse(localStorage.wordhop)[me.name].wins - wins]'),
+      await ann.run(
+        'setWorld(newWorld(11)); const n = wins; winRound(); return [wins - n, JSON.parse(localStorage.wordhop)[me.name].wins - wins]',
+      ),
       [1, 0],
     );
     for (const p of pages) assert.deepEqual(p.errors, []);

@@ -184,7 +184,10 @@ assert.equal(nextLevel(1, T(5), 11, true), 2, 'the fast climb');
 assert.equal(nextLevel(1, T(4), 11, true), 1);
 assert.equal(nextLevel(10, F(6), 11), 9);
 assert.equal(nextLevel(1, F(6), 11), 1);
+assert.equal(nextLevel(2, T(10), 11, false, true), 2, 'going back up takes longer');
+assert.equal(nextLevel(2, [false, ...T(19)], 11, false, true), 3);
 assert(bossSize(3, 6) > bossSize(3, 1));
+assert.equal(new Set([...Array(36).keys()].map(r => twistOf(12 + 11 * r).name)).size, 36, '36 rounds before a twist comes back');
 assert(stepsFor(false, 0) > 0 && tickles(false, 0) > 0, 'a retry always counts');
 assert.equal(parseCode(' Fox  mooon, dinosor '), 'fox-moon-dinosaur');
 assert.equal(parseCode(''), '');
@@ -324,8 +327,8 @@ assert.deepEqual(
   'round 2 monsters change mood',
 );
 assert.deepEqual(
-  [11, 12, 23, 34, 45].map(n => twistOf(n)?.icon),
-  [undefined, '🎭', '🌙', '🏔️', '🎭'],
+  [11, 12, 23, 34, 45, 56, 67, 78].map(n => twistOf(n)?.icon),
+  [undefined, '🎭', '🌙', '🏔️', '☔', '🐭', '🧩', '🎭🌙'],
   'each round has a twist',
 );
 // Mixed-up stories and riddle trails: four or three steps, each with its own place, and the steps lead to the right order.

@@ -3,8 +3,8 @@
 A co-op pixel-art learning game for 1 to 6 players, made with dyslexic readers in mind. Answer questions to earn steps, solve the island's puzzle (gems, giant spelling, word hunts, mixed-up stories, riddle trails, codes, mysteries, big castles and a pirate ship), then tickle the monster together. Everyone plays the same island at their own level.
 
 - **Subjects:** reading and spelling (13 levels), sounds (4), math (12), science (8) and world, with history (8), as separate adventures.
-- **Goal:** befriend the monsters on 11 islands to win the golden axe. Then come more rounds of 11, each with a twist (surprise moods, night, giants) and a trophy.
-- **Home:** gems and subject points build an island that grows from a camp to a kingdom, with a tower that never ends.
+- **Goal:** befriend the monsters on 11 islands to win the golden axe. Then come more rounds of 11, each with a twist (surprise moods, night, giants, gem rain, tiny monsters, extra puzzles, then two at a time) and a trophy.
+- **Home:** gems and subject points build an island that grows from a camp to a kingdom, with a tower that never ends. Move things, name it, pick the ground, and leave gifts on friends' islands.
 - **Play:** one player starts a game. The others type its 3 secret words. Keep the starter's page open, because that browser runs the world.
 - **Voice help:** the reader stays hidden until a miss or 15 seconds of being stuck. Choose "Any time" for a child who needs more.
 
@@ -16,7 +16,7 @@ These are plain files with nothing to build. Fork this repo and turn on GitHub P
 
 - Players connect directly (WebRTC). The free PeerJS service only introduces them. VPNs and some strict networks block direct links.
 - Names, characters and progress are saved only in each player's browser. Players in the same game see each other's name and character.
-- Missed words come back after 1, 3, 7 and 16 days. Everyone starts at level 1 and opens levels by playing: 8 of the last 10 right moves up. Some questions come from earlier levels to keep them fresh.
+- Missed words come back after 1, 3, 7 and 16 days. Everyone starts at level 1 and opens levels by playing: 8 of the last 10 right moves up. Going back up to a level you slipped from takes 19 of 20, so nobody bounces. Some questions come from earlier levels to keep them fresh.
 - `lib/peerjs.min.js` is PeerJS 1.5.5 (MIT license, included in the file).
 
 ## Changing the code
