@@ -291,7 +291,7 @@ assert.deepEqual([1, 2, 3, 6, 8, 9, 13].map(taleBand), [0, 1, 1, 3, 4, 4, 5]);
 }
 assert.deepEqual(
   [1, 3, 4, 5, 6, 7, 11].map(n => moodOf(n, 1)),
-  ['bubble', 'bubble', 'bubble', 'shy', 'sleepy', 'thief', 'thief'],
+  ['bubble', 'bubble', 'bubble', 'shy', 'sleepy', 'tag', 'tag'],
 );
 // Passages: six for each level, one right answer each. Jumps on the number line land on the answer.
 for (const s of ['science', 'world']) {
@@ -323,7 +323,7 @@ for (let i = 0; i < 3000; i++) {
 }
 assert.deepEqual(
   [0, 1, 2, 3].map(n => moodOf(12, n)),
-  ['bubble', 'shy', 'sleepy', 'thief'],
+  ['bubble', 'shy', 'sleepy', 'tag'],
   'round 2 monsters change mood',
 );
 assert.deepEqual(

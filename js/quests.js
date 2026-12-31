@@ -9,11 +9,11 @@ const QUEST_NEWS = {
   code: () => '🔐 Locked in! Read the signs to find the code!',
   order: () => '📜 Mixed-up story! Find what comes first!',
   trail: st => `🗝️ Riddle trail! ${st.texts[0]}`,
-  mystery: st => `🔎 Mystery! Someone took the ${st.thing} ${st.pic}!`,
+  mystery: st => `🔎 Mystery! Someone hid the ${st.thing} ${st.pic}!`,
 };
 const solvedNews = st =>
   st.type === 'mystery'
-    ? `✅ Yes! ${st.suspects[st.who]?.name} took the ${st.thing}! `
+    ? `✅ Yes! ${st.suspects[st.who]?.name} hid the ${st.thing}! `
     : st.type === 'spell'
       ? `✅ ${st.pic} ${st.word}! `
       : '✅ You did it! ';
@@ -68,7 +68,7 @@ function questGoal() {
   if (st.type === 'order') return `📜 What comes ${['first', 'next', 'next', 'last'][d.length]}?`;
   if (st.type === 'trail') return `🗝️ ${st.texts[d.length]}`;
   if (st.type === 'code') return '🔐 Read the 3 signs, then open the lock';
-  return `🔎 Who took the ${st.thing}? Read the clues!`;
+  return `🔎 Who hid the ${st.thing}? Read the clues!`;
 }
 // The note shows what you are standing on: a sign, a lock, a word or a suspect.
 let noteKey = '',
@@ -105,7 +105,7 @@ function drawNote() {
           ? st.texts[i]
           : st.type === 'code'
             ? 'What is the code?'
-            : `I am ${st.suspects[i - 3].name}. Did I do it?`,
+            : `I am ${st.suspects[i - 3].name}. Did I hide it?`,
     );
   if (st.type === 'jobs') drawJob(i, p, hear);
   else if (IN_TURN.includes(st.type)) {
@@ -183,7 +183,7 @@ function drawNote() {
     box.replaceChildren(
       p(`I am ${s.name}.`),
       ...notebook(st),
-      button(`${s.name} did it!`, () => {
+      button(`${s.name} hid it!`, () => {
         if (found.size < 2 && !Object.keys(players).length) return toast('Find more clues first!');
         answerQuest(i - 3);
       }),

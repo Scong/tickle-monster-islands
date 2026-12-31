@@ -53,7 +53,7 @@ Rosa pulled a long thread from her coat. The mice made a new bridge, and the tra
     `The Quiet Farm
 The farm was never quiet. Then one morning, no rooster crowed. No cow mooed. Carter ran to the barn in his socks. # What was odd that morning? = There was no sound.|It was too loud.|The barn was gone.
 The cows were there. The sheep were there. But when they opened their mouths, nothing came out! In the corner sat a large jar with a cork in it. # What was in the corner? = a large jar|a rooster|a pair of socks
-The jar was shaking. Carter put his ear to it. "Moo," it said softly. "Baa. Cluck!" Someone had stolen all the sounds! # What was in the jar? = the sounds|all the fresh milk|corn
+The jar was shaking. Carter put his ear to it. "Moo," it said softly. "Baa. Cluck!" Someone had hidden all the sounds! # What was in the jar? = the sounds|all the fresh milk|corn
 "I did it," said a small owl. "I sleep in the day, and it is so loud here." She looked at her feet. "I am sorry." # Why did the owl do it? = She could not sleep.|She was hungry.|She liked jars.
 Carter popped the cork. MOO! Then he turned an old hat into a soft, dark nest at the far end of the farm. The owl slept all day. # How did Carter help the owl? = He made her a nest.|He kept the jar.|He sent her away.`,
   ],

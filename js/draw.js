@@ -500,7 +500,7 @@ function addBoss(list, th, t, dt, small) {
         put(boss(bi, bossHit ? 'happy' : mood), bossHit ? Math.sin(t * 60) : 0, 0);
         if (royal()) put(crown(), 0, -36);
         ctx.restore();
-        if (world.shield && moodNow() === 'thief') put(gem(th.gem), B.x, B.y - 44 * big - wob);
+        if (world.shield && moodNow() === 'tag') put(gem(th.gem), B.x, B.y - 44 * big - wob);
         if (world.shield && moodNow() === 'bubble') {
           // a wobbly bubble
           ctx.beginPath();
@@ -523,7 +523,7 @@ function addBoss(list, th, t, dt, small) {
           ctx.fillStyle = '#ff5d8f';
           ctx.fillRect(B.x - 20, B.y + 3, 40 * (1 - world.hp / world.max), 4);
           label(
-            act === 'thief' ? 'Catch me!' : world.shield ? 'Pop me!' : bossHit ? 'Hee hee!' : th.boss,
+            act === 'tag' ? 'Catch me!' : world.shield ? 'Pop me!' : bossHit ? 'Hee hee!' : th.boss,
             B.x,
             B.y - 42 * big - (royal() ? 10 : 2),
             small,

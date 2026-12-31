@@ -522,7 +522,7 @@ const moodTip = () =>
     bubble: `Pop ${theme().boss}'s bubble!`,
     shy: `Find ${theme().boss}! Look for a wiggle!`,
     sleepy: `🦖 ROAR to wake ${theme().boss} up!`,
-    thief: `Catch ${theme().boss}!`,
+    tag: `Tag! Catch ${theme().boss}!`,
   })[moodNow()];
 // Tapping the monster says what to do about it.
 const monsterTip = () =>

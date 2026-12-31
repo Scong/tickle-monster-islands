@@ -56,7 +56,7 @@ const MOOD_NEWS = {
   bubble: ['🫧 * made a bubble! Walk over and pop it!', '💥 Pop! Tickle it again!'],
   shy: ['🙈 * is hiding! Find the one that wiggles!', '👀 Found you! Tickle it again!'],
   sleepy: ['😴 * fell asleep! ROAR to wake it up!', '🦖 It is awake! Tickle it again!'],
-  thief: ['💎 * took a gem and ran! Catch it!', '💎 You got it back! 3 gems for everyone!'],
+  tag: ['🏃 * wants to play tag! Catch it to win gems!', '🎉 Tag! You got it! 3 gems for everyone!'],
 };
 // Compare with a moment ago, and show everyone what just happened.
 function celebrate(before) {
@@ -103,7 +103,7 @@ function celebrate(before) {
     burst(b.x, b.y - 20, 40, ['#d5f6ff', '#fff', '#9fe3ff'], 100);
     const was = moodOf(world.island, before.pops);
     tellNews(MOOD_NEWS[was][1].replace('*', theme().boss));
-    if (was === 'thief') addGems(3);
+    if (was === 'tag') addGems(3);
     beep(988, 1319);
   }
   if (!before.go && world.go) {
@@ -370,7 +370,7 @@ setInterval(() => {
   const at = bossCell(),
     can = tricks(world.island);
   const mood = moodNow();
-  if (world.shield && (mood === 'shy' || mood === 'sleepy' || Math.random() < (mood === 'thief' ? 0.2 : 0.6))) return; // easier to catch in its bubble
+  if (world.shield && (mood === 'shy' || mood === 'sleepy' || Math.random() < (mood === 'tag' ? 0.2 : 0.6))) return; // easier to catch in its bubble
   const boss =
     can.dash && !world.shield && Math.random() < (twist?.quick ? 0.3 : 0.15)
       ? farCell()

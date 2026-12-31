@@ -311,13 +311,13 @@ const STAGES = {
         me = suspects[who].look,
         tricky = level >= 5;
       const facts = [
-        [`The thief has a ${SUSPECT.top[me.top]} top.`, `Someone saw the thief in a ${SUSPECT.top[me.top]} shirt.`, l => l.top === me.top],
+        [`The hider has a ${SUSPECT.top[me.top]} top.`, `Someone saw the hider in a ${SUSPECT.top[me.top]} shirt.`, l => l.top === me.top],
         me.hat
-          ? ['The thief has a hat on.', 'The thief was wearing something on their head.', l => l.hat > 0]
-          : ['The thief has no hat.', "Nothing was on top of the thief's head.", l => l.hat === 0],
+          ? ['The hider has a hat on.', 'The hider was wearing something on their head.', l => l.hat > 0]
+          : ['The hider has no hat.', "Nothing was on top of the hider's head.", l => l.hat === 0],
         ...shuffle(SUSPECT.kind.keys ? [...SUSPECT.kind.keys()].filter(k => k !== me.kind) : []).map(k => [
-          `The thief is not a ${SUSPECT.kind[k]}.`,
-          `We are sure the thief is not a ${SUSPECT.kind[k]}.`,
+          `The hider is not a ${SUSPECT.kind[k]}.`,
+          `We are sure the hider is not a ${SUSPECT.kind[k]}.`,
           l => l.kind !== k,
         ]),
       ];
@@ -527,7 +527,7 @@ function twistOf(island) {
 
 // What each island's monster can do. Tricks build up, and none of them ever takes anything away.
 // How a monster acts when tickling has to stop for a moment: it blows a bubble, hides, naps, or runs off with a gem.
-const MOODS = ['bubble', 'shy', 'sleepy', 'thief'];
+const MOODS = ['bubble', 'shy', 'sleepy', 'tag'];
 // After the game is beaten, a monster changes its mood each time you win it back.
 const moodOf = (island, pops = 0) => (island < 4 ? 'bubble' : MOODS[(island + (island > ROUND ? pops : 0)) % 4]);
 const tricks = island => ({
