@@ -64,6 +64,7 @@ const {
   HINTS,
   SECRETS,
   secretText,
+  secretRoom,
   makeJob,
   JOBS,
   WALL,
@@ -100,7 +101,7 @@ for (const { layout, stages } of [...ADVENTURES, ...surprises])
     quest.forEach((q, i) => {
       const locked = new Map([...m.blocked, ...m.doors.slice(i).map(d => [d, WALL])]),
         reach = flood(locked, m.start);
-      const want = { spell: q.letters?.length, sort: 8, code: 4, mystery: 8, jobs: n, order: 4, trail: 9, secret: 4 }[q.type];
+      const want = { spell: q.letters?.length, sort: 8, code: 4, mystery: 8, jobs: n, order: 4, trail: 9, secret: 4, lock: 3 }[q.type];
       assert.equal(new Set(q.cells).size, want, `${layout} ${q.type} has room`);
       assert(
         q.cells.every(c => reach.has(c)),
@@ -424,6 +425,24 @@ for (let level = 1; level <= 13; level++) {
     assert(parts.every((x, k) => x === '?' || x === q.words[k]) && q.ask.includes('___') && q.ask.length <= 80, q.ask);
     assert(new Set(q.letters).size === q.letters.length && q.letters.every(x => x.length <= 10) && q.pic.length <= 80);
   }
+}
+// A secret room: every puzzle fits in its chamber, and each lock asks for one page that is in the notebook.
+for (let i = 0; i < 400; i++) {
+  const read = ['s0-0', 's0-7', 's3-2', 's5-6', 'm-cake', 'r-1'].slice(0, 2 + (i % 5)),
+    { layout, stages } = secretRoom(),
+    m = makeMap(i + 1, 0, layout),
+    quest = makeQuest(stages, m, 1 + (i % 13), 2, read),
+    lock = quest[0];
+  assert.equal(lock.texts.length, Math.min(3, read.filter(x => x[0] === 's').length));
+  assert(lock.words.every(x => lock.letters.includes(x)) && new Set(lock.letters).size === 6 && lock.texts.every(t => t.length <= 80));
+  quest.forEach((q, n) => {
+    const want = q.type === 'lock' ? lock.texts.length : { mystery: 8, trail: 9 }[q.type] || 4;
+    assert.equal(new Set(q.cells).size, want, q.type);
+    assert(
+      q.cells.every(c => c % 22 > n * 7 && c % 22 < n * 7 + 7),
+      `${q.type} is in chamber ${n + 1}`,
+    );
+  });
 }
 for (const band of SECRETS) assert(band.length === 8 && band.every(x => new Set(x.parts).size === x.parts.length && x.parts.length > 1));
 for (const band of ORDERS)

@@ -25,7 +25,9 @@ function enterIsland(from, sailed) {
   map = makeMap(world.seed, world.gems, world.layout);
   for (const c of world.cut) map.blocked.delete(c);
   me = { ...me, cell: map.start, seed: world.seed, tickles: 0 };
-  steps += Math.round((W * H - 150) / 20); // big islands need more walking
+  again = world.island < reached(me.name);
+  $('rest').hidden = true;
+  steps += Math.max(0, Math.round((W * H - 150) / 20)); // big islands need more walking
   walking++;
   zaps = [];
   bits = [];
@@ -46,9 +48,8 @@ function enterIsland(from, sailed) {
     tellNews(hello);
     if (stormy()) tellNews(`${snowy() ? '🌨️ A snow storm' : '⛈️ A storm'}! Befriend ${theme().boss} to make it stop!`, stormy);
   };
-  if (!from) return greet();
+  if (!from || inRoom()) return greet();
   powersOnIsland();
-  $('rest').hidden = true;
   drawTools();
   beep(523, 659, 784, 1047);
   const trip = TRIP + (sailed ? SAIL : 0);
@@ -115,7 +116,8 @@ function celebrate(before) {
     tellNews('🌈 Time to go! Come to the rainbow!');
     beep(784, 988);
   }
-  if (!before.portal && portalOpen()) {
+  if (!before.portal && portalOpen() && inRoom()) leaveRoom(solvedNews(world.quest[before.stage]));
+  else if (!before.portal && portalOpen()) {
     const b = bossAt || bossSpot();
     burst(b.x, b.y - 20, 70, PARTY, 110);
     beep(523, 659, 784, 1047, 1319);
@@ -125,7 +127,7 @@ function celebrate(before) {
     tellNews((royal() ? treasure(gift) : gift) + (sailing() ? ' ⛵ Ride the rainbow to set sail!' : ' 🌈 Go to the rainbow!')); // a crowned monster gives two
     if (hasStorm()) tellNews('☀️ The storm is over!');
     if (world.island % ROUND === 0) winRound();
-    offerRest();
+    offerRoom() || offerRest();
   }
 }
 function announceQuest(before) {
@@ -136,7 +138,7 @@ function announceQuest(before) {
     steps += 5;
     beep(523, 659, 784, 1047);
     for (const c of [me.cell, map.doors[before.stage] ?? me.cell]) burst(X(c), Y(c) - 10, 40, PARTY, 100);
-    const page = addNote(was);
+    const page = addNote(noteOf(was));
     if (page) tellNews(page);
     if (stage()) tellNews(`${solvedNews(was)}🔓 The door is open! ${QUEST_NEWS[stage().type](stage())}`);
   } else if (was && world.done.length > before.done.length) {
@@ -160,10 +162,10 @@ function announceQuest(before) {
     }
   }
 }
-function newWorld(island) {
+function newWorld(island, plan = adventure(island)) {
   const n = Object.keys(players).length + 1, // whoever is really here
     max = bossSize(n, island);
-  const { layout, stages } = adventure(island),
+  const { layout, stages } = plan,
     seed = 1 + Math.floor(Math.random() * 2 ** 31),
     gems = stages.length ? 0 : 3 + 3 * n;
   // Shared puzzles use the lowest reading level here, so everyone can join in.
@@ -184,7 +186,7 @@ function newWorld(island) {
     pops: 0,
     combo: world?.combo || 0,
     go: false,
-    hp: max,
+    hp: layout === 'room' ? 0 : max, // the monster is a friend already
     max,
   };
 }

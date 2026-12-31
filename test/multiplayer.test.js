@@ -104,6 +104,17 @@ async function main() {
     );
     await sleep(400);
     assert.deepEqual(await Promise.all(pages.map(p => p.run('return [bossAwake(), notes.includes("s0-0")]'))), Array(3).fill([true, true]));
+    // In a secret room, a friend opens the locks with the host's notebook, and the door opens for everybody.
+    await host.run("notes = ['s0-0', 's1-2']; setWorld(newWorld(5, { layout: 'room', stages: ['lock', 'secret', 'code'] })); sync()");
+    await sleep(250);
+    assert.deepEqual(
+      await ann.run(
+        `${WALK} const st = stage(); for (const g of st.good) { await go(st.cells[g]); answerQuest(g); await new Promise(r => setTimeout(r, 200)); } return [st.type, st.good.length]`,
+      ),
+      ['lock', 2],
+    );
+    await sleep(300);
+    assert.deepEqual(await Promise.all(pages.map(p => p.run('return [world.layout, stage().type]'))), Array(3).fill(['room', 'secret']));
     // Tapping a friend shows their score card, and progress to the next level survives a new game.
     const card = await host.run("showScore(Object.keys(players).find(id => players[id].name === 'Ann')); return $('score').innerText");
     assert.match(card, /Ann[^]*[1-9]\d* right/);

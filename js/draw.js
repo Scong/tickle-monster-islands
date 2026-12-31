@@ -81,6 +81,7 @@ function paintGround() {
       }
     }
   if (world.layout === 'castle') paintCastleFloor(r);
+  if (inRoom()) paintRoom(r);
   // Water, with a shore, and wooden bridges.
   for (const [cell, k] of map.blocked)
     if (k === WATER) {
@@ -131,6 +132,16 @@ function paintShip(r, water) {
         r(at(x), at(y) + 15, T, 1, '#a8713d');
         r(at(x) + ((x * 5 + y * 7) % 14), at(y) + 8, 1, 7, '#a8713d');
       }
+}
+function paintRoom(r) {
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const px = (x + 1) * T,
+        py = (y + 1) * T;
+      r(px, py, T, T, y % 2 ? '#8b6a55' : '#83634f');
+      r(px, py + 15, T, 1, '#6a4e3e');
+      r(px + ((x * 5 + y * 7) % 14), py, 1, 15, '#6a4e3e');
+    }
 }
 function paintCastleFloor(r) {
   const { left, right, top, bottom, gate } = CASTLE;
@@ -420,8 +431,8 @@ function addQuest(list, t, small) {
           y - 2,
           () => {
             shadow(x, y - 1, 12);
-            put(i === 3 ? vault() : sign(), x, y - 1);
-            if (i < 3 && !found.has(i)) label('?', x, y - 25 + hop, small, '#ffe14d', true);
+            put(i === 3 || st.type === 'lock' ? vault() : sign(), x, y - 1);
+            if (i < 3 && !used && !found.has(i)) label('?', x, y - 25 + hop, small, '#ffe14d', true);
           },
         ]);
     });
@@ -465,6 +476,7 @@ function addBoss(list, th, t, dt, small) {
       put(rainbow(), X(map.portal), Y(map.portal) + (portalOpen() ? Math.sin(t * 4) * 1.5 : 0));
     },
   ]);
+  if (inRoom() && !portalOpen()) return; // nobody guards a secret room
   if (portalOpen()) {
     if (Math.random() < dt * 14) burst(X(map.portal), Y(map.portal) - 8, 1, PARTY, 30);
   } else if (act === 'shy')

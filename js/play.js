@@ -586,7 +586,7 @@ $('map').onclick = e => {
   const friend = playerAt((x + 1) * T, (y + 1) * T);
   if (friend) return showScore(friend);
   showScore(null);
-  if (apart(to, bossCell()) <= 1 && !portalOpen()) tapMonster();
+  if (apart(to, bossCell()) <= 1 && !portalOpen() && !inRoom()) tapMonster();
   if (solid().has(to)) {
     // tapped a tree or the monster: go beside it
     const reach = flood(solid(), me.cell);

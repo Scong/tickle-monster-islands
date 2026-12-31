@@ -83,6 +83,25 @@ function secretStage(level, notes) {
     );
   return { type: 'secret', ask, words: parts, letters: tiles, pic: parts.map(symbol).join(' '), texts, thing: `s${band}-${n}`, code: 1 };
 }
+// Locks for a secret room: each asks for the missing word of a page in the notebook.
+const LOCKS = 2; // pages with secret messages needed to open a room
+const secretPages = notes =>
+  notes
+    .map(n => n.match(/^s(\d)-(\d)$/))
+    .filter(Boolean)
+    .map(([, b, i]) => ({ band: Number(b), n: Number(i), ...SECRETS[b][i] }));
+function lockStage(notes) {
+  const pages = shuffle(secretPages(notes)).slice(0, 3),
+    words = pages.map(x => x.parts.join('')),
+    more = shuffle(pages.flatMap(x => SECRETS[x.band].map(y => y.parts.join('')))).filter(x => !words.includes(x));
+  return {
+    type: 'lock',
+    texts: pages.map(x => `Part ${x.band + 1}, page ${x.n + 1}: ${x.ask}`),
+    words,
+    letters: shuffle([...words, ...new Set(more)].slice(0, 6)),
+    good: pages.map((_, i) => i),
+  };
+}
 // What the voice says for a sign of the key. Nothing, if a part has no sound of its own on a clip.
 const keySounds = text => {
   const parts = text.split('   ').map(x => x.split(' = ')[1]),

@@ -55,6 +55,9 @@ function shipAt(x, y, rnd) {
   if (y === mid - 3 && (x === 10 || x === 14)) return MAST + 1;
   return y === mid + 3 && (x === 9 || x === 12 || x === 15) ? CANNON + 1 : 0;
 }
+// A secret room under an island: three chambers in a row, with a door between each.
+const ROOM_W = 22;
+const roomAt = (x, y) => (y === 0 || y === 8 || (x % 7 === 0 && (y !== 4 || x % 21 === 0)) ? WALL + 1 : 0); // y 4 has the doors
 const LAYOUTS = {
   meadow: { start: 5 * W + 7, min: 95, at: (x, y, rnd) => rnd() < 0.2 },
   lake: {
@@ -71,6 +74,14 @@ const LAYOUTS = {
           ? 0
           : WATER + 1
         : rnd() < 0.15,
+  },
+  room: {
+    size: [ROOM_W, 9],
+    start: 4 * ROOM_W + 1,
+    portal: 4 * ROOM_W + 20,
+    min: 100,
+    at: roomAt,
+    doors: [4 * ROOM_W + 7, 4 * ROOM_W + 14],
   },
   maze: { start: 4 * W + 6, min: 65, at: (x, y, rnd) => x % 2 && y % 2 },
   castle: {
@@ -360,6 +371,10 @@ const hardWords = (level, longest) =>
     .map(x => ({ word: x.word, means: meaning(x.word) }))
     .filter(x => x.means.length <= 76);
 const STAGES = {
+  lock(cells, level, n, notes) {
+    const st = lockStage(notes);
+    return { ...st, cells: spread(cells, st.texts.length, 3) };
+  }, // only in secret rooms
   secret(cells, level, n, notes) {
     return { ...secretStage(level, notes), cells: spread(cells, 4, 3) }; // 3 signs with the key, then the message
   },
@@ -641,11 +656,14 @@ const ROUND = ADVENTURES.length;
 const roundOf = island => Math.ceil(island / ROUND);
 const placeOf = island => ((island - 1) % ROUND) + 1;
 const islandName = island => `${island > ROUND ? `Round ${roundOf(island)}:` : 'Island'} ${placeOf(island)} of ${ROUND}`;
+const PUZZLES = Object.keys(STAGES).filter(k => k !== 'lock');
+// The first locks ask about the notebook. The rest is new each time.
+const secretRoom = () => ({ layout: 'room', stages: ['lock', ...shuffle(['secret', 'code', 'mystery', 'order', 'trail']).slice(0, 2)] });
 function adventure(island) {
   if (island <= ROUND) return ADVENTURES[island - 1];
-  const maps = Object.keys(LAYOUTS).filter(k => LAYOUTS[k].doors || !twistOf(island).puzzles),
+  const maps = Object.keys(LAYOUTS).filter(k => k !== 'room' && (LAYOUTS[k].doors || !twistOf(island).puzzles)),
     layout = island % ROUND ? pick(maps) : 'castle'; // each round ends at a castle
-  return { layout, stages: shuffle(Object.keys(STAGES)).slice(0, LAYOUTS[layout].doors ? 2 : roll(0, 4) ? 1 : 0) };
+  return { layout, stages: shuffle(PUZZLES).slice(0, LAYOUTS[layout].doors ? 2 : roll(0, 4) ? 1 : 0) };
 }
 // Build each stage in the part of the map players can reach by then.
 function makeQuest(names, map, level, players = 1, notes = []) {

@@ -20,7 +20,13 @@ const map = G.makeMap(1, 0, 'meadow');
 for (let level = 1; level <= 13; level++)
   for (let i = 0; i < 1500; i++)
     for (const st of G.makeQuest(['code', 'trail', 'mystery'], map, level)) [...st.texts, ...(st.words || [])].forEach(add);
-['What is the code?', 'Did I hide it?', ...G.NAMES.map(n => `I am ${n}.`)].forEach(add);
+[
+  'You found the door to a secret room!',
+  'There is a secret door, but it will not open. Find more secret messages!',
+  'What is the code?',
+  'Did I hide it?',
+  ...G.NAMES.map(n => `I am ${n}.`),
+].forEach(add);
 for (const x of G.SECRETS.flat()) [G.secretText(x), G.secretText(x, 'something'), '/sh/. /ch/.'].forEach(add);
 for (const band of G.FAKES) Object.keys(band).forEach(add);
 for (const band of G.UNTAUGHT) for (const x of band) add(x.word);

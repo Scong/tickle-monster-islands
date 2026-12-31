@@ -7,6 +7,7 @@ const QUEST_NEWS = {
   spell: () => '🔤 Walk on the letters to spell the picture!',
   sort: () => '🧺 Word hunt! Split up and find the right words!',
   code: () => '🔐 Locked in! Read the signs to find the code!',
+  lock: () => '🗝️ A secret room! The locks ask about your notebook 📓!',
   secret: () => '🔣 A secret message! Find the 3 signs that crack it!',
   order: () => '📜 Mixed-up story! Find what comes first!',
   trail: st => `🗝️ Riddle trail! ${st.texts[0]}`,
@@ -41,7 +42,7 @@ function tryAnswer(arg) {
   else if (st.type === 'jobs' && st.cells[arg] != null) {
     setWorld({ ...world, done: [...world.done, arg] });
     if (world.done.length === st.cells.length) nextStage();
-  } else if (st.type === 'sort' && st.good.includes(arg)) {
+  } else if (['sort', 'lock'].includes(st.type) && st.good.includes(arg)) {
     setWorld({ ...world, done: [...world.done, arg] });
     if (world.done.length === st.good.length) nextStage();
   } else if (IN_TURN.includes(st.type) && arg === st.good[world.done.length]) {
@@ -70,6 +71,7 @@ function questGoal() {
   if (st.type === 'jobs') return `⭐ Star jobs (${d.length} of ${st.cells.length})`;
   if (st.type === 'order') return `📜 What comes ${['first', 'next', 'next', 'last'][d.length]}?`;
   if (st.type === 'trail') return `🗝️ ${st.texts[d.length]}`;
+  if (st.type === 'lock') return `🔒 Open the locks! Look in your notebook 📓 (${d.length} of ${st.good.length})`;
   if (st.type === 'secret') return '🔣 Read the 3 signs, then read the secret message';
   if (st.type === 'code') return '🔐 Read the 3 signs, then open the lock';
   return `🔎 Who hid the ${st.thing}? Read the clues!`;
@@ -106,9 +108,11 @@ function drawNote() {
       st.type === 'sort'
         ? `${st.words[i]}. ${st.ask}. Is ${st.words[i]} right?`
         : i < 3
-          ? st.type === 'secret'
-            ? keySounds(st.texts[i])
-            : st.texts[i]
+          ? st.type === 'lock'
+            ? st.texts[i].split(': ')[1].replace('___', 'something')
+            : st.type === 'secret'
+              ? keySounds(st.texts[i])
+              : st.texts[i]
           : st.type === 'secret'
             ? st.ask.replace('___', 'something')
             : st.type === 'code'
@@ -142,6 +146,13 @@ function drawNote() {
         beep(220);
         toast(`Not "${st.words[i]}". ${st.ask}!`);
       }),
+    );
+  else if (st.type === 'lock')
+    box.replaceChildren(
+      p(`🔒 ${st.texts[i]}`),
+      button('📓 My notebook', openNotebook),
+      ...tileRow(st.letters, [st.words[i]], '', () => answerQuest(i)),
+      hear(st.texts[i].split(': ')[1].replace('___', 'something')),
     );
   else if (i < 3) {
     // a sign or a clue

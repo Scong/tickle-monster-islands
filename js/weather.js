@@ -9,7 +9,7 @@ function crest(x, y, w, h, color) {
 }
 // The pirate ship always starts in a storm, and about half of the islands with blue water do. The world's number decides, so all of us see the same.
 const snowy = () => theme() === THEMES[2];
-const hasStorm = () => world.layout === 'ship' || (world.island > 1 && THEMES.indexOf(theme()) < 3 && world.seed % 2 === 0);
+const hasStorm = () => world.layout === 'ship' || (!inRoom() && world.island > 1 && THEMES.indexOf(theme()) < 3 && world.seed % 2 === 0);
 const stormy = () => hasStorm() && !portalOpen();
 
 function drawWaves(th, t) {
