@@ -225,8 +225,12 @@ async function main() {
       12,
     );
     // Both give to the castle: it adds up the same for each of them.
-    await bo.run('points.math = 50; openHome("kingdom"); $("home").querySelectorAll("button")[2].click(); closeHome()');
-    await ann.run('purse = 50; openHome("kingdom"); $("home").querySelectorAll("button")[0].click(); closeHome()');
+    // Every right answer adds a stone to the family castle, and nothing is taken from anyone's home.
+    await host.run('gave = 0');
+    const stone =
+      'gave = 9; points.math = 50; q = { ...makeQuestion("read", 1, null), done: false }; clean = true; misses = 0; correct(); save(); sync()';
+    await bo.run(stone);
+    await ann.run(stone);
     await sleep(700);
     const castle = 'return [givenBy(family()), family().length]';
     assert.deepEqual(
@@ -237,7 +241,7 @@ async function main() {
         [20, 3],
       ],
     );
-    assert.deepEqual(await bo.run('return [points.math, gave]'), [40, 10]);
+    assert.deepEqual(await bo.run('return [points.math, gave]'), [50, 10]);
     // Island 6: splats do nothing while the monster sleeps, so they are out of sight. A tap on it roars, and then they work.
     assert.deepEqual(
       await host.run(`

@@ -306,6 +306,7 @@ function correct() {
     bonus = clean ? (hasPower('boots') ? 2 : 0) : hasPower('heart') ? 3 : 0;
   const won = leftover ? 1 : (stepsFor(clean, roll, misses) + (q.hard && misses < 2 ? 3 : 0) + bonus) * (gold ? 2 : 1);
   steps += won;
+  if (!leftover) gave++; // a stone for the family castle
   const base = Math.min(streak, 10) * 30; // the tune climbs with the streak
   beep(523 + base, 659 + base, 784 + base);
   $('say').textContent = `${clean && roll >= 3 ? '🔥 On a roll! ' : 'Yes! '}+${won} ${won === 1 ? 'step' : 'steps'}`;

@@ -6,12 +6,12 @@ const LEAF = '#4d9e3f',
   CLOTH = '#e8483f';
 // Name, price in gems, place in the picture (middle, bottom), size, drawing. Bit n of a player's 'home' number means they have item n.
 const HOME = [
-  ['flag', 5, 200, 72, 18, 34, r => (r(4, 2, 2, 31, WOOD), r(6, 3, 10, 8, '#ffc93c'), r(9, 5, 4, 4, CLOTH))],
+  ['flag', 5, 104, 82, 18, 34, r => (r(4, 2, 2, 31, WOOD), r(6, 3, 10, 8, '#ffc93c'), r(9, 5, 4, 4, CLOTH))],
   [
     'flowers',
     8,
-    92,
-    150,
+    62,
+    164,
     34,
     14,
     r => {
@@ -25,8 +25,8 @@ const HOME = [
   [
     'pond',
     10,
-    62,
-    118,
+    80,
+    142,
     46,
     22,
     r => (
@@ -40,8 +40,8 @@ const HOME = [
   [
     'tent',
     12,
-    218,
-    112,
+    204,
+    120,
     38,
     28,
     r => {
@@ -53,8 +53,8 @@ const HOME = [
   [
     'campfire',
     15,
-    172,
-    132,
+    152,
+    142,
     22,
     20,
     r => (r(3, 15, 16, 3, WOOD), r(6, 7, 10, 8, '#f59a23'), r(8, 3, 5, 6, '#f59a23'), r(9, 9, 4, 6, '#ffe14d')),
@@ -62,8 +62,8 @@ const HOME = [
   [
     'garden',
     18,
-    132,
-    166,
+    146,
+    164,
     44,
     20,
     r => {
@@ -77,8 +77,8 @@ const HOME = [
   [
     'swing',
     22,
-    48,
-    88,
+    46,
+    148,
     34,
     34,
     r => (
@@ -93,8 +93,8 @@ const HOME = [
   [
     'slide',
     26,
-    206,
-    160,
+    212,
+    152,
     42,
     34,
     r => {
@@ -107,8 +107,8 @@ const HOME = [
   [
     'treehouse',
     35,
-    92,
-    92,
+    78,
+    96,
     52,
     66,
     (r, d) => {
@@ -133,12 +133,12 @@ const HOME = [
     40,
     r => (r(4, 28, 36, 5, PLANK), r(8, 33, 28, 4, WOOD), r(20, 3, 2, 25, WOOD), r(23, 5, 13, 18, '#fff6da'), r(23, 11, 13, 4, CLOTH)),
   ],
-  // From here on: the learning island. Each subject's points build its own things. Reading has the most.
+  // From here on: each subject's points build its own things. Reading has the most.
   [
     'castle',
     100,
-    150,
-    88,
+    136,
+    92,
     66,
     58,
     r => {
@@ -157,8 +157,8 @@ const HOME = [
   [
     'bookshelf',
     10,
-    60,
-    88,
+    84,
+    118,
     38,
     36,
     r => (
@@ -173,8 +173,8 @@ const HOME = [
   [
     'book nook',
     40,
-    96,
-    156,
+    108,
+    152,
     44,
     34,
     r => (
@@ -194,7 +194,7 @@ const HOME = [
     'bridge',
     15,
     246,
-    132,
+    134,
     50,
     20,
     r => (
@@ -208,8 +208,8 @@ const HOME = [
   [
     'clock tower',
     40,
-    212,
-    92,
+    44,
+    94,
     30,
     66,
     (r, d) => (
@@ -227,8 +227,8 @@ const HOME = [
   [
     'lab',
     10,
-    52,
-    136,
+    50,
+    120,
     44,
     32,
     r => (
@@ -245,8 +245,8 @@ const HOME = [
   [
     'telescope',
     25,
-    172,
-    148,
+    158,
+    120,
     34,
     32,
     r => (
@@ -259,8 +259,8 @@ const HOME = [
   [
     'rocket',
     50,
-    214,
-    166,
+    224,
+    92,
     30,
     56,
     (r, d) => (
@@ -277,8 +277,8 @@ const HOME = [
   [
     'globe',
     10,
-    134,
-    164,
+    110,
+    112,
     28,
     32,
     (r, d) => (
@@ -294,8 +294,8 @@ const HOME = [
   [
     'balloon',
     30,
-    34,
-    62,
+    186,
+    168,
     38,
     52,
     (r, d) => (
@@ -309,10 +309,8 @@ const HOME = [
     'world',
   ],
 ];
-const LEARNING = HOME.findIndex(x => x[0] === 'castle'); // items before this are on the first island
-const sideOf = i => (i < LEARNING || i === TOWER_AT ? 0 : 1);
-let choice = 0,
-  side = 0; // which of the two islands is on screen
+const SMALL = 0.7; // things are drawn at this size, so that all of them fit on one island
+let choice = 0;
 // What an item costs: gems, or points from one subject.
 const coin = i => {
   const sub = HOME[i][7];
@@ -323,7 +321,7 @@ const coin = i => {
 // ---------- making it yours ----------
 const TOWER_AT = HOME.length; // the tower can be moved too, so it has the last place in the list
 const spotOf = (d, i) =>
-  d.spots[i] ? [d.spots[i] % 1000, Math.floor(d.spots[i] / 1000)] : i === TOWER_AT ? [158, 106] : [HOME[i][2], HOME[i][3]];
+  d.spots[i] ? [d.spots[i] % 1000, Math.floor(d.spots[i] / 1000)] : i === TOWER_AT ? [184, 98] : [HOME[i][2], HOME[i][3]];
 const LANDS = [
   // name, icon, edge, beach, ground, specks
   ['Grass', '🌱', '#c9b273', '#f2dc9b', '#8ccf5f', '#6db044'],
@@ -407,15 +405,15 @@ function tapHome(px, py) {
   const d = homeOf(visit)?.decor;
   if (!d) return;
   if (moving >= 0) return moveTo(px, py + 8); // things stand on the spot, so aim for their middle
-  const gift = side ? -1 : d.gifts.findIndex((_, i) => Math.hypot(px - giftX(i), py - 36) < 10);
+  const gift = d.gifts.findIndex((_, i) => Math.hypot(px - giftX(i), py - 36) < 10);
   if (gift >= 0) return toast(giftText(d.gifts[gift]));
   if (visit !== 'me' || decorating) return;
   // tapping something you own picks it, the nearest in front first
   const hit = HOME.map(([, , , , w, h], i) => ({ i, w, h, at: spotOf(d, i) }))
-    .filter(({ i, w, h, at: [x, y] }) => sideOf(i) === side && has(home, i) && Math.abs(px - x) <= w / 2 && py <= y && py >= y - h)
+    .filter(({ i, w, h, at: [x, y] }) => has(home, i) && Math.abs(px - x) <= (w / 2) * SMALL && py <= y && py >= y - h * SMALL)
     .sort((a, b) => b.at[1] - a.at[1])[0];
   const [towerX, towerY] = spotOf(d, TOWER_AT);
-  if (!hit && !side && floors && Math.abs(px - towerX) < 14 && py <= towerY && py > towerY - 80) {
+  if (!hit && floors && Math.abs(px - towerX) < 14 && py <= towerY && py > towerY - 80 * SMALL) {
     choice = TOWER_AT;
     return drawShop();
   }
@@ -511,7 +509,6 @@ function openHome(id = 'me') {
   }
   const next = HOME.findIndex((_, i) => !has(home, i));
   choice = next < 0 ? TOWER_AT : next; // the first thing still to build
-  side = id === 'me' ? sideOf(choice) : 0;
   drawShop();
 }
 // A game started or stopped while a home was on screen.
@@ -543,15 +540,6 @@ const myWallet = () => wide(['💎\u00a0' + purse, ...Object.entries(points).map
 // The panel beside the island. It shows one page at a time: a friend's home, moving, my island, or one thing to build.
 function drawShop() {
   const back = button(world ? 'Back to the game' : 'Back', closeHome),
-    cross = button(
-      visit === 'me' ? '⛵' : '⛵ Other island',
-      () => {
-        side = 1 - side;
-        if (visit === 'me') choice = side ? LEARNING : 0;
-        drawShop();
-      },
-      'Other island',
-    ),
     show = (...rows) => $('home').replaceChildren(...rows);
   $('home').hidden = false;
   const kingdom = button('🌉 Kingdom', () => openHome('kingdom'));
@@ -564,7 +552,7 @@ function drawShop() {
         back,
       ),
     );
-  if (visit !== 'me') return show(...visitRows(), rowOf(cross, kingdom, back));
+  if (visit !== 'me') return show(...visitRows(), rowOf(kingdom, back));
   if (moving >= 0) return show(...moveRows());
   const swap = button(decorating ? '🔨 Build' : '🎨 My island', () => {
       decorating = !decorating;
@@ -574,7 +562,6 @@ function drawShop() {
   if (decorating) return show(...decorRows(), foot);
   const turn = d => () => {
       choice = (choice + d + HOME.length + 1) % (HOME.length + 1);
-      side = sideOf(choice);
       drawShop();
     },
     next = nextRank(),
@@ -582,14 +569,13 @@ function drawShop() {
     isTower = choice === TOWER_AT,
     shift = button('✋ Move it', () => {
       moving = choice;
-      side = sideOf(choice);
       drawShop();
     });
   shift.hidden = isTower ? !floors : !has(home, choice);
   show(
     wide(`👑 ${rankOf({ home, gild })}` + (next ? `. ${left} more to be a ${next[1]}!` : '. You did it all!')),
     myWallet(),
-    rowOf(button('◀', turn(-1), 'Back one'), text(isTower ? 'tower' : HOME[choice][0]), button('▶', turn(1), 'Next one'), cross),
+    rowOf(button('◀', turn(-1), 'Back one'), text(isTower ? 'tower' : HOME[choice][0]), button('▶', turn(1), 'Next one')),
     ...(isTower ? towerRows() : itemRows()),
     shift,
     foot,
@@ -656,12 +642,11 @@ function towerRows() {
     ),
     coins = payRow(cost, () => {
       floors++;
-      side = 0; // where it stands
       beep(440 + (floors % 12) * 40, 660 + (floors % 12) * 40);
       if (floors % 10 === 0) toast(`🗼 ${floors} floors! What a tower!`);
     });
   coins.hidden = built < TOWER_FROM;
-  return [tower, coins];
+  return [tower, coins, wide('It has no top. Each floor makes it taller for all to see!')];
 }
 // One thing to build, wear and turn to gold.
 function itemRows() {
@@ -677,8 +662,11 @@ function itemRows() {
     };
   const gift = giftOf(choice),
     worn = me.look[gift.slot] === gift.n,
-    what = gift.slot === 'glow' ? `✨ ${gift.name} around you` : `🐾 ${gift.name} for your pet`;
-  const buy = button(mine ? (worn ? 'Take it off' : 'Wear it') : `Get it: ${money.icon} ${price}`, () => {
+    what =
+      { golden: '✨ gold stars around you', big: '🐾 a big pet', jumpy: '🐾 a jumpy pet' }[gift.name] ||
+      (gift.slot === 'glow' ? `✨ ${gift.name} around you` : `🐾 ${gift.name} for your pet`),
+    more = '👑 +1 for your kingdom';
+  const buy = button(mine ? `${worn ? 'Take off' : 'Put on'}: ${what}` : `Get it: ${money.icon} ${price}`, () => {
     if (mine) {
       me = { ...me, look: { ...me.look, [gift.slot]: worn ? 0 : gift.n } };
       saveHome();
@@ -705,7 +693,13 @@ function itemRows() {
     grew(was);
   });
   plate.hidden = !mine || has(gild, choice);
-  return [buy, wide(mine ? what : `You also get: ${what}`), plate];
+  // what it does: the next thing to get, whether that is the building or its golden look
+  const info = mine
+    ? plate.hidden
+      ? '🌟 Golden! You did it all here.'
+      : `Golden gives: 🌟 a gold shine, ${more}`
+    : `It gives: ${what}, ${more}`;
+  return [buy, plate, wide(info)];
 }
 function saveHome() {
   if (world) {
@@ -733,9 +727,12 @@ function drawTower(n, x, y, t) {
   const seen = Math.min(n, 9),
     box = (dx, dy, w, h, c) => {
       ctx.fillStyle = c;
-      ctx.fillRect(x + dx, y + dy, w, h);
+      ctx.fillRect(dx, dy, w, h);
     };
-  shadow(x, y, 26);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(SMALL, SMALL);
+  shadow(0, 0, 26);
   for (let i = 0; i < seen; i++) {
     const top = -8 * (i + 1);
     box(-12, top - 1, 24, 9, INK);
@@ -749,7 +746,8 @@ function drawTower(n, x, y, t) {
       [6, 13],
     ])
       box(dx, -5, w, 7, '#ffffff');
-  mini(held('golden axe'), x, y - 8 * seen + (calm ? 0 : Math.sin(t * 2)), 0.7);
+  mini(held('golden axe'), 0, -8 * seen + (calm ? 0 : Math.sin(t * 2)), 0.7);
+  ctx.restore();
   label(`${n}`, x, y + 5, 7, '#ffe89a');
 }
 // One cup on the beach for every round won, each in its own color. They are numbered.
@@ -825,7 +823,7 @@ function drawHome(t) {
   const p = homeOf(visit);
   if (!p) return closeHome(); // they left
   drawSea(t);
-  drawIsland(p, t, side);
+  drawIsland(p, t);
   label(
     `👑 ${isleName(p.decor.isle) || p.name || 'My'}: ${rankOf(p)}`,
     VIEW_W / 2,
@@ -834,8 +832,8 @@ function drawHome(t) {
     '#ffe89a',
   );
 }
-// Anyone's island. side: which of their two.
-function drawIsland(p, t, side) {
+// Anyone's island.
+function drawIsland(p, t) {
   const [, , edge, beach, soil, specks] = LANDS[p.decor.land];
   const box = (x, y, w, h, c) => {
     ctx.fillStyle = c;
@@ -851,7 +849,6 @@ function drawIsland(p, t, side) {
   }
   for (let i = 0; i < 50; i++) box(34 + ((i * 47) % 200), 40 + ((i * 29) % 118), 2, 1, specks);
   const list = HOME.flatMap(([name, , , , w, h, draw], i) => {
-    if (sideOf(i) !== side) return [];
     const [x, y] = spotOf(p.decor, i);
     const bob = name === 'balloon' && !calm ? Math.round(Math.sin(t) * 3) : 0;
     const ghost = visit === 'me' && !decorating && i === choice && !has(p.home, i);
@@ -868,10 +865,10 @@ function drawIsland(p, t, side) {
                   [0, -2],
                   [0, 2],
                 ])
-                  put(golden(name), x + dx, y + dy + bob);
-              put(sprite('home-' + name, w, h, draw), x, y + bob);
+                  mini(golden(name), x + dx, y + dy + bob, SMALL);
+              mini(sprite('home-' + name, w, h, draw), x, y + bob, SMALL);
               if (has(p.gild, i) && !calm && Math.sin(t * 2 + i * 2) > 0.3)
-                put(bit('golden'), x + Math.sin(i + Math.floor(t)) * w * 0.4, y - h * 0.6);
+                put(bit('golden'), x + Math.sin(i + Math.floor(t)) * w * 0.4 * SMALL, y - h * 0.6 * SMALL);
               ctx.globalAlpha = 1;
             },
           ],
@@ -891,12 +888,12 @@ function drawIsland(p, t, side) {
       ),
     ]);
   });
-  if (!side) list.push([170, () => drawTrophies(p.wins)]);
+  list.push([170, () => drawTrophies(p.wins)]);
   const [towerX, towerY] = spotOf(p.decor, TOWER_AT);
-  if (!side && p.floors) list.push([towerY, () => drawTower(p.floors, towerX, towerY, t)]);
-  if (!side) list.push([999, () => p.decor.gifts.forEach((g, i) => drawGift(g, giftX(i), 42, t + i))]);
-  // monsters you have befriended move in, three on each side of the sea. Befriend one again and it gets a crown.
-  for (let i = side * 3; i < side * 3 + 3 && i < p.best - 1; i++) {
+  if (p.floors) list.push([towerY, () => drawTower(p.floors, towerX, towerY, t)]);
+  list.push([999, () => p.decor.gifts.forEach((g, i) => drawGift(g, giftX(i), 42, t + i))]);
+  // monsters you have befriended move in, up to six. Befriend one again and it gets a crown.
+  for (let i = 0; i < 6 && i < p.best - 1; i++) {
     const [x, y] = roam(i + 11, calm ? 0 : 0.16),
       img = boss(i, 'happy'),
       hop = calm ? 0 : Math.abs(Math.sin(t * 3 + i)) * 2;

@@ -1,9 +1,9 @@
 // The family kingdom: everyone's home islands around one castle that all of us build.
-// There is no server, so each player only counts what they gave. The castle adds up everyone we know about,
+// There is no server, so each player only counts their own stones, one for each right answer. They cost nothing. The castle adds up everyone we know about,
 // and two players' castles match again as soon as they play together.
 
 const OUR_CASTLE = [
-  // given in all, what it adds
+  // stones in all, what it adds
   [40, 'stones'],
   [120, 'walls'],
   [250, 'a gate'],
@@ -15,7 +15,6 @@ const OUR_CASTLE = [
   [2100, 'golden roofs'],
   [2800, 'a dragon'],
 ];
-const GIVE = 10; // for one tap
 const MAX_KIN = 30;
 
 // ---------- who is in it ----------
@@ -104,25 +103,11 @@ function kingdomRows() {
   return [
     wide(
       next
-        ? `🏰 Next for our castle: ${next[1]}! ${Math.max(1, next[0] - given)} to go.`
+        ? `🏰 Next for our castle: ${next[1]}! ${Math.max(1, next[0] - given)} more right answers!`
         : '🏰 Our castle is done! It is the best in the land!',
     ),
     ...(helpers.length ? [wide(`Built by ${helpers.join(', ')}`)] : []),
-    ...(next
-      ? [
-          text(`Give ${GIVE}:`),
-          payRow(GIVE, () => {
-            const was = castleLevel(given);
-            gave += GIVE;
-            const now = castleLevel(given + GIVE);
-            beep(523, 784);
-            if (now > was) {
-              toast(`🎉 Our castle has ${OUR_CASTLE[now - 1][1]}!`);
-              beep(523, 659, 784, 1047, 1319);
-            }
-          }),
-        ]
-      : []),
+    ...(next ? [text('🧱 Every right answer adds a stone, for free!')] : []),
     wide(kin.length > 1 ? '👆 Tap an island to visit it.' : '👆 Tap your island. Friends you play with will be here too!'),
   ];
 }
@@ -244,7 +229,7 @@ function drawKingdom(t) {
     ctx.save();
     ctx.translate(x - 132 * MINI, y - 100 * MINI);
     ctx.scale(MINI, MINI);
-    drawIsland(p, t + i * 7, 0);
+    drawIsland(p, t + i * 7);
     ctx.restore();
   });
   miniature = false;
