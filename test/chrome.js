@@ -7,7 +7,7 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function launch() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'word-hop-')),
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tickle-')),
     port = 9300 + (process.pid % 600);
   const flags = [
     '--headless=new',

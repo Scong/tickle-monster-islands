@@ -17,12 +17,11 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---------- saved readers (this browser only) ----------
 let saves = {};
 try {
-  saves = JSON.parse(localStorage.wordhop) || {};
+  saves = JSON.parse(localStorage.tickle) || {};
 } catch {}
 const reached = name => Math.max(1, int(saves[name]?.best, 1e6), int(saves[name]?.island, 1e6)); // the furthest island so far
 function save() {
   saves[me.name] = {
-    v: 3,
     levels,
     open: unlocked,
     subject,
@@ -64,8 +63,8 @@ function save() {
 // Only this reader is written. Everyone else is read again first, as they may be playing in another tab.
 function persist(name) {
   try {
-    if (name) saves = { ...saves, ...JSON.parse(localStorage.wordhop || '{}'), [name]: saves[name] };
-    localStorage.wordhop = JSON.stringify(saves);
+    if (name) saves = { ...saves, ...JSON.parse(localStorage.tickle || '{}'), [name]: saves[name] };
+    localStorage.tickle = JSON.stringify(saves);
   } catch {}
 }
 // The name on the start screen. "sam" is the same reader as "Sam".
@@ -73,52 +72,6 @@ function readerName() {
   const typed = $('name').value.trim(),
     all = Object.keys(saves);
   return all.includes(typed) ? typed : all.find(n => n.toLowerCase() === typed.toLowerCase()) || typed;
-}
-// Two reading levels were added in version 2, so older saves move along with their words.
-const MOVED = [0, 1, 2, 3, 4, 5, 6, 8, 9, 11, 12, 13];
-// Science and World grew from 4 levels to 8 in version 3.
-const GREW = { science: [0, 1, 4, 5, 8], world: [0, 1, 3, 5, 8] };
-function upgrade(s) {
-  if (s.v === 3) return s;
-  s = s.v === 2 ? s : upgrade1(s);
-  const math = n => (n === 10 ? 12 : n), // two more levels before the last one
-    move = (o = {}) => ({
-      ...o,
-      ...(o.math && { math: math(o.math) }),
-      science: GREW.science[o.science] || 1,
-      world: GREW.world[o.world] || 1,
-    });
-  return {
-    ...s,
-    v: 3,
-    // the first group of stories is new, so the others moved up one
-    tale: s.tale && { ...s.tale, band: s.tale.band + 1, read: (s.tale.read || []).map(x => String(x).replace(/^\d+/, n => Number(n) + 1)) },
-    levels: move(s.levels),
-    open: move(s.open),
-    tricky: Object.fromEntries(
-      Object.entries(s.tricky || {}).map(([k, t]) => [k, t?.sub ? { ...t, level: GREW[t.sub]?.[t.level] || 1 } : t]),
-    ),
-    stats: s.stats && {
-      ...s.stats,
-      levels: Object.fromEntries(
-        Object.entries(s.stats.levels || {}).map(([k, v]) => {
-          const [sub, n] = k.split(':');
-          return [GREW[sub] ? `${sub}:${GREW[sub][n] || 0}` : k === 'math:10' ? 'math:12' : k, v];
-        }),
-      ),
-    },
-  };
-}
-function upgrade1(s) {
-  const move = n => MOVED[n] || 1,
-    levels = s.levels || { read: s.level };
-  return {
-    ...s,
-    v: 2,
-    levels: { ...levels, read: move(levels.read) },
-    open: { ...s.open, read: move(s.open?.read) },
-    tricky: Object.fromEntries(Object.entries(s.tricky || {}).map(([k, t]) => [k, { ...t, level: move(t?.level) }])),
-  };
 }
 // Words to practice that are still in the game.
 const cleanTricky = (t, own) =>

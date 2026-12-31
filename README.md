@@ -1,4 +1,4 @@
-# Word Hop
+# Tickle Monster Islands
 
 A co-op pixel-art learning game for 1 to 6 players, made with dyslexic readers in mind. Answer questions to earn steps, solve the island's puzzle (gems, giant spelling, word hunts, mixed-up stories, riddle trails, codes, mysteries, big castles and a pirate ship), then tickle the monster together. Everyone plays the same island at their own level.
 

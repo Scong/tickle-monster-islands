@@ -45,7 +45,7 @@ function showReport(name) {
 }
 
 function readerPanels(name) {
-  const s = (saves[name] = upgrade(saves[name] || {})),
+  const s = saves[name] || {},
     st = cleanStats(s.stats),
     words = cleanWords(s.own),
     now = today(),
@@ -176,7 +176,7 @@ function backupPanel() {
       drawReaders();
       $('report').lastChild.append(el('p', `✅ Loaded ${names.join(', ')}.`));
     } catch (e) {
-      note.textContent = e.message === 'no' ? 'Nothing was changed.' : 'That is not a Word Hop backup file.';
+      note.textContent = e.message === 'no' ? 'Nothing was changed.' : 'That is not a backup file from this game.';
     }
   };
   return panel(
@@ -188,21 +188,21 @@ function backupPanel() {
     button('Save a backup file', () => {
       const a = el('a');
       a.href = URL.createObjectURL(new Blob([makeBackup()], { type: 'application/json' }));
-      a.download = 'word-hop-backup.json';
+      a.download = 'tickle-monster-islands-backup.json';
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      note.textContent = '✅ Look for word-hop-backup.json in your downloads.';
+      note.textContent = '✅ Look for tickle-monster-islands-backup.json in your downloads.';
     }),
     el('p', 'Load a backup file:'),
     file,
     note,
   );
 }
-const makeBackup = () => JSON.stringify({ game: 'word-hop', saves });
+const makeBackup = () => JSON.stringify({ game: 'tickle-monster-islands', saves });
 // Names not in the file are left alone. Replacing someone who already plays here needs a yes.
 function loadBackup(text, ask = names => confirm(`Replace the progress on this device for ${names.join(', ')}?`)) {
   const d = JSON.parse(text),
-    list = Object.entries(d?.game === 'word-hop' && d.saves && typeof d.saves === 'object' ? d.saves : {}).filter(
+    list = Object.entries(d?.game === 'tickle-monster-islands' && d.saves && typeof d.saves === 'object' ? d.saves : {}).filter(
       ([n, s]) => n.trim() && n.length <= 12 && s && typeof s === 'object',
     );
   if (!list.length) throw Error('bad');

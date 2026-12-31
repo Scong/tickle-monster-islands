@@ -1,7 +1,7 @@
 // Joining browsers together. Only messages pass through here; js/world.js decides what they mean.
 
 // ---------- connecting ----------
-const PREFIX = `wordhop-${VERSION}-`;
+const PREFIX = `tickle-${VERSION}-`;
 const newCode = () => [0, 0, 0].map(() => pick(CODE_WORDS)).join('-');
 // PeerJS's own relay servers are gone, so give it working address finders.
 // ponytail: direct links only. Add a TURN relay here if a strict network ever blocks a player.

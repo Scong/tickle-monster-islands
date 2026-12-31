@@ -153,7 +153,7 @@ $('keep').onclick = () => {
   if (!name) return needName();
   $('msg').textContent = '';
   const fits = [me.look, ...fitsOf(name)].slice(0, MAX_FITS); // a ninth outfit pushes out the oldest
-  saves[name] = { ...(Object.keys(saves).includes(name) ? saves[name] : { v: 3, slipped: {} }), look: me.look, fits };
+  saves[name] = { ...(Object.keys(saves).includes(name) ? saves[name] : {}), look: me.look, fits };
   persist(name);
   drawFits();
 };
@@ -290,11 +290,11 @@ $('name').oninput = () => {
   if (readerName() !== me.name) newReader();
   drawIslands();
   const name = readerName(),
-    s = Object.keys(saves).includes(name) ? (saves[name] = upgrade(saves[name] || {})) : null;
+    s = Object.keys(saves).includes(name) ? saves[name] || {} : null;
   owned = Array.isArray(s?.owned) ? s.owned : [];
   levels = cleanLevels(s?.levels);
   unlocked = cleanUnlocked(s?.open);
-  slipped = Object.fromEntries(SUBS.map(k => [k, s ? !s.slipped || !!s.slipped[k] : false])); // older saves have already found their level
+  slipped = Object.fromEntries(SUBS.map(k => [k, !!s?.slipped?.[k]]));
   if (s) me.look = cleanLook(s.look);
   if (s || fromSave) {
     $('voice').value = s?.voice === 'any' ? 'any' : 'try';
@@ -311,7 +311,7 @@ $('name').oninput = () => {
   home = int(s?.home, 2 ** HOME.length - 1);
   decor = cleanDecor(s?.decor);
   floors = int(s?.floors, 1e5);
-  wins = int(s?.wins, 1e5) || (hasGoldAxe() ? 1 : 0); // the axe is older than the trophies
+  wins = int(s?.wins, 1e5);
   powers = int(s?.powers, 2 ** POWERS.length - 1);
   gave = int(s?.gave, 1e6);
   savedPlans = cleanSaved(s?.savedPlans);

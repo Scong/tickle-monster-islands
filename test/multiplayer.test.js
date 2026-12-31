@@ -177,24 +177,7 @@ async function main() {
     assert.deepEqual(await Promise.all(pages.map(p => p.run('return world.island'))), [3, 3, 3], 'everyone leaves together');
     // Three tabs of one browser share the saves, and nobody erases anybody.
     for (const p of pages) await p.run('save()');
-    assert.deepEqual(await bo.run('return Object.keys(JSON.parse(localStorage.wordhop)).sort()'), ['Ann', 'Bo', 'Host']);
-    // Saves from older versions keep their place when levels were added.
-    assert.deepEqual(
-      await bo.run(
-        "const s = upgrade({ v: 2, levels: { read: 4, science: 3, math: 10 }, open: { science: 4 }, stats: { levels: { 'world:4': [2, 3] } }, purse: 7 }); return [s.v, s.levels.read, s.levels.science, s.levels.math, s.open.science, s.stats.levels['world:8'][0], s.purse, upgrade(s) === s]",
-      ),
-      [3, 4, 5, 12, 8, 2, 7, true],
-    );
-    assert.equal(
-      await bo.run('return SUBJECTS.science.levels[upgrade({ v: 2, levels: { science: 2 } }).levels.science - 1].name'),
-      'Earth and space',
-    );
-    assert.deepEqual(await bo.run("return upgrade({ v: 2, tale: { band: 1, n: 0, page: 3, read: ['0-1', '1-0'] } }).tale"), {
-      band: 2,
-      n: 0,
-      page: 3,
-      read: ['1-1', '2-0'],
-    });
+    assert.deepEqual(await bo.run('return Object.keys(JSON.parse(localStorage.tickle)).sort()'), ['Ann', 'Bo', 'Host']);
     // News waits behind a quick message, and news that is no longer true is skipped.
     assert.deepEqual(
       await bo.run(
@@ -212,7 +195,7 @@ async function main() {
     ]);
     await ann.run(`openHome('${id}'); note = 3; drawShop(); leaveGift(1)`);
     await sleep(700);
-    assert.deepEqual(await bo.run('return [decor.gifts.map(giftText), JSON.parse(localStorage.wordhop)[me.name].decor.gifts.length]'), [
+    assert.deepEqual(await bo.run('return [decor.gifts.map(giftText), JSON.parse(localStorage.tickle)[me.name].decor.gifts.length]'), [
       [`🎈 ${await ann.run('return me.name')}: You read so well!`],
       1,
     ]);
@@ -301,10 +284,10 @@ async function main() {
     // A brother types his name on the same page while a lost game is looked for: nothing is written over hers.
     assert.deepEqual(
       await ann.run(`
-        const keep = { world, map, q, me, purse, peer, hostConn, name: $('name').value }, mine = me.name; save(); const before = localStorage.wordhop;
+        const keep = { world, map, q, me, purse, peer, hostConn, name: $('name').value }, mine = me.name; save(); const before = localStorage.tickle;
         world = peer = null; $('name').value = 'Zoe'; $('name').oninput(); purse = 7; addGems(3); saveHome();
-        const all = JSON.parse(localStorage.wordhop), out = [JSON.stringify(all[mine]) === JSON.stringify(JSON.parse(before)[mine]), all.Zoe.purse, myHome().name, myHome().best];
-        delete all.Zoe; delete saves.Zoe; localStorage.wordhop = JSON.stringify(all);
+        const all = JSON.parse(localStorage.tickle), out = [JSON.stringify(all[mine]) === JSON.stringify(JSON.parse(before)[mine]), all.Zoe.purse, myHome().name, myHome().best];
+        delete all.Zoe; delete saves.Zoe; localStorage.tickle = JSON.stringify(all);
         $('name').value = mine; $('name').oninput(); ({ world, map, q, me, purse, peer, hostConn } = keep); return out`),
       [true, 10, 'Zoe', 1],
     );
@@ -390,7 +373,7 @@ async function main() {
     // Bo has gone, but Bo's island and what Bo gave are remembered, even after a reload.
     assert.deepEqual(
       await ann.run(
-        "save(); friends = cleanKin(JSON.parse(localStorage.wordhop)[me.name].friends); const b = homeOf('kin:' + friends.find(f => f.decor.land === 2).name); return [givenBy(family()), isleName(b.decor.isle), spotOf(b.decor, 0)]",
+        "save(); friends = cleanKin(JSON.parse(localStorage.tickle)[me.name].friends); const b = homeOf('kin:' + friends.find(f => f.decor.land === 2).name); return [givenBy(family()), isleName(b.decor.isle), spotOf(b.decor, 0)]",
       ),
       [20, 'Happy Hill', [100, 100]],
     );
@@ -436,7 +419,7 @@ async function main() {
     // A round won gives its trophy at once, and it is saved.
     assert.deepEqual(
       await ann.run(
-        'setWorld(newWorld(11)); const n = wins; winRound(); return [wins - n, JSON.parse(localStorage.wordhop)[me.name].wins - wins]',
+        'setWorld(newWorld(11)); const n = wins; winRound(); return [wins - n, JSON.parse(localStorage.tickle)[me.name].wins - wins]',
       ),
       [1, 0],
     );
@@ -447,7 +430,7 @@ async function main() {
         const three = powerOffer().join(), shown = !$('powers').hidden;
         const same = powerOffer().join() === three;
         takePower(powerOffer()[0]);
-        const after = [$('powers').hidden, powerCount(JSON.parse(localStorage.wordhop)[me.name].powers)];
+        const after = [$('powers').hidden, powerCount(JSON.parse(localStorage.tickle)[me.name].powers)];
         const one = makeQuestion('read', 1, null), gain = mask => { powers = mask; q = { ...one, done: false }; clean = true; misses = 0; streak = 0; gold = false; steps = 0; correct(); return steps; };
         return [shown, same, ...after, gain(1) - gain(0)]`),
       [true, true, true, 1, 2],

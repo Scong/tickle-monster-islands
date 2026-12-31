@@ -453,7 +453,7 @@ function winRound() {
   addGems(ROUND_GEMS);
   toast(
     first
-      ? `🏆 YOU BEAT WORD HOP! You win the GOLDEN AXE and ${ROUND_GEMS} 💎! Now pick a power!`
+      ? `🏆 YOU BEAT TICKLE MONSTER ISLANDS! You win the GOLDEN AXE and ${ROUND_GEMS} 💎! Now pick a power!`
       : `🏆 You beat round ${roundOf(world.island)}! You win a trophy and ${ROUND_GEMS} 💎! ${powerOffer().length ? 'Now pick a power!' : `Next is the ${next.icon} ${next.name}!`}`,
   );
   for (const [c, n] of [

@@ -422,7 +422,7 @@ function saveHome() {
   const name = readerName();
   if (!name) return;
   saves[name] = {
-    ...(Object.keys(saves).includes(name) ? saves[name] : { v: 3, slipped: {} }),
+    ...(Object.keys(saves).includes(name) ? saves[name] : {}),
     purse,
     home,
     gild,
