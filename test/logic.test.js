@@ -65,6 +65,7 @@ const {
   SECRETS,
   secretText,
   secretRoom,
+  soundsIn,
   secretBand,
   THANKS,
   NEAR,
@@ -511,9 +512,17 @@ assert.deepEqual(
   ['van', 'knee', 'city', 'the', "they're", 'chip', 'chorus', 'phone', 'queen'].map(w => likeWord(w)),
   ['vest', '', 'sun', 'that', 'that', 'chin', '', 'fish', 'quick'],
 );
-assert.equal(startOf({ say: ', something, has my hat?' }), 'It starts: has…');
-assert.equal(startOf({ say: 'I , something, my bike to the lake.' }), 'It starts: I…');
-assert.equal(startOf({ say: 'The red hen sat down.' }), 'It starts: The red…');
+const helpWith = (say, level = 2) => startOf({ say, level }).show;
+assert.equal(helpWith(', something, hat is red?'), '… hat is red?');
+assert.equal(helpWith('I , something, I am sick.'), '… I am sick.');
+assert.equal(helpWith('Put it in the , something, now.'), 'Put it in the…');
+assert.equal(helpWith('A duck has it to get up, up, up.'), 'A duck has it to get up,…');
+assert.equal(helpWith('The king had a ring. Is it in the bath?'), 'The king had a ring.');
+assert.deepEqual(startOf({ say: 'dish', prompt: 'dish', level: 2 }), { show: 'd · i · sh', say: '/d/. /i/. /sh/.' });
+assert.deepEqual(startOf({ say: 'sock', level: 2 }), { show: 'Listen to the sounds!', say: '/s/. /o/. /k/.' });
+assert.equal(helpWith('dish', 4), 'It starts like dog.');
+for (const w of ['ring', 'was', 'ball', 'car', 'go', 'she', 'my', 'cake', 'rain', 'cold', 'quick', 'I'])
+  assert.deepEqual(soundsIn(w), [], w);
 // Plans: legs run in order and loop. The first step that does not match a job is the one to look at.
 const legs = [{ long: 3 }, { long: 5 }];
 assert.deepEqual(

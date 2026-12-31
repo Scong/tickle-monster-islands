@@ -314,12 +314,12 @@ async function main() {
       await ann.run(`
         const was = q, b = $('speak'), look = () => (b.style.visibility ? 'hidden' : b.textContent), old = [listens, voice, subject];
         listens = 0; voice = 'try'; listened = false; clean = true;
-        q = { subject: 'read', style: 'big', say: 'dig', answer: 'dig', opts: [{ word: 'dog' }, { word: 'dig' }] };
-        lockVoice(); const first = look(); lockVoice(true); const then = look(); b.click(); const heard = $('say').textContent, still = clean && !helped;
+        q = { subject: 'read', level: 1, style: 'big', prompt: 'dig', say: 'dig', answer: 'dig', opts: [{ word: 'dog' }, { word: 'dig' }] };
+        lockVoice(); const first = look(); lockVoice(true); const then = look(); b.click(); const heard = $('say').textContent, still = clean && !helped, all = look();
         clean = false; lockVoice(); const after = look();
         q = was; [listens, voice, subject] = old; clean = true; lockVoice();
-        return [first, then, heard, still, after, startOf({ say: 'The red hen sat down.' }), likeWord('knee'), likeWord('city'), likeWord('the'), likeWord('chip'), likeWord('chorus')]`),
-      ['hidden', '👄 Help me start', '👄 It starts like desk.', true, '🔊 Hear it', 'It starts: The red…', '', 'sun', 'that', 'chin', ''],
+        begun = false; return [first, then, heard, still, all, after, likeWord('knee'), likeWord('city'), likeWord('the'), likeWord('chip'), likeWord('chorus')]`),
+      ['hidden', '👄 Help me start', '👄 d · i · g', true, '🔊 Read it all', '🔊 Hear it', '', 'sun', 'that', 'chin', ''],
     );
     // Plans: steps run in order and loop, a dance ends where it began, friends get them, and a job is only done by the right plan.
     const pond = await ann.run('return GO + HOME.findIndex(h => h[0] === "pond")');
@@ -416,8 +416,8 @@ async function main() {
         countStreak('read', false, 1); const saved = streak; countStreak('read', false, 1); const half = streak;
         powers = 0; q = was;
         const now = islandNow(), won = world; world = { ...world, stage: world.quest.length, hp: 0, done: [], taken: map.items.map((_, i) => i) }; const next = islandNow(); world = won;
-        return [paid > 0, saved, half, next - world.island, startOf({ say: ', something, has my hat?' }), startOf({ say: 'I , something, my bike to the lake.' })]`),
-      [true, 40, 20, 1, 'It starts: has…', 'It starts: I…'],
+        return [paid > 0, saved, half, next - world.island]`),
+      [true, 40, 20, 1],
     );
     // Someone leaves: the monster gets smaller for those who stay.
     const big = await host.run('return world.max');

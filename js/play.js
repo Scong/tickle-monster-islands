@@ -19,7 +19,7 @@ function ask() {
   // Science and world questions use words that a new reader has not met yet, so the voice is there from the start.
   if (['science', 'world'].includes(q.subject) && levels.read < 5) q = { ...q, free: true, open: true };
   clean = true;
-  listened = helped = false;
+  listened = helped = begun = false;
   misses = 0;
   gold = !q.mystery && Math.random() < (hasPower('gold') ? 0.24 : 0.12);
   $('card').classList.toggle('gold', gold);
@@ -85,6 +85,7 @@ let stuckTimer,
   helped = false, // the normal button was used before any miss
   offer = false, // the button would use a free listen now
   starter = '', // how the words begin, when the button helps to start
+  begun = false, // that help was used, so now the button reads it all
   toListen = 0; // right answers since the last free listen
 function lockVoice(stuck = false) {
   clearTimeout(stuckTimer);
@@ -102,9 +103,15 @@ function lockVoice(stuck = false) {
       q.style !== 'long',
     start = waits && startOf(q);
   offer = listens > 0 && !listened && clean && !q.done && (waits || !q.free);
-  starter = stuck && !offer && start;
-  $('speak').textContent = offer ? `🔊 Free listen (${listens})` : starter ? '👄 Help me start' : '🔊 Hear it';
-  $('speak').style.visibility = (q.mystery && !q.talk) || (waits && !offer && !(stuck && (starter || !start))) ? 'hidden' : ''; // keeps its space, so nothing jumps
+  starter = stuck && !offer && !begun && start;
+  $('speak').textContent = offer
+    ? `🔊 Free listen (${listens})`
+    : starter
+      ? '👄 Help me start'
+      : begun && waits
+        ? '🔊 Read it all'
+        : '🔊 Hear it';
+  $('speak').style.visibility = (q.mystery && !q.talk) || (waits && !offer && !(stuck && (starter || begun || !start))) ? 'hidden' : ''; // keeps its space, so nothing jumps
   if (waits && !stuck) stuckTimer = setTimeout(() => lockVoice(true), STUCK);
 }
 // Reading a story page out loud to a grown-up. The game can't hear it, so the grown-up says so, once for each page.
@@ -182,8 +189,11 @@ $('harder').onclick = () => {
 $('speak').onclick = () => {
   if (!q) return;
   if (starter) {
-    $('say').textContent = `👄 ${starter}`;
-    return speak(starter);
+    const { show, say } = starter;
+    $('say').textContent = `👄 ${show}`;
+    begun = true;
+    lockVoice(true); // next time it reads everything
+    return speak(say);
   }
   if (offer) {
     listens--;

@@ -7,7 +7,7 @@ A co-op pixel-art learning game for 1 to 6 players, made with dyslexic readers i
 - **Secret rooms:** secret messages, solved mysteries and rooms fill a detective notebook. Tap a finished island on the sea map and finish it again to find the escape room under it, with locks that ask about the notebook. With friends, each clue there is for one player to read out loud. The secret messages plan a party, which happens at home once a chapter is full.
 - **Home:** gems and subject points build an island that grows from a camp to a kingdom, with a tower that never ends. Move things, name it, pick the ground, and leave gifts on friends' islands.
 - **Play:** one player starts a game. The others type its 3 secret words. Keep the starter's page open, because that browser runs the world.
-- **Voice help:** the reader stays hidden until a miss. After 15 seconds, "Help me start" says only how the words begin. Choose "Any time" for a child who needs more.
+- **Voice help:** the reader stays hidden until a miss. After 15 seconds, "Help me start" sounds out a short word or reads most of a sentence. Tap again to hear it all. Choose "Any time" for a child who needs more.
 
 ## Host your own
 

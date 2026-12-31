@@ -141,7 +141,6 @@ function lockStage(notes, level) {
 }
 // What the voice says for a sign of the key. Nothing, if a part has no sound of its own on a clip.
 const keySounds = text => {
-  const parts = text.split('   ').map(x => x.split(' = ')[1]),
-    same = { c: 'k', ck: 'k', ll: 'l' };
-  return parts.every(x => /^([a-pr-z]|sh|ch|ck|ll)$/.test(x)) ? parts.map(x => `/${same[x] || x}/.`).join(' ') : '';
+  const parts = text.split('   ').map(x => x.split(' = ')[1]);
+  return parts.every(x => /^([a-pr-z]|sh|ch|th|ck|ll|ss|ff|zz)$/.test(x)) ? saySounds(parts) : '';
 };

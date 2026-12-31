@@ -9,7 +9,7 @@ for (const sub of ['sounds', 'read', 'science', 'world'])
     for (let i = 0; i < MANY; i++)
       for (let q = G.makeQuestion(sub, level, null); q; q = q.next) {
         [q.say, q.after, q.lead, q.means].forEach(add);
-        if (!q.talk) add(G.startOf(q));
+        if (!q.talk) add(G.startOf(q)?.say);
         if (q.opts && !q.story) for (const o of q.opts) if (o.word.length > 1 && !/\s/.test(o.word)) add(o.word);
       }
 for (const band of G.TALES) for (const { pages } of band) for (const p of pages) [p.text, p.ask, p.opts[0]].forEach(add);
@@ -29,7 +29,7 @@ for (let level = 1; level <= 13; level++)
   ...G.NAMES.map(n => `I am ${n}.`),
 ].forEach(add);
 G.THANKS.forEach(add);
-for (const x of G.SECRETS.flat()) [G.secretText(x), G.secretText(x, 'something'), '/sh/. /ch/.'].forEach(add);
+for (const x of G.SECRETS.flat()) [G.secretText(x), G.secretText(x, 'something'), '/sh/. /ch/. /th/.'].forEach(add);
 for (const band of G.FAKES) Object.keys(band).forEach(add);
 for (const band of G.UNTAUGHT) for (const x of band) add(x.word);
 [
