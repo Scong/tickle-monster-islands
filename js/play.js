@@ -161,17 +161,21 @@ function lockVoice(stuck = false) {
       !q.talk &&
       !q.input &&
       q.style !== 'long',
-    start = waits && startOf(q);
-  offer = listens > 0 && !listened && clean && !q.done && (waits || !q.free);
-  starter = stuck && !offer && !begun && start;
+    start = waits && startOf(q),
+    sounds = waits && soundsOnly(q); // a word to sound out: the button says its sounds, and the whole word only after a try
+  offer = !sounds && listens > 0 && !listened && clean && !q.done && (waits || !q.free);
+  starter = sounds ? start : stuck && !offer && !begun && start;
   $('speak').textContent = offer
     ? `🔊 Free listen (${listens})`
-    : starter
-      ? '👄 Help me start'
-      : begun && waits
-        ? '🔊 Read it all'
-        : '🔊 Hear it';
-  $('speak').style.visibility = (q.mystery && !q.talk) || (waits && !offer && !(stuck && (starter || begun || !start))) ? 'hidden' : ''; // keeps its space, so nothing jumps
+    : sounds
+      ? '👄 Say the sounds'
+      : starter
+        ? '👄 Help me start'
+        : begun && waits
+          ? '🔊 Read it all'
+          : '🔊 Hear it';
+  $('speak').style.visibility =
+    (q.mystery && !q.talk) || (waits && !offer && !sounds && !(stuck && (starter || begun || !start))) ? 'hidden' : ''; // keeps its space, so nothing jumps
   if (waits && !stuck) stuckTimer = setTimeout(() => lockVoice(true), STUCK);
 }
 // Reading a story page out loud to a grown-up. The game can't hear it, so the grown-up says so, once for each page.

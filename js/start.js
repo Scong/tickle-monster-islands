@@ -29,6 +29,8 @@ function soundsIn(word) {
     : [];
 }
 const saySounds = parts => parts.map(x => `/${USUAL[x] || x}/.`).join(' ');
+// One short word that can be sounded out, in the levels where that is what is being learned.
+const soundsOnly = q => q.level <= 3 && soundsIn(q.say.trim()).length > 0;
 // show: what the page says. say: what the voice says.
 function startOf(q) {
   const same = text => ({ show: text, say: text });

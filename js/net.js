@@ -131,6 +131,7 @@ function invite(code = newCode(), tries = 0) {
       sync();
     });
     c.on('data', d => {
+      if (gotMail(c.peer, d)) return;
       const old = players[c.peer],
         p = (players[c.peer] = cleanPlayer(d)),
         n = newTickles(old, p);
@@ -191,6 +192,7 @@ function join(code, again = false) {
     const c = (hostConn = mine.connect(PREFIX + code, { reliable: true }));
     c.on('data', d => {
       if (peer !== mine) return;
+      if (gotMail('host', d)) return;
       if (d?.full) return fail('That game is full.');
       if (d?.bye && started) {
         save();

@@ -70,6 +70,7 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | `js/play.js`, `js/quests.js`               | Answering, tools, treasure, walking, puzzle notes                                                          |
 | `js/draw.js`, `js/atlas.js`, `js/art.js`   | The island, the sea map, pixel art                                                                         |
 | `js/state.js`, `js/lobby.js`, `js/util.js` | Shared state and saving, start screen, small helpers                                                       |
+| `js/mail.js`                               | Sending a reader's report to another player, after an OK                                                   |
 | `js/report.js`                             | The grown-up page: progress, own words, backups                                                            |
 
 Raise `VERSION` in `index.html` with every release, so nobody plays with old files.

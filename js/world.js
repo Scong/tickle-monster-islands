@@ -311,6 +311,7 @@ function sync() {
     sub: SUBS.indexOf(subject),
     at: levels[subject],
     climb: climbNow(), // in eighths
+    mail: true, // this version can send its report
   };
   if (!isHost) {
     if (hostConn?.open) hostConn.send(me);
@@ -354,6 +355,7 @@ const cleanPlayer = p => ({
   sub: int(p?.sub, SUBS.length - 1),
   at: Math.max(1, int(p?.at, LEVELS.length)),
   climb: int(p?.climb, 10),
+  mail: p?.mail === true,
   home: int(p?.home, 2 ** HOME.length - 1),
   gild: int(p?.gild, 2 ** HOME.length - 1),
   decor: cleanDecor(p?.decor),

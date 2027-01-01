@@ -105,8 +105,8 @@ function soundQuestion(level, last) {
 }
 // Three sounds make a word. First the voice says the sounds and names the pictures. Then only the word is there, and the button says its sounds.
 // Later the wrong pictures share letters with the word, so a look at the first letter is not enough.
-function blendQuestion(level, last) {
-  const all = LEVELS[0].words.filter(x => soundsIn(x.word).length === 3 && !['egg', 'gem'].includes(x.word)),
+function blendQuestion(level, last, words = LEVELS[0].words) {
+  const all = words.filter(x => x.pic).filter(x => soundsIn(x.word).length === 3 && !['egg', 'gem'].includes(x.word)),
     it = rested(
       all.filter(x => 'blend' + x.word !== last?.key),
       x => x.word,

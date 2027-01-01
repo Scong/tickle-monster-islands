@@ -45,19 +45,19 @@ function showReport(name) {
 }
 
 // First on the page: one button that copies all of it, for asking somebody, or an AI helper, what to change.
-function copyPanel(st, extra) {
+function copyPanel(title, text) {
   const box = el('textarea'),
     note = el('p'),
     more = el('details', '', [el('summary', 'See what it says'), box]);
-  box.value = numbersText(st, extra);
+  box.value = text;
   box.readOnly = true;
   box.setAttribute('aria-label', 'All the numbers');
   note.setAttribute('role', 'status');
   return panel(
-    '📋 Help make the game better',
+    title,
     el(
       'p',
-      'Copy this report and paste it where you ask for changes. It has no names and none of your own words, and it goes nowhere unless you paste it.',
+      'Copy this report and paste it where you ask for changes. It has no names and none of your own words, and it only goes where you paste it, or to a player you said OK to.',
     ),
     Object.assign(
       button('📋 Copy the report', () => {
@@ -124,6 +124,8 @@ function climbPanel(st) {
   return p;
 }
 
+// The same text as on the page, to send to another player.
+const reportText = name => readerPanels(name)[0].querySelector('textarea').value;
 function readerPanels(name) {
   const s = saves[name] || {},
     at = cleanLevels(s.levels).read,
@@ -245,23 +247,26 @@ function readerPanels(name) {
   });
   again.append(start);
   const climb = climbPanel(st),
-    copy = copyPanel(st, [
-      `Version ${VERSION}`,
-      `Reading now: ${levelNow}`,
-      `Mixes up: ${mixes.map(m => `${m.pair} ${m.n}`).join(', ') || 'nothing yet'}`,
-      ...mysteryRows(st).map(r => `Mystery words, ${r}`),
-      timeRow(st, now),
-      `Answers on each of the last 7 days: ${week.join(', ')}`,
-      `Missed lately: ${
-        hard
-          .filter(k => !words.includes(k))
-          .slice(-30)
-          .join(' / ') || 'nothing'
-      }`,
-      '',
-      'RIGHT FIRST TIME, by level, since the start',
-      ...levelRows.map(r => `${SUBJECTS[r.sub].icon} ${r.n}. ${r.name}: ${r.pct}% of ${r.all}`),
-    ]);
+    copy = copyPanel(
+      '📋 Help make the game better',
+      numbersText(st, [
+        `Version ${VERSION}`,
+        `Reading now: ${levelNow}`,
+        `Mixes up: ${mixes.map(m => `${m.pair} ${m.n}`).join(', ') || 'nothing yet'}`,
+        ...mysteryRows(st).map(r => `Mystery words, ${r}`),
+        timeRow(st, now),
+        `Answers on each of the last 7 days: ${week.join(', ')}`,
+        `Missed lately: ${
+          hard
+            .filter(k => !words.includes(k))
+            .slice(-30)
+            .join(' / ') || 'nothing'
+        }`,
+        '',
+        'RIGHT FIRST TIME, by level, since the start',
+        ...levelRows.map(r => `${SUBJECTS[r.sub].icon} ${r.n}. ${r.name}: ${r.pct}% of ${r.all}`),
+      ]),
+    );
   return [copy, practice, climb, list, mystery, right, play, again];
 }
 

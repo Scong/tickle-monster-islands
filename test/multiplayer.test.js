@@ -98,6 +98,26 @@ async function main() {
     assert.deepEqual(await Promise.all(pages.map(p => p.run('return bossAwake()'))), [true, true, true], 'the sounds wake the monster');
     await Promise.all(pages.map(p => p.run('rung = 9; me = { ...me, lvl: questLevel(), sub: 0 }; sync()'))); // from here on they all read words
     await sleep(250);
+    // A report goes straight to the player who asked, after an OK, with no names in it. One that nobody asked for is thrown away.
+    const annId = await ann.run('return peer.id'),
+      tapRest = t => `[...$('rest').querySelectorAll('button')].find(b => b.textContent.includes('${t}')).click()`;
+    await Promise.all(pages.map(p => p.run("$('rest').hidden = true")));
+    await bo.run("hostConn.send({ report: 'junk' })");
+    await host.run(`askReport('${annId}')`);
+    await sleep(300);
+    assert.deepEqual(
+      [await ann.run("return !$('rest').hidden"), await bo.run("return $('rest').hidden"), await host.run("return $('rest').hidden")],
+      [true, true, true],
+    );
+    await ann.run(tapRest('OK'));
+    await sleep(400);
+    const [report, name, heads] = [
+      await host.run("return $('rest').querySelector('textarea').value"),
+      await ann.run('return me.name'),
+      await host.run('return Object.keys(players).length'),
+    ];
+    assert(report.startsWith('Tickle Monster Islands') && report.includes('ROW BY ROW') && !report.includes(name) && heads === 2);
+    await host.run(tapRest('Done'));
     // Finding the last word finishes a word hunt, with nothing else to do.
     await host.run("const w = newWorld(5); w.quest = makeQuest(['sort'], makeMap(w.seed, w.gems, w.layout), 1, 3); setWorld(w); sync()");
     await sleep(250);
@@ -400,7 +420,7 @@ async function main() {
         [...r.querySelectorAll('button')].find(b => /Play on/.test(b.textContent)).click(); world = won; powers = 0; return [early, shown, r.hidden, session.played]`),
       [true, true, true, 0],
     );
-    // Waiting brings help to start, which still counts. The whole voice comes after a try.
+    // A short word gets its sounds straight away, and the whole word only after a try. For a sentence, waiting brings help to start.
     assert.deepEqual(
       await ann.run(`
         const was = q, b = $('speak'), look = () => (b.style.visibility ? 'hidden' : b.textContent), old = [listens, voice, subject];
@@ -408,9 +428,24 @@ async function main() {
         q = { subject: 'read', level: 1, style: 'big', prompt: 'dig', say: 'dig', answer: 'dig', opts: [{ word: 'dog' }, { word: 'dig' }] };
         lockVoice(); const first = look(); lockVoice(true); const then = look(); b.click(); const heard = $('say').textContent, still = clean && !helped, all = look();
         clean = false; lockVoice(); const after = look();
+        clean = true; begun = false; q = { ...q, style: 'sentence', prompt: 'The cat sat.', say: 'The cat sat.' }; lockVoice(); const line = look(); lockVoice(true); const stuck = look();
         q = was; [listens, voice, subject] = old; clean = true; lockVoice();
-        begun = false; return [first, then, heard, still, all, after, likeWord('knee'), likeWord('city'), likeWord('the'), likeWord('chip'), likeWord('chorus')]`),
-      ['hidden', '👄 Help me start', '👄 d · i · g', true, '🔊 Read it all', '🔊 Hear it', '', 'sun', 'that', 'chin', ''],
+        begun = false; return [first, then, heard, still, all, after, line, stuck, likeWord('knee'), likeWord('city'), likeWord('the'), likeWord('chip'), likeWord('chorus')]`),
+      [
+        '👄 Say the sounds',
+        '👄 Say the sounds',
+        '👄 d · i · g',
+        true,
+        '👄 Say the sounds',
+        '🔊 Hear it',
+        'hidden',
+        '👄 Help me start',
+        '',
+        'sun',
+        'that',
+        'chin',
+        '',
+      ],
     );
     // Plans: steps run in order and loop, a dance ends where it began, friends get them, and a job is only done by the right plan.
     const pond = await ann.run('return GO + HOME.findIndex(h => h[0] === "pond")');

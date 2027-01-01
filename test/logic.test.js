@@ -2,6 +2,7 @@
 const assert = require('assert');
 const {
   startOf,
+  soundsOnly,
   likeWord,
   legAt,
   legsOf,
@@ -695,6 +696,12 @@ assert.equal(helpWith('Put it in the , something, now.'), 'Put it in the…');
 assert.equal(helpWith('A duck has it to get up, up, up.'), 'A duck has it to get up,…');
 assert.equal(helpWith('The king had a ring. Is it in the bath?'), 'The king had a ring.');
 assert.deepEqual(startOf({ say: 'dish', prompt: 'dish', level: 2 }), { show: 'd · i · sh', say: '/d/. /i/. /sh/.' });
+assert(
+  soundsOnly({ say: 'bat', level: 1 }) &&
+    !soundsOnly({ say: 'said', level: 1 }) &&
+    !soundsOnly({ say: 'A cat sat.', level: 1 }) &&
+    !soundsOnly({ say: 'bat', level: 4 }),
+);
 assert.deepEqual(startOf({ say: 'sock', level: 2 }), { show: 'Listen to the sounds!', say: '/s/. /o/. /k/.' });
 assert.equal(helpWith('dish', 4), 'It starts like dog.');
 for (const w of ['ring', 'was', 'ball', 'car', 'go', 'she', 'my', 'cake', 'rain', 'cold', 'quick', 'I'])
@@ -889,6 +896,14 @@ assert.equal(makeQuest(['mystery'], makeMap(1, 0, 'maze'), 0)[0].type, 'mystery'
   const first = Array.from({ length: 1500 }, () => makeQuestion('read', 1, null, [], [], false, [], 0));
   assert(first.every(x => !x.opts || x.opts.length > 2));
   assert(first.filter(x => x.style === 'sentence').length < 300);
+  const near = (n, want) => Math.abs(n / first.length - want) < 0.06;
+  assert(near(first.filter(x => x.key.startsWith('blend')).length, 0.4), 'it starts with what Sounds ended with');
+  const hearts = first.filter(x => x.heart);
+  assert(hearts.length < 170 && new Set(hearts.map(x => x.key)).size <= 4, 'a few heart words, and the same ones');
+  const due = [{ key: 'A map can dig.', level: 1 }],
+    back = part =>
+      Array.from({ length: 300 }, () => makeQuestion('read', 1, null, [], due, false, [], part)).filter(x => x.comeback).length;
+  assert(back(0) === 0 && back(1) > 60, 'missed words wait until the first part is done');
 }
 // A home island has room for everyone in the open, a path to everything, and stars for what you learn.
 {

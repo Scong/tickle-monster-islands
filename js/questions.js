@@ -956,7 +956,7 @@ function sentenceQuestion(kind, i, level) {
   }
 }
 // A word to learn by heart: heard, then tapped or spelled.
-function heartQuestion(i, level) {
+function heartQuestion(i, level, easy = false) {
   const base = {
     key: i.word,
     answer: i.word,
@@ -968,13 +968,13 @@ function heartQuestion(i, level) {
     free: true,
     talk: true,
   };
-  if (i.word.length > 2 && i.word.length < 7 && Math.random() < 0.35)
+  if (!easy && i.word.length > 2 && i.word.length < 7 && Math.random() < 0.35)
     return { ...base, ask: '❤️ Heart word! Listen. Spell it!', hard: true, tiles: shuffle([...i.word]) };
   const near = [...HEARTS.slice(0, level), LEVELS.slice(0, level).flatMap(l => [...l.words, ...(l.more || [])].map(x => x.word))]
     .flat()
     .filter(x => x !== i.word && !alike(x, i.word))
     .map(x => [looksLike(x, i.word) + Math.random(), x])
-    .sort((a, b) => b[0] - a[0])
+    .sort((a, b) => (easy ? a[0] - b[0] : b[0] - a[0])) // look-alikes only once the word is known a little
     .slice(0, 5);
   return {
     ...base,
@@ -1001,7 +1001,12 @@ function typedQuestion(base, i, mode) {
   if (mode === 'flash') return { ...base, ask: 'Look fast! Then type it.', prompt: i.word, input: true, flash: true, hard: true };
 }
 // part: how much of the level has been taught. All of it, if left out.
+// The very first part of reading comes straight after Sounds, so it starts with what was just learned: a word, its sounds, and pictures.
+const isBridge = (level, part) => level === 1 && part === 0;
+const BRIDGE = 0.4; // how many are like that
 function readQuestion(level, last, want, boss, part) {
+  const bridge = !want && isBridge(level, part);
+  if (bridge && Math.random() < BRIDGE) return blendQuestion(BLEND + 1, last, levelAt(level, part).words);
   const L = levelAt(level, want ? undefined : part),
     newer = a => {
       const some = L.newest?.(a) || [];
@@ -1024,7 +1029,9 @@ function readQuestion(level, last, want, boss, part) {
   if (kind === 'stories') return storyQuestion(fresh(L.stories));
   if (kind !== 'word') return sentenceQuestion(kind, find(L[kind]), level);
   const known = want && L.heart?.find(x => x.word === want);
-  if (known || (!want && L.heart && Math.random() < 0.3)) return heartQuestion(known || fresh(L.heart), level);
+  // To begin with there are few heart words, and always the same ones, so they can be learned.
+  if (known || (!want && L.heart && Math.random() < (bridge ? 0.15 : 0.3)))
+    return heartQuestion(known || fresh(bridge ? L.heart.slice(0, 4) : L.heart), level, bridge);
   const all = [...L.words, ...(L.more || [])],
     i = (want && find(all)) || fresh(Math.random() < 0.6 ? L.words : all),
     base = { key: i.word, answer: i.word, say: i.word, after: i.word, means: level >= 9 && !L.mode?.includes('def') && meaning(i.word) };
@@ -1243,7 +1250,11 @@ function factQuestion(subject, level, last, key) {
 // due: words this reader missed on another day, as { key, level }. boss: a monster is awake, so stories come up more.
 function makeQuestion(subject, level, last, review = [], due = [], boss = false, own = [], part) {
   if (last?.next && last.subject === subject && last.level === level) return { ...last.next, subject, level };
-  const again = Math.random() < 0.4 ? shuffle(due.filter(d => (d.sub || 'read') === subject && d.key !== last?.key))[0] : null;
+  // Missed words wait until the first part is done: there can be a lot of them, from when it was all too hard.
+  const again =
+    !(subject === 'read' && isBridge(level, part)) && Math.random() < 0.4
+      ? shuffle(due.filter(d => (d.sub || 'read') === subject && d.key !== last?.key))[0]
+      : null;
   if (again) {
     const q =
       subject !== 'read'

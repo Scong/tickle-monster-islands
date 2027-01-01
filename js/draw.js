@@ -782,6 +782,14 @@ function showScore(id) {
   row.className = 'actions';
   row.append(
     button(id === 'me' ? '🏠 Home' : '🏠 Visit', () => openHome(id)),
+    ...(canAsk(id)
+      ? [
+          button('📋 Report', () => {
+            showScore('');
+            askReport(id);
+          }),
+        ]
+      : []),
     ...(id === 'me'
       ? SUBS.filter(k => k !== subject).map(k => button(SUBJECTS[k].icon, () => switchSubject(k), `Play ${SUBJECTS[k].name}`))
       : []),
