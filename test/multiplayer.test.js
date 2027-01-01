@@ -84,6 +84,20 @@ async function main() {
     );
     await sleep(250);
     assert.equal(await host.run('return world.shield'), false, 'a friend can pop the bubble');
+    // When one of them is still working on sounds, riddles turn into sounds to push together, and everyone sees the same pictures.
+    await ann.run(
+      "const was = subject; subject = 'sounds'; me = { ...me, lvl: questLevel(), sub: SUBS.indexOf('sounds') }; sync(); subject = was",
+    );
+    await sleep(250);
+    await host.run('setWorld(newWorld(10)); sync()');
+    await sleep(250);
+    assert.deepEqual(await bo.run('return [stage().type, stage().pics, / · /.test(questGoal())]'), ['trail', true, true]);
+    await ann.run(
+      `${WALK} const st = stage(); for (const g of st.good) { await go(st.cells[g]); answerQuest(g); await new Promise(r => setTimeout(r, 200)); }`,
+    );
+    assert.deepEqual(await Promise.all(pages.map(p => p.run('return bossAwake()'))), [true, true, true], 'the sounds wake the monster');
+    await Promise.all(pages.map(p => p.run('rung = 9; me = { ...me, lvl: questLevel(), sub: 0 }; sync()'))); // from here on they all read words
+    await sleep(250);
     // Finding the last word finishes a word hunt, with nothing else to do.
     await host.run("const w = newWorld(5); w.quest = makeQuest(['sort'], makeMap(w.seed, w.gems, w.layout), 1, 3); setWorld(w); sync()");
     await sleep(250);
@@ -92,7 +106,9 @@ async function main() {
     );
     assert.deepEqual(await Promise.all(pages.map(p => p.run('return bossAwake()'))), [true, true, true], 'the word hunt wakes the monster');
     // One friend cracks the secret message, and everybody gets the page.
-    await host.run('setWorld(newWorld(5)); sync()');
+    await host.run(
+      "const w = newWorld(5); w.quest = makeQuest(['secret'], makeMap(w.seed, w.gems, w.layout), 1, 3, notes); setWorld(w); sync()",
+    );
     await sleep(250);
     assert.deepEqual(
       await ann.run(`
@@ -202,7 +218,7 @@ async function main() {
     assert.deepEqual(
       await host.run(`
         const was = world; world = { ...world, quest: makeQuest(['sort'], map, 1, 3), stage: 0, done: [] }; const { cells } = whereNow(), st = stage();
-        $('goal').click(); const out = [cells.length === st.cells.length, !$('toast').hidden, NOTE.sort(st, 0)[0].textContent === st.ask, String(frame).includes('drawGoal')]; world = was; hud(); return out`),
+        hud(); $('goal').click(); const out = [cells.length === st.cells.length, /^👇/.test($('goal').textContent), NOTE.sort(st, 0)[0].textContent === st.ask, String(frame).includes('drawGoal')]; world = was; goalHow = ''; hud(); return out`),
       [true, true, true, true],
     );
     // Missing nearly all of the first reading part leads back to blending, with reading still open.
@@ -210,7 +226,7 @@ async function main() {
       await ann.run(`
         const was = [levels, unlocked, rung, hist, marks, subject, chosen]; levels = { ...levels, read: 1, sounds: 4 }; unlocked = { ...unlocked }; marks = { ...marks }; rung = 0; hist = { ...hist, read: Array(5).fill(false) };
         moveLevel('read'); const out = [subject, levels.sounds, levels.read, hist.read.length];
-        [levels, unlocked, rung, hist, marks, subject] = was; chooseAdventure(was[6]); me = { ...me, lvl: puzzleLevel() }; save(); ask(); return out`),
+        [levels, unlocked, rung, hist, marks, subject] = was; chooseAdventure(was[6]); me = { ...me, lvl: questLevel() }; save(); ask(); return out`),
       ['sounds', 5, 1, 0],
     );
     // A friend at home with no steps wanders about, even if a start spot was picked.

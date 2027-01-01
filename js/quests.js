@@ -2,17 +2,6 @@
 
 // ---------- quests ----------
 const IN_TURN = ['order', 'trail']; // puzzles where the answers come one after another
-const QUEST_NEWS = {
-  jobs: () => '⭐ Star jobs! Everyone take a star spot!',
-  spell: () => '🔤 Walk on the letters to spell the picture!',
-  sort: () => '🧺 Word hunt! Split up and find the right words!',
-  code: () => '🔐 Locked in! Read the signs to find the code!',
-  lock: () => `🔒 The locks ask about ${whoseBook()} notebook 📓!`,
-  secret: () => '🔣 A secret message! Find the 3 signs that crack it!',
-  order: () => '📜 Mixed-up story! Find what comes first!',
-  trail: st => `🗝️ Riddle trail! ${st.texts[0]}`,
-  mystery: st => `🔎 Mystery! Someone hid the ${st.thing} ${st.pic}!`,
-};
 const solvedNews = st =>
   st.type === 'mystery'
     ? `✅ Yes! ${st.suspects[st.who]?.name} hid the ${st.thing}! `
@@ -67,7 +56,7 @@ function questGoal() {
   const st = stage(),
     d = world.done;
   if (st.type === 'spell') return `Spell ${st.pic} ${[...st.word].map((c, i) => (i < d.length || listening() ? c : '_')).join(' ')}`;
-  if (st.type === 'sort') return `${st.ask} (${d.length} of ${st.good.length})`;
+  if (st.type === 'sort') return `${st.pics ? st.pic + ' ' : ''}${st.ask} (${d.length} of ${st.good.length})`;
   if (st.type === 'jobs') return `⭐ Star jobs (${d.length} of ${st.cells.length})`;
   if (st.type === 'order') return `📜 What comes ${['first', 'next', 'next', 'last'][d.length]}?`;
   if (st.type === 'trail') return `🗝️ ${st.texts[d.length]}`;
@@ -180,6 +169,9 @@ function guess(text, right, then, miss) {
   restGuess(b);
   return b;
 }
+// A word to pick. In a picture puzzle only the picture shows, so that matching letters is not enough.
+const wordAt = (st, i) =>
+  st.pics ? para(picFor(st.words[i]), 'pic') : para(`${listening() ? picFor(st.words[i]) : ''} ${st.words[i]}`.trim());
 const NOTE = {
   // First find the signs. Then every line that is left stands side by side, so you read them all to pick the next one.
   order: (st, i) => {
@@ -206,8 +198,8 @@ const NOTE = {
   },
   trail: (st, i) => [
     para(st.texts[world.done.length], 'clue'),
-    para(`${listening() ? picFor(st.words[i]) : ''} ${st.words[i]}`.trim()),
-    hear(st.words[i]),
+    wordAt(st, i),
+    st.pics ? button('🔊', () => speak(SAY[st.type](st, i)), 'Hear it') : hear(st.words[i]),
     guess(
       'This one!',
       () => st.good[world.done.length] === i,
@@ -217,8 +209,8 @@ const NOTE = {
   ],
   sort: (st, i) => [
     para(st.ask, 'clue'), // right here, so nobody has to look up to remember it
-    para(`${listening() ? picFor(st.words[i]) : ''} ${st.words[i]}`.trim()),
-    ...(listening() ? [hear(`${st.words[i]}. ${st.ask}.`)] : []),
+    wordAt(st, i),
+    ...(st.pics || listening() ? [st.pics ? button('🔊', () => speak(SAY[st.type](st, i)), 'Hear it') : hear(SAY.sort(st, i))] : []),
     guess(
       'This one!',
       () => st.good.includes(i),
@@ -310,8 +302,8 @@ function signFor(st, i) {
 const withGap = text => text.split(': ').pop().replace('___', 'something');
 const SAY = {
   order: (st, i) => st.texts[i],
-  trail: (st, i) => `${st.words[i]}. ${st.texts[world.done.length]}`,
-  sort: (st, i) => `${st.words[i]}. ${st.ask}. Is ${st.words[i]} right?`,
+  trail: (st, i) => `${st.words[i]}. ${sayLine(st.texts[world.done.length])}`,
+  sort: (st, i) => `${st.words[i]}. ${st.ask}.`,
   lock: (st, i) => withGap(st.texts[i]),
   secret: (st, i) => (i < 3 ? keySounds(st.texts[i]) : withGap(st.ask)),
   code: (st, i) => (i < 3 ? st.texts[i] : 'What is the code?'),

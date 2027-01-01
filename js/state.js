@@ -267,6 +267,8 @@ const listening = () => subject === 'sounds';
 // Puzzles and tales use words from the level before until every part of this one has been taught.
 const inPart = () => rung < lastPart(levels.read);
 const puzzleLevel = () => (listening() ? 1 : Math.max(1, levels.read - inPart()));
+// For the puzzles everyone shares. 0: still working on sounds or the first words, so pictures and sounds.
+const questLevel = () => (listening() ? 0 : levels.read - inPart());
 // Someone new gets whole levels until their first miss, so a strong reader climbs fast. After that it goes part by part.
 const firstPart = () => (slipped.read ? 0 : lastPart(levels.read));
 const cleanRung = n => Math.min(lastPart(levels.read), int(n ?? firstPart(), 9));

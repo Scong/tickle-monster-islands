@@ -21,7 +21,13 @@ function setWorld(next) {
 // Island news is read aloud to someone who isn't reading yet.
 function tellNews(text, still) {
   news(text, still);
-  if (listening()) speakNews(text.replace(/\p{Extended_Pictographic}/gu, '') + (stage()?.type === 'sort' ? ` ${stage().ask}.` : ''));
+  if (listening())
+    speakNews(
+      text
+        .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '')
+        .trim()
+        .replace(/\S+( · \S+)+/g, sayLine) + (stage()?.type === 'sort' ? ` ${stage().ask}.` : ''),
+    );
 }
 const GUS_SISTER = 10; // the island where the one from the letters turns up
 function enterIsland(from, sailed, won) {
@@ -178,10 +184,10 @@ function announceQuest(before) {
       const c = was.cells[n];
       if (c) burst(X(c), Y(c) - 6, 18, ['#ffe14d', '#fff', '#5fd070']);
       beep(587, 784);
-      if (was.type === 'trail') {
+      if (was.type === 'trail' && was.texts[world.done.length]) {
         const { seed, stage: at, done } = world;
         tellNews(
-          `✅ ${was.words[n]}! 🗝️ ${was.texts[done.length]}`,
+          `✅ ${was.words[n]}. 🗝️ ${was.texts[done.length]}`,
           () => world?.seed === seed && world.stage === at && world.done.length === done.length,
         );
       }
@@ -344,7 +350,7 @@ const cleanPlayer = p => ({
   streak: int(p?.streak, 1e6),
   act: int(p?.act, 2),
   arg: int(p?.arg, 999),
-  lvl: Math.max(1, int(p?.lvl, LEVELS.length)),
+  lvl: int(p?.lvl ?? 1, LEVELS.length), // 0: not reading words yet
   sub: int(p?.sub, SUBS.length - 1),
   at: Math.max(1, int(p?.at, LEVELS.length)),
   climb: int(p?.climb, 10),
@@ -389,6 +395,7 @@ function cleanStage(q) {
     words: list(q?.words, l => text(l, 20)),
     texts: list(q?.texts, l => text(l)),
     good: list(q?.good, n => int(n, 20)),
+    pics: q?.pics === true,
     code: int(q?.code, 999),
     who: int(q?.who, 4),
     suspects: list(q?.suspects, x => ({ name: text(x?.name, 12), look: cleanLook(x?.look), alibi: int(x?.alibi, 2) })),

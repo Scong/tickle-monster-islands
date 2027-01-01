@@ -265,7 +265,7 @@ function frame(now) {
   const list = []; // [how far down the screen, draw function], drawn back to front
   addScenery(list, th);
   addQuest(list, t, small);
-  list.push([1000, () => drawGoal(t, small)]);
+  list.push([-1, () => drawGoal(t, small)]); // on the ground, under everything
   addItems(list, th, t);
   addBoss(list, th, t, dt, small);
   addPlayers(list, t, dt, small);
@@ -404,7 +404,19 @@ function addQuest(list, t, small) {
         ctx.fillRect(x - 8, y - 9, 16, 9);
         ctx.fillStyle = used ? '#ffc93c' : '#cfd3e2';
         ctx.fillRect(x - 7, y - 8, 14, 6);
-        list.push([999, () => label(st.words[i], x, y - 14 + hop, small * 1.15, used ? '#ffd86b' : '#ffffff')]);
+        const glow = used || pointing(t);
+        list.push([
+          2000, // over the names of players
+
+          () =>
+            label(
+              st.pics ? picFor(st.words[i]) : st.words[i],
+              x,
+              y - 14 + hop,
+              small * (st.pics ? 1.7 : 1.15),
+              glow ? '#ffd86b' : '#ffffff',
+            ),
+        ]);
       } else if (st.type === 'jobs')
         list.push([
           y - 2,
@@ -831,7 +843,10 @@ function hud() {
                 : `⏳ Waiting for ${players.host?.name || 'your friend'} to pick: secret room or rainbow`
               : '🌈 Go to the rainbow!'
       : questGoal();
-  if ($('goal').textContent === goal) return;
-  $('goal').textContent = goal;
+  if (goal !== goalWas) goalHow = ''; // on to the next thing
+  goalWas = goal;
+  const line = goalHow || goal;
+  if ($('goal').textContent === line) return;
+  $('goal').textContent = line;
   pop($('goal')); // something new to do
 }

@@ -57,7 +57,7 @@ function ready() {
   }
   levels[subject] = level;
   climbTo(subject, level);
-  me.lvl = puzzleLevel();
+  me.lvl = questLevel();
   drawHand();
   save();
   return true;
@@ -196,7 +196,7 @@ function switchSubject(k) {
   showScore(null);
   chooseAdventure(k);
   subject = k;
-  me = { ...me, lvl: puzzleLevel() };
+  me = { ...me, lvl: questLevel() };
   save();
   sync();
   ask();

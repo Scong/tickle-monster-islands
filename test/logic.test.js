@@ -111,6 +111,7 @@ const {
   rested,
   SORTS,
   makeQuest,
+  sayLine,
   HINTS,
   SECRETS,
   secretText,
@@ -834,6 +835,28 @@ for (const level of [5, 6])
     assert.equal(b.prompt.replaceAll(' · ', ''), b.answer);
     assert(b.lead.split(' ').length === 3 && !b.lead.includes(b.answer), b.lead);
   }
+// For somebody who does not read words yet: every puzzle made of words turns into pictures and sounds, and it can be solved.
+for (let i = 0; i < 400; i++) {
+  const m = makeMap(i + 1, 0, 'maze'),
+    [trail, sort, order] = ['trail', 'sort', 'order'].map(k => makeQuest([k], m, 0, 2)[0]);
+  for (const st of [trail, sort, order]) {
+    assert(
+      st.pics && st.cells.length === 6 && new Set(st.words.map(picFor)).size === 6 && !st.words.some(x => !picFor(x)),
+      st.words.join(),
+    );
+    assert(st.good.length >= 2 && st.good.every(n => st.words[n]), st.ask);
+  }
+  const [, how, it] = sort.ask.match(/^Find the ones that (rhyme with|start like) (\w+)$/),
+    mates = (how === 'start like' ? STARTS : RHYMES).find(g => g.some(x => x.word === it)).map(x => x.word);
+  assert(
+    sort.words.every((x, n) => x !== it && mates.includes(x) === sort.good.includes(n)),
+    `${sort.ask}: ${sort.words}`,
+  );
+  assert(trail.texts.every((t, n) => t.replaceAll(' · ', '') === trail.words[trail.good[n]]));
+  assert(/^(\/\w+\/\.? ?){3}$/.test(sayLine(trail.texts[0])), sayLine(trail.texts[0]));
+}
+assert.equal(sayLine('It is hot.'), 'It is hot.');
+assert.equal(makeQuest(['mystery'], makeMap(1, 0, 'maze'), 0)[0].type, 'mystery');
 // Blending starts with pictures that sound nothing alike, and gets closer once that goes well.
 {
   const same = () => {

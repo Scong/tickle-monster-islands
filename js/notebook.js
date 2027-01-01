@@ -204,8 +204,7 @@ function drawParty(t) {
 // Finish an island you had already finished, and there is a door to a secret room under it.
 const inRoom = () => world?.layout === 'room';
 // Everyone here reads whole pages, and there are enough that nobody finds too hard. Friends can come and go, so ask late.
-const canLock = () =>
-  ![me, ...Object.values(players)].some(p => SUBS[p.sub] === 'sounds') && lockPages(notes, sharedLevel()).length >= LOCKS;
+const canLock = () => sharedLevel() > 0 && lockPages(notes, sharedLevel()).length >= LOCKS;
 function offerRoom() {
   if (!isHost || !world.again || inRoom()) return false;
   const shut = secretPages(notes).length < LOCKS,

@@ -30,6 +30,15 @@ for (let level = 1; level <= 13; level++)
 ].forEach(add);
 G.THANKS.forEach(add);
 Object.values(G.GOAL_HOW).forEach(add);
+// What is said when a puzzle starts, and the picture puzzles.
+const heard = text => add(text.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').replace(/\S+( · \S+)+/g, G.sayLine));
+['jobs', 'spell', 'sort', 'code', 'secret', 'order'].forEach(k => heard(G.QUEST_NEWS[k]()));
+heard('The door is open!');
+for (let i = 0; i < 1500; i++)
+  for (const st of G.makeQuest(['sort', 'trail', 'mystery'], map, 0)) {
+    heard(G.QUEST_NEWS[st.type](st));
+    [st.ask && st.ask + '.', ...(st.words || [])].forEach(add);
+  }
 // The letters from the monsters at home.
 G.LETTERS.flat(2).forEach(x => x.text.flat().forEach(add));
 [...G.SMALL_WISHES.show, ...G.ENDING].forEach(add);

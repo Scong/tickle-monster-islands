@@ -670,6 +670,51 @@ function adventure(island) {
     layout = island % ROUND ? pick(maps) : 'castle'; // each round ends at a castle
   return { layout, stages: shuffle(PUZZLES).slice(0, LAYOUTS[layout].doors ? 2 : roll(0, 4) ? 1 : 0) };
 }
+// Puzzles for when somebody here does not read words yet (level 0): pictures and sounds in place of the ones made of words.
+// Mysteries, codes, spelling and star jobs stay, as the voice and the letters are enough for those.
+const SOUND_STAGES = {
+  // three words, each as sounds to push together: c · a · t
+  blends(cells) {
+    const words = [];
+    for (const { word, pic } of shuffle(LEVELS[0].words))
+      if (pic && word.length === 3 && soundsIn(word).length === 3 && word !== 'egg' && words.length < 6 && !words.some(x => alike(x, word)))
+        words.push(word);
+    return {
+      type: 'trail',
+      pics: true,
+      texts: words.slice(0, 3).map(x => soundsIn(x).join(' · ')),
+      words,
+      good: [0, 1, 2],
+      cells: spread(cells, 6, 3),
+    };
+  },
+  // three pictures that rhyme, or start the same
+  same(cells) {
+    const rhyme = Math.random() < 0.5,
+      all = rhyme ? RHYMES : STARTS,
+      group = rested(
+        all.filter(g => g.length > 2),
+        g => g[0].word,
+      ),
+      [it, ...good] = shuffle(group).slice(0, 4),
+      bad = shuffle(all.filter(g => g !== group && g[0].word[0] !== it.word[0] && !twins(g[0].word[0], it.word[0])))
+        .slice(0, 6 - good.length)
+        .map(pick),
+      words = shuffle([...good, ...bad].map(x => x.word));
+    return {
+      type: 'sort',
+      pics: true,
+      pic: it.pic,
+      ask: `Find the ones that ${rhyme ? 'rhyme with' : 'start like'} ${it.word}`,
+      words,
+      good: good.map(x => words.indexOf(x.word)),
+      cells: spread(cells, 6, 3),
+    };
+  },
+};
+const IN_SOUNDS = { trail: 'blends', order: 'blends', secret: 'blends', sort: 'same', lock: 'same' };
+// What the voice says for a line of a puzzle. Sounds with dots in between are said one by one.
+const sayLine = text => (/^\S+( · \S+)+$/.test(text) ? saySounds(text.split(' · ')) : text);
 // Build each stage in the part of the map players can reach by then.
 function makeQuest(names, map, level, players = 1, notes = []) {
   const seen = new Set();
@@ -677,7 +722,8 @@ function makeQuest(names, map, level, players = 1, notes = []) {
     const open = flood(new Map([...map.blocked, ...map.doors.slice(i).map(d => [d, WALL])]), map.start);
     const cells = map.free.filter(c => open.has(c) && !seen.has(c));
     for (const c of open.keys()) seen.add(c);
-    return STAGES[name](cells, level, players, notes);
+    if (!level && IN_SOUNDS[name]) return SOUND_STAGES[IN_SOUNDS[name]](cells);
+    return STAGES[name](cells, level || 1, players, notes);
   });
 }
 
@@ -729,14 +775,27 @@ function tickled(w, n) {
 const GOAL_HOW = {
   jobs: 'Walk to a star and do the job.',
   spell: 'Walk on the letters, one by one.',
-  sort: 'Walk to a word. Does it fit? Tap "This one!"',
+  sort: 'Walk to a word. Does it fit?',
   order: 'Walk to the signs and read them.',
   trail: 'Walk to the word that fits.',
   lock: 'Walk to a lock and read it.',
   signs: 'Walk to the signs and read them.',
+  pics: 'Walk to a picture. Does it fit?',
   gems: 'Walk to the gems.',
   laugh: 'Get a question right to make it laugh!',
   rainbow: 'Walk to the rainbow.',
   steps: 'You need steps! Get a question right.',
   last: 'You read all the signs! Now pick one.',
+};
+// Said when a puzzle starts.
+const QUEST_NEWS = {
+  jobs: () => '⭐ Star jobs! Everyone take a star spot!',
+  spell: () => '🔤 Walk on the letters to spell the picture!',
+  sort: () => '🧺 Word hunt! Split up and find the right words!',
+  code: () => '🔐 Locked in! Read the signs to find the code!',
+  lock: () => `🔒 The locks ask about ${whoseBook()} notebook 📓!`,
+  secret: () => '🔣 A secret message! Find the 3 signs that crack it!',
+  order: () => '📜 Mixed-up story! Find what comes first!',
+  trail: st => `🗝️ ${st.pics ? 'Push the sounds together!' : 'Riddle trail!'} ${st.texts[0]}`,
+  mystery: st => `🔎 Mystery! Someone hid the ${st.thing} ${st.pic}!`,
 };

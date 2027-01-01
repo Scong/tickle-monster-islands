@@ -240,14 +240,14 @@ const goalNow = sub => (sub === 'read' && inPart() ? PART_GOAL : goalFor(unlocke
 function setRung(n) {
   rung = n;
   hist.read = [];
-  me = { ...me, lvl: puzzleLevel() };
+  me = { ...me, lvl: questLevel() };
   save();
 }
 function setLevel(sub, n) {
   const up = n > levels[sub];
   levels[sub] = n;
   if (sub === 'read') rung = up ? firstPart() : lastPart(n);
-  me = { ...me, lvl: puzzleLevel() };
+  me = { ...me, lvl: questLevel() };
   hist[sub] = [];
   review = review.filter(r => r.subject !== sub);
   save();
@@ -386,7 +386,7 @@ function backToBlending() {
   unlocked.sounds = Math.max(BLEND, unlocked.sounds);
   chooseAdventure('sounds');
   subject = 'sounds';
-  me = { ...me, lvl: puzzleLevel() };
+  me = { ...me, lvl: questLevel() };
   toast("👂 Let's push some sounds together first!");
   speak('Push the sounds together!');
   sync();
@@ -421,7 +421,7 @@ function moveLevel(sub, at) {
     hist[sub] = [];
     chooseAdventure('read');
     subject = 'read';
-    me = { ...me, lvl: puzzleLevel() };
+    me = { ...me, lvl: questLevel() };
     toast('🎓 You know your sounds! Now you are ready to READ!');
     speak('You know your sounds! Now you are ready to read!');
     if (at) burst(at.x, at.y - 10, 80, PARTY, 120);

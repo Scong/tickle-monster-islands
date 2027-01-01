@@ -145,4 +145,4 @@ function soundJob(level, ease = 0) {
   return { mode: 'choose', title: q.ask, text: q.prompt, answer: show(right), opts: opts.map(show), say: sayAll({ ...q, opts }).say };
 }
 // The picture for a word, if the game has one.
-const picFor = word => [...LEVELS.flatMap(l => l.words), ...RHYMES.flat(), ...STARTS.flat()].find(x => x.word === word)?.pic || '';
+const picFor = word => [...LEVELS.flatMap(l => l.words), ...RHYMES.flat(), ...STARTS.flat()].find(x => x.word === word && x.pic)?.pic || '';
