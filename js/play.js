@@ -29,7 +29,7 @@ function pauseAnswers(ms, listen) {
     for (const x of open) x.disabled = !!x.wrong;
     if (!misses) {
       shownAt = performance.now();
-      $('say').textContent = canTap() ? '👆 Stuck on a word? Tap it!' : '';
+      $('say').textContent = tapHint();
     }
   };
   setTimeout(wake, 100);
@@ -95,7 +95,7 @@ function ask() {
   if (q.question) $('prompt').append(Object.assign(document.createElement('b'), { textContent: q.question }));
   if (!q.prompt.includes(' ') && q.prompt.length > 9) $('prompt').className = 'tiny'; // long words stay on one line
   $('opts').className = q.tiles ? 'tiles' : ['pics', 'long', 'story'].includes(q.style) ? q.style : '';
-  $('say').textContent = canTap() ? '👆 Stuck on a word? Tap it!' : '';
+  $('say').textContent = tapHint();
   if (q.opts)
     $('opts').replaceChildren(
       ...q.opts.map(o => {
@@ -244,7 +244,7 @@ function flash() {
 }
 $('subject').onclick = () => showScore('me'); // the card has the other subjects
 function showLevel() {
-  $('subject').textContent = `${SUBJECTS[subject].icon} Change`;
+  $('subject').textContent = `${SUBJECTS[subject].icon} Change subject`;
   const L = SUBJECTS[q.subject].levels,
     n = levels[q.subject];
   $('lvlname').textContent = q.subject === 'read' ? partName(n, rung) : `Level ${n}: ${L[n - 1].name}`;

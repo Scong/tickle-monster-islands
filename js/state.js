@@ -432,6 +432,7 @@ function news(text, still = () => true) {
   }
 }
 function showToast(text) {
+  if (world && $('note').hidden) clearOfMe();
   $('toast').textContent = text;
   $('toast').hidden = false;
   clearTimeout(toastTimer);

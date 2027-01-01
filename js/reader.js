@@ -5,6 +5,8 @@ const MAX_ASKED_FOR = 3; // after more words than this, it counts as heard and n
 let askedFor = [], // words of this question that the voice said
   lastWord = null; // the one tapped last
 const canTap = () => !!q && ['sentence', 'story'].includes(q.style) && !q.mystery && !q.input && !q.talk;
+// Told until it has been done a few times. After that the words need the room.
+const tapHint = () => (canTap() && stats.log.filter(r => r[11]).length < 3 ? '👆 Stuck on a word? Tap it!' : '');
 const mostlyHeard = () => askedFor.length > MAX_ASKED_FOR;
 function layWords(text) {
   askedFor = [];

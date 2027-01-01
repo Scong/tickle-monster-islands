@@ -296,7 +296,6 @@ function drawShop() {
   const back = button('◀\nBack', closeHome, world ? 'Back to the game' : 'Back'),
     show = (...rows) => $('home').replaceChildren(...rows);
   $('home').hidden = false;
-  $('home').classList.toggle('planning', homeTab === 'plans');
   if (moving >= 0) return show(...moveRows());
   const page = visit === 'kingdom' ? 'castle' : visit !== 'me' ? '' : homeTab,
     tab = (icon, name, id, ...inside) => {
@@ -332,11 +331,11 @@ function drawShop() {
   show(
     tabs,
     wide(`💎\u00a0${purse}   👑\u00a0${crowns}`),
-    ...rankRows(crowns, next),
     shelf(),
     wide(capital(thingName(choice))),
     ...(plant >= 0 ? plantRows(plant) : isTower ? towerRows() : itemRows()),
     shift,
+    ...rankRows(crowns, next),
     button('🎨 Name, ground and music', () => toTab('look')),
   );
 }

@@ -31,6 +31,8 @@ function moveCamera() {
   cam.x = fit(a.x - VIEW_W / 2, (W + 2) * T - VIEW_W);
   cam.y = fit(a.y - 12 - VIEW_H / 2, (H + 2) * T - VIEW_H);
 }
+// Messages and notes go to the half of the map where the player is not.
+const clearOfMe = () => $('over').classList.toggle('high', !atlas && !visit && Y(me.cell) - cam.y > VIEW_H * 0.55);
 let ground = null,
   actors = {},
   bits = [],
@@ -656,7 +658,15 @@ function addPlayers(list, t, dt, small) {
     list.push([
       1000 + a.y,
       () => {
-        label(`${SUBJECTS[SUBS[p.sub]].icon}${p.at} ${p.name}`, x, ny, small, id === 'me' ? '#ffe89a' : undefined, true);
+        // alone, the name is enough: a short tag hides less of the map
+        label(
+          id === 'me' && alone() ? p.name : `${SUBJECTS[SUBS[p.sub]].icon}${p.at} ${p.name}`,
+          x,
+          ny,
+          small,
+          id === 'me' ? '#ffe89a' : undefined,
+          true,
+        );
         if (p.streak >= 2)
           label(
             '🔥' + p.streak,

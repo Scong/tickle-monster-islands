@@ -87,6 +87,7 @@ function drawNote() {
   $('over').classList.remove('tall');
   clearTimeout(noteTimer);
   if (!show) return;
+  clearOfMe();
   if (reader) {
     box.replaceChildren(para(`🤫 This one is for ${reader.name}. Ask them to read it out loud!`), later());
     // they may be busy, so nobody waits for long

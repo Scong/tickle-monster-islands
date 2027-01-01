@@ -217,7 +217,7 @@ async function main() {
       await ann.run(`
         const was = [q, voice, hist, review, streak, steps, purse], out = [], wait = ms => new Promise(r => setTimeout(r, ms)), asleep = () => [...$('opts').children].every(b => b.disabled);
         const fresh = () => { for (let i = 0; i < 3000; i++) { taleDue = false; ask(); if (q.opts?.length > 2 && !q.talk && !q.vote && !q.mystery && !q.chat) return; } };
-        rush = 0; fresh(); out.push(asleep()); miss('no'); out.push(rush); fresh(); out.push(asleep()); await wait(2400); out.push(asleep());
+        rush = 0; fresh(); out.push(asleep()); miss('no'); out.push(rush); fresh(); out.push(asleep()); speak(''); await wait(2400); out.push(asleep());
         shownAt = performance.now() - 5000; miss('no'); out.push(rush); fresh(); out.push(asleep());
         [q, voice, hist, review, streak, steps, purse] = was; rush = 0; save(); ask(); return out`),
       [false, 1, true, false, 0, false],
@@ -503,7 +503,7 @@ async function main() {
         const tap = n => [...$('readers').children].find(b => b.textContent.includes(n)).click(), out = [];
         tap('New player'); $('myHome').click(); out.push(see(), ready() || !!visit); tap('Sam'); out.push(see(), $('plan').textContent);
         delete saves.Sam; pickReader(mine); me = was; $('msg').textContent = ''; return out`),
-      [['', false, true, 1], false, ['Sam', true, false, 3], '⚙️ 📖 Reading, Level 3, Island 1'],
+      [['', false, false, 1], false, ['Sam', true, false, 3], '⚙️ 📖 Reading, Level 3, Island 1'],
     );
     // A mystery word is one try, leaves the level and the streak alone, and is written down for the grown-up page. So is time.
     assert.deepEqual(

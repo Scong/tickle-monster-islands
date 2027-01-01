@@ -261,7 +261,11 @@ function drawIslands() {
 }
 // Everyone who has played here, the latest first, so nobody has to type their name again.
 let adding = !Object.keys(saves).length; // a new player is typing a name
-const unfold = open => ($('dress').open = $('setup').open = open); // a new player sees every choice
+// A new player dresses up first. Only one part is open at a time, so the page stays short.
+const unfold = open => {
+  $('setup').open = false;
+  $('dress').open = open;
+};
 const lastDay = name => Math.max(0, ...Object.keys(cleanStats(saves[name]?.stats).days));
 function pickReader(name) {
   adding = !name;
