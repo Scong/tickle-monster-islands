@@ -33,7 +33,7 @@ How the story explains the game:
 | Practice sentences                     | What Fig, Pip and the monsters get up to                                                                                      |
 | Science, world and math                | Things they love in the real world (`FANS` in `js/questions.js`)                                                              |
 | 11 islands                             | 11 pages                                                                                                                      |
-| Playing again, with a twist each round | Somebody says "Again!", and has ideas                                                                                         |
+| Playing again, with a twist each round | The first book is done and everyone stays home. Somebody says "Again!", and wants to make Book Two                            |
 | The chest on each island               | It holds a clue for the next page (`CHEST` in `js/book.js`)                                                                   |
 | Secret rooms                           | Where the best bits were hidden                                                                                               |
 | Storms                                 | See the story                                                                                                                 |
@@ -57,6 +57,7 @@ How the story explains the game:
 - Someone is only in trouble if we had time to like them first.
 - Each page has one thing that is funny and one thing that matters. The easy version tells the same story, not a smaller one.
 - What a reader thinks is never marked wrong, and somebody remembers it.
+- The ending belongs to the reader. It comes at the end of the first 11 islands, it is made of what they did (`js/ending.js`), and nothing they earned is taken away.
 - Things people say wait to be put away. Reading has no clock.
 
 ## Real facts

@@ -65,6 +65,8 @@ function enterIsland(from, sailed, won) {
     const things = seeking().map(x => x[1]);
     if (things.length) tellNews(`🎁 Look in the chest for ${things.join(' ')}!`);
     else if (stormy()) tellNews(`${snowy() ? '🌨️ A snow storm' : '⛈️ A storm'}! Befriend ${bossName()} to make it stop!`, stormy);
+    else if (notes.includes(pageId(FIRST_READ)) && !notes.includes(SEEN_END))
+      tellNews('🏮 The Big Book has a new end! Tap 🏠, and then Pip.');
     else if (from && hasMail()) tellNews('💌 A letter came! Tap 🏠 to read it.');
   };
   if (portalOpen()) offerRoom(); // back after a reload

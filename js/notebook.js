@@ -8,7 +8,7 @@ const CLUES = [
   ...LOOT.map(([thing]) => `m-${thing}`),
   ...ADVENTURES.map((_, i) => `r-${i + 1}`),
 ];
-const everyNote = [...PAGE_TITLES.map((_, i) => pageId(i + 1)), ...CHEST.map((_, i) => clueId(i + 1)), ...VOTES, ...CLUES];
+const everyNote = [...PAGE_TITLES.map((_, i) => pageId(i + 1)), ...CHEST.map((_, i) => clueId(i + 1)), ...VOTES, ...CLUES, 'e-0'];
 const clues = () => notes.filter(n => CLUES.includes(n));
 const cleanNotes = list => (Array.isArray(list) ? everyNote.filter(n => list.includes(n)) : []);
 const chapterOf = id => id.split('-')[0]; // 's0', 'm', 'r', or 'b' for the Big Book
@@ -43,17 +43,19 @@ function turnBookPage(n) {
   const news = {
     2: '🦊 Captain Fig moved to your home island!',
     10: '☁️ Puff can come home with us!',
-    [FIRST_READ]: '📖 You read the Big Book! ☁️ "Again!" says Puff.',
-    [PAGE_TITLES.length]: `📖 The Big Book, by ${me.name}!`,
+    [FIRST_READ]: `📖 The Big Book, by ${me.name}!`,
+    [PAGE_TITLES.length]: '☁️ Puff did a whole book! 📖',
   }[n];
   if (news) tellNews(news);
   if (n >= FIRST_READ) for (const cell of [me.cell, map.portal]) burst(X(cell), Y(cell) - 12, 80, PARTY, 120);
+  if (n === FIRST_READ) setTimeout(openEnding, 2500); // after the cheers
   save();
 }
 // One page at a time, the newest first, with buttons to turn them. Reading a page again is how reading gets smooth.
 function storyRows() {
   const read = PAGE_TITLES.map((_, i) => i + 1).filter(n => notes.includes(pageId(n))),
-    whole = read.length === PAGE_TITLES.length;
+    whole = read.length === PAGE_TITLES.length,
+    mine = read.includes(FIRST_READ);
   if (!read.length) return [wide('📖 The Big Book'), paper(FIRST_PAGE), button('🔊 Read it to me', () => speak(FIRST_PAGE))];
   const at = Math.min(session.page || read.length, read.length),
     n = read[at - 1],
@@ -64,10 +66,11 @@ function storyRows() {
       return b;
     };
   return [
-    wide(`📖 The Big Book${whole ? `, by ${myName()}` : ''}`),
+    wide(`📖 The Big Book${mine ? `, by ${myName()}` : ''}`),
     rowOf(turn('◀', at - 1, 'Page before'), text(`${n}. ${PAGE_TITLES[n - 1]}`), turn('▶', at + 1, 'Next page')),
     paper(words),
     button('🔊 Read it to me', () => speak(words)),
+    ...(mine ? [button('🏮 The night on the rug', openEnding)] : []),
     ...(whole
       ? []
       : [

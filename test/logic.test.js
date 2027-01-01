@@ -78,6 +78,7 @@ const {
   HAIL_AGAIN,
   hailFor,
   bookQuestion,
+  FINALE,
   heardStory,
   FIRST_PAGE,
   PAGE_TITLES,
@@ -499,6 +500,8 @@ const STORY_WORDS =
     ' ',
   );
 const HAILS = [...HAIL.slice(0, 4), ...HAIL[4], ...HAIL.slice(5), ...HAIL_AGAIN];
+const ends = Object.values(FINALE).flatMap(x => (Array.isArray(x[0]) ? x : [x]));
+assert(ends.length === 11 && ends.every(x => x.length === 3 && x.every(Boolean)));
 BOOK.forEach((pages, band) => {
   assert.strictEqual(pages.length, PAGE_TITLES.length);
   for (const p of pages) assert(p.text && p.ask && new Set(p.opts).size === 3, p.text);
@@ -506,7 +509,7 @@ BOOK.forEach((pages, band) => {
     for (const p of [
       FIRST_PAGE,
       ...pages.flatMap(x => [x.text, x.ask, ...x.opts]),
-      ...[...WET_NOTES, ...CLOUD_SAYS.flat(), ...CHEST, ...HAILS].map(x => x[band]),
+      ...[...WET_NOTES, ...CLOUD_SAYS.flat(), ...CHEST, ...HAILS, ...ends].map(x => x[band]),
     ])
       for (const word of p
         .toLowerCase()
