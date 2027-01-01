@@ -27,16 +27,31 @@ setInterval(() => {
 function offerRest() {
   if (session.played < REST_AFTER || !world || !portalOpen() || powerOffer().length || asking()) return; // one thing at a time
   session.played = 0;
-  const say = 'You read a lot! Time for a rest? It is all saved.';
+  offerStop('You read a lot! Time for a rest? It is all saved.');
+}
+// Always asks first, so a stray tap never ends a game.
+function offerStop(say) {
+  const door = world.door; // the secret door was asking there, and it asks again after this
   $('rest').replaceChildren(
     Object.assign(document.createElement('b'), { textContent: `🌙 ${say}` }),
     ...(isHost && guests.size ? [text('This is your game, so it stops for your friends too.')] : []),
     button('💾 Save and stop', stopHere),
-    button('▶ Play on', () => ($('rest').hidden = true)),
+    button('▶ Play on', () => {
+      $('rest').hidden = true;
+      if (!(door && world.door && offerRoom())) backToAsking();
+    }),
     button('🔊', () => speak(say), 'Hear it'),
   );
   $('rest').hidden = false;
 }
+// The way out: the button under the sea map, or the browser's own Back.
+function wantsOut() {
+  closeMap();
+  shutNote(); // room for the question
+  offerStop('Stop playing? It is all saved.');
+  $('rest').scrollIntoView({ block: 'nearest' });
+}
+$('stop').onclick = wantsOut;
 // Back to a clean start screen. The next game starts from the island and level reached.
 function stopHere() {
   save();

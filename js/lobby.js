@@ -22,7 +22,8 @@ addEventListener('visibilitychange', () => world && !document.hidden && stayAwak
 addEventListener('popstate', () => {
   if ($('game').hidden) return;
   history.pushState('play', '');
-  toast('🐸 Still playing! To stop, close this page.');
+  if (visit) closeHome();
+  else if (world) wantsOut();
 });
 function needName() {
   $('msg').textContent = $('namebox').hidden ? '👆 Tap who is playing first.' : 'Type your name first.';

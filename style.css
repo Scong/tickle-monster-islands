@@ -1080,6 +1080,9 @@ details > button {
     position: absolute; /* no room under the map */
     inset: auto 10px 10px auto;
   }
+  #stop {
+    font-size: 0.75rem; /* clear of the last island */
+  }
   #goHome {
     display: none; /* the house beside the map does the same */
   }
