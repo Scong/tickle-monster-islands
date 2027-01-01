@@ -598,6 +598,19 @@ function addPlayers(list, t, dt, small) {
           drawPet(put, p.look, a.px, a.py - Math.abs(Math.sin(t * 6)) * 2, t, fx < 0);
         },
       ]);
+    // a best friend from home walks behind, but not on its own island
+    const along = (p.decor.pal || 0) - 1;
+    if (along >= 0 && THEMES[along] !== theme()) {
+      const bx = a.px - (a.x - a.px) * 0.9,
+        by = a.py - (a.y - a.py) * 0.9;
+      list.push([
+        by - 1,
+        () => {
+          shadow(bx, by, 11);
+          mini(boss(along, 'happy'), bx, by - (calm ? 0 : Math.abs(Math.sin(t * 4)) * 2), 0.4);
+        },
+      ]);
+    }
     list.push([
       a.y,
       () => {
@@ -759,6 +772,15 @@ function showScore(id) {
     ...(id === 'me'
       ? SUBS.filter(k => k !== subject).map(k => button(SUBJECTS[k].icon, () => switchSubject(k), `Play ${SUBJECTS[k].name}`))
       : []),
+    // while listening these are only here, where a quick finger does not find them
+    ...(id === 'me' && listening() && !visit
+      ? [
+          ['−', 'easier'],
+          ['+', 'harder'],
+        ]
+          .filter(([, k]) => !$(k).disabled)
+          .map(([icon, k]) => button(icon, () => ($(k).click(), showScore('me')), $(k).getAttribute('aria-label')))
+      : []),
     button('OK', () => showScore(null)),
   );
   $('score').replaceChildren(c, text, row);
@@ -783,6 +805,7 @@ function hud() {
   );
   $('fire').setAttribute('aria-label', `${streak} in a row${waits ? '. It waits here, as this is an easier level.' : ''}`);
   $('card').classList.toggle('hot', streak >= 3);
+  $('card').classList.toggle('quiet', listening());
   $('homeNow').classList.toggle('mail', hasMail());
   const [lit, all] = world.team;
   $('team').hidden = all < 2;

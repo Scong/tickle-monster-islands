@@ -1,7 +1,8 @@
 // What makes a home island a town: how big things are, paths between them, room for everyone, plants, and stars for what you learn.
 
 const SCALES = { tent: 1.35, globe: 0.72, bookshelf: 0.9, castle: 1.15, rocket: 1.1, treehouse: 1.1, 'clock tower': 1.1, lab: 1.1 };
-const sizeOf = i => SMALL * (SCALES[HOME[i]?.[0]] || 1);
+// A bigger one has been made to grow (js/unlocks.js).
+const sizeOf = (i, p) => SMALL * (SCALES[HOME[i]?.[0]] || 1) * (isBig(p, i) ? 1.22 : 1);
 
 // ---------- learning lights up the town ----------
 // Each subject has its own buildings. Right answers, first time and at any level, give them stars for good. The stars are for show.
@@ -64,7 +65,7 @@ const PIP_AT = [186, 88],
 const builtOn = p => [
   ...HOME.flatMap(([, , , , w, h], i) => {
     const [x, y] = spotOf(p.decor, i);
-    return has(p.home, i) ? [{ x, y, w: w * sizeOf(i), h: h * sizeOf(i) }] : [];
+    return has(p.home, i) ? [{ x, y, w: w * sizeOf(i, p), h: h * sizeOf(i, p) }] : [];
   }),
   ...(p.floors ? [{ x: spotOf(p.decor, TOWER_AT)[0], y: spotOf(p.decor, TOWER_AT)[1], w: 18, h: 6 * Math.min(p.floors, 9) + 14 }] : []),
   { x: PIP_AT[0], y: PIP_AT[1], w: 46, h: 58 },
@@ -94,7 +95,7 @@ function findRoom(p, n) {
 const rooms = new Map(); // it only changes when something is built or moved
 function roomOn(p) {
   const n = petsOf(p).length + monstersOf(p) + 2, // two places stay free, to walk to
-    key = [p.home, p.floors, p.plants, n, p.decor.spots].join();
+    key = [p.home, p.gild, p.decor.big, p.floors, p.plants, n, p.decor.spots].join();
   if (rooms.size > 60) rooms.clear();
   if (!rooms.has(key)) rooms.set(key, findRoom(p, n));
   return rooms.get(key);

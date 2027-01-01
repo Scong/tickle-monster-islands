@@ -80,6 +80,8 @@ The story is made up. Facts never are. A monster can love history, but history i
 - Nobody meets a word before they can push sounds together: Sounds ends with blending and first words, and someone who misses most of the first reading part goes back there by themselves. Sentences come after words.
 - A reward a grown-up gives needs the grown-up: a sum to type, never just a button.
 - Tapping anything, fast, is never quicker than trying. Only a child who rushes is slowed, and a slow miss is a real try.
+- Hearts and stars open things up: a monster's hearts, or a subject's stars, let its buildings grow. What a building gives on a trip is steps, tools or listens, never an answer, and two help at a time.
+- Someone who is not reading yet sees only what they can use now.
 - Learning shows in the world: right answers in a subject put stars on its buildings at home. Everything a child makes or grows is seen by friends too.
 - Moving up must be out of reach for a guesser. Work out the odds before changing a goal.
 - A miss brings help. It never brings a punishment.

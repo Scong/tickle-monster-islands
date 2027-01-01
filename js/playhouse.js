@@ -18,7 +18,7 @@ const TURN = 24, // seconds: walk about, go and play, come back
   SEAT_SIZE = 0.7;
 const seatOf = (p, i, k, t) => {
   const [x, y] = spotOf(p.decor, i),
-    size = sizeOf(i) / SMALL,
+    size = sizeOf(i, p) / SMALL,
     [dx, dy] = SEATS[HOME[i][0]](k, t);
   return [x + dx * size, y + dy * size, y + 1];
 };
@@ -55,7 +55,7 @@ function heroSpot(p, t) {
     if (SEATS[HOME[choice][0]]) {
       const [sx, sy, front] = seatOf(p, choice, (t / 6) % 1, calm ? 0 : t);
       to = { x: sx, y: sy, front: front + 1, size: SEAT_SIZE };
-    } else to = { x: x - (HOME[choice][4] / 2) * sizeOf(choice) - 9, y: y + 2, front: y + 2, size: 1 };
+    } else to = { x: x - (HOME[choice][4] / 2) * sizeOf(choice, p) - 9, y: y + 2, front: y + 2, size: 1 };
   }
   const by = calm ? 1 : 0.08;
   standing = {

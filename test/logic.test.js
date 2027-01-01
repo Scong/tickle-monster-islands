@@ -82,6 +82,11 @@ const {
   ENDING,
   SMALL_WISHES,
   SUBJECT_OF,
+  GROWS,
+  isBig,
+  cleanHelp,
+  helpersOf,
+  lovedBy,
   shineOf,
   starsOn,
   findRoom,
@@ -880,6 +885,23 @@ for (const level of [5, 6])
     1 + 8,
     'planted with no letter',
   );
+}
+// Everything can grow: each monster loves one building at 3 hearts and another at 5, and the rest need the stars of their subject.
+assert.deepEqual(Object.keys(GROWS).sort(), HOME.map(h => h[0]).sort());
+LETTERS.forEach((letters, i) => {
+  assert(lovedBy(i, 3) && lovedBy(i, 5), `${i}`);
+  assert.equal(letters.find(x => x.kind === 'build').want, lovedBy(i, 3), 'it asks for the one it loves');
+});
+for (const [name, need] of Object.entries(GROWS)) assert(Array.isArray(need) || (SUBJECT_OF[name] && need >= 1 && need <= 3), name);
+{
+  const at = name => HOME.findIndex(h => h[0] === name),
+    own = (...names) => names.reduce((n, x) => n + 2 ** at(x), 0),
+    home = own('tent', 'lab', 'bridge', 'pond');
+  assert.deepEqual(cleanHelp([at('pond'), at('lab'), at('lab'), at('tent'), at('bridge')]), [at('lab'), at('tent')]);
+  assert.equal(cleanHelp(undefined), null);
+  assert.deepEqual(helpersOf({ home, decor: { help: [at('campfire'), at('lab')] } }), [at('lab')], 'only what is built');
+  assert.equal(helpersOf({ home, decor: {} }).length, 2, 'two to begin with');
+  assert(isBig({ gild: own('tent'), decor: {} }, at('tent')) && isBig({ gild: 0, decor: { big: own('lab') } }, at('lab')));
 }
 // Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.
 const taught = ['words', 'sounds', 'passages', 'tales', 'talks', 'questions', 'plans', 'buildings']

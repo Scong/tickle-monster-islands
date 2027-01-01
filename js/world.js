@@ -51,9 +51,11 @@ function enterIsland(from, sailed, won) {
     : from || hasGoldAxe()
       ? `🏝️ Welcome to ${theme().name}!`
       : '🌪️ A storm blew the Big Book apart! Each monster has a page. Talk to it, and make it laugh!';
+  let help = '';
   const greet = () => {
     if (!inRoom() && !portalOpen()) hail();
     tellNews(hello);
+    if (help) tellNews(help);
     const things = seeking().map(x => x[1]);
     if (things.length) tellNews(`🎁 Look in the chest for ${things.join(' ')}!`);
     else if (stormy()) tellNews(`${snowy() ? '🌨️ A snow storm' : '⛈️ A storm'}! Befriend ${bossName()} to make it stop!`, stormy);
@@ -61,7 +63,10 @@ function enterIsland(from, sailed, won) {
   };
   if (portalOpen()) offerRoom(); // back after a reload
   if (!from || inRoom()) return greet();
-  if (won) powersOnIsland();
+  if (won) {
+    powersOnIsland();
+    help = helpOnIsland();
+  }
   drawTools();
   beep(523, 659, 784, 1047);
   const trip = TRIP + (sailed ? SAIL : 0);

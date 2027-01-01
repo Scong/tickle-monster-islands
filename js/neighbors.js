@@ -81,8 +81,12 @@ function give(i) {
   addGems(WISH_GEMS);
   if (bonds[i].n === STORY) {
     const all = bonds.every(x => x.n >= STORY);
-    toast(all ? '🏝️ Everyone is home, and everyone is happy! 💌 One more letter came.' : treasure(`💞 ${nameOf(i)} is your best friend!`));
-  } else toast(`❤️ ${nameOf(i)} loves it! +${WISH_GEMS} 💎`);
+    toast(
+      all
+        ? '🏝️ Everyone is home, and everyone is happy! 💌 One more letter came.'
+        : treasure(`💞 ${nameOf(i)} is your best friend! ${heartNews(i)}`),
+    );
+  } else toast(heartNews(i) || `❤️ ${nameOf(i)} loves it! +${WISH_GEMS} 💎`);
   beep(523, 659, 784, 1047, 1319);
   saveHome();
   drawShop();
@@ -157,7 +161,8 @@ function friendRows() {
         drawShop();
       }),
     ];
-  if (mood === 'rest') return [faces, title, wide(`😊 ${name} is happy. It will write again after your next trip!`), ending, clues];
+  if (mood === 'rest')
+    return [faces, title, wide(`😊 ${name} is happy. It will write again after your next trip!`), ...friendUnlocks(i), ending, clues];
   const pics = [wish.want, ...(wish.not || [])].map(x => {
       const no = placeNo(x),
         b = button(no < 0 ? x : '', () => answerWish(i, x === wish.want), no < 0 ? x : HOME[no][0]);
@@ -193,6 +198,7 @@ function friendRows() {
         : wish.kind === 'show'
           ? [button('📋 I will teach it!', () => (answerWish(i, true), teach(i)))]
           : [wide(`🤔 What does ${name} want?`), rowOf(...[...pics].sort((a, b) => (a.ariaLabel + n < b.ariaLabel + n ? -1 : 1)))]),
+    ...friendUnlocks(i),
     clues,
   ];
 }

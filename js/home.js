@@ -54,6 +54,9 @@ const cleanDecor = d => ({
   isle: int(d?.isle, ISLE_1.length * ISLE_2.length),
   plans: cleanPlans(d?.plans),
   beds: cleanBeds(d?.beds),
+  big: int(d?.big, 2 ** HOME.length - 1), // what has been made bigger
+  help: cleanHelp(d?.help), // the two that help on trips
+  pal: int(d?.pal, LETTERS.length), // 1 + the monster that comes along, or 0
   gifts: Array.isArray(d?.gifts)
     ? d.gifts.slice(0, MAX_GIFTS).map(g => ({ from: String(g?.from ?? '').slice(0, 12), ...cleanGift(g) }))
     : [],
@@ -96,7 +99,7 @@ function tapHome(px, py) {
     ...PLANTS.flatMap(([, , , w, h], i) => (plantIn(myHome(), i) ? [{ i: PLANT_AT + i, w, h }] : [])),
   ]
     .map(x => ({ ...x, at: spotOf(d, x.i) }))
-    .filter(({ i, w, h, at: [x, y] }) => Math.abs(px - x) <= (w / 2) * sizeOf(i) && py <= y && py >= y - h * sizeOf(i))
+    .filter(({ i, w, h, at: [x, y] }) => Math.abs(px - x) <= (w / 2) * sizeOf(i, myHome()) && py <= y && py >= y - h * sizeOf(i, myHome()))
     .sort((a, b) => b.at[1] - a.at[1])[0];
   const [towerX, towerY] = spotOf(d, TOWER_AT);
   if (!hit && floors && Math.abs(px - towerX) < 14 && py <= towerY && py > towerY - 80 * SMALL) {
@@ -398,6 +401,8 @@ function itemRows() {
     const was = rankOf({ home, gild });
     if (!pay(price)) return;
     home |= 1 << choice;
+    const two = helpersOf({ decor, home });
+    if (HELPS[HOME[choice][0]] && two.length < 2 && !two.includes(choice)) pickHelp(choice);
     me = { ...me, look: { ...me.look, [gift.slot]: gift.n } }; // put it on straight away
     beep(523, 659, 784, 1047);
     saveHome();
@@ -417,14 +422,24 @@ function itemRows() {
     drawShop();
     grew(was);
   });
-  plate.hidden = !mine || has(gild, choice);
+  plate.hidden = !isBig(myHome(), choice) || has(gild, choice);
   // what it does: the next thing to get, whether that is the building or its golden look
   const info = mine
-    ? plate.hidden
+    ? has(gild, choice)
       ? '🌟 Golden! You did it all here.'
-      : `Golden gives: 🌟 a gold shine, 👑 +1 for your kingdom`
+      : plate.hidden
+        ? ''
+        : `Golden gives: 🌟 a gold shine, 👑 +1 for your kingdom`
     : `It gives: ${what}, ${more}`;
-  return [...(fan === undefined ? [] : [wide(`💌 ${nameOf(fan)} asked for this!`)]), ...starRow(choice), buy, plate, wide(info)];
+  return [
+    ...(fan === undefined ? [] : [wide(`💌 ${nameOf(fan)} asked for this!`)]),
+    ...starRow(choice),
+    ...growRows(choice),
+    buy,
+    plate,
+    ...helpRows(choice),
+    ...(info ? [wide(info)] : []),
+  ];
 }
 function saveHome() {
   if (world) {
@@ -597,7 +612,7 @@ function drawIsland(p, t) {
     roam = i => strolling(room, i, t);
   const list = HOME.flatMap(([name, , , , w, h], i) => {
     const [x, y] = spotOf(p.decor, i),
-      size = sizeOf(i);
+      size = sizeOf(i, p);
     const bob = name === 'balloon' && !calm ? Math.round(Math.sin(t) * 3) : 0;
     const ghost = visit === 'me' && homeTab === 'build' && i === choice && !has(p.home, i);
     return has(p.home, i) || ghost

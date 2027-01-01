@@ -594,6 +594,7 @@ function drawTools() {
       n.textContent = ` ${t.name}`;
       b.append(e, n, ` ${endless(i) ? '∞' : tools[i]}`);
       b.disabled = !tools[i] && !endless(i);
+      b.hidden = listening() && (b.disabled || !t.can()); // for a child who is not reading yet, only what can be used now
       return b;
     }),
   );
@@ -718,7 +719,10 @@ function walk(cells) {
   const go = () => {
     if (mine !== walking || !cells.length || !step(cells.shift())) return;
     if (cells.length) setTimeout(go, 170);
-    else wrongLetter();
+    else {
+      wrongLetter();
+      if (listening()) drawTools(); // what can be used from here
+    }
   };
   go();
 }

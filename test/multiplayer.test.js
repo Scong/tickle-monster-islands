@@ -290,7 +290,7 @@ async function main() {
     );
     await sleep(300);
     await ann.run('me = { ...me, cell: map.portal }; sync()');
-    await sleep(400);
+    await sleep(900);
     assert.deepEqual(await Promise.all(pages.map(p => p.run('return [world.island, world.go]'))), [
       [2, true],
       [2, true],

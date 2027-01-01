@@ -696,6 +696,10 @@ header button {
 #tools button b {
   font-size: 1.3rem;
 }
+#card.quiet :is(#easier, #harder),
+#tools button[hidden] {
+  display: none;
+}
 #tools button:disabled {
   opacity: 0.35;
 }
