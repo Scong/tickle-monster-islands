@@ -9,7 +9,7 @@
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐸</text></svg>"
     />
     <!-- the same number as VERSION below, or browsers keep the old styles -->
-    <link rel="stylesheet" href="style.css?v=70" />
+    <link rel="stylesheet" href="style.css?v=71" />
   </head>
   <body>
     <main id="lobby">
@@ -109,6 +109,11 @@
         <div id="prompt"></div>
         <button id="speak">🔊 Hear it</button>
         <button id="aloud" hidden></button>
+        <form id="gate" hidden>
+          <label for="sum"></label>
+          <input id="sum" inputmode="numeric" autocomplete="off" maxlength="4" />
+          <button>OK</button>
+        </form>
         <button id="means" hidden>❓ What does it mean?</button>
         <div id="opts"></div>
         <p id="say" role="status"></p>
@@ -125,7 +130,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 70;
+      const VERSION = 71;
       let lost = false;
       addEventListener('load', () => {
         try {

@@ -167,6 +167,15 @@ async function main() {
         [levels.read, unlocked.read, rung, slipped.read, hist.read, marks.read] = was; save(); return out`),
       [[2, 0], [2, 1], [2, 0], [1, 5], [2, 0], [2, 5], 5],
     );
+    // Gems for reading to a grown-up need the grown-up's sum, not just a tap. Two misses put it away.
+    assert.deepEqual(
+      await ann.run(`
+        const was = [q, purse], send = n => { $('sum').value = n; $('gate').requestSubmit(); }, out = [];
+        q = { tale: true, level: 2 }; offerAloud(); $('aloud').click(); $('aloud').click(); send(1); out.push(purse - was[1], $('gate').hidden); send(2); out.push(purse - was[1], $('gate').hidden);
+        offerAloud(); $('aloud').click(); const [x, y] = $('gate').textContent.match(/[0-9]+/g); send(x * y); out.push(purse - was[1], $('gate').hidden);
+        [q, purse] = was; save(); return out`),
+      [0, false, 0, true, 5, true],
+    );
     // Missing nearly all of the first reading part leads back to blending, with reading still open.
     assert.deepEqual(
       await ann.run(`

@@ -854,8 +854,26 @@ header button {
   text-align: left;
   background: #fff;
 }
-#rest:has(.said):not([hidden]) ~ :is(#ask, #prompt, #speak, #aloud, #means, #opts) {
+#rest:has(.said):not([hidden]) ~ :is(#ask, #prompt, #speak, #aloud, #gate, #means, #opts) {
   display: none; /* one thing to read at a time */
+}
+#gate:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0;
+}
+#gate label {
+  flex-basis: 100%;
+}
+#gate input {
+  width: 5em;
+  min-height: 44px;
+  font: inherit;
+  text-align: center;
+  border: 3px solid var(--ink);
 }
 #rest .face {
   grid-area: face;

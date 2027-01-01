@@ -78,6 +78,7 @@ The story is made up. Facts never are. A monster can love history, but history i
 - Practice text at levels 1 to 5 keeps its spelling pattern first. Then it uses the people of the valley. The stories from level 6 up are about the same people, and there the thinking comes first: what is hinted, what is a joke, what must be true. No practice text names the small cloud, tells a page of the Big Book early, or shows Captain Fig reading.
 - A wrong answer is about the same thing as the question. It is wrong because of what it says, never because it is random, so nobody can pick the right one without reading. Nor may a second answer fit.
 - Nobody meets a word before they can push sounds together: Sounds ends with blending and first words, and someone who misses most of the first reading part goes back there by themselves. Sentences come after words.
+- A reward a grown-up gives needs the grown-up: a sum to type, never just a button.
 - Moving up must be out of reach for a guesser. Work out the odds before changing a goal.
 - A miss brings help. It never brings a punishment.
 

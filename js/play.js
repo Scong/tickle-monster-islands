@@ -135,16 +135,34 @@ function lockVoice(stuck = false) {
   if (waits && !stuck) stuckTimer = setTimeout(() => lockVoice(true), STUCK);
 }
 // Reading a story page out loud to a grown-up. The game can't hear it, so the grown-up says so, once for each page.
+// A sum to type keeps it with the grown-up: there is nothing to guess from, and two misses put it away until the next page.
 const ALOUD_GEMS = 5,
   ALOUD_WAIT = 45000;
 function offerAloud() {
-  const b = $('aloud');
+  const b = $('aloud'),
+    gate = $('gate');
+  gate.hidden = true;
   b.hidden = !q.tale || q.chat || q.talk || q.level > 8; // for the children's stories
   b.textContent = '📣 Read it to a grown-up';
   b.onclick = () => {
-    b.textContent = `👍 Grown-up: tap when they have read it! +${ALOUD_GEMS} 💎`;
-    b.onclick = () => {
-      b.hidden = true;
+    const x = roll(13, 19),
+      y = roll(6, 9);
+    let tries = 2;
+    b.textContent = `📣 Read it all out loud! +${ALOUD_GEMS} 💎`;
+    b.onclick = null;
+    gate.querySelector('label').textContent = `Grown-up: did they read it? Then what is ${x} × ${y}?`;
+    $('sum').value = '';
+    gate.hidden = false;
+    gate.onsubmit = e => {
+      e.preventDefault();
+      if (!$('sum').value.trim()) return;
+      if (Number($('sum').value) !== x * y) {
+        $('sum').value = '';
+        if (--tries) return toast('🤔 Not that. Ask your grown-up!');
+        b.hidden = gate.hidden = true;
+        return toast('📣 Read the next page to a grown-up!');
+      }
+      b.hidden = gate.hidden = true;
       addGems(ALOUD_GEMS);
       save();
       beep(784, 988, 1175);
