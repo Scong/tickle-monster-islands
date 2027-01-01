@@ -724,3 +724,19 @@ function tickled(w, n) {
   const hp = Math.max(stop, w.hp - n);
   return { ...w, hp, shield: hp === stop && stop > 0 };
 }
+
+// How to do each thing, said when the goal above the map is tapped (js/goal.js).
+const GOAL_HOW = {
+  jobs: 'Walk to a star and do the job.',
+  spell: 'Walk on the letters, one by one.',
+  sort: 'Walk to a word. Does it fit? Tap "This one!"',
+  order: 'Walk to the signs and read them.',
+  trail: 'Walk to the word that fits.',
+  lock: 'Walk to a lock and read it.',
+  signs: 'Walk to the signs and read them.',
+  gems: 'Walk to the gems.',
+  laugh: 'Get a question right to make it laugh!',
+  rainbow: 'Walk to the rainbow.',
+  steps: 'You need steps! Get a question right.',
+  last: 'You read all the signs! Now pick one.',
+};

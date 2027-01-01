@@ -99,13 +99,15 @@ const kindRows = log => rowsBy(log.filter(isAnswer), 2).sort((a, b) => a.pct - b
 const fitOf = ({ n, pct }) =>
   n < 10
     ? 'too few answers to tell'
-    : pct < 60
-      ? '🧗 too hard?'
-      : n >= 40
-        ? '🐢 a long stay'
-        : n >= 20 && pct >= 95
-          ? '🏃 too easy?'
-          : '👍 good fit';
+    : n >= 20 && pct <= 40
+      ? '🎲 no better than guessing'
+      : pct < 60
+        ? '🧗 too hard?'
+        : n >= 40
+          ? '🐢 a long stay'
+          : n >= 20 && pct >= 95
+            ? '🏃 too easy?'
+            : '👍 good fit';
 const stepName = step => {
   const [sub, at] = step.split(':'),
     [level, part] = at.split('.').map(Number),

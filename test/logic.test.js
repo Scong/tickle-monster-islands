@@ -834,6 +834,21 @@ for (const level of [5, 6])
     assert.equal(b.prompt.replaceAll(' · ', ''), b.answer);
     assert(b.lead.split(' ').length === 3 && !b.lead.includes(b.answer), b.lead);
   }
+// Blending starts with pictures that sound nothing alike, and gets closer once that goes well.
+{
+  const same = () => {
+    let n = 0;
+    for (let i = 0; i < 300; i++) {
+      const b = makeQuestion('sounds', 5, null);
+      n += b.opts.some(o => o.word !== b.answer && o.word[0] === b.answer[0]);
+    }
+    return n;
+  };
+  assert.equal(same(), 0);
+  hist.sounds = [true, true, true, true, false];
+  assert(same() > 20);
+  hist.sounds = [];
+}
 // The first reading part is mostly words, with nothing that a coin toss gets right.
 {
   const first = Array.from({ length: 1500 }, () => makeQuestion('read', 1, null, [], [], false, [], 0));

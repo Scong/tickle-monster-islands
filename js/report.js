@@ -44,8 +44,38 @@ function showReport(name) {
   $('report').replaceChildren(top, ...(names.includes(name) ? readerPanels(name) : []), backupPanel());
 }
 
+// First on the page: one button that copies all of it, for asking somebody, or an AI helper, what to change.
+function copyPanel(st, extra) {
+  const box = el('textarea'),
+    note = el('p'),
+    more = el('details', '', [el('summary', 'See what it says'), box]);
+  box.value = numbersText(st, extra);
+  box.readOnly = true;
+  box.setAttribute('aria-label', 'All the numbers');
+  note.setAttribute('role', 'status');
+  return panel(
+    '📋 Help make the game better',
+    el(
+      'p',
+      'Copy this report and paste it where you ask for changes. It has no names and none of your own words, and it goes nowhere unless you paste it.',
+    ),
+    Object.assign(
+      button('📋 Copy the report', () => {
+        more.open = true; // only text that can be seen can be copied
+        box.select();
+        note.textContent = document.execCommand('copy')
+          ? '✅ Copied! Paste it, and add how old they are and how it went.'
+          : 'Press and hold the text to copy it.'; // the newer way needs https
+      }),
+      { className: 'main' },
+    ),
+    note,
+    more,
+  );
+}
+
 // Where a reader sails through and where they get stuck, from the rows in js/metrics.js.
-function climbPanel(st, extra) {
+function climbPanel(st) {
   const p = panel('📈 How the climb is going'),
     line = (name, r, note) =>
       el('li', '', [
@@ -60,11 +90,7 @@ function climbPanel(st, extra) {
   const kinds = kindRows(st.log)
       .filter(r => r.n >= 5)
       .slice(0, 5),
-    [fast, wrong] = fastWrong(st.log),
-    box = Object.assign(el('textarea'), { readOnly: true, value: numbersText(st, extra) }),
-    note = el('p');
-  box.setAttribute('aria-label', 'The numbers to copy');
-  note.setAttribute('role', 'status');
+    [fast, wrong] = fastWrong(st.log);
   p.append(
     el('p', 'The newest steps. “Right” means the first time, with nothing read aloud:'),
     el(
@@ -94,16 +120,6 @@ function climbPanel(st, extra) {
         .map(x => el('li', x)),
     ),
     ...(wrong ? [el('p', `Wrong taps in under 2 seconds: ${fast} of ${wrong}. Many of these may mean guessing.`)] : []),
-    el(
-      'p',
-      'All the numbers, and the game words that were missed, to help make the game better. No names, and nothing is sent anywhere unless you paste it:',
-    ),
-    box,
-    button('Copy the numbers', () => {
-      box.select();
-      note.textContent = document.execCommand('copy') ? '✅ Copied.' : 'Press and hold the text to copy it.'; // the newer way needs https
-    }),
-    note,
   );
   return p;
 }
@@ -228,13 +244,25 @@ function readerPanels(name) {
     );
   });
   again.append(start);
-  const climb = climbPanel(st, [
-    `Reading now: ${levelNow}`,
-    `Mixes up: ${mixes.map(m => `${m.pair} ${m.n}`).join(', ') || 'nothing yet'}`,
-    ...mysteryRows(st).map(r => `Mystery words, ${r}`),
-    timeRow(st, now),
-  ]);
-  return [practice, climb, list, mystery, right, play, again];
+  const climb = climbPanel(st),
+    copy = copyPanel(st, [
+      `Version ${VERSION}`,
+      `Reading now: ${levelNow}`,
+      `Mixes up: ${mixes.map(m => `${m.pair} ${m.n}`).join(', ') || 'nothing yet'}`,
+      ...mysteryRows(st).map(r => `Mystery words, ${r}`),
+      timeRow(st, now),
+      `Answers on each of the last 7 days: ${week.join(', ')}`,
+      `Missed lately: ${
+        hard
+          .filter(k => !words.includes(k))
+          .slice(-30)
+          .join(' / ') || 'nothing'
+      }`,
+      '',
+      'RIGHT FIRST TIME, by level, since the start',
+      ...levelRows.map(r => `${SUBJECTS[r.sub].icon} ${r.n}. ${r.name}: ${r.pct}% of ${r.all}`),
+    ]);
+  return [copy, practice, climb, list, mystery, right, play, again];
 }
 
 function backupPanel() {

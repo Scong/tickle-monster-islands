@@ -50,6 +50,7 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | `js/say.js`, `js/clips.js`, `audio/`       | The recorded voice. After changing words, run `tools/lines.js` and `tools/voice.py` to record the new ones |
 | `js/town.js`                               | The town: sizes, paths, room for everyone, plants, and stars for each subject                              |
 | `js/unlocks.js`                            | What hearts and stars unlock: bigger buildings, help on trips, a friend to come along                      |
+| `js/goal.js`                               | What to do now: the line above the map, and where to go when it is tapped                                  |
 | `js/home.js`                               | Home islands: the four pages, spending gems and visiting friends                                           |
 | `js/powers.js`                             | Powers to keep, one for each round won                                                                     |
 | `js/streak.js`                             | Streaks, when they grow, and their prizes                                                                  |

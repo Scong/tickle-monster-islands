@@ -216,6 +216,7 @@ const NOTE = {
     ),
   ],
   sort: (st, i) => [
+    para(st.ask, 'clue'), // right here, so nobody has to look up to remember it
     para(`${listening() ? picFor(st.words[i]) : ''} ${st.words[i]}`.trim()),
     ...(listening() ? [hear(`${st.words[i]}. ${st.ask}.`)] : []),
     guess(

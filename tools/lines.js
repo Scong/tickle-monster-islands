@@ -29,6 +29,7 @@ for (let level = 1; level <= 13; level++)
   ...G.NAMES.map(n => `I am ${n}.`),
 ].forEach(add);
 G.THANKS.forEach(add);
+Object.values(G.GOAL_HOW).forEach(add);
 // The letters from the monsters at home.
 G.LETTERS.flat(2).forEach(x => x.text.flat().forEach(add));
 [...G.SMALL_WISHES.show, ...G.ENDING].forEach(add);

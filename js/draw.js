@@ -265,6 +265,7 @@ function frame(now) {
   const list = []; // [how far down the screen, draw function], drawn back to front
   addScenery(list, th);
   addQuest(list, t, small);
+  list.push([1000, () => drawGoal(t, small)]);
   addItems(list, th, t);
   addBoss(list, th, t, dt, small);
   addPlayers(list, t, dt, small);
@@ -816,7 +817,7 @@ function hud() {
   $('team').setAttribute('aria-label', `Team combo ${world.combo}. ${lit} of ${all} have got one right for the next one.`);
   $('steps').textContent = `👣 ${steps} ${steps === 1 ? 'step' : 'steps'}`;
   $('island').textContent = `${islandName(world.island)}: ${twistOf(world.island)?.icon || ''} ${theme().name}`.replace('  ', ' ');
-  $('goal').textContent =
+  const goal =
     left || !stage()
       ? left
         ? `💎 ${total - left} of ${total}`
@@ -830,4 +831,7 @@ function hud() {
                 : `⏳ Waiting for ${players.host?.name || 'your friend'} to pick: secret room or rainbow`
               : '🌈 Go to the rainbow!'
       : questGoal();
+  if ($('goal').textContent === goal) return;
+  $('goal').textContent = goal;
+  pop($('goal')); // something new to do
 }

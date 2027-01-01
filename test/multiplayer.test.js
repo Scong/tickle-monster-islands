@@ -198,6 +198,13 @@ async function main() {
       [1, '120,160'],
     );
     await ann.run('closeHome(); [purse, decor] = was; save(); sync()');
+    // Tapping the goal points at every place to look, right or wrong, and the words in a word hunt say what they are for.
+    assert.deepEqual(
+      await host.run(`
+        const was = world; world = { ...world, quest: makeQuest(['sort'], map, 1, 3), stage: 0, done: [] }; const { cells } = whereNow(), st = stage();
+        $('goal').click(); const out = [cells.length === st.cells.length, !$('toast').hidden, NOTE.sort(st, 0)[0].textContent === st.ask, String(frame).includes('drawGoal')]; world = was; hud(); return out`),
+      [true, true, true, true],
+    );
     // Missing nearly all of the first reading part leads back to blending, with reading still open.
     assert.deepEqual(
       await ann.run(`

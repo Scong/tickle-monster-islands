@@ -104,7 +104,7 @@ function soundQuestion(level, last) {
   };
 }
 // Three sounds make a word. First the voice says the sounds and names the pictures. Then only the word is there, and the button says its sounds.
-// The wrong pictures share letters with the word, so a look at the first letter is not enough.
+// Later the wrong pictures share letters with the word, so a look at the first letter is not enough.
 function blendQuestion(level, last) {
   const all = LEVELS[0].words.filter(x => soundsIn(x.word).length === 3 && !['egg', 'gem'].includes(x.word)),
     it = rested(
@@ -115,7 +115,10 @@ function blendQuestion(level, last) {
       (a, b) => looksLike(b.word, it.word) - looksLike(a.word, it.word),
     ),
     said = saySounds(soundsIn(it.word)),
-    hear = level === BLEND;
+    hear = level === BLEND,
+    // To begin with the other pictures sound nothing like it. After 4 of the last 5 right they get close: hen, pen, hat.
+    sure = !hear || hist.sounds?.slice(-5).filter(Boolean).length >= 4,
+    others = sure ? near.slice(0, 4) : near.filter(x => x.word[0] !== it.word[0]).slice(-6);
   return {
     talk: hear,
     free: true,
@@ -128,7 +131,7 @@ function blendQuestion(level, last) {
     names: hear,
     answer: it.word,
     after: `${said} ${it.word}`,
-    opts: [it, ...shuffle(near.slice(0, 4)).slice(0, 2)].map(x => ({ word: x.word, label: x.pic })),
+    opts: [it, ...shuffle(others).slice(0, 2)].map(x => ({ word: x.word, label: x.pic })),
   };
 }
 // The voice names the pictures in the order they are shown.
