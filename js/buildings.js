@@ -304,6 +304,12 @@ const SMALL = 0.7; // things are drawn at this size, so that all of them fit on 
 const has = (built, i) => ((built >> i) & 1) === 1;
 const TOWER_AT = HOME.length; // the tower can be moved too, so it has the last place in the list
 const spotOf = (d, i) =>
-  d.spots[i] ? [d.spots[i] % 1000, Math.floor(d.spots[i] / 1000)] : i === TOWER_AT ? [184, 98] : [HOME[i][2], HOME[i][3]];
+  d.spots[i]
+    ? [d.spots[i] % 1000, Math.floor(d.spots[i] / 1000)]
+    : i === TOWER_AT
+      ? [184, 98]
+      : i > TOWER_AT
+        ? PLANTS[i - PLANT_AT].slice(1, 3)
+        : [HOME[i][2], HOME[i][3]];
 // A place on the island as one number, never out at sea.
 const placeAt = (x, y) => Math.round(Math.min(246, Math.max(26, x))) + 1000 * Math.round(Math.min(182, Math.max(56, y)));

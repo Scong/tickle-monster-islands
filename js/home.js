@@ -45,7 +45,7 @@ const MAX_GIFTS = 6;
 const cleanGift = g => ({ kind: int(g?.kind, GIFT_KINDS.length - 1), note: int(g?.note, NOTES.length - 1) });
 const cleanDecor = d => ({
   spots: Array.isArray(d?.spots)
-    ? Array.from({ length: HOME.length + 1 }, (_, i) => {
+    ? Array.from({ length: ALL_SPOTS }, (_, i) => {
         const n = int(d.spots[i], 999999);
         return n ? placeAt(n % 1000, Math.floor(n / 1000)) : 0;
       })
@@ -53,6 +53,7 @@ const cleanDecor = d => ({
   land: int(d?.land, LANDS.length - 1),
   isle: int(d?.isle, ISLE_1.length * ISLE_2.length),
   plans: cleanPlans(d?.plans),
+  beds: cleanBeds(d?.beds),
   gifts: Array.isArray(d?.gifts)
     ? d.gifts.slice(0, MAX_GIFTS).map(g => ({ from: String(g?.from ?? '').slice(0, 12), ...cleanGift(g) }))
     : [],
@@ -67,7 +68,7 @@ function setDecor(change) {
   drawShop();
 }
 function moveTo(x, y) {
-  const spots = Array.from({ length: HOME.length + 1 }, (_, i) => decor.spots[i] || 0);
+  const spots = Array.from({ length: ALL_SPOTS }, (_, i) => decor.spots[i] || 0);
   spots[moving] = placeAt(x, y);
   beep(660);
   setDecor({ spots });
@@ -90,8 +91,12 @@ function tapHome(px, py) {
   if (visit !== 'me' || ['look', 'plans'].includes(homeTab)) return;
   if (homeTab === 'friends' && (tapFriend(px, py) || tapStoryteller(px, py))) return;
   // tapping something you own picks it, the nearest in front first
-  const hit = HOME.map(([, , , , w, h], i) => ({ i, w, h, at: spotOf(d, i) }))
-    .filter(({ i, w, h, at: [x, y] }) => has(home, i) && Math.abs(px - x) <= (w / 2) * SMALL && py <= y && py >= y - h * SMALL)
+  const hit = [
+    ...HOME.flatMap(([, , , , w, h], i) => (has(home, i) ? [{ i, w, h }] : [])),
+    ...PLANTS.flatMap(([, , , w, h], i) => (plantIn(myHome(), i) ? [{ i: PLANT_AT + i, w, h }] : [])),
+  ]
+    .map(x => ({ ...x, at: spotOf(d, x.i) }))
+    .filter(({ i, w, h, at: [x, y] }) => Math.abs(px - x) <= (w / 2) * sizeOf(i) && py <= y && py >= y - h * sizeOf(i))
     .sort((a, b) => b.at[1] - a.at[1])[0];
   const [towerX, towerY] = spotOf(d, TOWER_AT);
   if (!hit && floors && Math.abs(px - towerX) < 14 && py <= towerY && py > towerY - 80 * SMALL) {
@@ -181,6 +186,7 @@ function openHome(id = 'me') {
   $('over').classList.remove('tall');
   visit = id;
   moving = -1;
+  if (id === 'me') settlePlants();
   homeTab = id !== 'me' ? 'build' : neighbors().length ? 'friends' : 'clues';
   if (!world) {
     // from the start screen
@@ -251,29 +257,31 @@ function drawShop() {
   const next = nextRank(),
     left = next && next[0] - countBits(home) - countBits(gild),
     isTower = choice === TOWER_AT,
+    plant = choice - PLANT_AT,
     shift = button('✋ Move it', () => {
       moving = choice;
       drawShop();
     });
-  shift.hidden = isTower ? !floors : !has(home, choice);
+  shift.hidden = plant >= 0 ? !plantIn(myHome(), plant) : isTower ? !floors : !has(home, choice);
   show(
     tabs,
     wide(`💎\u00a0${purse}   👑 ${rankOf({ home, gild })}` + (next ? `. ${left} more to be a ${next[1]}!` : '. You did it all!')),
     shelf(),
-    wide(capital(isTower ? 'tower' : HOME[choice][0])),
-    ...(isTower ? towerRows() : itemRows()),
+    wide(capital(thingName(choice))),
+    ...(plant >= 0 ? plantRows(plant) : isTower ? towerRows() : itemRows()),
     shift,
     button('🎨 Name and ground', () => toTab('look')),
   );
 }
+const homeArt = name => textured('home-' + name, ...HOME.find(x => x[0] === name).slice(4, 7));
 // A picture of thing i.
-function thing(i) {
-  const [name, , , , w, h, draw] = HOME[i],
-    c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }),
+const thing = i => picture(homeArt(HOME[i][0]));
+function picture(art) {
+  const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }),
     g = c.getContext('2d'),
-    k = 60 / Math.max(w, h);
+    k = 60 / Math.max(art.width, art.height);
   g.imageSmoothingEnabled = false;
-  g.drawImage(sprite('home-' + name, w, h, draw), 32 - (w * k) / 2, 62 - h * k, w * k, h * k);
+  g.drawImage(art, 32 - (art.width * k) / 2, 62 - art.height * k, art.width * k, art.height * k);
   return c;
 }
 // Everything there is to build, as pictures. Green is yours, gold is golden, and pale costs more than you have.
@@ -289,9 +297,18 @@ function shelf() {
       return b;
     }),
     button('🗼', () => pickItem(TOWER_AT), 'tower'),
+    ...PLANTS.map(([name], i) => {
+      const is = plantIn(myHome(), i),
+        b = button('', () => pickItem(PLANT_AT + i), `${name}${['', ', growing', ', grown'][is]}`);
+      b.append(picture(plantArt(i, 2)));
+      b.className = is ? 'mine' : purse < PLANT_PRICE ? 'later' : '';
+      b.setAttribute('aria-pressed', choice === PLANT_AT + i);
+      return b;
+    }),
   );
-  e.lastChild.setAttribute('aria-pressed', choice === TOWER_AT);
-  if (countBits(home) < TOWER_FROM) e.lastChild.className = 'later';
+  const tower = e.children[TOWER_AT];
+  tower.setAttribute('aria-pressed', choice === TOWER_AT);
+  if (countBits(home) < TOWER_FROM) tower.className = 'later';
   return e;
 }
 function pickItem(i) {
@@ -320,7 +337,7 @@ function visitRows() {
 }
 function moveRows() {
   return [
-    text(`✋ Tap where the ${moving === TOWER_AT ? 'tower' : HOME[moving][0]} goes!`),
+    text(`✋ Tap where the ${thingName(moving)} goes!`),
     button('✅ Done', () => {
       moving = -1;
       drawShop();
@@ -407,7 +424,7 @@ function itemRows() {
       ? '🌟 Golden! You did it all here.'
       : `Golden gives: 🌟 a gold shine, 👑 +1 for your kingdom`
     : `It gives: ${what}, ${more}`;
-  return [...(fan === undefined ? [] : [wide(`💌 ${nameOf(fan)} asked for this!`)]), buy, plate, wide(info)];
+  return [...(fan === undefined ? [] : [wide(`💌 ${nameOf(fan)} asked for this!`)]), ...starRow(choice), buy, plate, wide(info)];
 }
 function saveHome() {
   if (world) {
@@ -511,7 +528,7 @@ function drawGift(g, x, y, t) {
 function golden(name) {
   const key = 'gold-' + name;
   if (cache.has(key)) return cache.get(key);
-  const from = cache.get('home-' + name) || sprite('home-' + name, ...HOME.find(x => x[0] === name).slice(4, 7)),
+  const from = homeArt(name),
     c = Object.assign(document.createElement('canvas'), { width: from.width, height: from.height }),
     g = c.getContext('2d');
   g.drawImage(from, 0, 0);
@@ -573,9 +590,14 @@ function landOf(name, [, , , sand, a, dot, detail], where) {
   return (lands[name] = c);
 }
 function drawIsland(p, t) {
+  p = withBeds(p);
   ctx.drawImage(landOf(p.decor.land, LANDS[p.decor.land], [24, 32, 216, 138]), 0, 0);
-  const list = HOME.flatMap(([name, , , , w, h, draw], i) => {
-    const [x, y] = spotOf(p.decor, i);
+  drawPaths(p);
+  const room = roomOn(p),
+    roam = i => strolling(room, i, t);
+  const list = HOME.flatMap(([name, , , , w, h], i) => {
+    const [x, y] = spotOf(p.decor, i),
+      size = sizeOf(i);
     const bob = name === 'balloon' && !calm ? Math.round(Math.sin(t) * 3) : 0;
     const ghost = visit === 'me' && homeTab === 'build' && i === choice && !has(p.home, i);
     return has(p.home, i) || ghost
@@ -591,24 +613,30 @@ function drawIsland(p, t) {
                   [0, -2],
                   [0, 2],
                 ])
-                  mini(golden(name), x + dx, y + dy + bob, SMALL);
-              mini(sprite('home-' + name, w, h, draw), x, y + bob, SMALL);
+                  mini(golden(name), x + dx, y + dy + bob, size);
+              mini(homeArt(name), x, y + bob, size);
+              if (!ghost && !miniature)
+                for (let n = starsOn(p, i), k = 0; k < n; k++) mini(bit('golden'), x + (k - (n - 1) / 2) * 6, y - h * size - 2 + bob, 0.7);
               if (has(p.gild, i) && !calm && Math.sin(t * 2 + i * 2) > 0.3)
-                put(bit('golden'), x + Math.sin(i + Math.floor(t)) * w * 0.4 * SMALL, y - h * 0.6 * SMALL);
+                put(bit('golden'), x + Math.sin(i + Math.floor(t)) * w * 0.4 * size, y - h * 0.6 * size);
               ctx.globalAlpha = 1;
             },
           ],
         ]
       : [];
   });
+  PLANTS.forEach((_, i) => {
+    const is = plantIn(p, i),
+      [x, y] = spotOf(p.decor, PLANT_AT + i);
+    if (is) list.push([y, () => mini(plantArt(i, is), x, y, SMALL)]);
+  });
   // the owner and every pet they have found wander about
-  const roam = (i, speed) => [136 + Math.sin(t * speed + i * 2.3) * (46 + ((i * 17) % 40)), 118 + Math.cos(t * speed * 0.8 + i * 1.7) * 30];
   const found = petsOf(p),
     monsters = monstersOf(p),
     crowd = found.length + monsters;
   found.forEach((i, n) => {
     const planned = stepsOf(p, i).length,
-      walk = roam(i, calm ? 0 : 0.3 + (i % 3) * 0.08),
+      walk = roam(n),
       { x, y, front, sat, shout, turn = 1 } = planned ? following(p, i, walk, t) : playing(p, n, crowd, walk, t);
     list.push([
       front,
@@ -629,7 +657,7 @@ function drawIsland(p, t) {
   // monsters you have befriended move in, up to six. Befriend one again and it gets a crown.
   for (let i = 0; i < monsters; i++) {
     const planned = stepsOf(p, 100 + i).length,
-      walk = roam(i + 11, calm ? 0 : 0.16),
+      walk = roam(found.length + i),
       { x, y, front, size, sat, shout, turn = 1 } = planned ? following(p, 100 + i, walk, t) : playing(p, found.length + i, crowd, walk, t),
       img = boss(i, 'happy'),
       glad = visit === 'me' && !miniature && isJoyful(i),
@@ -652,7 +680,14 @@ function drawIsland(p, t) {
     you.front,
     () => {
       const hop = calm ? 0 : Math.abs(Math.sin(t * 2.5));
-      if (you.size > 0.95) shadow(you.x, you.y, 12);
+      if (you.size > 0.95) {
+        // a soft ring of light, so you can find yourself in a crowd
+        ctx.fillStyle = '#fff3b0b0';
+        ctx.beginPath();
+        ctx.ellipse(you.x, you.y - 1, 15, 6, 0, 0, 7);
+        ctx.fill();
+        shadow(you.x, you.y, 12);
+      }
       ctx.save();
       ctx.translate(you.x, you.y - hop);
       ctx.scale(you.size, you.size);
@@ -664,7 +699,7 @@ function drawIsland(p, t) {
     },
   ]);
   list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
-  if (visit === 'me' && !miniature) drawPlants(t);
+  label(p.name || 'You', you.x, you.y + 7, 6.5, '#ffe14d');
   if (homeTab === 'plans' && visit === 'me' && !miniature) showStep(p, t); // on top of everything
   if (visit === 'me' && moving >= 0) {
     // a ring under the thing being moved

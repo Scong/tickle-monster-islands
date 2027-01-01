@@ -35,7 +35,7 @@ function moodAt(i) {
   const done = {
     find: () => b.got,
     build: () => has(home, placeNo(wish.want)),
-    grow: () => b.day && (today() > b.day || trips >= b.trip + 2), // overnight, or two trips for a long day of play
+    grow: () => plantState(i, b, decor.beds?.[i], trips) > 1,
     show: () => !wrongStep(stepsOf(myHome(), 100 + i), wish.steps),
   }[wish.kind]();
   return done ? 'ready' : 'open';
@@ -120,7 +120,7 @@ function friendRows() {
   if (!all.length) return [wide('💌 Each friend who comes home will write to you.'), clues];
   // the one that was picked, or else one with news
   const i = all[session.friend] ?? all.find(n => moodAt(n) === 'ready') ?? all.find(n => moodAt(n) === 'new') ?? all.at(-1),
-    { n, day } = bonds[i],
+    { n } = bonds[i],
     wish = wishOf(i),
     mood = moodAt(i),
     name = nameOf(i),
@@ -174,16 +174,7 @@ function friendRows() {
         }),
       ],
       grow: () =>
-        day
-          ? [wide('🌱 It is growing! Take two trips, or come back tomorrow.')]
-          : [
-              button('🌱 Plant it', () => {
-                Object.assign(bonds[i], { day: today(), trip: trips });
-                beep(440, 554, 659);
-                saveHome();
-                drawShop();
-              }),
-            ],
+        plantIn(myHome(), i) ? [wide('🌱 It is growing! Take two trips, or come back tomorrow.')] : [button('🌱 Plant it', () => sow(i))],
       show: () => [button('📋 Make the plan', () => teach(i))],
     }[wish.kind],
     give_ = Object.assign(
@@ -227,16 +218,4 @@ function lessonRows(who) {
         )
       : button('🔊 Read it to me', () => speak(wishOf(i).text[0])),
   ];
-}
-// Plants stand along the beach: a sprout, then what it became, for good.
-function drawPlants(t) {
-  neighbors().forEach(i => {
-    const at = LETTERS[i].findIndex(x => x.kind === 'grow'),
-      grown = bonds[i].n > at || (bonds[i].n === at && moodAt(i) === 'ready');
-    if (!grown && !(bonds[i].n === at && bonds[i].day)) return;
-    ctx.font = `${grown ? 15 : 9}px serif`;
-    ctx.textAlign = 'center';
-    ctx.fillStyle = INK; // solid, or the picture is see-through
-    ctx.fillText(grown ? LETTERS[i][at].want : '🌱', 31 + (calm ? 0 : Math.sin(t * 1.5 + i) * 0.7), 66 + i * 18);
-  });
 }

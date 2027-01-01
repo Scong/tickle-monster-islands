@@ -315,12 +315,10 @@ function addFig(list, small) {
   ]);
 }
 // Who is at home: Pip from the start, Fig once you have met, and Puff at the end of the first read.
-const PIP_AT = [186, 88],
-  FIG_AT = [212, 166];
 function addStorytellers(list, p, t) {
   const read = p.notes ? pagesRead(p.notes) : Math.min(FIRST_READ, p.best - 1), // friends do not send their books
     [px, py] = PIP_AT,
-    [fx, fy] = FIG_AT,
+    [fx, fy] = roomOn(p).fig,
     go = calm ? 0 : t,
     size = 0.5 + 0.35 * Math.min(1, read / FIRST_READ);
   list.push([
@@ -358,7 +356,7 @@ function tapStoryteller(px, py) {
     openNotebook();
     return true;
   }
-  return metFig() && near(FIG_AT, 13, 30) && say('🦊', 'I will help you!');
+  return metFig() && near(roomOn(myHome()).fig, 13, 30) && say('🦊', 'I will help you!');
 }
 // A small view of the valley, behind you on the start screen.
 function valley(w, h) {

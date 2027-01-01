@@ -18,8 +18,9 @@ const TURN = 24, // seconds: walk about, go and play, come back
   SEAT_SIZE = 0.7;
 const seatOf = (p, i, k, t) => {
   const [x, y] = spotOf(p.decor, i),
+    size = sizeOf(i) / SMALL,
     [dx, dy] = SEATS[HOME[i][0]](k, t);
-  return [x + dx, y + dy, y + 1];
+  return [x + dx * size, y + dy * size, y + 1];
 };
 // Friend i of n, who would be at [x, y] on their walk. Each turn everyone gets a different thing to play on.
 // Returns where to draw them, how far down the screen they count as, and their size.
@@ -43,18 +44,18 @@ function playing(p, i, n, [x, y], t) {
     sat: near === 1,
   };
 }
-// You: in the middle, or at the thing you tapped.
-const START = { x: 136, y: 128, front: 128, size: 1 };
-let standing = { ...START };
+// You: in the open, or at the thing you tapped.
+let standing = { x: 136, y: 128, front: 128, size: 1 };
 function heroSpot(p, t) {
-  if (visit !== 'me' || miniature) return START;
-  let to = START;
+  const [hx, hy] = roomOn(p).you;
+  let to = { x: hx, y: hy, front: hy, size: 1 };
+  if (visit !== 'me' || miniature) return to;
   if (homeTab === 'build' && moving < 0 && choice < HOME.length && has(p.home, choice)) {
     const [x, y] = spotOf(p.decor, choice);
     if (SEATS[HOME[choice][0]]) {
       const [sx, sy, front] = seatOf(p, choice, (t / 6) % 1, calm ? 0 : t);
       to = { x: sx, y: sy, front: front + 1, size: SEAT_SIZE };
-    } else to = { x: x - (HOME[choice][4] / 2) * SMALL - 9, y: y + 2, front: y + 2, size: 1 };
+    } else to = { x: x - (HOME[choice][4] / 2) * sizeOf(choice) - 9, y: y + 2, front: y + 2, size: 1 };
   }
   const by = calm ? 1 : 0.08;
   standing = {

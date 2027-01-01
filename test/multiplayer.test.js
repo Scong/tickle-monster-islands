@@ -186,6 +186,18 @@ async function main() {
         [q, voice, hist, review, streak, steps, purse] = was; rush = 0; save(); ask(); return out`),
       [false, 1, true, false, 0, false],
     );
+    // What is planted at home is seen by friends, and a plant that was moved stays there.
+    await ann.run(
+      'window.was = [purse, decor]; purse = 9; openHome(); choice = PLANT_AT; sow(0); moving = PLANT_AT; moveTo(120, 160); moving = -1; drawShop(); sync()',
+    );
+    await sleep(600);
+    assert.deepEqual(
+      await bo.run(
+        "const a = Object.values(players).find(p => p.name === 'Ann'); return [plantIn(a, 0), spotOf(a.decor, PLANT_AT).join()]",
+      ),
+      [1, '120,160'],
+    );
+    await ann.run('closeHome(); [purse, decor] = was; save(); sync()');
     // Missing nearly all of the first reading part leads back to blending, with reading still open.
     assert.deepEqual(
       await ann.run(`

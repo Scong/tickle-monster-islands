@@ -19,7 +19,7 @@ const MAX_KIN = 30;
 
 // ---------- who is in it ----------
 // What we remember about a friend's island after they leave.
-const kinOf = ({ name, look, home, gild, decor, floors, wins, best, pets, gave }) => ({
+const kinOf = ({ name, look, home, gild, decor, floors, wins, best, pets, gave, shine, plants }) => ({
   name,
   look,
   home,
@@ -30,6 +30,8 @@ const kinOf = ({ name, look, home, gild, decor, floors, wins, best, pets, gave }
   best,
   pets,
   gave,
+  shine,
+  plants,
 });
 const cleanKin = list => (Array.isArray(list) ? list.slice(0, MAX_KIN).map(p => kinOf(cleanPlayer(p))) : []);
 // Called on every save: friends in this game go to the front of the list.
@@ -51,6 +53,8 @@ const myHome = () => ({
   gave,
   best: Math.max(me.best, reached(myName())),
   pets: bitsOf('pet'),
+  shine: shineOf(stats.levels),
+  plants: plantBits(bonds, trips, decor.beds),
   notes,
 });
 // Me first, then friends playing now, friends from before, and other readers on this device. One island for each name.
@@ -62,7 +66,14 @@ function family() {
     ...Object.keys(saves).map(name => {
       const s = saves[name] || {};
       return {
-        ...cleanPlayer({ ...s, name, best: reached(name), pets: bitsOf('pet', Array.isArray(s.owned) ? s.owned : []) }),
+        ...cleanPlayer({
+          ...s,
+          name,
+          best: reached(name),
+          pets: bitsOf('pet', Array.isArray(s.owned) ? s.owned : []),
+          shine: shineOf(s.stats?.levels),
+          plants: plantBits(cleanBonds(s.bonds), int(s.trips, 1e6), cleanBeds(s.decor?.beds)),
+        }),
         id: 'kin:' + name,
       };
     }),
@@ -127,7 +138,7 @@ const SPOTS = [
 const MINI = 0.25;
 let miniature = false; // no name tags inside the little islands
 function castleArt(level) {
-  return sprite('our-castle-' + level, 112, 88, r => {
+  return textured('our-castle-' + level, 112, 88, r => {
     const wall = '#b3abc2',
       dark = '#8d8598',
       gold = '#ffc93c',

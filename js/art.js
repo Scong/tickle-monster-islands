@@ -38,6 +38,40 @@ function sprite(key, w, h, draw) {
   cache.set(key, c);
   return c;
 }
+// What things are made of, by color: how much lighter or darker each dot is. Bricks, wood, cloth, leaves and glass.
+const MATTER = [
+  [
+    '#b3abc2 #a59db5 #c6bfd3 #8d8598 #b3abc2 #d9a566 #e9bd84',
+    (x, y) => (y % 5 === 4 || (x + (Math.floor(y / 5) % 2) * 4) % 8 === 0 ? -0.13 : (x * 7 + y * 13) % 17 === 0 ? 0.14 : 0),
+  ],
+  ['#8a5a34 #c98f55 #5d3a22 #7a4a28', (x, y) => (y % 4 === 3 ? -0.14 : (x * 5 + y * 3) % 13 === 0 ? 0.12 : 0)],
+  ['#e8483f #a82c28 #f59a23 #ffd98a #fff6da', (x, y) => (y % 4 === 3 && (x + (Math.floor(y / 4) % 2) * 2) % 4 ? -0.12 : 0)],
+  ['#4d9e3f #46b080', (x, y) => ((x * 3 + y * 5) % 7 === 0 ? 0.2 : (x * 5 + y * 2) % 9 === 0 ? -0.16 : 0)],
+  ['#d5f6ff #a9dcf5 #4a90e2 #4aa3df #f3f0ff', (x, y) => ((x + y) % 14 < 2 ? 0.3 : 0)],
+];
+// A picture with texture, lit from the top left. Small pictures stay plain.
+function textured(key, w, h, draw) {
+  const old = cache.get(key);
+  if (old) return old;
+  const c = sprite(key, w, h, draw),
+    g = c.getContext('2d'),
+    img = g.getImageData(0, 0, w, h),
+    from = Uint32Array.from(img.data.slice()),
+    hex = at => '#' + [0, 1, 2].map(k => from[at + k].toString(16).padStart(2, '0')).join(''),
+    edge = (x, y) => x < 0 || y < 0 || x >= w || y >= h || hex((y * w + x) * 4) === INK;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const at = (y * w + x) * 4;
+      if (!from[at + 3] || edge(x, y)) continue;
+      const by =
+        (MATTER.find(([cols]) => cols.includes(hex(at)))?.[1](x, y) || 0) +
+        (edge(x, y - 1) || edge(x - 1, y) ? 0.16 : edge(x + 1, y) || edge(x, y + 1) ? -0.16 : 0);
+      for (let k = 0; k < 3; k++)
+        img.data[at + k] = Math.round(by < 0 ? from[at + k] * (1 + by) : from[at + k] + (255 - from[at + k]) * by);
+    }
+  g.putImageData(img, 0, 0);
+  return c;
+}
 
 // ---------- characters ----------
 const PARTS = {

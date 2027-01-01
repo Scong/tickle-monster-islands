@@ -81,6 +81,16 @@ const {
   pageId,
   ENDING,
   SMALL_WISHES,
+  SUBJECT_OF,
+  shineOf,
+  starsOn,
+  findRoom,
+  crowded,
+  builtOn,
+  pathsOf,
+  plantBits,
+  withBeds,
+  strolling,
   partOf,
   levelAt,
   partMove,
@@ -824,6 +834,52 @@ for (const level of [5, 6])
   const first = Array.from({ length: 1500 }, () => makeQuestion('read', 1, null, [], [], false, [], 0));
   assert(first.every(x => !x.opts || x.opts.length > 2));
   assert(first.filter(x => x.style === 'sentence').length < 300);
+}
+// A home island has room for everyone in the open, a path to everything, and stars for what you learn.
+{
+  const home = [0, 1, 2, 3, 6, 10, 11, 12, 15, 18].reduce((n, i) => n + 2 ** i, 0);
+  const town = { home, floors: 0, decor: { spots: [] } },
+    room = findRoom(town, 20),
+    all = [room.you, room.fig, ...room.friends];
+  assert.equal(new Set(all.map(String)).size, 22, 'nobody shares a place');
+  assert(all.filter(([a, b]) => !crowded(builtOn(town), a, b)).length >= 18, 'nearly everyone is in the open');
+  assert.equal(crowded(builtOn(town), ...room.you), 0);
+  Object.assign(globalThis, { calm: false, today: () => 50 }); // these live in files that need a page
+  for (const t of [0, 30, 100, 977]) {
+    const at = Array.from({ length: 18 }, (_, i) => strolling(room, i, t));
+    assert(at.every(([a, b]) => a > 30 && a < 246 && b > 60 && b < 182));
+  }
+  assert.equal(pathsOf(town).length, 10, 'ten things and Pip: ten paths');
+  assert.equal(pathsOf({ home: 0, floors: 0, decor: { spots: [] } }).length, 0);
+  const shine = shineOf({ 'read:1': [20, 30], 'sounds:2': [5, 9], 'math:1': [99, 120], 'world:3': [300, 300] });
+  assert.deepEqual(
+    Object.keys(SUBJECT_OF).map(k =>
+      starsOn(
+        { shine },
+        HOME.findIndex(h => h[0] === k),
+      ),
+    ),
+    [1, 1, 1, 1, 0, 0, 0, 3, 3],
+  );
+  const garden = withBeds({ ...town, plants: 2730 }), // all six grown, with no spots picked
+    plants = builtOn(garden).filter(b => b.plant);
+  assert.equal(plants.length, 6);
+  for (const b of plants)
+    assert(
+      plants.every(c => b === c || Math.abs(b.x - c.x) >= (b.w + c.w) / 2 - 3 || Math.abs(b.y - c.y) >= 8),
+      'plants do not stand on each other',
+    );
+  const none = { n: 0, day: 0, trip: 0 };
+  assert.equal(plantBits([{ n: 3, day: 0, trip: 1 }, { n: 2, day: 99999, trip: 5 }, { n: 2, day: 99999, trip: 5 }, none], 6), 2 + 4 + 16);
+  assert.equal(plantBits([{ n: 2, day: 99999, trip: 5 }], 7), 2, 'grown after two trips');
+  assert.equal(
+    plantBits([none, none], 6, [
+      { day: 99999, trip: 6 },
+      { day: 49, trip: 6 },
+    ]),
+    1 + 8,
+    'planted with no letter',
+  );
 }
 // Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.
 const taught = ['words', 'sounds', 'passages', 'tales', 'talks', 'questions', 'plans', 'buildings']

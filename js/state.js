@@ -163,7 +163,10 @@ const cleanStats = s => ({
 function record(sub, level, clean) {
   const k = `${sub}:${level}`,
     [r, n] = stats.levels[k] || [0, 0];
-  if (level) stats.levels[k] = [r + clean, n + 1]; // 0 for a grown-up's own words
+  if (level) {
+    stats.levels[k] = [r + clean, n + 1]; // 0 for a grown-up's own words
+    if (clean) newStar(sub);
+  }
   stats.days[today()] = (stats.days[today()] || 0) + 1;
 }
 // One row for the learning curve (js/metrics.js).
