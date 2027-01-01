@@ -162,10 +162,18 @@ async function main() {
       await ann.run(`
         const was = [levels.read, unlocked.read, rung, slipped.read, hist.read, marks.read], turn = by => { hist.read = by; moveLevel('read'); return [levels.read, rung]; }, yes = Array(20).fill(true), no = Array(10).fill(false);
         levels.read = 2; unlocked.read = 2; rung = 0; slipped.read = true;
-        const out = [turn(yes.slice(0, 3)), turn(yes.slice(0, 4)), turn(no.slice(0, 5)), turn(no.slice(0, 5)), turn(yes)];
+        const out = [turn(yes.slice(0, 5)), turn(yes.slice(0, 6)), turn(no.slice(0, 5)), turn(no.slice(0, 5)), turn(yes)];
         rung = lastPart(2); out.push(turn(no)); save(); out.push(saves[me.name].rung);
         [levels.read, unlocked.read, rung, slipped.read, hist.read, marks.read] = was; save(); return out`),
       [[2, 0], [2, 1], [2, 0], [1, 5], [2, 0], [2, 5], 5],
+    );
+    // Missing nearly all of the first reading part leads back to blending, with reading still open.
+    assert.deepEqual(
+      await ann.run(`
+        const was = [levels, unlocked, rung, hist, marks, subject, chosen]; levels = { ...levels, read: 1, sounds: 4 }; unlocked = { ...unlocked }; marks = { ...marks }; rung = 0; hist = { ...hist, read: Array(5).fill(false) };
+        moveLevel('read'); const out = [subject, levels.sounds, levels.read, hist.read.length];
+        [levels, unlocked, rung, hist, marks, subject] = was; chooseAdventure(was[6]); me = { ...me, lvl: puzzleLevel() }; save(); ask(); return out`),
+      ['sounds', 5, 1, 0],
     );
     // A friend at home with no steps wanders about, even if a start spot was picked.
     const still = await ann.run(`

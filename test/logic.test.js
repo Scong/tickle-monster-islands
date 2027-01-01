@@ -543,7 +543,10 @@ for (let level = 1; level <= 13; level++)
   for (let part = 0; part < lastPart(level); part++) {
     const L = levelAt(level, part);
     assert(L.newest([...L.words, ...L.more]).length >= 5, partName(level, part) + ' has new words');
-    assert(L.newest(L.fill).length >= 5 && L.newest(L.silly).length >= 5, partName(level, part) + ' has new sentences');
+    assert(
+      L.newest(L.fill).length >= 5 && ((level === 1 && !part) || L.newest(L.silly).length >= 5),
+      partName(level, part) + ' has new sentences',
+    );
     for (let i = 0; i < 200; i++) {
       const q = makeQuestion('read', level, null, [], [], false, [], part);
       if (q.heart || q.ask.includes('missing letter')) continue;
@@ -559,8 +562,10 @@ assert.equal(
   43,
 );
 assert.deepEqual(
-  [T(4), T(3), [...T(3), false, true], [...F(2), ...T(3)], F(5), [...F(4), true], F(4)].map(partMove),
-  [1, 0, 1, 0, -1, -1, 0],
+  [T(6), T(5), [...T(5), false, true], [...F(2), ...T(5)], F(5), [...F(4), true], F(4), [...F(4), ...T(3)], [...F(3), ...T(4)]].map(
+    partMove,
+  ),
+  [1, 0, 1, 0, -1, -1, 0, -1, 0],
 );
 for (const L of LEVELS.slice(8))
   for (const { word } of L.words) {
@@ -805,6 +810,20 @@ for (const sub of ['sounds', 'read', 'math', 'science', 'world'])
     'lock: came up 1, solved 0, about 0 s, wrong picks 0',
   ]);
   assert(rowLines(plays).join('\n').includes('+2 hear 2s x1 (ship > ship > chip )'));
+}
+// Before reading: three sounds, one word, and the voice never says the word first.
+for (const level of [5, 6])
+  for (let i = 0; i < 200; i++) {
+    const b = makeQuestion('sounds', level, null);
+    assert.equal(b.opts.length, 3);
+    assert.equal(b.prompt.replaceAll(' · ', ''), b.answer);
+    assert(b.lead.split(' ').length === 3 && !b.lead.includes(b.answer), b.lead);
+  }
+// The first reading part is mostly words, with nothing that a coin toss gets right.
+{
+  const first = Array.from({ length: 1500 }, () => makeQuestion('read', 1, null, [], [], false, [], 0));
+  assert(first.every(x => !x.opts || x.opts.length > 2));
+  assert(first.filter(x => x.style === 'sentence').length < 300);
 }
 // Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.
 const taught = ['words', 'sounds', 'passages', 'tales', 'talks', 'questions', 'plans', 'buildings']

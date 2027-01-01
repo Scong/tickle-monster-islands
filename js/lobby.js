@@ -300,6 +300,7 @@ $('name').oninput = () => {
   owned = Array.isArray(s?.owned) ? s.owned : [];
   levels = cleanLevels(s?.levels);
   unlocked = cleanUnlocked(s?.open);
+  if (unlocked.sounds === BLEND - 1) unlocked.sounds = BLEND; // Sounds used to end there, so they may go straight on
   slipped = Object.fromEntries(SUBS.map(k => [k, !!s?.slipped?.[k]]));
   rung = cleanRung(s?.rung);
   if (s) me.look = cleanLook(s.look);

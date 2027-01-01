@@ -22,7 +22,7 @@ These are plain files with nothing to build. Fork this repo and turn on GitHub P
 - Players connect directly (WebRTC). The free PeerJS service only introduces them. VPNs and some strict networks block direct links.
 - Names, characters and progress are saved only in each player's browser. Players in the same game see each other's name and character.
 - The team combo grows each time everyone has got one right first time. It has no clock, a miss costs nothing, and nobody waits for a friend who stopped answering.
-- Missed words come back after 1, 3, 7 and 16 days. Everyone starts at level 1 and opens levels by playing: 8 of the last 10 right moves up. After a first miss, reading levels 1 to 6 go part by part, one new spelling pattern at a time (4 of the last 5 right), and then the whole level together. Going back up to a level you slipped from takes 18 of 20, so nobody bounces. Some questions come from earlier levels to keep them fresh.
+- Missed words come back after 1, 3, 7 and 16 days. Everyone starts at level 1 and opens levels by playing: 8 of the last 10 right moves up. After a first miss, reading levels 1 to 6 go part by part, one new spelling pattern at a time (6 of the last 7 right, so guessing does not get there), and then the whole level together. Going back up to a level you slipped from takes 18 of 20, so nobody bounces. Some questions come from earlier levels to keep them fresh.
 - `lib/peerjs.min.js` is PeerJS 1.5.5 (MIT license, included in the file).
 - The letter sounds in `tools/sounds` (and their copies in `audio/`) are from [Ramble Hollow Phonics Sounds](https://github.com/mdostal/ramble-hollow-phonics-sounds) (MIT license, included there). The other clips were made with [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0).
 

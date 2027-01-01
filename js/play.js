@@ -290,12 +290,17 @@ function choose(o, b) {
   setTimeout(() => {
     if (q === now && !q.done) for (const x of $('opts').children) x.disabled = !!x.wrong;
   }, 1200);
+  // A word on the page that was not read: show and say its sounds, so the next try is reading and not another guess.
+  const parts = q.subject === 'read' && q.level <= 2 && q.prompt === q.answer ? soundsIn(q.answer) : [];
+  if (parts.length) $('say').textContent = `👄 ${parts.join(' · ')}`;
   speak(
-    q.lead
-      ? `${q.names ? `That is ${o.word}` : 'Good try'}. ${q.lead}`
-      : o.label || q.story || q.subject !== 'read' || o.word.length === 1 || q.ask.includes('made up')
-        ? 'Good try.'
-        : `That says ${o.word}`,
+    parts.length
+      ? `Good try. ${saySounds(parts)}`
+      : q.lead
+        ? `${q.names ? `That is ${o.word}` : 'Good try'}. ${q.lead}`
+        : o.label || q.story || q.subject !== 'read' || o.word.length === 1 || q.ask.includes('made up')
+          ? 'Good try.'
+          : `That says ${o.word}`,
   );
 }
 function tile(c, b) {
@@ -322,6 +327,19 @@ function pop(e) {
   void e.offsetWidth;
   e.classList.add('pop');
 }
+// The first words are still too hard: nothing is lost, and the sounds come first. First words leads back to reading by itself.
+function backToBlending() {
+  hist.read = [];
+  hist.sounds = [];
+  levels.sounds = marks.sounds = BLEND;
+  unlocked.sounds = Math.max(BLEND, unlocked.sounds);
+  chooseAdventure('sounds');
+  subject = 'sounds';
+  me = { ...me, lvl: puzzleLevel() };
+  toast("👂 Let's push some sounds together first!");
+  speak('Push the sounds together!');
+  sync();
+}
 // Up, down or on to the next subject, after the last few answers. at: where to throw confetti.
 function moveLevel(sub, at) {
   const L = SUBJECTS[sub].levels,
@@ -332,6 +350,7 @@ function moveLevel(sub, at) {
     if (at) burst(at.x, at.y - 10, 30, PARTY);
     return beep(523, 659, 784);
   }
+  if (by < 0 && levels.read === 1 && !rung) return backToBlending();
   const next =
     sub === 'read' && inPart()
       ? Math.max(1, levels.read + by)

@@ -52,5 +52,6 @@ for (const band of G.UNTAUGHT) for (const x of band) add(x.word);
   'Try your best! Any answer is fine.',
   'Answer to get more steps!',
   'You know your sounds! Now you are ready to read!',
+  'Push the sounds together!',
 ].forEach(x => lines.add(x) && add(x));
 console.log([...lines].sort().join('\n'));

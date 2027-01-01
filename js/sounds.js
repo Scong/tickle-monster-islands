@@ -1,4 +1,4 @@
-// Sounds: before reading. Hearing rhymes and first sounds, then matching sounds to letters.
+// Sounds: before reading. Hearing rhymes and first sounds, matching sounds to letters, then pushing sounds together into a word.
 // The voice says everything, and the answers are pictures or single letters.
 const groups = text => text.split('|').map(g => w(g.trim()));
 const RHYMES = groups(
@@ -17,7 +17,15 @@ const STARTS = groups(
     '|',
   ),
 );
-const SOUNDS = [{ name: 'Rhymes' }, { name: 'First sounds' }, { name: 'First letters' }, { name: 'Missing letters' }];
+const SOUNDS = [
+  { name: 'Rhymes' },
+  { name: 'First sounds' },
+  { name: 'First letters' },
+  { name: 'Missing letters' },
+  { name: 'Blend the sounds' },
+  { name: 'First words' },
+];
+const BLEND = 5; // the level where reading begins: c, a, t is cat
 // Letters that sound or look too much alike to be fair choices together.
 const TWINS = ['ck', 'ckq', 'cs', 'sz', 'gj', 'bd', 'bp', 'dp', 'pq', 'ei', 'mn', 'vf', 'uv'];
 const twins = (a, b) => TWINS.some(t => t.includes(a) && t.includes(b));
@@ -76,6 +84,7 @@ function soundQuestion(level, last) {
       opts: lettersFor(it.word[0]),
     };
   }
+  if (level >= BLEND) return blendQuestion(level, last);
   // egg has two of the same letter, and gem starts with the sound of j
   const it = rested(
       LEVELS[0].words.filter(x => x.word.length === 3 && !['egg', 'gem'].includes(x.word) && 'gap' + x.word !== last?.key),
@@ -92,6 +101,34 @@ function soundQuestion(level, last) {
     answer: it.word[at],
     after: `${[...it.word].map(soundOf).join(' ')} ${it.word}`,
     opts: lettersFor(it.word[at]),
+  };
+}
+// Three sounds make a word. First the voice says the sounds and names the pictures. Then only the word is there, and the button says its sounds.
+// The wrong pictures share letters with the word, so a look at the first letter is not enough.
+function blendQuestion(level, last) {
+  const all = LEVELS[0].words.filter(x => soundsIn(x.word).length === 3 && !['egg', 'gem'].includes(x.word)),
+    it = rested(
+      all.filter(x => 'blend' + x.word !== last?.key),
+      x => x.word,
+    ),
+    near = shuffle(all.filter(x => x !== it && !alike(x.word, it.word))).sort(
+      (a, b) => looksLike(b.word, it.word) - looksLike(a.word, it.word),
+    ),
+    said = saySounds(soundsIn(it.word)),
+    hear = level === BLEND;
+  return {
+    talk: hear,
+    free: true,
+    open: true, // the sounds are there from the start. The word never is: putting it together is the reading
+    style: 'pics',
+    key: 'blend' + it.word,
+    ask: hear ? '👂 Push the sounds together! What is it?' : '👀 Say each sound. Tap the picture.',
+    prompt: hear ? [...it.word].join(' · ') : it.word,
+    lead: said,
+    names: hear,
+    answer: it.word,
+    after: `${said} ${it.word}`,
+    opts: [it, ...shuffle(near.slice(0, 4)).slice(0, 2)].map(x => ({ word: x.word, label: x.pic })),
   };
 }
 // The voice names the pictures in the order they are shown.

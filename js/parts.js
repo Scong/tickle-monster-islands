@@ -337,6 +337,8 @@ function partOf(level, text) {
 // Everything there is to read in a word, sentence or story.
 const allText = x =>
   [x.text || x.word, ...(x.opts || []), ...(x.qs || []).flatMap(q => [q.ask, ...q.opts])].join(' ').replaceAll('___', '');
+// A new reader gets words first. Sentences come in bit by bit: how many, in the first parts of level 1.
+const FIRST_FILL = [0.1, 0.2, 0.3];
 // A level with only what has been taught by the end of a part.
 function levelAt(level, part = lastPart(level)) {
   const L = LEVELS[level - 1];
@@ -350,13 +352,16 @@ function levelAt(level, part = lastPart(level)) {
     more: taught(L.more),
     fake: L.fake.filter(x => partOf(level, x) <= part),
     ...Object.fromEntries(['fill', 'silly', 'riddles', 'stories'].map(k => [k, taught(L[k])])),
+    ...(level === 1 && part < FIRST_FILL.length && { fillRate: FIRST_FILL[part] }),
+    ...(level === 1 && !part && { silly: [] }), // true or silly is a coin toss to someone who can not read it yet
     newest: a => a.filter(x => partOf(level, allText(x)) === part),
   };
 }
 
-// Four of the last five right moves up a part. One or none moves back down.
-const PART_GOAL = { right: 4, of: 5 };
+// Six of the last seven right moves up a part. With two or three answers to pick from, guessing gets there about 1 time in 50.
+// Three or fewer moves back down, and so does a start with almost nothing right.
+const PART_GOAL = { right: 6, of: 7 };
 function partMove(hist) {
   const right = hist.slice(-PART_GOAL.of).filter(Boolean).length;
-  return right >= PART_GOAL.right ? 1 : hist.length >= PART_GOAL.of && right <= 1 ? -1 : 0;
+  return right >= PART_GOAL.right ? 1 : (hist.length >= PART_GOAL.of && right <= 3) || (hist.length >= 5 && right <= 1) ? -1 : 0;
 }
