@@ -31,7 +31,9 @@ function enterIsland(from, sailed, won) {
   me = { ...me, cell: map.start, seed: world.seed, tickles: 0 };
   $('rest').hidden = true;
   if (won) trips++;
-  if (!from || won) steps += Math.max(0, Math.round((W * H - 150) / 20)); // big islands need more walking
+  const far = Math.max(0, Math.round((W * H - 150) / 20)); // big islands need more walking
+  if (won) steps += far;
+  else if (!from) steps = Math.max(steps, START_STEPS + far); // enough to begin with, but reloading adds none
   walking++;
   turns = 0;
   zaps = [];

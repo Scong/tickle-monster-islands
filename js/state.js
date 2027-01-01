@@ -37,6 +37,8 @@ function save() {
     own,
     stats,
     listens,
+    steps,
+    tools,
     purse,
     home,
     gild,
@@ -62,6 +64,8 @@ function save() {
   };
   persist(me.name);
 }
+// A reload, a closed page or a phone put away: nothing earned is lost, not even the last step.
+for (const e of ['pagehide', 'visibilitychange']) addEventListener(e, () => world && (e === 'pagehide' || document.hidden) && save());
 // Only this reader is written. Everyone else is read again first, as they may be playing in another tab.
 function persist(name) {
   try {

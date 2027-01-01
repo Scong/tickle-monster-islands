@@ -30,6 +30,7 @@ function needName() {
   if (!$('namebox').hidden) $('name').focus();
   return false;
 }
+const START_STEPS = 6;
 function ready() {
   const name = readerName();
   if (!name) return needName();
@@ -42,8 +43,8 @@ function ready() {
   prized = int(last?.prized, 1e6);
   marks = cleanMarks(last?.marks);
   me = { ...me, name, streak, lvl: 1, right: 0, firsts: 0, ...cleanTop(last?.bestRun), loot: owned.length };
-  steps = 6;
-  tools = TOOLS.map(() => 1);
+  steps = Math.max(START_STEPS, int(last?.steps, 1e5)); // these go on from last time as well
+  tools = TOOLS.map((_, i) => Math.max(1, int(last?.tools?.[i], 9)));
   hist = Object.fromEntries(SUBS.map(k => [k, Array.isArray(saves[name]?.hist?.[k]) ? saves[name].hist[k].slice(-20).map(Boolean) : []]));
   review = [];
   subject = chosen;

@@ -549,6 +549,13 @@ async function main() {
       ),
       [true, true, true],
     );
+    // Steps and tools go on from last time, so a refresh loses nothing. Somebody new starts with a few.
+    assert.deepEqual(
+      await host.run(
+        "steps = 47; tools = [3, 1, 5, 2]; dispatchEvent(new Event('pagehide')); steps = 0; tools = []; ready(); return [steps, tools.join()]",
+      ),
+      [47, '3,1,5,2'],
+    );
     // The notebook opens with no game running.
     assert.equal(
       await ann.run(

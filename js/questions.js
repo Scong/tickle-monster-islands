@@ -369,7 +369,7 @@ const SCIENCE = [
     What protects your brain? = skull|ribs|spine
     What pulls on your bones to move you? = muscles|nerves|hair
     How many senses do most people learn about first? = 5|3|9
-    What should you do to remove germs from your hands? = wash with soap|put on a gold ring|shake them
+    What should you do to remove germs from your hands? = wash with soap|dry them on a sock|shake them
     Which one helps your teeth stay healthy? = brushing|sticky candy|soda
     What does your body need after a long day? = sleep|noise|paint
     What do we call the bones down your back? = spine|ribs|jaw
@@ -422,7 +422,7 @@ const SCIENCE = [
     Which planet is closest to the Sun? = Mercury|Venus|Earth
     What do we call an animal with no backbone? = invertebrate|mammal|reptile
     What is melted rock on the ground called? = lava|granite|fossil
-    What do your lungs take in? = air|food|blood cells only
+    What do your lungs take in? = air|food|sand
     What are clouds made of? = tiny drops of water|very soft white cotton|smoke
     What are animals that eat only meat? = carnivores|herbivores|omnivores
     What is the middle of an atom called? = nucleus|electron|shell
@@ -440,7 +440,7 @@ const SCIENCE = [
     What do we call a spinning, funnel-shaped storm? = tornado|blizzard|drought
     What do we call a long time with almost no rain? = drought|flood|storm
     What makes a rainbow? = sunlight and water drops|strong wind and dry dust|clouds and snow
-    Which comes first in a storm, to your senses? = seeing lightning|hearing thunder|both at once
+    A storm is far away. Which comes first? = the flash|the thunder|both at once
     What kind of energy do solar panels use? = sunlight|wind|coal
     What turns a windmill? = moving air|bright sunlight|magnets
     What are the three states of water? = solid, liquid, gas|boiling, warm, cold|salt, fresh, wet
@@ -601,7 +601,7 @@ const WORLD = [
     Who sailed in longships? = Vikings|knights|pharaohs
     What did cave people paint on? = cave walls|paper|computers
     What did the first people use to make tools? = stone|plastic|steel
-    What did people ride before cars? = horses|bikes with motors|trains only
+    Which animal did many people ride before cars? = horses|sheep|cows
     What do we call an Egyptian body wrapped in cloth? = mummy|statue|knight
     Which people built the Colosseum? = Romans|Vikings|Aztecs
     What do we call writing that uses pictures in ancient Egypt? = hieroglyphs|emojis|braille
@@ -1135,11 +1135,13 @@ function wordQuestion(base, i, level, all, L) {
 }
 // Turns a question into: is this right? The true one is q.prompt, the false one is lie.
 function yesNo(q, lie) {
-  const yes = Math.random() < 0.5;
+  const yes = Math.random() < 0.5,
+    prompt = yes ? q.prompt : lie;
   return {
     ...q,
     ask: 'Is this right?',
-    prompt: yes ? q.prompt : lie,
+    prompt,
+    say: q.fact ? prompt.replace(' 👉', '') : q.say, // the answer to judge is read out too
     style: 'sentence',
     answer: yes ? 'yes' : 'no',
     opts: [
@@ -1218,7 +1220,7 @@ function factQuestion(subject, level, last, key) {
         all.filter(x => x.text !== last?.key),
         x => x.text,
       );
-  const claim = x => `${i.text} Is it ${x}?`;
+  const claim = x => `${i.text} 👉 ${x}`;
   if (Math.random() < 0.3 && !i.text.startsWith('Which'))
     // "which one" needs its choices
     return {
