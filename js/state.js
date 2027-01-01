@@ -154,12 +154,18 @@ const cleanStats = s => ({
       .map(([d, v]) => [Number(d) || 0, [0, 1, 2].map(i => int(v[i], 86400))])
       .slice(-60),
   ),
+  log: cleanLog(s?.log),
 });
 function record(sub, level, clean) {
   const k = `${sub}:${level}`,
     [r, n] = stats.levels[k] || [0, 0];
   if (level) stats.levels[k] = [r + clean, n + 1]; // 0 for a grown-up's own words
   stats.days[today()] = (stats.days[today()] || 0) + 1;
+}
+// One row for the learning curve (js/metrics.js).
+function logRow(kind, sub, level, tenths = 0, missed = 0, notes = '') {
+  const step = `${sub}:${level}${sub === 'read' && level === levels.read && lastPart(level) ? '.' + rung : ''}`;
+  stats.log = [...stats.log, [today(), step, kind, Math.min(3000, tenths), missed, notes]].slice(-MAX_LOG);
 }
 const recordMix = (want, got) => (stats.mix = [...stats.mix, [want, got]].slice(-80));
 

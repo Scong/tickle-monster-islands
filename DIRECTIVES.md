@@ -16,40 +16,40 @@ The working document for every decision. If a change does not serve one of these
 
 A cozy valley of islands. Toadstool cottages, warm light, old trees, pirates who bake.
 
-| Who | What they are for |
-| --- | --- |
-| **Pip**, a giant toadstool | Keeps the Big Book at home. Grows with every page. |
-| **Captain Fig**, a fox pirate | Sails you between islands, and talks to you when you land. Everyone thinks she did it. A terrible baker. |
-| **The six monsters and their families** | Blown out of the book. They live with you and write letters. |
-| **A small cloud** | Keeps turning up at the edge of things. |
+| Who                                     | What they are for                                                                                        |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **Pip**, a giant toadstool              | Keeps the Big Book at home. Grows with every page.                                                       |
+| **Captain Fig**, a fox pirate           | Sails you between islands, and talks to you when you land. Everyone thinks she did it. A terrible baker. |
+| **The six monsters and their families** | Blown out of the book. They live with you and write letters.                                             |
+| **A small cloud**                       | Keeps turning up at the edge of things.                                                                  |
 
 The whole story, with its twist, is at the top of `js/book.js`. **It is a spoiler. Do not tell the kids.**
 
 How the story explains the game:
 
-| In the game | In the story |
-| --- | --- |
-| Talking to a monster (`js/talks.js`) | The ink got wet, so it forgot who it is. Somebody listens, it laughs, and the laugh brings it back. Words are what tickle it. |
-| Practice sentences | What Fig, Pip and the monsters get up to |
-| Science, world and math | Things they love in the real world (`FANS` in `js/questions.js`) |
-| 11 islands | 11 pages |
-| Playing again, with a twist each round | Somebody says "Again!", and has ideas |
-| The chest on each island | It holds a clue for the next page (`CHEST` in `js/book.js`) |
-| Secret rooms | Where the best bits were hidden |
-| Storms | See the story |
-| Home, letters, building | Everyone the storm blew away needs a home |
+| In the game                            | In the story                                                                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Talking to a monster (`js/talks.js`)   | The ink got wet, so it forgot who it is. Somebody listens, it laughs, and the laugh brings it back. Words are what tickle it. |
+| Practice sentences                     | What Fig, Pip and the monsters get up to                                                                                      |
+| Science, world and math                | Things they love in the real world (`FANS` in `js/questions.js`)                                                              |
+| 11 islands                             | 11 pages                                                                                                                      |
+| Playing again, with a twist each round | Somebody says "Again!", and has ideas                                                                                         |
+| The chest on each island               | It holds a clue for the next page (`CHEST` in `js/book.js`)                                                                   |
+| Secret rooms                           | Where the best bits were hidden                                                                                               |
+| Storms                                 | See the story                                                                                                                 |
+| Home, letters, building                | Everyone the storm blew away needs a home                                                                                     |
 
 ## The loop
 
 **Read a letter → take a trip → bring something home → a friend is happy and home grows → the next letter.**
 
-| How long | What pulls you on |
-| --- | --- |
-| A minute | A right answer gives steps, and steps reach the next clue |
-| 10 minutes | An island: a puzzle to solve, a monster to talk to, a page of the book |
-| An evening | A letter answered, something built, a heart won |
-| Weeks | Reading levels, five letters from each friend, the mystery |
-| After the end | A new round with a twist, one more page each round, secret rooms |
+| How long      | What pulls you on                                                      |
+| ------------- | ---------------------------------------------------------------------- |
+| A minute      | A right answer gives steps, and steps reach the next clue              |
+| 10 minutes    | An island: a puzzle to solve, a monster to talk to, a page of the book |
+| An evening    | A letter answered, something built, a heart won                        |
+| Weeks         | Reading levels, five letters from each friend, the mystery             |
+| After the end | A new round with a twist, one more page each round, secret rooms       |
 
 ## Telling the story
 
@@ -78,18 +78,27 @@ The story is made up. Facts never are. A monster can love history, but history i
 - Practice text at levels 1 to 5 keeps its spelling pattern first. Then it uses the people of the valley. The stories from level 6 up are about the same people, and there the thinking comes first: what is hinted, what is a joke, what must be true. No practice text names the small cloud, tells a page of the Big Book early, or shows Captain Fig reading.
 - A miss brings help. It never brings a punishment.
 
+## Measuring the climb
+
+Change levels because of what the numbers say, not a hunch. Each answer leaves one row (`js/metrics.js`), and the grown-up page adds them up.
+
+- About 80% right first time is a good fit. Under 60% after 10 answers is too hard. 40 answers on one step is a long stay. 95% after 20 is too easy.
+- One child on one day is a hint. Look for the same trouble in more than one reader, or over several days.
+- The numbers are for grown-ups. A child never sees a score for speed, and no clock is ever shown.
+- They stay on the device, and the text to copy has no names.
+
 ## The report card
 
 Grade each from A to F, with a reason and proof (a test, a screenshot, something a child did). Fix the lowest first.
 
-| Factor | An A means |
-| --- | --- |
-| Learning | Decodable text at every level, spaced review, meaning as well as sounding out |
-| Progression | A next step at every time scale above, and no walls |
-| Story and cohesion | You can say why each thing exists in one sentence of story |
-| Fun | A child asks to play again |
-| Family | Three players of very different levels finish an island together |
-| Heart | A moment that makes somebody smile or go quiet |
-| Look | Every screen looks like the same place |
-| Ease of use | A six year old gets from the start page to playing alone, on a phone or a computer |
-| Easy to keep up | One job for each file, all checks pass, nothing left over |
+| Factor             | An A means                                                                         |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| Learning           | Decodable text at every level, spaced review, meaning as well as sounding out      |
+| Progression        | A next step at every time scale above, and no walls                                |
+| Story and cohesion | You can say why each thing exists in one sentence of story                         |
+| Fun                | A child asks to play again                                                         |
+| Family             | Three players of very different levels finish an island together                   |
+| Heart              | A moment that makes somebody smile or go quiet                                     |
+| Look               | Every screen looks like the same place                                             |
+| Ease of use        | A six year old gets from the start page to playing alone, on a phone or a computer |
+| Easy to keep up    | One job for each file, all checks pass, nothing left over                          |

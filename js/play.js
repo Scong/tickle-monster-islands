@@ -1,6 +1,10 @@
 // What one player does: answer questions, use tools, find treasure and walk.
 
 // ---------- questions ----------
+let shownAt = 0, // when this question was there to read: shown, or the last step walked since
+  firstTry = 0; // tenths of a second until the first answer
+const tried = () => (firstTry = firstTry || Math.max(1, Math.round((performance.now() - shownAt) / 100)));
+document.addEventListener('visibilitychange', () => (shownAt = performance.now())); // time away is not reading time
 function ask() {
   const sub = subject;
   if (solved() && world.max && !world.shield && !inRoom() && talkDue(turns, world.hp, world.max, Object.keys(players).length + 1, q?.chat))
@@ -24,6 +28,8 @@ function ask() {
   clean = true;
   listened = helped = begun = false;
   misses = 0;
+  shownAt = performance.now();
+  firstTry = 0;
   gold = !q.mystery && Math.random() < (hasPower('gold') ? 0.24 : 0.12);
   $('card').classList.toggle('gold', gold);
   $('ask').textContent = (gold ? '✨ Gold question! ' : q.comeback ? '💪 You can get this one now! ' : '') + q.ask;
@@ -186,6 +192,7 @@ function setLevel(sub, n) {
 }
 $('easier').onclick = () => {
   if (!q.done) {
+    logRow('easier', q.subject, levels[q.subject]);
     if (q.subject === 'read' && rung) {
       setRung(rung - 1);
       return ask();
@@ -199,11 +206,13 @@ $('easier').onclick = () => {
 $('harder').onclick = () => {
   if (q.subject === 'read' && inPart()) {
     if (q.done) return;
+    logRow('harder', 'read', levels.read);
     setRung(rung + 1);
     return ask();
   }
   if (levels[q.subject] >= unlocked[q.subject]) return toast(`🔒 Get 8 green boxes to open Level ${unlocked[q.subject] + 1}!`);
   if (!q.done) {
+    logRow('harder', q.subject, levels[q.subject]);
     climbTo(q.subject, levels[q.subject] + 1);
     setLevel(q.subject, levels[q.subject] + 1);
     ask();
@@ -237,6 +246,7 @@ $('means').onclick = () => {
   $('typed')?.focus();
 };
 function miss(text, e) {
+  tried();
   clean = false;
   misses++;
   lockVoice();
@@ -345,6 +355,16 @@ function correct() {
   const done = q,
     sub = q.subject;
   q.done = true;
+  tried();
+  if (!q.vote)
+    logRow(
+      kindOf(q),
+      sub,
+      q.level || levels[sub],
+      firstTry,
+      misses,
+      (listened ? 'l' : '') + (helped ? 'h' : '') + (begun ? 's' : '') + (q.back ? 'b' : '') + (q.comeback ? 'c' : ''),
+    );
   for (const x of $('opts').querySelectorAll('button')) x.disabled = true;
   // A question that was read aloud is not a sign of reading, so it doesn't move the level up or down.
   const heard = listened || helped;
@@ -591,6 +611,7 @@ function step(cell) {
   }
   steps--;
   me.cell = cell;
+  shownAt = performance.now();
   const i = map.items.findIndex(t => t.cell === cell);
   if (i >= 0 && !world.taken.includes(i)) {
     beep(784, 988);

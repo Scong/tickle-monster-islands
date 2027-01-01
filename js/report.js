@@ -1,4 +1,4 @@
-// The grown-up page: how one reader is doing, their own word list, and backups. Everything stays on this device.
+// The grown-up page: how one reader is doing, the numbers to copy, their own word list, and backups. Everything stays on this device.
 
 const el = (tag, text = '', kids = []) => {
   const e = document.createElement(tag);
@@ -44,9 +44,62 @@ function showReport(name) {
   $('report').replaceChildren(top, ...(names.includes(name) ? readerPanels(name) : []), backupPanel());
 }
 
+// Where a reader sails through and where they get stuck, from the rows in js/metrics.js.
+function climbPanel(st, extra) {
+  const p = panel('📈 How the climb is going'),
+    line = (name, r, note) =>
+      el('li', '', [
+        el('b', name),
+        el('br'),
+        `${r.pct}% right · ${r.n} answers · ${r.secs} s each · help ${r.help}%${note ? ` · ${note}` : ''}`,
+      ]);
+  if (!st.log.length) {
+    p.append(el('p', 'Nothing yet. It fills up from the next game on.'));
+    return p;
+  }
+  const kinds = kindRows(st.log)
+      .filter(r => r.n >= 5)
+      .slice(0, 5),
+    [fast, wrong] = fastWrong(st.log),
+    box = Object.assign(el('textarea'), { readOnly: true, value: numbersText(st, extra) }),
+    note = el('p');
+  box.setAttribute('aria-label', 'The numbers to copy');
+  note.setAttribute('role', 'status');
+  p.append(
+    el('p', 'The newest steps. “Right” means the first time, with nothing read aloud:'),
+    el(
+      'ul',
+      '',
+      climbRows(st.log)
+        .slice(-8)
+        .map(r => line(stepName(r.k), r, fitOf(r))),
+    ),
+    ...(kinds.length
+      ? [
+          el('p', 'Kinds of question, hardest first:'),
+          el(
+            'ul',
+            '',
+            kinds.map(r => line(KINDS[r.k], r)),
+          ),
+        ]
+      : []),
+    ...(wrong ? [el('p', `Wrong taps in under 2 seconds: ${fast} of ${wrong}. Many of these may mean guessing.`)] : []),
+    el('p', 'All the numbers, to help make the game better. No names, and nothing is sent anywhere unless you paste it:'),
+    box,
+    button('Copy the numbers', () => {
+      box.select();
+      note.textContent = document.execCommand('copy') ? '✅ Copied.' : 'Press and hold the text to copy it.'; // the newer way needs https
+    }),
+    note,
+  );
+  return p;
+}
+
 function readerPanels(name) {
   const s = saves[name] || {},
     at = cleanLevels(s.levels).read,
+    levelNow = partName(at, Math.min(lastPart(at), int(s.rung ?? (s.slipped?.read ? 0 : 9), 9))),
     st = cleanStats(s.stats),
     words = cleanWords(s.own),
     now = today(),
@@ -80,7 +133,7 @@ function readerPanels(name) {
   levelRows.sort((a, b) => SUBS.indexOf(a.sub) - SUBS.indexOf(b.sub) || a.n - b.n);
   const right = panel(
     '✅ Right first time, by level',
-    el('p', `📖 Reading now: ${partName(at, Math.min(lastPart(at), int(s.rung ?? (s.slipped?.read ? 0 : 9), 9)))}`),
+    el('p', `📖 Reading now: ${levelNow}`),
     ...(levelRows.length
       ? levelRows.map(r => {
           const fill = el('i'),
@@ -163,7 +216,13 @@ function readerPanels(name) {
     );
   });
   again.append(start);
-  return [practice, list, mystery, right, play, again];
+  const climb = climbPanel(st, [
+    `Reading now: ${levelNow}`,
+    `Mixes up: ${mixes.map(m => `${m.pair} ${m.n}`).join(', ') || 'nothing yet'}`,
+    ...mysteryRows(st).map(r => `Mystery words, ${r}`),
+    timeRow(st, now),
+  ]);
+  return [practice, climb, list, mystery, right, play, again];
 }
 
 function backupPanel() {

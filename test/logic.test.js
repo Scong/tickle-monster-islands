@@ -10,6 +10,14 @@ const {
   HOME,
   SEATS,
   FAKES,
+  KINDS,
+  kindOf,
+  cleanLog,
+  climbRows,
+  kindRows,
+  fitOf,
+  fastWrong,
+  numbersText,
   UNTAUGHT,
   mysteryQuestion,
   piecesOf,
@@ -746,6 +754,35 @@ for (const sub of ['sounds', 'read', 'science', 'world'])
       for (const p of [say, after].flatMap(t => piecesOf(t || '')))
         assert(CLIPS.has(codeOf(p)), `Not recorded: "${p}". See tools/voice.py`);
     }
+// Every question has a kind, and the rows add up.
+for (const sub of ['sounds', 'read', 'math', 'science', 'world'])
+  for (let level = 1; level <= SUBJECTS[sub].levels.length; level++)
+    for (let i = 0; i < 300; i++) {
+      const made = makeQuestion(sub, level, null);
+      assert(KINDS[kindOf(made)], `No kind for "${made.ask}"`);
+    }
+{
+  const row = (n, ...r) => Array(n).fill([1, ...r]),
+    log = cleanLog([
+      ...row(4, 'read:1.0', 'hear', 30, 0, ''),
+      ...row(6, 'read:1.0', 'gap', 10, 1, ''),
+      ...row(2, 'read:1.0', 'gap', 50, 0, 'l'),
+      ...row(3, 'read:1', 'hear', 50, 0, 'b'),
+      ...row(1, 'read:1.0', 'easier', 0, 0, ''),
+      [1, 'read:<b>', 'hear', 1, 0, ''],
+      [1, 'read:1', 'toString', 1, 0, ''],
+      'no',
+    ]);
+  assert.equal(log.length, 16, 'bad rows are dropped');
+  const [step, ...others] = climbRows(log);
+  assert.deepEqual([step.k, step.n, step.pct, step.help, others.length], ['read:1.0', 12, 33, 17, 0]);
+  assert(fitOf(step).includes('hard'));
+  assert.equal(kindRows(log)[0].k, 'gap', 'hardest first');
+  assert.deepEqual(fastWrong(log), [6, 6]);
+  assert(numbersText({ log }).includes('Older levels still right: 100% of 3'));
+  assert.equal(cleanLog(row(2500, 'read:1', 'hear', 9, 0, '')).length, 2000);
+  assert.deepEqual(cleanLog({}), []);
+}
 // Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.
 const taught = ['words', 'sounds', 'passages', 'tales', 'talks', 'questions', 'plans', 'buildings']
   .map(f => require('fs').readFileSync(`${__dirname}/../js/${f}.js`, 'utf8').toLowerCase())

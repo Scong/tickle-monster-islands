@@ -17,6 +17,7 @@ These are plain files with nothing to build. Fork this repo and turn on GitHub P
 
 ## Good to know
 
+- **For grown-ups** on the start page shows how each reader is climbing: time, help and misses for each step and kind of question. "Copy the numbers" gives plain text without names. Nothing is sent anywhere.
 - Players connect directly (WebRTC). The free PeerJS service only introduces them. VPNs and some strict networks block direct links.
 - Names, characters and progress are saved only in each player's browser. Players in the same game see each other's name and character.
 - The team combo grows each time everyone has got one right first time. It has no clock, a miss costs nothing, and nobody waits for a friend who stopped answering.
@@ -32,39 +33,40 @@ One loop: **read a letter → take a trip → bring something home → a friend 
 
 Plain scripts, loaded in the order listed at the bottom of `index.html`. They share one set of names, so there are no imports.
 
-| File | Job |
-| --- | --- |
-| `js/words.js` | Extra words, riddles and stories. **Start here to add your own.** |
-| `js/book.js` | The Big Book: the story of the whole game, and the wet notes. **Spoilers.** |
-| `js/scene.js` | The land, the light, and Pip, Fig and Puff |
-| `js/letters.js` | The monsters' letters, each at three reading levels |
-| `js/neighbors.js` | Friends at home: what they want, giving it, and their page |
-| `js/passages.js` | Science and world reading passages, number stories and number lines |
-| `js/wear.js` | Glows, pet extras and master capes |
-| `js/tales.js` | Chapter stories, one page after each monster |
-| `js/buildings.js` | Everything you can build at home: art, prices, places |
-| `js/progress.js` | Mystery words that show if the skill is growing |
-| `js/say.js`, `js/clips.js`, `audio/` | The recorded voice. After changing words, run `tools/lines.js` and `tools/voice.py` to record the new ones |
-| `js/home.js` | Home islands: the four pages, spending gems and visiting friends |
-| `js/powers.js` | Powers to keep, one for each round won |
-| `js/streak.js` | Streaks, when they grow, and their prizes |
-| `js/weather.js` | Waves and storms |
-| `js/playhouse.js` | Friends playing on what you build |
-| `js/rest.js` | A gentle place to stop |
-| `js/secrets.js`, `js/notebook.js` | Secret messages, the Big Book page at home, and secret rooms |
-| `js/start.js` | "Help me start" hints |
-| `js/plans.js` | Plans: steps, loops and saved plans for friends at home |
-| `js/kingdom.js` | The family kingdom: everyone's islands and the shared castle |
-| `js/sounds.js` | Rhymes, first sounds and letters, for children who are not reading yet |
-| `js/questions.js` | Levels, subjects, choosing questions, moving up, repeating missed words |
-| `js/parts.js` | The small parts of reading levels 1 to 6, with their extra sentences |
-| `js/island.js` | Maps, puzzles, character jobs, monster rules |
-| `js/world.js` | The shared island, run by the starter's browser, and checks on data from other players |
-| `js/net.js`, `js/codes.js` | Connecting players, secret words |
-| `js/play.js`, `js/quests.js` | Answering, tools, treasure, walking, puzzle notes |
-| `js/draw.js`, `js/atlas.js`, `js/art.js` | The island, the sea map, pixel art |
-| `js/state.js`, `js/lobby.js`, `js/util.js` | Shared state and saving, start screen, small helpers |
-| `js/report.js` | The grown-up page: progress, own words, backups |
+| File                                       | Job                                                                                                        |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `js/words.js`                              | Extra words, riddles and stories. **Start here to add your own.**                                          |
+| `js/book.js`                               | The Big Book: the story of the whole game, and the wet notes. **Spoilers.**                                |
+| `js/scene.js`                              | The land, the light, and Pip, Fig and Puff                                                                 |
+| `js/letters.js`                            | The monsters' letters, each at three reading levels                                                        |
+| `js/neighbors.js`                          | Friends at home: what they want, giving it, and their page                                                 |
+| `js/passages.js`                           | Science and world reading passages, number stories and number lines                                        |
+| `js/wear.js`                               | Glows, pet extras and master capes                                                                         |
+| `js/tales.js`                              | Chapter stories, one page after each monster                                                               |
+| `js/buildings.js`                          | Everything you can build at home: art, prices, places                                                      |
+| `js/progress.js`                           | Mystery words that show if the skill is growing                                                            |
+| `js/metrics.js`                            | One row for each answer, and what the rows say about the climb                                             |
+| `js/say.js`, `js/clips.js`, `audio/`       | The recorded voice. After changing words, run `tools/lines.js` and `tools/voice.py` to record the new ones |
+| `js/home.js`                               | Home islands: the four pages, spending gems and visiting friends                                           |
+| `js/powers.js`                             | Powers to keep, one for each round won                                                                     |
+| `js/streak.js`                             | Streaks, when they grow, and their prizes                                                                  |
+| `js/weather.js`                            | Waves and storms                                                                                           |
+| `js/playhouse.js`                          | Friends playing on what you build                                                                          |
+| `js/rest.js`                               | A gentle place to stop                                                                                     |
+| `js/secrets.js`, `js/notebook.js`          | Secret messages, the Big Book page at home, and secret rooms                                               |
+| `js/start.js`                              | "Help me start" hints                                                                                      |
+| `js/plans.js`                              | Plans: steps, loops and saved plans for friends at home                                                    |
+| `js/kingdom.js`                            | The family kingdom: everyone's islands and the shared castle                                               |
+| `js/sounds.js`                             | Rhymes, first sounds and letters, for children who are not reading yet                                     |
+| `js/questions.js`                          | Levels, subjects, choosing questions, moving up, repeating missed words                                    |
+| `js/parts.js`                              | The small parts of reading levels 1 to 6, with their extra sentences                                       |
+| `js/island.js`                             | Maps, puzzles, character jobs, monster rules                                                               |
+| `js/world.js`                              | The shared island, run by the starter's browser, and checks on data from other players                     |
+| `js/net.js`, `js/codes.js`                 | Connecting players, secret words                                                                           |
+| `js/play.js`, `js/quests.js`               | Answering, tools, treasure, walking, puzzle notes                                                          |
+| `js/draw.js`, `js/atlas.js`, `js/art.js`   | The island, the sea map, pixel art                                                                         |
+| `js/state.js`, `js/lobby.js`, `js/util.js` | Shared state and saving, start screen, small helpers                                                       |
+| `js/report.js`                             | The grown-up page: progress, own words, backups                                                            |
 
 Raise `VERSION` in `index.html` with every release, so nobody plays with old files.
 
