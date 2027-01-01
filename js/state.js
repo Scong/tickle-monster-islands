@@ -163,10 +163,12 @@ function record(sub, level, clean) {
   stats.days[today()] = (stats.days[today()] || 0) + 1;
 }
 // One row for the learning curve (js/metrics.js).
-function logRow(kind, sub, level, tenths = 0, missed = 0, notes = '') {
+function logRow(kind, sub, level, tenths = 0, missed = 0, notes = '', what = '') {
   const step = `${sub}:${level}${sub === 'read' && level === levels.read && lastPart(level) ? '.' + rung : ''}`;
-  stats.log = [...stats.log, [today(), step, kind, Math.min(3000, tenths), missed, notes]].slice(-MAX_LOG);
+  stats.log = [...stats.log, [nowMinute(), step, kind, Math.min(MAX_TENTHS, tenths), missed, notes, tidy(what)]].slice(-MAX_LOG);
 }
+const logEvent = (kind, what, tenths, missed) => logRow(kind, subject, levels[subject], tenths, missed, '', what);
+const nowMinute = () => Math.floor(Date.now() / 60000) - new Date().getTimezoneOffset();
 const recordMix = (want, got) => (stats.mix = [...stats.mix, [want, got]].slice(-80));
 
 // ---------- state ----------

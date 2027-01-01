@@ -54,6 +54,7 @@ function wantsOut() {
 $('stop').onclick = wantsOut;
 // Back to a clean start screen. The next game starts from the island and level reached.
 function stopHere() {
+  logEvent('stop');
   save();
   hostCode = '';
   try {

@@ -2,7 +2,8 @@
 
 // ---------- questions ----------
 let shownAt = 0, // when this question was there to read: shown, or the last step walked since
-  firstTry = 0; // tenths of a second until the first answer
+  firstTry = 0, // tenths of a second until the first answer
+  firstWrong = ''; // what was picked by mistake first
 const tried = () => (firstTry = firstTry || Math.max(1, Math.round((performance.now() - shownAt) / 100)));
 document.addEventListener('visibilitychange', () => (shownAt = performance.now())); // time away is not reading time
 function ask() {
@@ -30,6 +31,7 @@ function ask() {
   misses = 0;
   shownAt = performance.now();
   firstTry = 0;
+  firstWrong = '';
   gold = !q.mystery && Math.random() < (hasPower('gold') ? 0.24 : 0.12);
   $('card').classList.toggle('gold', gold);
   $('ask').textContent = (gold ? '✨ Gold question! ' : q.comeback ? '💪 You can get this one now! ' : '') + q.ask;
@@ -280,6 +282,7 @@ function choose(o, b) {
     return correct();
   }
   b.disabled = b.wrong = true;
+  firstWrong ||= o.word;
   if (q.subject === 'read' && !o.label && !q.story) recordMix(q.answer, o.word);
   miss(q.lead ? 'Good try! Listen again.' : q.chat ? 'Would that help? Read it again.' : 'Good try! Read it again.');
   const now = q; // a short pause, so tapping fast doesn't beat reading
@@ -373,6 +376,7 @@ function correct() {
       firstTry,
       misses,
       (listened ? 'l' : '') + (helped ? 'h' : '') + (begun ? 's' : '') + (q.back ? 'b' : '') + (q.comeback ? 'c' : ''),
+      misses && !q.own ? [q.key, q.answer, firstWrong].map(x => String(x).slice(0, 40)).join(' > ') : '',
     );
   for (const x of $('opts').querySelectorAll('button')) x.disabled = true;
   // A question that was read aloud is not a sign of reading, so it doesn't move the level up or down.

@@ -173,6 +173,7 @@ function addGems(n) {
   if (world) save(); // on the start screen the name may have changed, so there saveHome() does it
 }
 function openHome(id = 'me') {
+  if (world && !visit) logEvent('home');
   setZoom(1);
   if (atlas) closeMap();
   showScore(null);

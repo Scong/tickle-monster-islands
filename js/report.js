@@ -84,8 +84,20 @@ function climbPanel(st, extra) {
           ),
         ]
       : []),
+    el('p', 'The newest plays:'),
+    el(
+      'ul',
+      '',
+      playRows(st.log)
+        .slice(-5)
+        .reverse()
+        .map(x => el('li', x)),
+    ),
     ...(wrong ? [el('p', `Wrong taps in under 2 seconds: ${fast} of ${wrong}. Many of these may mean guessing.`)] : []),
-    el('p', 'All the numbers, to help make the game better. No names, and nothing is sent anywhere unless you paste it:'),
+    el(
+      'p',
+      'All the numbers, and the game words that were missed, to help make the game better. No names, and nothing is sent anywhere unless you paste it:',
+    ),
     box,
     button('Copy the numbers', () => {
       box.select();

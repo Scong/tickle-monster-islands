@@ -85,6 +85,7 @@ Change levels because of what the numbers say, not a hunch. Each answer leaves o
 
 - About 80% right first time is a good fit. Under 60% after 10 answers is too hard. 40 answers on one step is a long stay. 95% after 20 is too easy.
 - One child on one day is a hint. Look for the same trouble in more than one reader, or over several days.
+- Leaving right after misses, or with a puzzle open, is the clearest sign of something too hard. Ask what happened, as numbers can not see a child laugh.
 - The numbers are for grown-ups. A child never sees a score for speed, and no clock is ever shown.
 - They stay on the device, and the text to copy has no names.
 

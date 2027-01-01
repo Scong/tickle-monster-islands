@@ -11,8 +11,10 @@ function setWorld(next) {
     fresh = next.seed !== world?.seed;
   const before = fresh ? null : { ...world, awake: bossAwake(), portal: portalOpen() };
   world = next;
+  if (!from) logEvent('start');
   if (fresh) enterIsland(from, sailed, won);
   else celebrate(before);
+  timePuzzle();
   hud();
   drawNote();
 }
@@ -134,6 +136,7 @@ function celebrate(before) {
   if (!before.portal && portalOpen() && inRoom()) leaveRoom(solvedNews(world.quest[before.stage]));
   else if (!before.portal && portalOpen()) {
     const b = bossAt || bossSpot();
+    logEvent('won', `island ${world.island}, players ${Object.keys(players).length + 1}`);
     burst(b.x, b.y - 20, 70, PARTY, 110);
     beep(523, 659, 784, 1047, 1319);
     addGems(5 + (twistOf(world.island)?.gems || 0) + (hasPower('coin') ? 5 : 0));

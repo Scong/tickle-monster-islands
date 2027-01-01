@@ -12,6 +12,9 @@ const {
   FAKES,
   KINDS,
   kindOf,
+  rowLines,
+  puzzleRows,
+  playRows,
   cleanLog,
   climbRows,
   kindRows,
@@ -782,6 +785,26 @@ for (const sub of ['sounds', 'read', 'math', 'science', 'world'])
   assert(numbersText({ log }).includes('Older levels still right: 100% of 3'));
   assert.equal(cleanLog(row(2500, 'read:1', 'hear', 9, 0, '')).length, 2000);
   assert.deepEqual(cleanLog({}), []);
+  const t = 29980000,
+    plays = cleanLog([
+      [20818, 'read:3', 'hear', 9, 0, ''],
+      [t, 'read:3', 'start', 0, 0, ''],
+      [t, 'read:3', 'open', 0, 0, '', 'order'],
+      [t + 2, 'read:3', 'hear', 20, 1, '', 'ship > ship > chip;\n'],
+      [t + 4, 'read:3', 'puzzle', 2400, 2, '', 'order'],
+      [t + 5, 'read:3', 'open', 0, 0, '', 'lock'],
+      [t + 6, 'read:3', 'stop', 0, 0, ''],
+      [t + 90, 'read:3', 'gap', 20, 0, ''],
+    ]);
+  assert.equal(plays[0][0], 20818 * 1440, 'rows from before keep their day');
+  const told = playRows(plays);
+  assert.equal(told.length, 3);
+  assert(/6 minutes, 1 answers, 0% .*missed 1 of the last 1, left with a puzzle open \(lock\), tapped Stop/.test(told[1]), told[1]);
+  assert.deepEqual(puzzleRows(plays), [
+    'order: came up 1, solved 1, about 240 s, wrong picks 2',
+    'lock: came up 1, solved 0, about 0 s, wrong picks 0',
+  ]);
+  assert(rowLines(plays).join('\n').includes('+2 hear 2s x1 (ship > ship > chip )'));
 }
 // Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.
 const taught = ['words', 'sounds', 'passages', 'tales', 'talks', 'questions', 'plans', 'buildings']

@@ -148,6 +148,18 @@ function signNote(st, i) {
 const GUESS_REST = 3000;
 let guesses = { at: '', wrong: 0, until: 0 };
 const guessAt = () => `${world.seed}/${world.stage}`;
+// How long each puzzle takes, for the learning curve.
+let onPuzzle = { at: '' };
+function timePuzzle() {
+  const type = stage()?.type,
+    at = type ? guessAt() : '';
+  if (at === onPuzzle.at) return;
+  const was = onPuzzle;
+  if (was.at && Number(was.at.split('/')[0]) === world.seed)
+    logEvent('puzzle', was.type, Math.round((performance.now() - was.from) / 100), guesses.at === was.at ? guesses.wrong : 0);
+  onPuzzle = { at, type, from: performance.now() };
+  if (at) logEvent('open', type);
+}
 function restGuess(b) {
   const wait = guesses.at === guessAt() ? guesses.until - Date.now() : 0;
   b.disabled = wait > 0;
