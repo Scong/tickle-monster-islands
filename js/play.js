@@ -81,7 +81,16 @@ function ask() {
   showLevel();
   drawTools();
   lockVoice();
+  if (q.talk && !speaking()) speak(q.say, true);
+}
+// The question comes back after somebody has spoken: say it or flash it now, and start its clock.
+function backToAsking() {
+  if (!q || q.done) return;
+  shownAt = performance.now();
+  lockVoice();
+  if (q.flash) flash();
   if (q.talk) speak(q.say, true);
+  if (matchMedia('(pointer: fine)').matches) $('typed')?.focus();
 }
 // The voice must not do the reading. It shows up after a miss, unless 'Any time' is picked.
 // A child who is stuck gets help to start, which costs nothing: trying is worth more than waiting.
@@ -667,7 +676,7 @@ $('map').onclick = e => {
     y = Math.floor(py / T) - 1;
   if (x < 0 || y < 0 || x >= W || y >= H) return;
   let to = y * W + x;
-  const friend = playerAt((x + 1) * T, (y + 1) * T);
+  const friend = friendAt((x + 1) * T, (y + 1) * T);
   if (friend) return showScore(friend);
   showScore(null);
   if (tapCloud(px, py)) return;

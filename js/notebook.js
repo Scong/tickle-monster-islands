@@ -79,7 +79,9 @@ function storyRows() {
 }
 // ---------- who did it? ----------
 // Somebody has something to say. It stays until it is put away, because reading has no clock.
-const asking = () => !$('rest').hidden && !$('rest').querySelector('.said'); // the box holds a question, not just somebody talking
+// Meanwhile the question is out of sight (style.css), so there is one thing to read at a time.
+const speaking = () => !$('rest').hidden && !!$('rest').querySelector('.said'),
+  asking = () => !$('rest').hidden && !speaking(); // the box holds a question, not just somebody talking
 function speakUp(who, text, img) {
   if (asking()) return tellNews(text); // a question is open there, and it comes first
   const face = img
@@ -90,7 +92,10 @@ function speakUp(who, text, img) {
     Object.assign(document.createElement('b'), { textContent: who }),
     para(text),
     Object.assign(
-      button('👍 OK', () => ($('rest').hidden = true)),
+      button('👍 OK', () => {
+        $('rest').hidden = true;
+        backToAsking();
+      }),
       { className: 'said' },
     ),
     button('🔊', () => speak(text), 'Hear it'),

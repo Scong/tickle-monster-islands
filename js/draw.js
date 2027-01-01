@@ -711,13 +711,12 @@ function portrait(c, look, frame, bob, t = 0) {
 const drawPreview = t => portrait($('preview'), me.look, calm ? 0 : [0, 1, 0, 2][Math.floor(t * 4) % 4], Math.floor(t * 3) % 2, t);
 // Tap a player to see how they are doing. It only shows good news: misses are nobody else's business.
 let inspecting = null;
-const playerAt = (x, y) => {
-  const near = Object.entries({ ...players, me }).filter(
+// The friend standing on the tile with its corner at x, y. Never me: my card is under "Change", and a near miss should not stop a walk.
+const friendAt = (x, y) =>
+  Object.entries(players).find(
     ([id, p]) =>
-      p.seed === world.seed && actors[id] && Math.abs(actors[id].x - x - T / 2) < 12 && actors[id].y - y > -2 && actors[id].y - y < 30,
-  );
-  return (near.find(([id]) => id !== 'me') || near[0])?.[0];
-};
+      p.seed === world.seed && actors[id] && Math.abs(actors[id].x - x - T / 2) < 12 && actors[id].y - y > 4 && actors[id].y - y < 28,
+  )?.[0];
 function showScore(id) {
   const open = !!id && inspecting === id; // just fresh numbers for a card that is already up
   inspecting = id;

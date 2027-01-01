@@ -854,6 +854,9 @@ header button {
   text-align: left;
   background: #fff;
 }
+#rest:has(.said):not([hidden]) ~ :is(#ask, #prompt, #speak, #aloud, #means, #opts) {
+  display: none; /* one thing to read at a time */
+}
 #rest .face {
   grid-area: face;
   align-self: start;
