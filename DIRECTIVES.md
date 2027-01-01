@@ -79,6 +79,7 @@ The story is made up. Facts never are. A monster can love history, but history i
 - A wrong answer is about the same thing as the question. It is wrong because of what it says, never because it is random, so nobody can pick the right one without reading. Nor may a second answer fit.
 - Nobody meets a word before they can push sounds together: Sounds ends with blending and first words, and someone who misses most of the first reading part goes back there by themselves. Sentences come after words.
 - A reward a grown-up gives needs the grown-up: a sum to type, never just a button.
+- Tapping anything, fast, is never quicker than trying. Only a child who rushes is slowed, and a slow miss is a real try.
 - Moving up must be out of reach for a guesser. Work out the odds before changing a goal.
 - A miss brings help. It never brings a punishment.
 

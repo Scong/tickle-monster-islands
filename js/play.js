@@ -6,6 +6,36 @@ let shownAt = 0, // when this question was there to read: shown, or the last ste
   firstWrong = ''; // what was picked by mistake first
 const tried = () => (firstTry = firstTry || Math.max(1, Math.round((performance.now() - shownAt) / 100)));
 document.addEventListener('visibilitychange', () => (shownAt = performance.now())); // time away is not reading time
+// Tapping anything, fast, must not beat trying. A quick wrong tap makes the next answers sleep until there was time to listen or read,
+// longer each time. A slow miss was a real try, so it clears this, and right answers wear it off. Careful children never meet it.
+const QUICK = 20; // tenths of a second
+let rush = 0, // 0 to 3
+  paused = false;
+function pauseAnswers(ms, listen) {
+  const now = q,
+    from = Date.now(),
+    open = [...$('opts').querySelectorAll('button')].filter(x => !x.disabled);
+  if (!open.length) return;
+  for (const x of open) x.disabled = true;
+  paused = true;
+  const wake = () => {
+    if (q !== now || now.done) return;
+    const gone = Date.now() - from;
+    if (gone < ms || (listen && talking && gone < 9000)) return setTimeout(wake, 100);
+    paused = false;
+    for (const x of open) x.disabled = !!x.wrong;
+    if (!misses) {
+      shownAt = performance.now();
+      $('say').textContent = '';
+    }
+  };
+  setTimeout(wake, 100);
+}
+function slowDown() {
+  if (!rush || misses || q.mystery || q.vote || q.input) return;
+  $('say').textContent = q.talk ? '👂 Listen first…' : '👀 Read it first…';
+  pauseAnswers(1000 + 1000 * rush, true);
+}
 function ask() {
   const sub = subject;
   if (solved() && world.max && !world.shield && !inRoom() && talkDue(turns, world.hp, world.max, Object.keys(players).length + 1, q?.chat))
@@ -29,6 +59,7 @@ function ask() {
   clean = true;
   listened = helped = begun = false;
   misses = 0;
+  paused = false;
   shownAt = performance.now();
   firstTry = 0;
   firstWrong = '';
@@ -84,6 +115,7 @@ function ask() {
   drawTools();
   lockVoice();
   if (q.talk && !speaking()) speak(q.say, true);
+  slowDown();
 }
 // The question comes back after somebody has spoken: say it or flash it now, and start its clock.
 function backToAsking() {
@@ -92,6 +124,7 @@ function backToAsking() {
   lockVoice();
   if (q.flash) flash();
   if (q.talk) speak(q.say, true);
+  slowDown();
   if (matchMedia('(pointer: fine)').matches) $('typed')?.focus();
 }
 // The voice must not do the reading. It shows up after a miss, unless 'Any time' is picked.
@@ -276,6 +309,7 @@ $('means').onclick = () => {
 };
 function miss(text, e) {
   tried();
+  if (clean) rush = firstTry < QUICK || (q.talk && talking) ? Math.min(3, rush + 1) : 0;
   clean = false;
   misses++;
   lockVoice();
@@ -303,11 +337,7 @@ function choose(o, b) {
   firstWrong ||= o.word;
   if (q.subject === 'read' && !o.label && !q.story) recordMix(q.answer, o.word);
   miss(q.lead ? 'Good try! Listen again.' : q.chat ? 'Would that help? Read it again.' : 'Good try! Read it again.');
-  const now = q; // a short pause, so tapping fast doesn't beat reading
-  for (const x of $('opts').children) x.disabled = true;
-  setTimeout(() => {
-    if (q === now && !q.done) for (const x of $('opts').children) x.disabled = !!x.wrong;
-  }, 1200);
+  pauseAnswers(1200 + 1000 * rush, rush); // a short pause, so tapping fast doesn't beat reading
   // A word on the page that was not read: show and say its sounds, so the next try is reading and not another guess.
   const parts = q.subject === 'read' && q.level <= 2 && q.prompt === q.answer ? soundsIn(q.answer) : [];
   if (parts.length) $('say').textContent = `👄 ${parts.join(' · ')}`;
@@ -323,7 +353,10 @@ function choose(o, b) {
 }
 function tile(c, b) {
   if (q.done) return;
-  if (c !== q.answer[q.got]) return miss('Not that one yet. Listen for the next sound.', b);
+  if (c !== q.answer[q.got]) {
+    miss('Not that one yet. Listen for the next sound.', b);
+    return pauseAnswers(600 + 800 * rush, rush);
+  }
   $('slots').children[q.got++].textContent = c;
   b.disabled = true;
   beep(440 + q.got * 60);
@@ -405,6 +438,7 @@ function correct() {
     sub = q.subject;
   q.done = true;
   tried();
+  if (clean) rush = Math.max(0, rush - 1);
   if (!q.vote)
     logRow(
       kindOf(q),
@@ -541,6 +575,7 @@ const TOOLS = [
     can: () =>
       q &&
       !q.done &&
+      !paused &&
       !q.mystery &&
       !q.vote &&
       (!q.opts || [...$('opts').children].some((b, i) => !b.disabled && q.opts[i].word !== q.answer)),

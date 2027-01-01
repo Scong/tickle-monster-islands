@@ -176,6 +176,16 @@ async function main() {
         [q, purse] = was; save(); return out`),
       [0, false, 0, true, 5, true],
     );
+    // A quick wrong tap makes the next answers sleep for a while. A slow miss does not, and a right answer wears it off.
+    assert.deepEqual(
+      await ann.run(`
+        const was = [q, voice, hist, review, streak, steps, purse], out = [], wait = ms => new Promise(r => setTimeout(r, ms)), asleep = () => [...$('opts').children].every(b => b.disabled);
+        const fresh = () => { for (let i = 0; i < 3000; i++) { taleDue = false; ask(); if (q.opts?.length > 2 && !q.talk && !q.vote && !q.mystery && !q.chat) return; } };
+        rush = 0; fresh(); out.push(asleep()); miss('no'); out.push(rush); fresh(); out.push(asleep()); await wait(2400); out.push(asleep());
+        shownAt = performance.now() - 5000; miss('no'); out.push(rush); fresh(); out.push(asleep());
+        [q, voice, hist, review, streak, steps, purse] = was; rush = 0; save(); ask(); return out`),
+      [false, 1, true, false, 0, false],
+    );
     // Missing nearly all of the first reading part leads back to blending, with reading still open.
     assert.deepEqual(
       await ann.run(`
