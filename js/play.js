@@ -3,6 +3,7 @@
 // ---------- questions ----------
 let shownAt = 0, // when this question was there to read: shown, or the last step walked since
   firstTry = 0, // tenths of a second until the first answer
+  firstPlace = 0, // which button that was, from 1
   firstWrong = ''; // what was picked by mistake first
 const tried = () => (firstTry = firstTry || Math.max(1, Math.round((performance.now() - shownAt) / 100)));
 document.addEventListener('visibilitychange', () => (shownAt = performance.now())); // time away is not reading time
@@ -52,7 +53,19 @@ function ask() {
     const more = q?.next && q.subject === sub && q.back, // the second half of a story
       back = more || (!q?.next && levels[sub] > 1 && Math.random() < 0.15),
       level = more ? q.level : back ? 1 + Math.floor(Math.random() * (levels[sub] - 1)) : levels[sub];
-    q = { ...makeQuestion(sub, level, q, review, dueNow(), bossAwake(), own, back ? undefined : rung), back };
+    const last = q,
+      make = () => makeQuestion(sub, level, last, review, dueNow(), bossAwake(), own, back ? undefined : rung);
+    let made = make();
+    // What goes no better than luck in this step comes up less often, so there is more of what can be learned now.
+    if (
+      sub === 'read' &&
+      !back &&
+      !made.comeback &&
+      Math.random() < 0.6 &&
+      guessedKinds(stats.log, stepOf(sub, level)).includes(kindOf(made))
+    )
+      made = make();
+    q = { ...made, back };
   }
   // Science and world questions use words that a new reader has not met yet, so the voice is there from the start.
   if (['science', 'world'].includes(q.subject) && levels.read < 5) q = { ...q, free: true, open: true };
@@ -62,7 +75,7 @@ function ask() {
   misses = 0;
   paused = false;
   shownAt = performance.now();
-  firstTry = 0;
+  firstTry = firstPlace = 0;
   firstWrong = '';
   gold = !q.mystery && Math.random() < (hasPower('gold') ? 0.24 : 0.12);
   $('card').classList.toggle('gold', gold);
@@ -340,6 +353,7 @@ function choose(o, b) {
     q.answer = q.after = o.word; // what you think is never wrong
     notes = [...notes.filter(n => !VOTES.includes(n)), VOTES[q.vote.indexOf(o.word)]];
   }
+  firstPlace ||= [...$('opts').children].indexOf(b) + 1;
   if (o.word === q.answer) {
     b.classList.add('right');
     return correct();
@@ -459,6 +473,8 @@ function correct() {
       misses,
       (listened ? 'l' : '') + (helped ? 'h' : '') + (begun ? 's' : '') + (q.back ? 'b' : '') + (q.comeback ? 'c' : ''),
       misses && !q.own ? [q.key, q.answer, firstWrong].map(x => String(x).slice(0, 40)).join(' > ') : '',
+      q.opts?.length || (q.tiles || q.input ? 9 : 0), // spelling can hardly be guessed
+      firstPlace,
     );
   for (const x of $('opts').querySelectorAll('button')) x.disabled = true;
   // A question that was read aloud is not a sign of reading, so it doesn't move the level up or down.

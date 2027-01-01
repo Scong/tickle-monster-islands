@@ -87,7 +87,8 @@ function climbPanel(st) {
     p.append(el('p', 'Nothing yet. It fills up from the next game on.'));
     return p;
   }
-  const kinds = kindRows(st.log)
+  const luck = luckRows(st.log).filter(r => r.far < 1.6),
+    kinds = kindRows(st.log)
       .filter(r => r.n >= 5)
       .slice(0, 5),
     [fast, wrong] = fastWrong(st.log);
@@ -107,6 +108,16 @@ function climbPanel(st) {
             'ul',
             '',
             kinds.map(r => line(KINDS[r.k], r)),
+          ),
+        ]
+      : []),
+    ...(luck.length
+      ? [
+          el('p', 'Where guessing may be happening, next to what pure luck would get:'),
+          el(
+            'ul',
+            '',
+            luck.slice(0, 6).map(r => el('li', luckLine(r))),
           ),
         ]
       : []),

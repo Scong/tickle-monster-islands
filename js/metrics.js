@@ -1,6 +1,7 @@
 // How the climb is going: one short row for each answer, and what the rows add up to. It never leaves this device by itself.
 
-// A row: [minute, step, kind, tenths of a second to the first try (0: not known), misses, notes, what].
+// A row: [minute, step, kind, tenths of a second to the first try (0: not known), misses, notes, what, choices, place].
+// choices: how many buttons there were. place: which one was tapped first, from 1. 0: not known, or there were none.
 // minute: since 1970, by this device's own clock. what: for a miss, the question > the answer > the first wrong pick. Never a reader's own words.
 // step: 'read:3.1' is part 2 of reading level 3. notes: l free listen, h hear it, s help me start, b an older level, c a missed word again.
 const KINDS = {
@@ -20,6 +21,7 @@ const KINDS = {
   book: 'Story pages',
   talk: 'Talks with monsters',
   own: 'Their own words',
+  blend: 'First words, sound by sound',
   sounds: 'Sounds',
   math: 'Math',
   facts: 'Science and world',
@@ -44,6 +46,7 @@ function kindOf(q) {
   if (q.subject === 'sounds' || q.subject === 'math') return q.subject;
   if (q.subject !== 'read') return 'facts';
   if (q.story) return 'story';
+  if (q.key?.startsWith('blend')) return 'blend';
   if (q.heart) return 'heart';
   if (q.tiles) return 'spell';
   if (q.input) return 'type';
@@ -73,6 +76,8 @@ const cleanLog = log =>
       int(r[4], 99),
       String(r[5] || '').replace(/[^lhsbc]/g, ''),
       tidy(r[6]),
+      int(r[7], 9),
+      int(r[8], 9),
     ])
     .slice(-MAX_LOG);
 
@@ -171,10 +176,47 @@ const rowLines = log =>
     for (const r of rows) {
       if (r[1] !== step) lines.push(`[${whenOf(r[0])} ${(step = r[1])}]`);
       lines[lines.length - 1] +=
-        ` +${r[0] - rows[0][0]} ${r[2]}${r[3] ? ` ${r[3] / 10}s` : ''}${r[4] ? ` x${r[4]}` : ''}${r[5] ? ` ${r[5]}` : ''}${r[6] ? ` (${r[6]})` : ''};`;
+        ` +${r[0] - rows[0][0]} ${r[2]}${r[3] ? ` ${r[3] / 10}s` : ''}${r[4] ? ` x${r[4]}` : ''}${r[5] ? ` ${r[5]}` : ''}${r[6] ? ` (${r[6]})` : ''}${r[8] ? ` @${r[8]}/${r[7]}` : ''};`;
     }
     return lines;
   });
+// ---------- is it reading, or luck? ----------
+// How often a guess is right, for rows from before the choices were kept. Spelling and typing cannot be guessed.
+const LUCK = { silly: 1 / 2, spell: 0, type: 0 };
+const luckOf = r => (r[7] ? 1 / r[7] : (LUCK[r[2]] ?? 1 / 3));
+// Right first time against pure luck, for answers with nothing read aloud. 1.6: luck alone gets that far about 1 time in 20.
+function luckTest(rows) {
+  const own = rows.filter(r => !/[lh]/.test(r[5]) && luckOf(r)),
+    sum = f => own.reduce((a, r) => a + f(luckOf(r)), 0),
+    right = own.filter(r => !r[4]).length,
+    far = (right - sum(x => x)) / Math.sqrt(sum(x => x * (1 - x)) || 1);
+  return { n: own.length, right, luck: Math.round(sum(x => x)), far };
+}
+const LUCK_MIN = 8;
+const luckWord = ({ far }) =>
+  far < -1.6 ? '❗ worse than luck, so it may be confusing' : far < 1.6 ? '🎲 like guessing' : '👍 better than luck';
+// Each kind of question in each step, the most like guessing first.
+const luckRows = log => {
+  const rows = log.filter(r => isAnswer(r) && !/[bc]/.test(r[5]));
+  return [...new Set(rows.map(r => `${r[1]} ${r[2]}`))]
+    .map(k => ({ step: k.split(' ')[0], kind: k.split(' ')[1], ...luckTest(rows.filter(r => `${r[1]} ${r[2]}` === k)) }))
+    .filter(r => r.n >= LUCK_MIN)
+    .sort((a, b) => a.far - b.far);
+};
+const luckLine = r => `${stepName(r.step)}, ${KINDS[r.kind]}: ${r.right} right of ${r.n}, luck gives ${r.luck}, ${luckWord(r)}`;
+// The kinds that go no better than luck in this step, by the newest tries. They come up less until the next step.
+// Not the sounding out: that is what the step teaches, and too many misses lead back to Sounds anyway.
+const guessedKinds = (log, step) =>
+  Object.keys(KINDS).filter(k => {
+    const t = luckTest(log.filter(r => r[1] === step && r[2] === k && !/[bc]/.test(r[5])).slice(-12));
+    return k !== 'blend' && t.n >= LUCK_MIN && t.far < 1;
+  });
+// Always the same button is a sign of tapping without reading, as the answers are mixed every time.
+function placeLine(log) {
+  const rows = log.filter(r => isAnswer(r) && r[7] === 3 && r[8]);
+  if (rows.length < 12) return 'First taps by button: too few to tell';
+  return `First taps by button, of ${rows.length} with 3 buttons: ${[1, 2, 3].map(n => `${Math.round((rows.filter(r => r[8] === n).length / rows.length) * 100)}%`).join(', ')}`;
+}
 const taps = (log, kind) => log.filter(r => r[2] === kind).length;
 const rowText = (name, r) => `${name}: ${r.n} answers, ${r.pct}% right first time, ${r.secs} s, help ${r.help}%`;
 // Everything above as plain text to copy, with no names and none of the reader's own words.
@@ -189,6 +231,10 @@ const numbersText = (st, extra = []) =>
     'KINDS OF QUESTION, hardest first',
     ...kindRows(st.log).map(r => rowText(KINDS[r.k], r)),
     '',
+    'WHERE GUESSING HAPPENS, each kind in each step against pure luck',
+    ...(luckRows(st.log).length ? luckRows(st.log).map(luckLine) : ['too few answers to tell']),
+    placeLine(st.log),
+    '',
     `Older levels still right: ${notedBy(st.log, 'b')}`,
     `Missed words right when they came back: ${notedBy(st.log, 'c')}`,
     `Wrong taps in under 2 seconds: ${fastWrong(st.log).join(' of ')}`,
@@ -201,6 +247,6 @@ const numbersText = (st, extra = []) =>
     'ISLAND PUZZLES',
     ...puzzleRows(st.log),
     '',
-    'ROW BY ROW: minutes, kind, seconds to the first try, x misses, l or h heard it, s help to start, b older level, c came back',
+    'ROW BY ROW: minutes, kind, seconds to the first try, x misses, l or h heard it, s help to start, b older level, c came back, @ the button tapped first',
     ...rowLines(st.log),
   ].join('\n');

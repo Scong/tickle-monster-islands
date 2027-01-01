@@ -169,10 +169,13 @@ function record(sub, level, clean) {
   }
   stats.days[today()] = (stats.days[today()] || 0) + 1;
 }
+const stepOf = (sub, level) => `${sub}:${level}${sub === 'read' && level === levels.read && lastPart(level) ? '.' + rung : ''}`;
 // One row for the learning curve (js/metrics.js).
-function logRow(kind, sub, level, tenths = 0, missed = 0, notes = '', what = '') {
-  const step = `${sub}:${level}${sub === 'read' && level === levels.read && lastPart(level) ? '.' + rung : ''}`;
-  stats.log = [...stats.log, [nowMinute(), step, kind, Math.min(MAX_TENTHS, tenths), missed, notes, tidy(what)]].slice(-MAX_LOG);
+function logRow(kind, sub, level, tenths = 0, missed = 0, notes = '', what = '', choices = 0, place = 0) {
+  const step = stepOf(sub, level);
+  stats.log = [...stats.log, [nowMinute(), step, kind, Math.min(MAX_TENTHS, tenths), missed, notes, tidy(what), choices, place]].slice(
+    -MAX_LOG,
+  );
 }
 const logEvent = (kind, what, tenths, missed) => logRow(kind, subject, levels[subject], tenths, missed, '', what);
 const nowMinute = () => Math.floor(Date.now() / 60000) - new Date().getTimezoneOffset();

@@ -285,6 +285,8 @@ for (const [n, m] of Object.entries(HARD)) {
 }
 // The part of a word that rhymes: from its first vowel on. Odd ones out are left alone.
 const rime = word => word.slice(word.search(/[aeiou]/));
+// How many letters at the end of two words are alike.
+const rimeLike = (a, b) => [...rime(a)].filter((c, n) => c === rime(b)[n]).length;
 const canRhyme = word => !/qu|^swan$|^egg$/.test(word);
 
 // ---------- other subjects ----------
@@ -1077,11 +1079,20 @@ function wordQuestion(base, i, level, all, L) {
     const p = shuffle(pals)[0];
     games.push({
       ...base,
-      ask: 'Which word rhymes?',
+      ask: `Which word rhymes with ${i.word}?`,
       prompt: i.word,
       answer: p.word,
       after: `${i.word}, ${p.word}`,
-      opts: [p, ...shuffle(near.filter(x => rime(x.word) !== rime(i.word) && canRhyme(x.word)).slice(0, 8)).slice(0, 2)].map(o => ({
+      // In level 1 the others neither start nor sound like it: cat goes with hat, next to pig. Look-alikes come after that.
+      opts: [
+        p,
+        ...shuffle(
+          near
+            .filter(x => rime(x.word) !== rime(i.word) && canRhyme(x.word) && (level > 1 || x.word[0] !== i.word[0]))
+            .sort((a, b) => (level > 1 ? 0 : rimeLike(a.word, i.word) - rimeLike(b.word, i.word)))
+            .slice(0, 8),
+        ).slice(0, 2),
+      ].map(o => ({
         word: o.word,
       })),
     });

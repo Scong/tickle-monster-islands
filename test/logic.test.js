@@ -13,6 +13,9 @@ const {
   FAKES,
   KINDS,
   kindOf,
+  luckRows,
+  guessedKinds,
+  placeLine,
   rowLines,
   puzzleRows,
   playRows,
@@ -834,6 +837,35 @@ for (const sub of ['sounds', 'read', 'math', 'science', 'world'])
     'lock: came up 1, solved 0, about 0 s, wrong picks 0',
   ]);
   assert(rowLines(plays).join('\n').includes('+2 hear 2s x1 (ship > ship > chip )'));
+}
+// Guessing shows: half right is luck with two buttons, and not with four. Spelling cannot be guessed, and what was read aloud does not count.
+{
+  const rows = (kind, right, n, choices, notes = '', place = 1) =>
+      Array.from({ length: n }, (_, i) => [29980000, 'read:1.0', kind, 20, i < right ? 0 : 1, notes, '', choices, place]),
+    log = cleanLog([
+      ...rows('silly', 6, 12, 2),
+      ...rows('gap', 6, 12, 4),
+      ...rows('rhyme', 0, 12, 0),
+      ...rows('picture', 12, 12, 3),
+      ...rows('hear', 4, 12, 3, 'l'),
+      ...rows('spell', 2, 12, 0),
+    ]),
+    by = Object.fromEntries(luckRows(log).map(r => [r.kind, r.far]));
+  assert(by.silly < 1 && by.gap > 1.6 && by.rhyme < -1.6 && by.picture > 1.6, JSON.stringify(by));
+  assert(!('hear' in by) && !('spell' in by));
+  assert.deepEqual(guessedKinds(log, 'read:1.0').sort(), ['rhyme', 'silly']);
+  assert.deepEqual(guessedKinds(log, 'read:1.1'), []);
+  assert.equal(placeLine(log), 'First taps by button, of 24 with 3 buttons: 100%, 0%, 0%');
+  assert(numbersText({ log }).includes('Rhymes: 0 right of 12, luck gives 4, ❗'));
+}
+// The first rhymes in reading are fair: the others neither start nor end like the word.
+for (let i = 0; i < 3000; i++) {
+  const r = makeQuestion('read', 1, null, [], [], false, [], i % 3);
+  if (!r.ask.includes('rhymes')) continue;
+  assert(
+    r.opts.every(o => o.word === r.answer || o.word[0] !== r.prompt[0]) && r.opts.length === 3,
+    `${r.prompt}: ${r.opts.map(o => o.word)}`,
+  );
 }
 // Before reading: three sounds, one word, and the voice never says the word first.
 for (const level of [5, 6])
