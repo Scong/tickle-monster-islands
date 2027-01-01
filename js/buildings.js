@@ -298,6 +298,92 @@ const HOME = [
       r(12, 40, 13, 2, WOOD)
     ),
   ],
+  // Big things to save up for. They move (LIVE in js/kitchen.js). New buildings go at the end: what a player has is kept by number.
+  [
+    'kitchen',
+    150,
+    120,
+    176,
+    48,
+    46,
+    r => {
+      r(33, 2, 7, 12, '#a65a44');
+      for (let i = 0; i < 10; i++) r(13 - i, 7 + i, 22 + i * 2, 1, CLOTH);
+      r(5, 17, 38, 27, '#ffe9c4');
+      r(3, 15, 42, 3, '#c93b32');
+      r(9, 23, 17, 11, '#5d3a22');
+      r(11, 25, 13, 7, '#ffb347');
+      r(7, 34, 21, 3, PLANK);
+      r(31, 25, 9, 19, WOOD);
+      r(38, 34, 1, 2, '#ffc93c');
+      r(7, 19, 21, 3, '#e8483f');
+      for (let i = 0; i < 3; i++) r(10 + i * 7, 19, 3, 3, '#fff6e0');
+    },
+  ],
+  [
+    'lighthouse',
+    250,
+    18,
+    180,
+    36,
+    74,
+    (r, d) => {
+      d(17.5, 65, 11, '#8f8d86');
+      r(4, 66, 28, 7, '#8f8d86');
+      for (let i = 0; i < 44; i++) r(12 - (i >> 4), 20 + i, 12 + (i >> 4) * 2, 1, Math.floor(i / 9) % 2 ? '#fff6e0' : CLOTH);
+      r(9, 18, 18, 3, '#3b3f58');
+      r(12, 9, 12, 9, '#ffe79a');
+      r(17, 9, 2, 9, '#ffc93c');
+      for (let i = 0; i < 5; i++) r(16 - i, 3 + i, 4 + i * 2, 1, CLOTH);
+      r(15, 53, 6, 11, '#5d3a22');
+    },
+  ],
+  [
+    'waterfall',
+    350,
+    76,
+    186,
+    56,
+    42,
+    (r, d) => {
+      d(11, 24, 9, '#8f8d86');
+      d(45, 24, 9, '#8f8d86');
+      d(16, 14, 8, '#a3a199');
+      d(40, 14, 8, '#a3a199');
+      r(4, 24, 48, 14, '#8f8d86');
+      r(12, 5, 32, 5, '#6db044');
+      r(18, 8, 20, 29, '#4aa3df');
+      r(21, 9, 3, 28, '#8fd3f5');
+      r(31, 9, 3, 28, '#8fd3f5');
+      r(8, 35, 40, 5, '#4aa3df');
+      r(14, 35, 28, 2, '#eefaff');
+    },
+  ],
+  [
+    'flying ship',
+    500,
+    62,
+    64,
+    62,
+    74,
+    (r, d) => {
+      for (const [x, s] of [
+        [18, 11],
+        [43, 11],
+        [30.5, 14],
+      ])
+        d(x, 16, s, CLOTH);
+      for (const x of [12, 27, 42]) r(x, 9, 6, 15, '#fff6da');
+      for (const x of [14, 30, 46]) r(x, 29, 1, 10, INK);
+      for (let i = 0; i < 9; i++) r(7 + i, 39 + i, 48 - i * 2, 1, i < 2 ? '#ffc93c' : PLANK);
+      r(54, 36, 5, 4, WOOD);
+      for (const x of [18, 29, 40]) r(x, 42, 4, 3, '#3b3f58');
+      r(30, 48, 1, 23, WOOD); // the anchor, down to the ground
+      r(27, 68, 7, 2, '#3b3f58');
+      r(26, 65, 2, 4, '#3b3f58');
+      r(33, 65, 2, 4, '#3b3f58');
+    },
+  ],
 ];
 const SMALL = 0.7; // things are drawn at this size, so that all of them fit on one island
 // 'built' is one number for everything a player has: is thing i in it?

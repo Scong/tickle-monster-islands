@@ -158,6 +158,7 @@ const partying = () => visit === 'me' && performance.now() < session.partyEnd;
 function startParty(chapter) {
   session.partyDue = -1;
   session.partyFor = chapter;
+  session.feast = '';
   session.partyEnd = performance.now() + 30000;
   homeTab = 'clues';
   beep(523, 523, 659, 784, 659, 784, 1047);
@@ -248,7 +249,9 @@ function notebookRows() {
     found = clues();
   const again = b => button('🎉 Party!', () => startParty(b));
   return [
-    ...(partying() ? [wide(`🎉 ${THANKS[session.partyFor]}`), button('🔊', () => speak(THANKS[session.partyFor]), 'Hear it')] : []),
+    ...(partying() && !session.feast
+      ? [wide(`🎉 ${THANKS[session.partyFor]}`), button('🔊', () => speak(THANKS[session.partyFor]), 'Hear it')]
+      : []),
     ...storyRows(),
     ...caseRows(),
     ...wetNoteRows(),

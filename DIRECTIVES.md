@@ -37,6 +37,7 @@ How the story explains the game:
 | The chest on each island               | It holds a clue for the next page (`CHEST` in `js/book.js`)                                                                   |
 | Secret rooms                           | Where the best bits were hidden                                                                                               |
 | Storms                                 | See the story                                                                                                                 |
+| Fig's Kitchen                          | She is a terrible baker who finds recipes hard to read. You read, she bakes. Crops make food, never gems.                     |
 | Home, letters, building                | Everyone the storm blew away needs a home                                                                                     |
 
 ## The loop

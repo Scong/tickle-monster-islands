@@ -1205,3 +1205,12 @@ details > button {
   min-height: 44px;
   min-width: 52px;
 }
+
+/* Fig's Kitchen */
+#home .dish {
+  flex: 1 1 150px;
+  white-space: pre-line;
+}
+#home .wish:disabled {
+  opacity: 0.35;
+}

@@ -27,7 +27,7 @@ const KINDS = {
   facts: 'Science and world',
 };
 // Rows that are not answers. open and puzzle: an island puzzle came up, and was solved. won: a monster became a friend.
-const EVENTS = ['start', 'stop', 'home', 'open', 'puzzle', 'won', 'easier', 'harder'];
+const EVENTS = ['start', 'stop', 'home', 'open', 'puzzle', 'won', 'easier', 'harder', 'cook'];
 const ASKS = [
   [/missing word/, 'gap'],
   [/riddle/, 'riddle'],

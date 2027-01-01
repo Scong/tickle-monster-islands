@@ -1,7 +1,7 @@
 // Plans: a first taste of programming. A child gives a friend at home a list of steps, each with a time, and the friend does
 // them over and over: a day at the pond, or a dance. Some letters ask for a plan, so this is reading practice too.
 
-// What a step can be. For one that moves, the number is how many steps to take, one each second. 10 to 29 are free here, as they mean "go to" a place: 10 + its number in HOME.
+// What a step can be. For one that moves, the number is how many steps to take, one each second. 10 to 29, and 33 up, mean "go to" a place: 10 + its number in HOME.
 const ACTIONS = {
   0: { say: 'walk around', icon: '🚶' },
   1: { say: 'jump', icon: '🦘' },
@@ -17,7 +17,17 @@ const ACTIONS = {
   31: { say: 'blow a kiss', icon: '❤️', shout: '❤️' },
   32: { say: 'wait', icon: '✋' },
 };
-const PLACE_ICONS = { tent: '⛺', treehouse: '🌳', castle: '🏰', swing: '🎠', slide: '🛝', pond: '🦆', boat: '⛵', 'book nook': '📖' };
+const PLACE_ICONS = {
+  'flying ship': '🎈',
+  tent: '⛺',
+  treehouse: '🌳',
+  castle: '🏰',
+  swing: '🎠',
+  slide: '🛝',
+  pond: '🦆',
+  boat: '⛵',
+  'book nook': '📖',
+};
 const iconOf = what => ACTIONS[what]?.icon || PLACE_ICONS[HOME[what - GO][0]];
 const WALK = 0,
   JUMP = 1,
@@ -32,7 +42,7 @@ const TIMES = [1, 2, 3, 5, 10, 20], // seconds
 const isStep = n => !!ACTIONS[n] || !!SEATS[HOME[n - GO]?.[0]];
 const cleanSteps = list =>
   (Array.isArray(list) ? list.slice(0, MAX_STEPS) : [])
-    .map(s => [int(s?.[0], 32), TIMES.includes(s?.[1]) ? s[1] : 2])
+    .map(s => [int(s?.[0], GO + HOME.length), TIMES.includes(s?.[1]) ? s[1] : 2])
     .filter(([what]) => isStep(what));
 const cleanSaved = list => (Array.isArray(list) ? list.slice(0, MAX_SAVED).map(cleanSteps) : []).filter(x => x.length);
 // A plan is { who, at, steps: [[what, seconds]] }. who: a pet's number, or 100 and up for a monster. at: the start spot, or 0.

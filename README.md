@@ -7,7 +7,7 @@ A co-op pixel-art learning game for 1 to 6 players, made with dyslexic readers i
 - **Friends:** each monster at home writes letters, and they tell its story in five parts. Reading the letter is how you find out what it wants: something from the chest on your next trip, something built, grown, or taught as a plan. Then it writes back. The next letter comes after the next trip.
 - **More rounds:** all 11 win the golden axe. Then the Big Book ends with a night on the rug, somebody says "Again!", and there are more rounds of 11, each with a twist (surprise moods, night, giants, gem rain, tiny monsters, extra puzzles, then two at a time) and a trophy. Each win also gives a power to keep, one of three, and monsters get a little tougher.
 - **Secret rooms:** tap a finished island on the sea map and finish it again to find the escape room under it, with a wet note from someone. Its locks ask about secret messages you have read. With friends, each clue there is for one player to read out loud. Pages, notes, secret messages and solved mysteries are all kept in the Big Book at home.
-- **Home:** gems build an island that grows from a camp to a kingdom, with a tower that never ends. Move things, name it, pick the ground, and leave gifts on friends' islands.
+- **Home:** gems build an island that grows from a camp to a kingdom, with a tower that never ends. Plants give a crop after each trip, and Fig's Kitchen turns crops into dishes by reading recipes. Move things, name it, pick the ground, and leave gifts on friends' islands.
 - **Play:** one player starts a game. The others type its 3 secret words. Keep the starter's page open, because that browser runs the world.
 - **Voice help:** the reader stays hidden until a miss. After 15 seconds, "Help me start" sounds out a short word or reads most of a sentence. Tap again to hear it all. Choose "Any time" for a child who needs more.
 
@@ -52,6 +52,8 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | `js/unlocks.js`                            | What hearts and stars unlock: bigger buildings, help on trips, a friend to come along                      |
 | `js/goal.js`                               | What to do now: the line above the map, and where to go when it is tapped                                  |
 | `js/ending.js`                             | The end of the Big Book: everyone on the rug, a line from each                                             |
+| `js/recipes.js`                            | Fig's recipes, at three reading levels, and the rules of the kitchen                                       |
+| `js/kitchen.js`                            | Picking crops, cooking, feasts, and what moves on the big buildings                                        |
 | `js/home.js`                               | Home islands: the four pages, spending gems and visiting friends                                           |
 | `js/powers.js`                             | Powers to keep, one for each round won                                                                     |
 | `js/streak.js`                             | Streaks, when they grow, and their prizes                                                                  |

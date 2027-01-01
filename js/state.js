@@ -88,6 +88,8 @@ const freshSession = () => ({
   partyDue: -1, // a chapter that was just filled
   partyFor: -1, // the thank-you note on show
   partyEnd: 0,
+  feast: '', // what is on the table, when it is not a cake
+  cook: null, // what is being cooked
 });
 let session = freshSession();
 // On the start screen, take in what another tab saved, or this old page would write over it.
@@ -202,7 +204,7 @@ let me = {
   climb: 0,
   home: 0, // what I have built and the pets I have, for visitors
   gild: 0,
-  decor: { spots: [], land: 0, isle: 0, gifts: [], plans: [] },
+  decor: { spots: [], land: 0, isle: 0, gifts: [], plans: [], ...cleanKitchen() },
   give: { to: '', n: 0, kind: 0, note: 0 }, // a gift for a friend's island
   floors: 0,
   wins: 0,

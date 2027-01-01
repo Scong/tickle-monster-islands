@@ -25,6 +25,10 @@ const GROWS = {
   telescope: 2,
   globe: 1,
   balloon: 2,
+  kitchen: 2,
+  'flying ship': 2,
+  waterfall: 2,
+  lighthouse: 2,
 };
 const BEST_FRIEND = 5;
 // A golden thing has done it all, so it is big too.

@@ -43,10 +43,13 @@ const NOTES = [
 ];
 const MAX_GIFTS = 6;
 const cleanGift = g => ({ kind: int(g?.kind, GIFT_KINDS.length - 1), note: int(g?.note, NOTES.length - 1) });
+// Until version 82 there were 20 buildings, and the tower and the plants came right after them.
+const spotsNow = list => (list.length && list.length < ALL_SPOTS ? [...list.slice(0, 20), 0, 0, 0, 0, ...list.slice(20)] : list);
 const cleanDecor = d => ({
+  ...cleanKitchen(d),
   spots: Array.isArray(d?.spots)
     ? Array.from({ length: ALL_SPOTS }, (_, i) => {
-        const n = int(d.spots[i], 999999);
+        const n = int(spotsNow(d.spots)[i], 999999);
         return n ? placeAt(n % 1000, Math.floor(n / 1000)) : 0;
       })
     : [],
@@ -168,6 +171,7 @@ const RANKS = [
   [20, 'Kingdom'],
   [30, 'Golden Kingdom'],
   [40, 'Kingdom of Legends'],
+  [48, 'Kingdom of the Stars'],
 ];
 const countBits = n => HOME.filter((_, i) => has(n, i)).length;
 const rankOf = p => RANKS.findLast(([n]) => countBits(p.home) + countBits(p.gild) >= n)[1];
@@ -430,8 +434,10 @@ function itemRows() {
       : plate.hidden
         ? ''
         : `Golden gives: 🌟 a gold shine, 👑 +1 for your kingdom`
-    : `It gives: ${what}, ${more}`;
+    : `It gives: ${what}, ${more}${HOME[choice][0] === 'kitchen' ? ', 🍲 a place to cook what you grow' : ''}`;
+  if (mine && session.cook && HOME[choice][0] === 'kitchen') return cookRows(); // one thing to read at a time
   return [
+    ...(mine && HOME[choice][0] === 'kitchen' ? kitchenRows() : []),
     ...(fan === undefined ? [] : [wide(`💌 ${nameOf(fan)} asked for this!`)]),
     ...starRow(choice),
     ...growRows(choice),
@@ -613,7 +619,8 @@ function drawIsland(p, t) {
   const list = HOME.flatMap(([name, , , , w, h], i) => {
     const [x, y] = spotOf(p.decor, i),
       size = sizeOf(i, p);
-    const bob = name === 'balloon' && !calm ? Math.round(Math.sin(t) * 3) : 0;
+    const bob = name === 'balloon' && !calm ? Math.round(Math.sin(t) * 3) : 0,
+      sway = name === 'flying ship' && !calm ? (drift(t) * size) / SMALL : 0;
     const ghost = visit === 'me' && homeTab === 'build' && i === choice && !has(p.home, i);
     return has(p.home, i) || ghost
       ? [
@@ -628,8 +635,9 @@ function drawIsland(p, t) {
                   [0, -2],
                   [0, 2],
                 ])
-                  mini(golden(name), x + dx, y + dy + bob, size);
-              mini(homeArt(name), x, y + bob, size);
+                  mini(golden(name), x + dx + sway, y + dy + bob, size);
+              mini(homeArt(name), x + sway, y + bob, size);
+              if (!ghost) LIVE[name]?.(x, y, size, calm ? 0 : t);
               if (!ghost && !miniature)
                 for (let n = starsOn(p, i), k = 0; k < n; k++) mini(bit('golden'), x + (k - (n - 1) / 2) * 6, y - h * size - 2 + bob, 0.7);
               if (has(p.gild, i) && !calm && Math.sin(t * 2 + i * 2) > 0.3)
@@ -640,10 +648,19 @@ function drawIsland(p, t) {
         ]
       : [];
   });
+  const ripe = visit === 'me' && !miniature ? ripeNow() : [];
   PLANTS.forEach((_, i) => {
     const is = plantIn(p, i),
       [x, y] = spotOf(p.decor, PLANT_AT + i);
-    if (is) list.push([y, () => mini(plantArt(i, is), x, y, SMALL)]);
+    if (is)
+      list.push([
+        y,
+        () => {
+          mini(plantArt(i, is), x, y, SMALL);
+          if (visit === 'me' && ripe.includes(i))
+            label('🧺', x, y - PLANTS[i][4] * SMALL - 3 - (calm ? 0 : Math.abs(Math.sin(t * 2 + i)) * 2), 8);
+        },
+      ]);
   });
   // the owner and every pet they have found wander about
   const found = petsOf(p),
@@ -667,7 +684,7 @@ function drawIsland(p, t) {
   const [towerX, towerY] = spotOf(p.decor, TOWER_AT);
   if (p.floors) list.push([towerY, () => drawTower(p.floors, towerX, towerY, t)]);
   list.push([998, () => drawParty(t)]);
-  if (partying()) list.push([CAKE_Y, () => drawCake(t)]);
+  if (partying()) list.push(session.feast ? [996, () => drawFeast(t)] : [CAKE_Y, () => drawCake(t)]);
   list.push([999, () => p.decor.gifts.forEach((g, i) => drawGift(g, giftX(i), 42, t + i))]);
   // monsters you have befriended move in, up to six. Befriend one again and it gets a crown.
   for (let i = 0; i < monsters; i++) {

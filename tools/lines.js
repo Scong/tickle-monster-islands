@@ -52,6 +52,7 @@ for (const { text, opts } of G.TALKS.flat(3)) [`${text} ${G.WHAT_TO_SAY}`, opts[
 for (const { opts } of [...G.BOOK[0], ...G.TALES[0].flatMap(x => x.pages), ...G.TALKS.flatMap(two => two.flatMap(x => x[0]))])
   add(G.heardStory({ say: '', opts: opts.map(word => ({ word })) }).say);
 add(G.FIRST_PAGE);
+[...G.DISHES.flatMap(d => d.ways.flatMap(w => w.steps.map(s => s.say))), ...G.TASTES, G.FEAST].forEach(add);
 Object.values(G.FINALE).flat(2).forEach(add);
 add('Again! Again!');
 add('I will help you!');

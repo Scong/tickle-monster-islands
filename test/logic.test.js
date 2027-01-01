@@ -79,6 +79,10 @@ const {
   hailFor,
   bookQuestion,
   FINALE,
+  DISHES,
+  starsFor,
+  isRipe,
+  cleanKitchen,
   heardStory,
   FIRST_PAGE,
   PAGE_TITLES,
@@ -964,7 +968,7 @@ assert.equal(makeQuest(['mystery'], makeMap(1, 0, 'maze'), 0)[0].type, 'mystery'
         HOME.findIndex(h => h[0] === k),
       ),
     ),
-    [1, 1, 1, 1, 0, 0, 0, 3, 3],
+    [1, 1, 1, 1, 0, 0, 0, 3, 3, 1, 1, 0, 3],
   );
   const garden = withBeds({ ...town, plants: 2730 }), // all six grown, with no spots picked
     plants = builtOn(garden).filter(b => b.plant);
@@ -1003,6 +1007,36 @@ for (const [name, need] of Object.entries(GROWS)) assert(Array.isArray(need) || 
   assert.equal(helpersOf({ home, decor: {} }).length, 2, 'two to begin with');
   assert(isBig({ gild: own('tent'), decor: {} }, at('tent')) && isBig({ gild: 0, decor: { big: own('lab') } }, at('lab')));
 }
+// Recipes: one for each plant, every picture means one thing, and the easy ones use words the reader knows.
+assert.deepEqual(
+  DISHES.map(d => d.crop),
+  LETTERS.map(l => l.find(x => x.kind === 'grow').want),
+);
+for (const { name, ways } of DISHES) {
+  assert.deepEqual(
+    ways.map(w => [w.steps.length, w.not.length]),
+    [
+      [3, 2],
+      [4, 2],
+      [5, 2],
+    ],
+    name,
+  );
+  ways.forEach((w, band) => {
+    const pics = [...w.steps.map(s => s.tap), ...w.not];
+    assert(pics.every(Boolean) && new Set(pics).size === pics.length, `${name}: ${pics}`);
+    for (const { say } of band < 2 ? w.steps : [])
+      for (const word of say.toLowerCase().match(/[a-z]+/g))
+        assert(STORY_WORDS.includes(word) || EASY[band][0].has(word) || EASY[band][1].test(word), `"${word}" is too hard in: ${say}`);
+  });
+}
+assert.deepEqual([0, 1, 2, 3, 9].map(starsFor), [3, 2, 2, 1, 1]);
+assert.deepEqual(
+  [isRipe(2, 0, 0), isRipe(2, 5, 4), isRipe(2, 5, 5), isRipe(1, 0, 9)],
+  [true, false, true, false],
+  'one crop for each trip',
+);
+assert.deepEqual(cleanKitchen({ crops: [9, 99, -1, 'x'], snack: 500 }).crops, [9, 0, 0, 0, 0, 0]);
 // Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.
 const taught = ['words', 'sounds', 'passages', 'tales', 'talks', 'questions', 'plans', 'buildings']
   .map(f => require('fs').readFileSync(`${__dirname}/../js/${f}.js`, 'utf8').toLowerCase())

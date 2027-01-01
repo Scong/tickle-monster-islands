@@ -73,7 +73,7 @@ function enterIsland(from, sailed, won) {
   if (!from || inRoom()) return greet();
   if (won) {
     powersOnIsland();
-    help = helpOnIsland();
+    help = (helpOnIsland() + eatSnack()).trim();
   }
   drawTools();
   beep(523, 659, 784, 1047);

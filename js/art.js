@@ -97,8 +97,8 @@ const PARTS = {
   pet: ['none', 'chick', 'slime', 'ghost', 'kitten', 'dragon', 'bee', 'penguin', 'unicorn'],
   hand: ['none', 'axe', 'magnet', 'feather', 'light', 'book', 'golden axe'],
   // from building at home, and from mastering subjects: see wear.js
-  glow: ['none', 'petals', 'bubbles', 'sparks', 'leaves', 'letters', 'numbers', 'snow', 'moons', 'stars', 'golden'],
-  extra: ['none', 'bow', 'scarf', 'flower', 'big', 'jumpy', 'sailor', 'crown', 'glasses', 'backpack', 'wings'],
+  glow: ['none', 'petals', 'bubbles', 'sparks', 'leaves', 'letters', 'numbers', 'snow', 'moons', 'stars', 'golden', 'drops', 'rays'],
+  extra: ['none', 'bow', 'scarf', 'flower', 'big', 'jumpy', 'sailor', 'crown', 'glasses', 'backpack', 'wings', 'chef hat', 'pilot hat'],
   cape: ['none', 'star reader', 'reading', 'math', 'science', 'world', 'grand master', 'streak'],
 };
 const FREE_HATS = 4; // the first four hats are free, the rest are treasure

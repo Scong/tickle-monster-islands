@@ -1,6 +1,7 @@
 // Life on a home island: monsters and pets use the things you build, and you walk to whatever you tap.
 
 // Where a friend sits: across and up from the middle of the thing's foot. k runs from 0 to 1 while they play.
+const drift = t => Math.sin(t * 0.6) * 5; // how the flying ship sways
 const SEATS = {
   tent: () => [0, 0],
   treehouse: () => [0, -17],
@@ -13,6 +14,7 @@ const SEATS = {
   pond: (k, t) => [Math.sin(t) * 7, -4],
   boat: () => [-4, -8],
   'book nook': () => [0, -1],
+  'flying ship': (k, t) => [drift(t), -22],
 };
 const TURN = 24, // seconds: walk about, go and play, come back
   SEAT_SIZE = 0.7;

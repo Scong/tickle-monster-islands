@@ -22,6 +22,10 @@ const GIFTS = {
   rocket: ['glow', 'stars'],
   globe: ['extra', 'backpack'],
   balloon: ['extra', 'wings'],
+  kitchen: ['extra', 'chef hat'],
+  lighthouse: ['glow', 'rays'],
+  waterfall: ['glow', 'drops'],
+  'flying ship': ['extra', 'pilot hat'],
 };
 const giftOf = i => {
   const [slot, name] = GIFTS[HOME[i][0]];
@@ -87,6 +91,8 @@ const BITS = {
   moons: ['#ffe9a8', ['.##', '##.', '##.', '.##']],
   stars: ['#ffe14d', ['..#..', '#####', '.###.', '.#.#.']],
   golden: ['#ffc93c', ['..#..', '.###.', '#####', '.###.', '..#..']],
+  drops: ['#6fc4ff', ['.#.', '###', '###', '.#.']],
+  rays: ['#fff3a8', ['#...#', '.###.', '.###.', '#...#']],
 };
 const bit = name =>
   sprite('bit' + name, BITS[name][1][0].length + 2, BITS[name][1].length + 2, r =>
@@ -120,6 +126,8 @@ const EXTRAS = {
   bow: r => (r(5, 1, 3, 4, '#ff6fae'), r(10, 1, 3, 4, '#ff6fae'), r(8, 2, 2, 2, '#c93b7c')),
   flower: r => (r(8, 1, 2, 5, '#ff8a5c'), r(6, 3, 6, 1, '#ff8a5c'), r(8, 3, 2, 1, '#ffe14d')),
   sailor: r => (r(4, 4, 10, 2, '#fff'), r(6, 1, 6, 3, '#fff'), r(4, 5, 10, 1, '#4a90e2')),
+  'chef hat': r => (r(5, 0, 8, 4, '#fff'), r(4, 1, 10, 2, '#fff'), r(6, 4, 6, 2, '#d5dbe8')),
+  'pilot hat': r => (r(5, 1, 8, 4, '#8a5a34'), r(4, 4, 10, 2, '#6b3c18'), r(6, 4, 2, 1, '#a9dcf5'), r(10, 4, 2, 1, '#a9dcf5')),
   crown: r => (r(5, 3, 8, 3, '#ffc93c'), r(5, 1, 2, 2, '#ffc93c'), r(8, 1, 2, 2, '#ffc93c'), r(11, 1, 2, 2, '#ffc93c')),
 };
 // Where each pet's head starts, so hats sit on it.

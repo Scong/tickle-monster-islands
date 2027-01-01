@@ -1,6 +1,18 @@
 // What makes a home island a town: how big things are, paths between them, room for everyone, plants, and stars for what you learn.
 
-const SCALES = { tent: 1.35, globe: 0.72, bookshelf: 0.9, castle: 1.15, rocket: 1.1, treehouse: 1.1, 'clock tower': 1.1, lab: 1.1 };
+const SCALES = {
+  tent: 1.35,
+  globe: 0.72,
+  bookshelf: 0.9,
+  castle: 1.15,
+  rocket: 1.1,
+  treehouse: 1.1,
+  'clock tower': 1.1,
+  lab: 1.1,
+  lighthouse: 1.15,
+  waterfall: 1.25,
+  'flying ship': 1.15,
+};
 // A bigger one has been made to grow (js/unlocks.js).
 const sizeOf = (i, p) => SMALL * (SCALES[HOME[i]?.[0]] || 1) * (isBig(p, i) ? 1.22 : 1);
 
@@ -16,6 +28,10 @@ const SUBJECT_OF = {
   rocket: 'science',
   globe: 'world',
   balloon: 'world',
+  kitchen: 'read',
+  'flying ship': 'math',
+  waterfall: 'science',
+  lighthouse: 'world',
 };
 const LIT = ['read', 'math', 'science', 'world'],
   STARS_AT = [25, 100, 300],
@@ -359,6 +375,13 @@ function plantRows(i) {
     name = PLANTS[i][0],
     plant = button(`🌱 Plant it: 💎 ${PLANT_PRICE}`, () => pay(PLANT_PRICE) && sow(i));
   return is
-    ? [wide(is > 1 ? '🌟 All grown! It is yours for good.' : '🌱 It is growing! Take two trips, or come back tomorrow.')]
-    : [plant, wide(`It grows in two trips, or in one night. Then you can see your ${name} here for good.`)];
+    ? [
+        wide(
+          is > 1
+            ? `🌟 All grown! It has a new ${DISHES[i].crop} after each trip.`
+            : '🌱 It is growing! Take two trips, or come back tomorrow.',
+        ),
+        ...pickRows(),
+      ]
+    : [plant, wide(`It grows in two trips, or in one night. Then you can pick from your ${name} after each trip.`)];
 }
