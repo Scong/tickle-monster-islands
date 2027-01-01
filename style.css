@@ -1291,8 +1291,11 @@ details > button {
   box-shadow: 0 0 0 3px #ffe14d;
 }
 
+#powers:has(~ #rest:not([hidden]) .said) {
+  display: none !important; /* first the thanks, then the gift */
+}
 /* charms, ways. One box at a time, but the way out is always there. */
-#powers:not([hidden]) ~ #rest:not(:has(.leave)) {
+#powers:not([hidden]) ~ #rest:not(:has(.leave, .said)) {
   display: none !important;
 }
 #charms {

@@ -261,6 +261,15 @@ async function main() {
     assert.equal(await ann.run('return tools[1]'), 0);
     await host.run('setWorld(window.was); sync()');
     await sleep(300);
+    // A talk: the question is about what was said, then you say something kind. At the end the monster thanks you, before its gift.
+    assert.deepEqual(
+      await ann.run(`
+        const was = [q, turns, world, charms], out = []; $('rest').hidden = true; q = { ...talkQuestion(1, 2, 0, 'X') }; turns = 2; const said = q.reply; correct(); out.push($('prompt').textContent === said, turns);
+        world = { ...world, max: 9, hp: 0 }; charms = { ...newCharms(1), due: 1 }; drawPowers(); endTalk(); out.push(speaking(), getComputedStyle($('powers')).display);
+        $('rest').querySelector('.said').click(); out.push(getComputedStyle($('powers')).display !== 'none'); endTalk(); out.push(speaking());
+        [q, turns, world, charms] = was; drawPowers(); return out`),
+      [true, 3, true, 'none', true, false],
+    );
     // Each sign gives what it says.
     assert.deepEqual(
       await ann.run(`

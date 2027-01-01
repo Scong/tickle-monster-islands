@@ -542,29 +542,31 @@ BOOK.forEach((pages, band) => {
         .match(/[a-z]+/g) || [])
         assert(STORY_WORDS.includes(word) || EASY[band][0].has(word) || EASY[band][1].test(word), `"${word}" is too hard in: ${p}`);
 });
-// Talks: two for each monster, four turns, three levels, three replies, and words the reader knows. The cloud's name is a secret.
+// Talks: two for each monster, three questions and an end, three levels, a kind reply, and words the reader knows. The cloud's name is a secret.
 const TALK_WORDS = [...STORY_WORDS, ...'moon thank islands well'.split(' ')];
 assert(TALKS.length === 6 && TALKS.every(two => two.length === 2 && two.every(bands => bands.length === 3)));
 TALKS.flat().forEach(bands =>
   bands.forEach((turns, band) => {
-    assert.strictEqual(turns.length, TURNS);
-    for (const { text, opts } of turns) {
-      assert(opts.length === 3 && new Set(opts).size === 3 && !/puff/i.test(text + opts), text);
+    assert.strictEqual(turns.length, TURNS + 1);
+    assert(!turns[TURNS].ask);
+    turns.forEach(({ text, ask = '', opts = [], reply = '' }, i) => {
+      const all = [text, ask, ...opts, reply].join(' ');
+      assert(!/puff/i.test(all) && (i === TURNS || (ask.endsWith('?') && reply && new Set(opts).size === 3)), text);
       if (band < 2)
-        for (const word of `${text} ${opts.join(' ')}`
+        for (const word of all
           .toLowerCase()
           .replace(/mud blob/g, '')
           .match(/[a-z]+/g))
           assert(TALK_WORDS.includes(word) || EASY[band][0].has(word) || EASY[band][1].test(word), `"${word}" is too hard in: ${text}`);
-    }
+    });
   }),
 );
 assert.deepStrictEqual(
-  [talkDue(0, 60, 60), talkDue(1, 58, 60), talkDue(1, 44, 60), talkDue(1, 44, 60, 1, true), talkDue(3, 5, 60, 1, true)],
+  [talkDue(0, 60, 60), talkDue(1, 58, 60), talkDue(1, 38, 60), talkDue(1, 38, 60, 1, true), talkDue(2, 5, 60, 1, true)],
   [true, false, true, false, true],
 );
-assert.deepStrictEqual([talkDue(2, 0, 60), talkDue(0, 0, 60), talkDue(4, 1, 60)], [true, false, false], 'a slower friend can finish');
-assert(talkQuestion(77, 3, 2, 'X').opts.length === 3);
+assert.deepStrictEqual([talkDue(2, 0, 60), talkDue(0, 0, 60), talkDue(3, 1, 60)], [true, false, false], 'a slower friend can finish');
+assert(talkQuestion(77, 2, 2, 'X').opts.length === 3);
 // The mystery plays fair: a clue and a line for each page, nobody is named too early, and what you think of Fig is remembered.
 assert(CHEST.length === 11 && HAIL.length === 11 && [...CHEST, ...HAILS].every(x => x.length === 3 && x.every(Boolean)));
 for (const x of [...CHEST.slice(0, 10), ...HAIL.slice(0, 10).flat(2), ...BOOK.flatMap(b => b.slice(0, 8).map(p => p.text))])

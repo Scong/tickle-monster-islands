@@ -46,10 +46,10 @@ for (const thing of Object.keys(G.SMALL_THINGS)) G.SMALL_WISHES.find.flat().forE
 // The Big Book: each page with its question, and alone. Then the notes.
 for (const p of G.BOOK.flat()) [p.text, `${p.text} ${p.ask}`, ...p.opts].forEach(add);
 G.WET_NOTES.flat().forEach(add);
-for (const { text, opts } of G.TALKS.flat(3)) [`${text} ${G.WHAT_TO_SAY}`, opts[0]].forEach(add);
+for (const { text, ask, reply } of G.TALKS.flat(3)) (ask ? [`${text} ${ask}`, reply] : [text]).forEach(add);
 [...G.CHEST, ...G.HAIL_AGAIN, ...G.HAIL].flat(2).forEach(add);
 // The answers of the first band are read out too, for children who are not reading yet.
-for (const { opts } of [...G.BOOK[0], ...G.TALES[0].flatMap(x => x.pages), ...G.TALKS.flatMap(two => two.flatMap(x => x[0]))])
+for (const { opts } of [...G.BOOK[0], ...G.TALES[0].flatMap(x => x.pages), ...G.TALKS.flatMap(two => two.flatMap(x => x[0].slice(0, -1)))])
   add(G.heardStory({ say: '', opts: opts.map(word => ({ word })) }).say);
 add(G.FIRST_PAGE);
 [...G.DISHES.flatMap(d => d.ways.flatMap(w => w.steps.map(s => s.say))), ...G.TASTES, G.FEAST].forEach(add);
@@ -61,7 +61,7 @@ for (const L of G.LEVELS.slice(0, 5))
   for (const x of [...L.fill, ...L.silly, ...L.riddles, ...L.stories]) wordsIn([x.text, ...(x.qs || []).map(y => y.ask)].join(' '));
 for (const k of [0, 1]) {
   for (const p of [...G.BOOK[k], ...G.TALES[k].flatMap(x => x.pages)]) wordsIn(p.text);
-  for (const two of G.TALKS) for (const t of two) t[k].forEach(x => wordsIn(x.text));
+  for (const two of G.TALKS) for (const t of two) t[k].forEach(x => wordsIn(`${x.text} ${x.ask || ''}`));
 }
 // Every spoken rhyme in reading, as some of them hardly ever come up.
 for (const x of [...G.LEVELS[0].words, ...G.LEVELS[0].more]) if (G.canRhyme(x.word)) add(`Which word rhymes with ${x.word}?`);

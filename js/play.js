@@ -41,6 +41,7 @@ function slowDown() {
 }
 function ask() {
   const sub = subject;
+  endTalk();
   if (solved() && world.max && !world.shield && !inRoom() && talkDue(turns, world.hp, world.max, Object.keys(players).length + 1, q?.chat))
     q = talkQuestion(world.island, turns, letterBand(), bossName());
   else if (taleDue) {
@@ -371,7 +372,7 @@ function choose(o, b) {
   b.disabled = b.wrong = true;
   firstWrong ||= o.word;
   if (q.subject === 'read' && !o.label && !q.story) recordMix(q.answer, o.word);
-  miss(q.lead ? 'Good try! Listen again.' : q.chat ? 'Would that help? Read it again.' : 'Good try! Read it again.');
+  miss(q.lead ? 'Good try! Listen again.' : 'Good try! Read it again.');
   pauseAnswers(1200 + 1000 * rush, rush); // a short pause, so tapping fast doesn't beat reading
   // A word on the page that was not read: show and say its sounds, so the next try is reading and not another guess.
   const parts = q.subject === 'read' && q.level <= 2 && q.prompt === q.answer ? soundsIn(q.answer) : [];
@@ -559,6 +560,10 @@ function correct() {
     $('prompt').replaceChildren(q.heart[0], Object.assign(document.createElement('mark'), { textContent: q.heart[1] }), q.heart[2]);
     $('prompt').className = '';
   }
+  if (q.reply) {
+    $('ask').textContent = '💬 You say:';
+    $('prompt').textContent = q.reply;
+  }
   if (q.means) $('say').textContent += `. ❓ ${q.answer}: ${q.means}`;
   speak(q.after);
   const at = actors.me;
@@ -602,7 +607,7 @@ function correct() {
     next,
     reading
       ? ALOUD_WAIT
-      : q.means
+      : q.means || q.reply
         ? 3500
         : q.lead || q.heart || q.tale || (q.style === 'sentence' && q.ask !== 'Read the riddle. What is it?')
           ? 2400

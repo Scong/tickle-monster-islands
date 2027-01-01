@@ -1,7 +1,9 @@
-// How you win a monster over: you listen, and you say something that helps. Nobody is ever beaten.
-// Each kind of monster has two talks of four turns. In the first, something is wrong and it comes out bit by bit.
+// How you win a monster over: you listen to what it says, and then you say something that helps. Nobody is ever beaten.
+// Each kind of monster has two talks. In the first, something is wrong and it comes out bit by bit.
 // In the second, two sides want different things, and there is a fair way out. Families take turns with them.
-// A turn is: what the monster says = the reply that listens|one that is unkind or unfair|one that misses the point.
+// A turn is: what the monster says = a question? the answer|wrong|wrong = the kind thing you say back.
+// The answer is always in what it just said. What to say is never a test, as more than one thing can be right to say.
+// The last turn is how it ends. It is only read.
 // Each talk is written three times, like the Big Book: for levels 1 and 2, for 3 to 5, and for 6 and up.
 // The small cloud is never named here. That is for the Big Book to tell.
 const talk = s =>
@@ -9,199 +11,200 @@ const talk = s =>
     .trim()
     .split('\n')
     .map(l => {
-      const [text, opts] = l.split(' = ').map(x => x.trim());
-      return { text, opts: opts.split('|') };
+      const [text, test, reply] = l.split(' = ').map(x => x.trim());
+      if (!test) return { text };
+      const at = test.indexOf('?') + 1;
+      return { text, ask: test.slice(0, at), opts: test.slice(at + 1).split('|'), reply };
     });
 const TALKS = [
   // Mud Blob thinks nobody likes mud. Then: the page is somebody's bed.
   [
     [
-      `Go! I am mud! Do not get me on you! = I can get mud on me. It is fun!|Yes, you are bad mud.|I had mud on my rug.
-I got wet, and I can not tell who I am! = You are Mud Blob!|Do not ask me!|Sit in the sun if you are wet.
-A pig sat in me, and it ran! Am I bad mud? = No. We can ask the pig.|Yes. You are so bad.|Was it a big pig?
-The pig ran to get its pals! It is a fan of mud! Can we be pals? = Yes! You and me, Mud Blob!|No! I am mad at you!|Did the pig get wet?`,
-      `Stop! Do not step on me. I am just mud, and no one is glad to get mud on them. = I am glad to get a bit of mud on me!|Then I will yell at you.|Mud is just wet sand.
-The book got wet, and I went with the wind. I can not tell who I am. = You are Mud Blob, and you are in the book!|That is not my job.|The wind was strong.
-A pig ran off when I sang to it. It must think I am bad. = Let us ask the pig. You can not tell what it thinks.|Yes, all pigs think that.|Which song was it?
-The pig said it ran to get its pals! They all want to sit in me! = I am so glad you did ask!|I bet the pig fibs.|Will ten pigs fit?`,
-      `Please don't come any closer. I drip on everything, and people always leave looking annoyed. = A little mud washes off. May I sit beside you?|You're right, you should stay away from people.|I washed my boots this morning.
-The ink on my page ran in the rain. I know I had a name once, but I can't remember it. = It's Mud Blob. Let's work out the rest together.|Then make one up, and stop bothering me.|I can remember my name easily.
-Yesterday a pig looked at me and ran off. That proves nobody likes mud. = It shows that one pig ran. Shall we ask why?|Yes, one pig is plenty of proof.|Pigs can run quite fast.
-We asked, and the pig had only gone to fetch its friends! I had the whole thing wrong. = It's easy to guess wrong when you're worried.|I knew all along, and I didn't tell you.|The pigs owe you an apology.`,
+      `Go! I am mud! Do not get me on you! = What is it? mud|a pig|a rug = I can get mud on me. It is fun!
+I got wet, and I can not tell who I am! = What can it not tell? who it is|if it is hot|if it is big = You are Mud Blob!
+A pig sat in me, and it ran! Am I bad mud? = What did the pig do? It sat and it ran.|It had a nap.|It got the book. = No. We can ask the pig.
+The pig ran to get its pals! It is a fan of mud! Can we be pals?`,
+      `Stop! Do not step on me. I am just mud, and no one is glad to get mud on them. = What must you not do? step on the mud|sing to the mud|dig in the mud = I am glad to get a bit of mud on me!
+The book got wet, and I went with the wind. I can not tell who I am. = What got wet? the book|the bed|the drum = You are Mud Blob, and you are in the book!
+A pig ran off when I sang to it. It must think I am bad. = When did the pig run off? when Mud Blob sang|when the sun was hot|when a bell rang = Let us ask the pig. You can not tell what it thinks.
+The pig said it ran to get its pals! They all want to sit in me!`,
+      `Please don't come any closer. I drip on everything, and people always leave looking annoyed. = Why does Mud Blob think people leave? It drips on everything.|It sings too loudly.|It tells bad jokes. = A little mud washes off. May I sit beside you?
+The ink on my page ran in the rain. I know I had a name once, but I can't remember it. = What happened to its page? Rain made the ink run.|The wind tore it in half.|A pig sat on it. = It's Mud Blob. Let's work out the rest together.
+Yesterday a pig looked at me and ran off. That proves nobody likes mud. = What does Mud Blob think this proves? that nobody likes mud|that pigs are fast|that it will rain = It shows that one pig ran. Shall we ask why?
+We asked, and the pig had only gone to fetch its friends! I had the whole thing wrong.`,
     ],
     [
-      `I got a bit of the book, and it is my bed! You can not get it! = You want a bed. I get it.|Let go of it! You are bad!|Is it a big bed?
-If you get it, I can not nap. I nap on mud, and mud is wet! = I can get you a rug. A rug is not wet!|Nap in the mud!|Yes, mud is wet.
-Is the rug as big as me? = We can set it on the mud and tell.|Do not ask! Get up!|The rug is red.
-It fits! I nap on the rug, and you get the bit of the book! = Yes! You win, and I win!|No! I want the rug!|Do not get mud on the rug!`,
-      `Back off! I have a bit of the book, and it is my bed. You can not have it! = So you want a soft bed. Is that it?|Get off it, you big lump!|I have a bed on the ship.
-Yes! If you get it, I will have to rest on wet mud and bugs. = Then let us think. I can bring you a rug.|Tell it to the bugs.|Bugs have six legs.
-But what if the rug is not as soft as this? = Test it. If it is bad, you do not have to swap.|Then that is just bad luck.|The rug is red and tan.
-It is so soft that I sank! You can have the bit of the book. = Thank you! You are glad, and I am glad.|I win, and you lost!|Do not get mud on the rug!`,
-      `Hands off! This page is the only warm blanket I've got, and you can't have it. = It sounds like you're cold. Is that the real problem?|I'll just take it while you're asleep.|Blankets come in many colors.
-Well, yes. The ground is freezing, and I haven't slept since the storm. = What if I brought you a proper quilt, and you gave me the page?|Everyone is tired. Stop complaining.|Storms are made of wind and rain.
-How do I know you'd really come back with it? People make promises. = Keep the page until the quilt is in your hands.|You'll just have to trust me. Hand it over.|I promise lots of things to lots of people.
-It's thick, it's warm, and it smells of toast. Take the page. This is better for both of us. = That's the best kind of deal. Sleep well!|I would have given you two quilts, you know!|Toast is best with jam.`,
+      `I got a bit of the book, and it is my bed! You can not get it! = What is the bed? a bit of the book|a big rug|a red hat = You want a bed. I get it.
+If you get it, I can not nap. I nap on mud, and mud is wet! = Why is mud a bad bed? It is wet.|It is hot.|It is too big. = I can get you a rug. A rug is not wet!
+Is the rug as big as me? = What has to be big? the rug|the hut|the pig = We can set it on the mud and tell.
+It fits! I nap on the rug, and you get the bit of the book!`,
+      `Back off! I have a bit of the book, and it is my bed. You can not have it! = What is the bed? a bit of the book|a soft rug|a stack of hats = So you want a soft bed. Is that it?
+Yes! If you get it, I will have to rest on wet mud and bugs. = With no bed, what will it rest on? wet mud and bugs|hot sand|a big rock = Then let us think. I can bring you a rug.
+But what if the rug is not as soft as this? = What must the rug be? soft|red|thin = Test it. If it is bad, you do not have to swap.
+It is so soft that I sank! You can have the bit of the book.`,
+      `Hands off! This page is the only warm blanket I've got, and you can't have it. = What is it using as a blanket? a page|a rug|a sail = It sounds like you're cold. Is that the real problem?
+Well, yes. The ground is freezing, and I haven't slept since the storm. = How long has it been awake? ever since the storm|for one hour|since lunch = What if I brought you a proper quilt, and you gave me the page?
+How do I know you'd really come back with it? People make promises. = What is it worried about? that you won't come back|that the quilt is too big|that it will rain again = Keep the page until the quilt is in your hands.
+It's thick, it's warm, and it smells of toast. Take the page. This is better for both of us.`,
     ],
   ],
   // Sand Grump is sad, and it comes out as mad. Then: a path goes right through somebody's hard work.
   [
     [
-      `No! Do not sit! I am mad, mad, mad! = Can you tell me why you are mad?|I am mad at you! Go!|I can sit on a log.
-The sun is hot, and I am hot, and you ask and ask! = You are hot! I can fan you.|It is hot, so get up and run!|I can ask and ask and ask!
-The fan is not bad. But I do not want a pal. Pals go, and I get sad. = I get it. I can sit and not go.|I can go! You are not fun.|Yes, it is a fun fan!
-You did sit! I am not mad. Do not tell Pip! = So we are pals! Can I get a hug?|You are mad, mad, mad!|Pip is not mad.`,
-      `This is my sand. Get off! I do not want friends. = I will stand back. Can I ask you one thing?|It is my sand! I will kick it!|The sand is hot on my legs.
-You can ask one thing. But I am hot, and I am mad, and I did not have a drink. = Is it the hot sun that got you mad? I have a drink.|Why are you such a grump?|I had a drink on the ship.
-Glug, glug. That was not bad. But do not be my friend. My last friend got lost in the wind. = You miss your friend. I think that is sad.|Then I will go and not come back.|The wind is strong on this hill.
-I was not mad at you. I was just sad, and it got stuck. You can sit on my sand. = Thank you. You can be sad with me.|So you did fib to me!|I must get the sand off my socks.`,
-      `This is MY beach. I don't want visitors, and I certainly don't want friends. = All right. I'll stay over here. May I ask what happened?|Nobody would want to be your friend anyway.|Beaches are good places for kites.
-What happened is that it's boiling hot, nobody brought me a drink, and everybody asks questions. = That does sound miserable. Would some cold lemonade help?|You should be grateful for the sunshine.|I have forty more questions for you.
-Not bad. But don't get comfortable. My best friend blew away, and I'm not doing that again. = Losing a friend hurts. No wonder you're being careful.|You'll forget all about it by tomorrow.|I'm very comfortable, thank you.
-I suppose shouting at people was easier than telling them I was sad. = Thank you for telling me. I'm glad you did.|Well, it was silly, and you should feel bad.|Shouting is bad for your throat.`,
+      `No! Do not sit! I am mad, mad, mad! = What can you not do? sit|run|nap = Can you tell me why you are mad?
+The sun is hot, and I am hot, and you ask and ask! = What is hot? the sun|the bun|the van = You are hot! I can fan you.
+The fan is not bad. But I do not want a pal. Pals go, and I get sad. = What do the pals do? go|nap|hum = I get it. I can sit and not go.
+You did sit! I am not mad. Do not tell Pip!`,
+      `This is my sand. Get off! I do not want friends. = What did it not want? friends|sand|rocks = I will stand back. Can I ask you one thing?
+You can ask one thing. But I am hot, and I am mad, and I did not have a drink. = What did it not have? a drink|a bed|a hat = Is it the hot sun that got you mad? I have a drink.
+Glug, glug. That was not bad. But do not be my friend. My last friend got lost in the wind. = What got its friend lost? the wind|the pond|the fog = You miss your friend. I think that is sad.
+I was not mad at you. I was just sad, and it got stuck. You can sit on my sand.`,
+      `This is MY beach. I don't want visitors, and I certainly don't want friends. = What does it say it doesn't want? visitors or friends|sand or shells|food or drinks = All right. I'll stay over here. May I ask what happened?
+What happened is that it's boiling hot, nobody brought me a drink, and everybody asks questions. = What did nobody bring? a drink|a hat|a kite = That does sound miserable. Would some cold lemonade help?
+Not bad. But don't get comfortable. My best friend blew away, and I'm not doing that again. = Why doesn't it want to get comfortable with you? Its best friend blew away.|It is too busy.|It would rather swim. = Losing a friend hurts. No wonder you're being careful.
+I suppose shouting at people was easier than telling them I was sad.`,
     ],
     [
-      `No, no, no! You ran on my hut! It was a big job! = I am sad I did it. Can I fix it?|It was a bad hut.|It was fun to run.
-If you fix it, a man can run on it again! = We can set up logs, and he can not get in.|Let him run on it!|Is he a big man?
-But I want to get in! And I want pals to get in! = We can cut a gap in the logs.|No, you can not get in.|It has ten logs.
-The hut is up, and pals can get in at the gap! = Yes! We did it, you and me!|No, get rid of the gap.|A rat can fit in the gap.`,
-      `Stop! You just ran on my sand hut! It had ten shells on top! = I did not want to do that. Can I help you fix it?|It is just sand. So what?|Did you get ten shells in the sand?
-If we fix it, the next kid will run on it as well. = We can put up a flag so that they can spot it.|Then do not fix it.|Kids run fast.
-But the path is next to it, and they have to get past. = Can we shift the path a bit to the left?|Tell them they can not get past!|The path is long.
-The hut is up, the flag is up, and no one has to stop! = That is the best plan. We all win.|But I want the hut for me.|The flag is red.`,
-      `You've just walked through my sandcastle! That was four days of work! = I'm so sorry. I wasn't looking. Can I help rebuild it?|You shouldn't have built it there.|Four days is ninety-six hours.
-What's the point? Someone else will trample it tomorrow, because the path goes straight through. = So the path is the real problem. Could we move it?|Then guard it day and night.|Perhaps nobody will come tomorrow.
-The sailors like that path. If we block it, they'll be as upset as I am. = Let's ask them, and mark a new way around with shells.|Who cares about the sailors?|Sailors know a lot of knots.
-They agreed! They even brought shovels and asked to help with the towers. = People can be kind when you explain the problem.|Make them pay before they help.|Towers should always be round.`,
+      `No, no, no! You ran on my hut! It was a big job! = What did you run on? the hut|the bed|the log = I am sad I did it. Can I fix it?
+If you fix it, a man can run on it again! = Who can run on it? a man|a cat|a hen = We can set up logs, and he can not get in.
+But I want to get in! And I want pals to get in! = Who can get in? its pals|the pigs|the bugs = We can cut a gap in the logs.
+The hut is up, and pals can get in at the gap!`,
+      `Stop! You just ran on my sand hut! It had ten shells on top! = What was on top of the hut? ten shells|a red flag|six rocks = I did not want to do that. Can I help you fix it?
+If we fix it, the next kid will run on it as well. = Who will run on it next? the next kid|a big dog|a crab = We can put up a flag so that they can spot it.
+But the path is next to it, and they have to get past. = What is next to the hut? the path|the pond|the ship = Can we shift the path a bit to the left?
+The hut is up, the flag is up, and no one has to stop!`,
+      `You've just walked through my sandcastle! That was four days of work! = How long did the sandcastle take? four days|one day|four weeks = I'm so sorry. I wasn't looking. Can I help rebuild it?
+What's the point? Someone else will trample it tomorrow, because the path goes straight through. = Why will it get trampled again? The path goes straight through it.|The sea is too close.|It is too small to see. = So the path is the real problem. Could we move it?
+The sailors like that path. If we block it, they'll be as upset as I am. = Who would be upset if the path were blocked? the sailors|the cooks|the pigs = Let's ask them, and mark a new way around with shells.
+They agreed! They even brought shovels and asked to help with the towers.`,
     ],
   ],
   // Frost Chomp bites when it is happy. Then: it needs the cold, and the gardens need the sun.
   [
     [
-      `Nip! I bit the log! I bit the van! It is so fun, I nip! = It is fun! But if you nip, it cuts.|You are bad! Get in the pen!|Did you nip the bus?
-But can it be fun if I do not nip? = Yes! Hop if it is fun.|No! So sit and be sad.|Nip a pal!
-Hop, hop, hop! It is fun! But I want to nip a bit. = Nip a bun! A bun can not get sad.|Go to bed, you bad pet.|You nip a lot.
-Yum! And the pals did not run! = We can hop, and we can be pals.|Run! Run! It can nip!|Is the bun hot?`,
-      `Chomp! I bit the ship! Chomp! I bit the snack shop! I am so glad that I chomp! = I am glad as well! But a chomp can cut us.|You are a bad, bad pet!|Did the ship crack?
-I did not think of that. But what do I do when I am this glad? = Jump up and clap! That will not cut.|Then just stop it and be sad.|You have big fangs.
-Clap, jump, clap! But I still want to chomp on a thing. = A big crisp snack is the best thing to chomp!|Do not ask me that.|Chomp on all the tents!
-Crunch! And no one ran from me! They clap with me! = You did it! It is fun to be glad with you.|They will all run when you nap.|Did you drop bits of the snack?`,
-      `I love this island! I love that ship! I love YOU! Chomp! Sorry. I bite things when I'm happy. = I'm glad you're happy, but biting hurts. Let's find another way.|You're a danger to everyone here.|Which ship did you bite?
-Every time I get excited, my teeth just go. How do other people let their happiness out? = Some of them dance, some shout, and some hug gently.|They don't. They keep it all inside.|Teeth should be brushed twice a day.
-I tried dancing, and it helps! But my teeth still feel lonely. = How about an enormous frozen carrot to crunch on?|Then you haven't tried hard enough.|Carrots are a kind of root.
-Crunch! I danced, I crunched, and nobody ran away screaming. = You're just as happy as before, and now it's safe to be near you.|They'll scream tomorrow, I expect.|You should be quiet from now on.`,
+      `Nip! I bit the log! I bit the van! It is so fun, I nip! = What did it nip? the log and the van|the bed and the rug|the hat and the bag = It is fun! But if you nip, it cuts.
+But can it be fun if I do not nip? = What is fun to it? to nip|to nap|to hug = Yes! Hop if it is fun.
+Hop, hop, hop! It is fun! But I want to nip a bit. = What did it do? It did a hop.|It did a hum.|It had a nap. = Nip a bun! A bun can not get sad.
+Yum! And the pals did not run!`,
+      `Chomp! I bit the ship! Chomp! I bit the snack shop! I am so glad that I chomp! = When will it chomp? when it is glad|when it is sad|when it is sick = I am glad as well! But a chomp can cut us.
+I did not think of that. But what do I do when I am this glad? = Is it sad? No, it is glad.|Yes, it is sad.|No, it is mad. = Jump up and clap! That will not cut.
+Clap, jump, clap! But I still want to chomp on a thing. = What did it do? clap and jump|run and hop|sing and hum = A big crisp snack is the best thing to chomp!
+Crunch! And no one ran from me! They clap with me!`,
+      `I love this island! I love that ship! I love YOU! Chomp! Sorry. I bite things when I'm happy. = When does it bite things? when it is happy|when it is angry|when it is hungry = I'm glad you're happy, but biting hurts. Let's find another way.
+Every time I get excited, my teeth just go. How do other people let their happiness out? = What happens when it gets excited? Its teeth just go.|Its ears turn red.|It falls asleep. = Some of them dance, some shout, and some hug gently.
+I tried dancing, and it helps! But my teeth still feel lonely. = What did it try? dancing|shouting|sleeping = How about an enormous frozen carrot to crunch on?
+Crunch! I danced, I crunched, and nobody ran away screaming.`,
     ],
     [
-      `I am so hot! Let us get rid of the sun! = You are hot. But the pals want the sun.|Yes! No sun! No fun!|The sun is so big.
-The pals want it? Why? = A cat can nap in it. It is a big bed to a cat!|Do not ask why.|Ask the sun.
-But if I sit in the sun, I get so hot! = You can sit in the den, and the cat can sit in the sun.|Get rid of the cat!|Is the cat hot?
-The den is not hot! And the cat has the sun! = Yes! You win, and the cat wins!|I want the den. Get out!|Is it a big den?`,
-      `It is so hot! I will dump a ton of slush on this land! = You are hot, and that is not fun. But the plants will not last.|Do it! Who wants plants?|A ton is a lot.
-The plants? But I think frost is the best thing! = Frost is the best for you. But plants want the sun.|Frost is bad, and so are you.|Frost is wet when you step on it.
-Then what can I do? I can not stand the sun, and frost is bad for them. = Let us ask if there is a spot with no sun and no plants.|It is you, not the plants, who must go.|Stand next to a plant.
-The back of the hill! It has no plants, and the sun can not get to it! = You get frost, and the plants get sun. That is a win!|Let us tell no one and trick them.|That hill is big.`,
-      `This island is an oven! Tonight I'm going to freeze the whole thing, from beach to beach. = You must be melting. But what would happen to the gardens?|Go ahead. Gardens are boring.|Ovens are useful for baking.
-Gardens? I hadn't thought about gardens. I only know that I can't live like this. = That matters too. Let's find something that works for everyone.|Then you're selfish, and that's the end of it.|I have never planted a garden.
-How can it be hot and cold at once? It has to be one or the other. = Does it? What about the cave on the shady side of the mountain?|Exactly, so one of you has to lose.|Let's flip a coin and never speak of it again.
-It's perfect. It's freezing in there! And the gardeners say they'd love ice for their drinks. = So your cold turned out to be a gift. What a good trade!|Charge them a fortune for it.|Ice is frozen water.`,
+      `I am so hot! Let us get rid of the sun! = What is it mad at? the sun|the mud|the cat = You are hot. But the pals want the sun.
+The pals want it? Why? = Who is a fan of the sun? the pals|the bugs|no one = A cat can nap in it. It is a big bed to a cat!
+But if I sit in the sun, I get so hot! = When is it so hot? when it sits in the sun|when it is in bed|when it is wet = You can sit in the den, and the cat can sit in the sun.
+The den is not hot! And the cat has the sun!`,
+      `It is so hot! I will dump a ton of slush on this land! = What will it dump on the land? slush|sand|rocks = You are hot, and that is not fun. But the plants will not last.
+The plants? But I think frost is the best thing! = What is the best thing to it? frost|plants|the sun = Frost is the best for you. But plants want the sun.
+Then what can I do? I can not stand the sun, and frost is bad for them. = What is frost bad for? the plants|the ship|the rocks = Let us ask if there is a spot with no sun and no plants.
+The back of the hill! It has no plants, and the sun can not get to it!`,
+      `This island is an oven! Tonight I'm going to freeze the whole thing, from beach to beach. = What does it plan to freeze? the whole island|just one beach|only the cave = You must be melting. But what would happen to the gardens?
+Gardens? I hadn't thought about gardens. I only know that I can't live like this. = What hadn't it thought about? the gardens|the heat|the ship = That matters too. Let's find something that works for everyone.
+How can it be hot and cold at once? It has to be one or the other. = What does it think can't be done? being hot and cold at once|freezing the sea|growing food in a cave = Does it? What about the cave on the shady side of the mountain?
+It's perfect. It's freezing in there! And the gardeners say they'd love ice for their drinks.`,
     ],
   ],
   // Gum Gus jokes so that nobody asks. Then, first told by his sister: letting go is scary.
   [
     [
-      `Hi! I am a bun! No, I am a bus! I am so fun! = You are fun! But are you a bit sad?|You are not fun! Go!|A bun can not be a bus.
-Sad? Not me! Ask me if I am a mop! = You can be a mop, and you can be sad.|You fib! I can tell!|Are you a mop?
-I had a sis. Up, up, up she got. She is not in the hut. = I get it. You want to hug her.|So? Tell me a fun bit!|Is it a big hut?
-You did not tell me to be fun. You let me be sad. = You can be sad and be my pal.|Yes, but do not do it again.|Can you be a bun again?`,
-      `Quick! What is pink and can not stop? Me! I can not stop! = That is fun! But why can you not stop?|That is bad. You are not fun.|Pink is a bit red.
-If I stop, it gets still. And if it gets still, I think of a sad thing. = You can tell me the sad thing, if you want to.|So do not stop, and do not tell me.|Then think of a duck!
-My sis went up with the wind. I held on, but my hand slid. = It was a strong wind. You did your best.|You did not hang on well.|Which hand was it?
-I did not tell that to one friend until you. = I am glad you did. We will ask on all the islands.|I will tell all of them!|Tell me what is pink again.`,
-      `Why did the chewing gum cross the road? It was stuck to the chicken! Here's another! And another! = That's a good one! You seem in a hurry, though. Is everything all right?|Your jokes are awful. Be quiet.|Chickens can't read road signs.
-Everything's fine! Never better! If I keep talking, nobody asks about anything. = I won't push. I'll be here if you'd like to tell me.|Tell me right now, or I'm leaving.|Great, then there's nothing to talk about.
-It's my sister. The storm took her. I was supposed to be holding her hand. = That's a heavy thing to carry alone. It wasn't your fault.|You should have held on tighter.|Look on the bright side. More gum for you!
-I keep joking so nobody sees me worry. It's very tiring. = You can be funny and worried. Friends can handle both.|Then stop worrying. It's easy.|Tell me the chicken one again.`,
+      `Hi! I am a bun! No, I am a bus! I am so fun! = What did it tell you it is? a bun and a bus|a pig and a hen|a hat and a wig = You are fun! But are you a bit sad?
+Sad? Not me! Ask me if I am a mop! = What can you ask it? if it is a mop|if it is a cat|if it is hot = You can be a mop, and you can be sad.
+I had a sis. Up, up, up she got. She is not in the hut. = Who is not in the hut? his sis|his dad|his cat = I get it. You want to hug her.
+You did not tell me to be fun. You let me be sad.`,
+      `Quick! What is pink and can not stop? Me! I can not stop! = What can he not do? stop|sing|jump = That is fun! But why can you not stop?
+If I stop, it gets still. And if it gets still, I think of a sad thing. = When will he think of a sad thing? when it gets still|when he gets wet|when he sings = You can tell me the sad thing, if you want to.
+My sis went up with the wind. I held on, but my hand slid. = What went wrong? His hand slid.|His hat fell.|His leg bent. = It was a strong wind. You did your best.
+I did not tell that to one friend until you.`,
+      `Why did the chewing gum cross the road? It was stuck to the chicken! Here's another! And another! = In the joke, why did the gum cross the road? It was stuck to the chicken.|It was late for school.|It wanted a snack. = That's a good one! You seem in a hurry, though. Is everything all right?
+Everything's fine! Never better! If I keep talking, nobody asks about anything. = Why does he keep talking? so that nobody asks|so that he stays awake|so that he wins = I won't push. I'll be here if you'd like to tell me.
+It's my sister. The storm took her. I was supposed to be holding her hand. = What took his sister? the storm|a ship|a chicken = That's a heavy thing to carry alone. It wasn't your fault.
+I keep joking so nobody sees me worry. It's very tiring.`,
     ],
     [
-      `I am on the big tub, and I can not let go! = Why can you not let go?|Let go! Let go! Let go!|Is the tub wet?
-If I let go, up I go again! = I get it. You can hug my leg.|Yes, up you go! It is fun!|I can not go up.
-But you are not so big! = No. But ten pals can hug, and ten is big!|I am so big! Let go!|The tub is as big as me.
-I let go! I am on the rug, and I did not go up! = You did it! We got you.|Get on the tub again!|It is a red rug.`,
-      `I am stuck on the mast, and I will not let go! Not for you, not for Fig! = You do not have to let go yet. Can you tell me why?|The ship can not go! Get off!|The mast is long.
-The last hand I held slid, and the wind got me. = So you held on, and it still went bad. That is a lot.|Then it was a bad hand.|Was it the left hand?
-If I let go of the mast, what will I hang on to? = Put one hand in my hand. Then let go when you want to.|Not one thing. Just jump!|Hang on to the flag.
-One hand. Two hands. I did it! But do not run off! = I will not run. And we can tell Fig the ship can go!|I must run! So long!|I have two hands as well.`,
-      `I'm stuck to this mast on purpose, and nobody can make me let go. Not even the captain. = Nobody will pull you off. What would happen if you let go?|You're holding up the whole ship! Move!|Masts are made from tall trees.
-Last time I let go, the storm carried me over the sea. I was alone for a very long time. = That must have been frightening. Holding on makes sense to me.|It's only wind. Don't make a fuss.|Did you see any whales?
-But the ship can't sail while I'm here, and then nobody gets home. What should I do? = What if you held my hand first, and let go of the mast second?|You should feel terrible about that.|Stay there, then. We can live on the ship.
-One hand. Then the other. Oh! The deck isn't moving at all. = You did that yourself. We'll stay close until you're ready.|See? There was never anything to be scared of.|Now scrub it clean.`,
+      `I am on the big tub, and I can not let go! = What can Gum not do? let go|sit up|run = Why can you not let go?
+If I let go, up I go again! = What is bad if Gum lets go? Gum can go up.|Gum can get wet.|Gum can get hot. = I get it. You can hug my leg.
+But you are not so big! = Who is not so big? you|the sun|the tub = No. But ten pals can hug, and ten is big!
+I let go! I am on the rug, and I did not go up!`,
+      `I am stuck on the mast, and I will not let go! Not for you, not for Fig! = What is Gum stuck on? the mast|the bed|a rock = You do not have to let go yet. Can you tell me why?
+The last hand I held slid, and the wind got me. = What got Gum? the wind|a fish|a net = So you held on, and it still went bad. That is a lot.
+If I let go of the mast, what will I hang on to? = What will Gum let go of? the mast|a duck|a drum = Put one hand in my hand. Then let go when you want to.
+One hand. Two hands. I did it! But do not run off!`,
+      `I'm stuck to this mast on purpose, and nobody can make me let go. Not even the captain. = Who could make Gum let go? nobody at all|only the captain|a strong sailor = Nobody will pull you off. What would happen if you let go?
+Last time I let go, the storm carried me over the sea. I was alone for a very long time. = What happened last time Gum let go? The storm carried Gum away.|Gum's hand got hurt.|The ship sank. = That must have been frightening. Holding on makes sense to me.
+But the ship can't sail while I'm here, and then nobody gets home. What should I do? = Why can't anybody get home? The ship can't sail.|The map is lost.|It is too dark. = What if you held my hand first, and let go of the mast second?
+One hand. Then the other. Oh! The deck isn't moving at all.`,
     ],
   ],
   // Lava Lump hurt a friend by accident. Then: one bun, and two who want it.
   [
     [
-      `Do not get up to me! I am so hot! = I can sit on the log and not get hot. Hi!|You are bad! Go!|The sun is hot.
-I had a hug. It was bad. The pal got hot, and he ran! = You did not want it to be bad.|You are a bad pal.|Did he run to the hut?
-So no hugs. I sit, and I am sad. = A nod can be a hug! Nod at me!|Yes, sit and be sad.|I got six hugs.
-I can nod! I can nod at ten pals! Are you hot? = No, I am not hot. It is fun!|Yes! It is so bad!|The pot is hot.`,
-      `Stand back! I am as hot as the sun, and you will get a bad rash! = Thank you for the tip! I will stand on this rock. Hi!|You just want to be bad to me!|My bath is hot.
-I had a hug from a friend, and it went bad. He had to jump in the pond! = You did not want to do that. Did you tell him?|So you are a bad friend.|I can swim in that pond.
-No. I ran and hid. I think he is still mad at me. = You can ask him. I will go with you.|Yes. Do not go back.|He must be wet.
-He was not mad! He said, "I miss you. Let us just sit and chat." = You do not have to hug to be friends.|I bet he fibs.|Is he still wet?`,
-      `Stop there, please! I'm made of lava, and I'd never forgive myself if you got burned. = Thanks for looking out for me. I'll talk to you from this rock.|I'm not afraid of you! Watch this!|Lava comes out of volcanoes.
-I hugged a friend once. He had to sit in the pond for an hour. I haven't spoken to anyone since. = You made a mistake. It doesn't make you dangerous to talk to.|Staying away forever was a smart choice.|An hour is a long time to swim.
-I'd like to say sorry, but what if he's still angry? = He might be. You can say it anyway, and then listen.|Then shout at him first.|Pretend that it never happened.
-He said he missed me more than he minded the burn! Now we wave, and I toast his bread. = You found your own way to be close. That's wonderful.|Toast is a poor excuse for a hug.|He must like toast more than you.`,
+      `Do not get up to me! I am so hot! = Why can you not get up to it? It is so hot.|It is so wet.|It is so big. = I can sit on the log and not get hot. Hi!
+I had a hug. It was bad. The pal got hot, and he ran! = Why did the pal run? He got hot.|He got wet.|He got mud on him. = You did not want it to be bad.
+So no hugs. I sit, and I am sad. = What can it not get? hugs|jam|a pet = A nod can be a hug! Nod at me!
+I can nod! I can nod at ten pals! Are you hot?`,
+      `Stand back! I am as hot as the sun, and you will get a bad rash! = How hot is it? as hot as the sun|as hot as a bath|not hot at all = Thank you for the tip! I will stand on this rock. Hi!
+I had a hug from a friend, and it went bad. He had to jump in the pond! = What did the friend jump in? the pond|the mud|the sand = You did not want to do that. Did you tell him?
+No. I ran and hid. I think he is still mad at me. = What did it do? It ran and hid.|It went for a swim.|It sang a song. = You can ask him. I will go with you.
+He was not mad! He said, "I miss you. Let us just sit and chat."`,
+      `Stop there, please! I'm made of lava, and I'd never forgive myself if you got burned. = Why should you stop? You could get burned.|You could get lost.|You could get wet. = Thanks for looking out for me. I'll talk to you from this rock.
+I hugged a friend once. He had to sit in the pond for an hour. I haven't spoken to anyone since. = How long was the friend in the pond? an hour|a minute|all night = You made a mistake. It doesn't make you dangerous to talk to.
+I'd like to say sorry, but what if he's still angry? = What does it want to say? sorry|goodbye|nothing at all = He might be. You can say it anyway, and then listen.
+He said he missed me more than he minded the burn! Now we wave, and I toast his bread.`,
     ],
     [
-      `It is my bun! I ran, and I got it! = It is a big bun. Can we get a bit?|Let go! I want it!|Did you run a lot?
-But I want it, and you want it! = We can cut it.|I am big, so I get it.|It is a hot bun.
-If you cut it, you get the big bit! = I can cut, and you can get the bit you want.|Yes! The big bit is my bit!|The bun is so big!
-You cut, and I got the bit I want! Yum! = You are not mad, and I am not mad. Yum!|Let me get the bit you got!|Was it a hot bun?`,
-      `This is the last plum bun, and I got it! It is my bun! = I want some as well. Can we think of a plan?|Drop it! Drop it!|Plums have pits.
-What plan? There is just one bun, and there are two of us. = We can cut it in two.|The strong one gets it.|One and one is two.
-But if you cut it, you will cut a big bit for you! = Then I will cut, and you will pick.|Yes. That is my plan!|I can cut with a stick.
-You cut it so well that I can not tell which one is big! = You pick, I get what is left, and no one is mad.|Quick! I will grab the two of them!|Did it have a plum in it?`,
-      `Step away from the last cherry pie. I smelled it first, so it's mine. = It does smell amazing. I'd love some too. Can we work it out?|Smelling doesn't count. Give it to me!|Pie is made with flour.
-There's nothing to work out. One pie, two of us. Somebody has to go hungry. = Not if we share it. Half each?|Fine, and it's going to be you.|Maybe a third person should eat it.
-I've shared before. The person with the knife always keeps the bigger half! = Then one of us cuts, and the other one chooses.|I'll hold the knife. Just trust me.|Halves are always the same size.
-You measured it with a ruler! I honestly can't tell which piece is bigger. = That's the trick. Being fair was the best plan for both of us.|The left one is bigger, and I'm taking it.|Rulers are for drawing lines.`,
+      `It is my bun! I ran, and I got it! = What did it get? a bun|a bus|a bug = It is a big bun. Can we get a bit?
+But I want it, and you want it! = What do you and it want? the bun|the bed|the bug = We can cut it.
+If you cut it, you get the big bit! = If you cut it, what do you get? the big bit|a hot bit|no bun = I can cut, and you can get the bit you want.
+You cut, and I got the bit I want! Yum!`,
+      `This is the last plum bun, and I got it! It is my bun! = What did it get? the last plum bun|a hot ham bun|a big red plum = I want some as well. Can we think of a plan?
+What plan? There is just one bun, and there are two of us. = What is wrong? There is just one bun.|The bun is bad.|The bun got wet. = We can cut it in two.
+But if you cut it, you will cut a big bit for you! = What does it think you will do? cut a big bit for you|drop the bun|run off with the bun = Then I will cut, and you will pick.
+You cut it so well that I can not tell which one is big!`,
+      `Step away from the last cherry pie. I smelled it first, so it's mine. = Why does it say the pie is its own? It smelled the pie first.|It baked the pie.|It paid for the pie. = It does smell amazing. I'd love some too. Can we work it out?
+There's nothing to work out. One pie, two of us. Somebody has to go hungry. = What is the problem? There is one pie for two.|The pie is burned.|Nobody has a knife. = Not if we share it. Half each?
+I've shared before. The person with the knife always keeps the bigger half! = Who keeps the bigger half? the person with the knife|the person who is hungry|the person who baked = Then one of us cuts, and the other one chooses.
+You measured it with a ruler! I honestly can't tell which piece is bigger.`,
     ],
   ],
   // Moon Munch is homesick. Then: it sleeps in the day, and the kids are loud.
   [
     [
-      `I am up on the hut. I want to go up, up, up! = Why do you want to go up?|Get up and go!|It is a big hut.
-I had a bed. It was so big! It is up if the sun is not up! = I get it! You had a bed on the moon!|You fib! I am mad!|You had a bed in a bus!
-I did a big hop, and I can not get up to it again. I am sad. = We can sit on the hut and nod at the moon.|Do not be sad! It is bad!|Was it a fun hop?
-It is up! It is so big! I am a bit sad, but it is fun if you sit. = You can be a bit sad. We can sit.|So go to bed!|The sun is not up.`,
-      `I will not get off the top of this shed! It is the best I can do. = The best you can do? What do you want to do?|Get off! It is not your shed!|Is the top of the shed wet?
-I want to get up to the moon. I fell off when I did a big jump. = So the moon is where you live! You must miss it.|No one has a bed on the moon. You fib!|Was it a long jump?
-I do. This land is fun, but it smells odd, and no one hums my song. = Can you sing it to me? Then there will be two of us.|Then drop the song.|It smells of fish on the ship.
-You sang it with me! I still miss the moon. But it is not so bad. = You can miss it and still have fun with us.|So do not think of it again.|The moon is up at six.`,
-      `I'm not coming down from this roof. It's the closest I can get. = The closest to what? I'd like to understand.|You'll break the roof. Get down this minute!|Roofs keep the rain out.
-To the moon. That's my home. I leaned over to look at your island, and I fell. = You're a long way from home. That must be lonely.|That was careless of you, wasn't it?|The moon is smaller than the Earth.
-Everyone says, "Cheer up, it's nice here!" It is nice. I'm homesick anyway. = Both can be true. Tell me what home was like.|They're right, so cheer up.|Then you must hate it here.
-I told you about the silver hills, and now they don't feel quite so far away. = You can visit them whenever you tell the story.|Good, so that's the end of that.|Silver is worth less than gold.`,
+      `I am up on the hut. I want to go up, up, up! = What is it up on? the hut|the bed|the bus = Why do you want to go up?
+I had a bed. It was so big! It is up if the sun is not up! = What was so big? its bed|its hut|its hat = I get it! You had a bed on the moon!
+I did a big hop, and I can not get up to it again. I am sad. = Why is it sad? It can not get up to its bed.|It can not run.|It has no hat. = We can sit on the hut and nod at the moon.
+It is up! It is so big! I am a bit sad, but it is fun if you sit.`,
+      `I will not get off the top of this shed! It is the best I can do. = What is it on top of? a shed|a ship|a shell = The best you can do? What do you want to do?
+I want to get up to the moon. I fell off when I did a big jump. = How did it fall off the moon? It did a big jump.|The wind hit it.|It slid on a rock. = So the moon is where you live! You must miss it.
+I do. This land is fun, but it smells odd, and no one hums my song. = What will no one do? hum its song|jump with it|go to bed = Can you sing it to me? Then there will be two of us.
+You sang it with me! I still miss the moon. But it is not so bad.`,
+      `I'm not coming down from this roof. It's the closest I can get. = Why is it on the roof? It wants to get close to something.|It wants to fix a hole.|It wants to fly a kite. = The closest to what? I'd like to understand.
+To the moon. That's my home. I leaned over to look at your island, and I fell. = How did it fall? It leaned over to look.|Somebody pushed it.|It slipped on ice. = You're a long way from home. That must be lonely.
+Everyone says, "Cheer up, it's nice here!" It is nice. I'm homesick anyway. = How does it feel? homesick|angry|hungry = Both can be true. Tell me what home was like.
+I told you about the silver hills, and now they don't feel quite so far away.`,
     ],
     [
-      `Hum, hum, hum! You pals hum, and I can not nap! = You want to nap, and we hum. I get it.|We can hum if we want!|I had a nap in the sun.
-The sun is up, so I nap. If the sun is not up, I get up! = So if we are up, you are in bed!|You are bad at naps!|I get up at six.
-Yes! So can you not hum? = We can hum at the pit, and you can nap in the hut.|No! We hum in the hut!|It is a fun hum.
-I had a big nap! And you had fun at the pit! = Yes! You ask, I ask, and we fix it.|We want the hut! Get up!|It was a big pit.`,
-      `Bang, clang, thump! I can not get one wink of rest! = We did not think of that. When do you want to rest?|We want to bang, so we will.|That was just the drum.
-I am from the moon. I rest when the sun is up, and I get up when it is not. = So when we have fun, you are in bed.|That is wrong. Get up with the sun!|The moon has rocks on it.
-Yes. But kids must have fun. I do not want to stop that. = What if we bang the drums at the pond, and not next to your bed?|Then you lost, and we win.|The drums are red and black.
-I slept so well! Come back when the sun has gone, and I will hum you to bed. = You get a rest, and we get a song! Thank you!|No, we want to bang!|I rest when the sun is not up.`,
-      `Could you please stop that racket? Some of us are trying to sleep! = Sorry! We didn't know. It's noon, so we thought everyone was up.|It's daytime. We can be as loud as we like.|A racket is also used in tennis.
-Where I come from, we sleep by day and watch the stars by night. None of you seem to know that. = Thank you for explaining. What would help you sleep?|Then you should change. There are more of us.|I can name three stars.
-Silence all day would help. But I suppose children can't be silent all day. = Not all day! But we could play by the beach until you wake up.|You suppose right, so good luck.|We'll be silent forever, then, and never play.
-I slept like a stone. Tonight, may I show you all the stars, to say thank you? = We'd love that! Now your night is good for us, too.|No, thanks. Nights are for sleeping.|Stones don't sleep.`,
+      `Hum, hum, hum! You pals hum, and I can not nap! = Why can it not nap? The pals hum.|The sun is hot.|The bed is wet. = You want to nap, and we hum. I get it.
+The sun is up, so I nap. If the sun is not up, I get up! = When can it nap? when the sun is up|when it is wet|when you hum = So if we are up, you are in bed!
+Yes! So can you not hum? = What can you not do? hum|hop|hug = We can hum at the pit, and you can nap in the hut.
+I had a big nap! And you had fun at the pit!`,
+      `Bang, clang, thump! I can not get one wink of rest! = What can it not do? rest|sing|swim = We did not think of that. When do you want to rest?
+I am from the moon. I rest when the sun is up, and I get up when it is not. = When will it rest? when the sun is up|when the moon is up|when it gets wet = So when we have fun, you are in bed.
+Yes. But kids must have fun. I do not want to stop that. = What must kids have? fun|drums|a bath = What if we bang the drums at the pond, and not next to your bed?
+I slept so well! Come back when the sun has gone, and I will hum you to bed.`,
+      `Could you please stop that racket? Some of us are trying to sleep! = What is it trying to do? sleep|read|cook = Sorry! We didn't know. It's noon, so we thought everyone was up.
+Where I come from, we sleep by day and watch the stars by night. None of you seem to know that. = When does it sleep? by day|by night|never = Thank you for explaining. What would help you sleep?
+Silence all day would help. But I suppose children can't be silent all day. = What can't children be? silent all day|awake all night|good at games = Not all day! But we could play by the beach until you wake up.
+I slept like a stone. Tonight, may I show you all the stars, to say thank you?`,
     ],
   ],
 ].map(two => two.map(bands => bands.map(talk)));
-const TURNS = 4;
-const WHAT_TO_SAY = 'What will you say?';
+const TURNS = 3; // questions in a talk, and then the end of it
 // Turns are spread along the bar, with reading practice between them. When the bar is nearly done, the turns that are left come
 // one after another, and a friend who is slower than the team can still finish the talk, so everyone gets to the good part.
 const MOST = 5; // what one answer can take off the bar
@@ -211,20 +214,29 @@ function talkDue(turn, hp, max, players = 1, justTalked = false) {
   const left = TURNS - turn;
   return left * MOST * players >= hp || (!justTalked && turn <= TURNS * (1 - hp / max));
 }
+function talkOn(island, band) {
+  const two = TALKS[(island - 1) % TALKS.length];
+  return two[Math.floor((island - 1) / TALKS.length) % 2][band];
+}
+// The end of the talk, once the monster is a friend and this reader has answered everything. Nothing is asked.
+function endTalk() {
+  if (turns !== TURNS || !world?.max || world.hp) return;
+  turns++;
+  speakUp(bossName(), talkOn(world.island, letterBand())[TURNS].text, boss(THEMES.indexOf(theme()), 'happy'));
+}
 function talkQuestion(island, turn, band, name) {
-  const kinds = TALKS.length,
-    two = TALKS[(island - 1) % kinds],
-    { text, opts } = two[Math.floor((island - 1) / kinds) % 2][band][turn];
+  const { text, ask, opts, reply } = talkOn(island, band)[turn];
   return {
     key: text,
     ask: `💬 ${name} says:`,
     prompt: text,
-    question: WHAT_TO_SAY,
+    question: ask,
     style: 'story',
     answer: opts[0],
     opts: shuffle(opts.map(word => ({ word }))),
-    say: `${text} ${WHAT_TO_SAY}`,
-    after: opts[0],
+    say: `${text} ${ask}`,
+    after: reply,
+    reply,
     subject: 'read',
     level: [1, 4, 8][band],
     hard: true,
