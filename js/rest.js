@@ -56,7 +56,7 @@ function offerStop(say) {
     Object.assign(document.createElement('b'), { textContent: `🌙 ${say}` }),
     ...(isHost && guests.size ? [text('This is your game, so it stops for your friends too.')] : []),
     howWasIt(),
-    button('💾 Save and stop', stopHere),
+    Object.assign(button('🚪 Go to the start page', stopHere), { className: 'leave' }),
     button('▶ Play on', () => {
       $('rest').hidden = true;
       if (!(door && world.door && offerRoom())) backToAsking();
@@ -65,8 +65,9 @@ function offerStop(say) {
   );
   $('rest').hidden = false;
 }
-// The way out: the button under the sea map, or the browser's own Back.
+// The way out: 🚪 at the top of every page, or the browser's own Back.
 function wantsOut() {
+  if (visit) closeHome();
   closeMap();
   shutNote(); // room for the question
   offerStop('Stop playing? It is all saved.');
@@ -87,6 +88,6 @@ function stopHere() {
   setTimeout(() => location.reload(), 300); // time for the goodbye to arrive
 }
 try {
-  if (sessionStorage.bye) document.querySelector('#lobby > p').textContent = '💾 All saved! See you next time!';
+  if (sessionStorage.bye) document.querySelector('#lobby > p').textContent = '💾 All saved! Tap ▶ Play to go on, or pick who plays.';
   delete sessionStorage.bye;
 } catch {}

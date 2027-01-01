@@ -9,7 +9,7 @@ function startGame() {
   $('game').hidden = false;
   $('msg').textContent = '';
   scrollTo(0, 0);
-  if (history.state !== 'play') history.pushState('play', ''); // something for the back button to use up
+  holdBack();
   sync(); // so the name tag shows the right level from the start
   hud();
   drawPowers();
@@ -18,11 +18,13 @@ function startGame() {
 // A sleeping screen would end the game for everyone. Browsers only allow this on https pages.
 const stayAwake = () => navigator.wakeLock?.request('screen').catch(() => {});
 addEventListener('visibilitychange', () => world && !document.hidden && stayAwake());
-// The back button, or a swipe, must not throw a child out of the game.
+// The back button, or a swipe, must not throw a child out of the game. It goes back one page, as the buttons do.
+const holdBack = () => history.state !== 'play' && history.pushState('play', ''); // something for it to use up
 addEventListener('popstate', () => {
-  if ($('game').hidden) return;
+  if (!$('lobby').hidden) return;
   history.pushState('play', '');
-  if (visit) closeHome();
+  if (!$('report').hidden) $('report').querySelector('button').click();
+  else if (visit) closeHome();
   else if (world) wantsOut();
 });
 function needName() {

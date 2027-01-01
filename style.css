@@ -908,7 +908,7 @@ header button {
   text-align: left;
   background: #fff;
 }
-#rest:has(.said):not([hidden]) ~ :is(#asking, #prompt, #say, #aloud, #gate, #means, #opts) {
+#rest:has(.said, .leave):not([hidden]) ~ :is(#asking, #prompt, #say, #aloud, #gate, #means, #opts) {
   display: none; /* one thing to read at a time */
 }
 #gate:not([hidden]) {
@@ -1096,7 +1096,7 @@ details > button {
 #addFriend {
   display: none;
 }
-@media (max-width: 500px) {
+@media (max-width: 500px), (max-height: 500px) and (orientation: landscape) {
   /* more room for the words */
   #island,
   #invite:not(.open),
@@ -1108,6 +1108,18 @@ details > button {
   #faces,
   header:not(:has(#invite:empty)) #emotes:not(.open) #addFriend {
     display: block;
+  }
+  #mapButtons button {
+    padding: 4px 8px;
+    letter-spacing: 0;
+    word-spacing: 0;
+    white-space: nowrap;
+  }
+  #stop span {
+    display: none;
+  }
+  #stop {
+    padding: 4px 8px;
   }
   #emotes:not(.open):has(.pulse) #faces {
     background: #ffe14d;
@@ -1157,11 +1169,10 @@ details > button {
     position: absolute; /* no room under the map */
     inset: auto 10px 10px auto;
   }
-  #stop {
-    font-size: 0.75rem; /* clear of the last island */
-  }
-  #goHome {
-    display: none; /* the house beside the map does the same */
+  #goHome,
+  #tune,
+  #mapBack {
+    display: none; /* the house and the sea map button do the same */
   }
   /* the goal needs the room, so the secret words wait behind their button */
   #invite:not(.open) {

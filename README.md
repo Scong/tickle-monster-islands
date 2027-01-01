@@ -18,7 +18,7 @@ These are plain files with nothing to build. Fork this repo and turn on GitHub P
 ## Good to know
 
 - **For grown-ups** on the start page shows how each reader is climbing: time, help and misses for each step and kind of question, how each play ended, and how long the puzzles took. "Copy the numbers" gives plain text without names. Nothing is sent anywhere.
-- To stop, open the sea map 🗺️ and tap 🚪 Stop, or use the browser's Back. It asks first. Everything is saved as you play.
+- To stop, or to change who plays, tap 🚪 at the top, or use the browser's Back. It asks first. Everything is saved as you play.
 - Players connect directly (WebRTC). The free PeerJS service only introduces them. VPNs and some strict networks block direct links.
 - Names, characters and progress are saved only in each player's browser. Players in the same game see each other's name and character.
 - The team combo grows each time everyone has got one right first time. It has no clock, a miss costs nothing, and nobody waits for a friend who stopped answering.

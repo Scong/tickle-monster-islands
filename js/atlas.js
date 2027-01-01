@@ -39,6 +39,7 @@ $('atlas').onclick = () => {
   if (atlas) closeMap();
   else openMap();
 };
+$('mapBack').onclick = closeMap;
 
 // Three rows that wind back and forth. The last stop, after all the islands, is the golden axe.
 const stop = n => {

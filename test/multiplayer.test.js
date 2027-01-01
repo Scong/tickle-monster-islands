@@ -234,6 +234,14 @@ async function main() {
       [1, '120,160'],
     );
     await ann.run('closeHome(); [purse, decor] = was; save(); sync()');
+    // The door is the way out of every page, asks first, and "Play on" goes back to the game.
+    assert.deepEqual(
+      await ann.run(`
+        const see = () => [!visit, !atlas, !$('rest').hidden, !!$('rest').querySelector('.leave')], out = [];
+        for (const open of [openHome, openMap]) { open(); $('stop').click(); out.push(see().join()); [...$('rest').querySelectorAll('button')].find(b => /Play on/.test(b.textContent)).click(); }
+        openMap(); $('mapBack').click(); return [...out, !atlas]`),
+      ['true,true,true,true', 'true,true,true,true', true],
+    );
     // Tapping the goal points at every place to look, right or wrong, and the words in a word hunt say what they are for.
     assert.deepEqual(
       await host.run(`

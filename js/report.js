@@ -22,11 +22,12 @@ function mixUps(mix) {
 
 function showReport(name) {
   giveUp();
+  holdBack();
   $('lobby').hidden = true;
   $('report').hidden = false;
   scrollTo(0, 0);
   const names = Object.keys(saves),
-    back = button('◀ Back', () => {
+    back = button('◀ Back to the start page', () => {
       $('report').hidden = true;
       $('lobby').hidden = false;
       $('name').oninput(); // pick up any changes

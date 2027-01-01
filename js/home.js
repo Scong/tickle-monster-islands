@@ -255,6 +255,7 @@ function openHome(id = 'me') {
   homeTab = id !== 'me' ? 'build' : neighbors().length ? 'friends' : 'clues';
   if (!world) {
     // from the start screen
+    holdBack();
     $('lobby').hidden = true;
     $('game').hidden = false;
     $('game').classList.add('visiting');
@@ -293,7 +294,7 @@ const text = t => Object.assign(document.createElement('span'), { textContent: t
 const wide = t => Object.assign(text(t), { className: 'wallet' }); // on a line of its own
 // The panel beside the island. It shows one page at a time: a friend's home, moving, my island, or one thing to build.
 function drawShop() {
-  const back = button('◀\nBack', closeHome, world ? 'Back to the game' : 'Back'),
+  const back = button(world ? '◀\nGame' : '◀\nStart', closeHome, world ? 'Back to the game' : 'Back to the start page'),
     show = (...rows) => $('home').replaceChildren(...rows);
   $('home').hidden = false;
   if (moving >= 0) return show(...moveRows());
