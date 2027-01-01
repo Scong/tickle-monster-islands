@@ -339,6 +339,8 @@ const allText = x =>
   [x.text || x.word, ...(x.opts || []), ...(x.qs || []).flatMap(q => [q.ask, ...q.opts])].join(' ').replaceAll('___', '');
 // A new reader gets words first. Sentences come in bit by bit: how many, in the first parts of level 1.
 const FIRST_FILL = [0.1, 0.2, 0.3];
+// True or silly is a coin toss to someone who can not read it yet, so it waits for the last parts of level 1.
+const sillyWaits = (level, part) => level === 1 && part < 3;
 // A level with only what has been taught by the end of a part.
 function levelAt(level, part = lastPart(level)) {
   const L = LEVELS[level - 1];
@@ -353,15 +355,24 @@ function levelAt(level, part = lastPart(level)) {
     fake: L.fake.filter(x => partOf(level, x) <= part),
     ...Object.fromEntries(['fill', 'silly', 'riddles', 'stories'].map(k => [k, taught(L[k])])),
     ...(level === 1 && part < FIRST_FILL.length && { fillRate: FIRST_FILL[part] }),
-    ...(level === 1 && !part && { silly: [] }), // true or silly is a coin toss to someone who can not read it yet
+    ...(sillyWaits(level, part) && { silly: [] }),
     newest: a => a.filter(x => partOf(level, allText(x)) === part),
   };
 }
 
-// Six of the last seven right moves up a part. With two or three answers to pick from, guessing gets there about 1 time in 50.
+// Eight of the last ten right moves up a part, or six in a row read alone. With three answers to pick from, guessing gets there about 1 time in 300.
+// SAID: right, after the button said the sounds. That is good practice, but at most 3 of the 8 can be like that, so the letters are learned too.
 // Three or fewer moves back down, and so does a start with almost nothing right.
-const PART_GOAL = { right: 6, of: 7 };
+const PART_GOAL = { right: 8, of: 10 },
+  SAID = 's',
+  MAX_SAID = 3;
+function greens(hist, n) {
+  const last = hist.slice(-n).filter(Boolean),
+    alone = last.filter(x => x !== SAID).length;
+  return alone + Math.min(MAX_SAID, last.length - alone);
+}
 function partMove(hist) {
-  const right = hist.slice(-PART_GOAL.of).filter(Boolean).length;
-  return right >= PART_GOAL.right ? 1 : (hist.length >= PART_GOAL.of && right <= 3) || (hist.length >= 5 && right <= 1) ? -1 : 0;
+  const all = n => hist.slice(-n).filter(Boolean).length;
+  if (greens(hist, PART_GOAL.of) >= PART_GOAL.right || (hist.length >= 6 && hist.slice(-6).every(x => x && x !== SAID))) return 1;
+  return (hist.length >= PART_GOAL.of && all(PART_GOAL.of) <= 3) || (hist.length >= 6 && all(6) <= 1) ? -1 : 0;
 }

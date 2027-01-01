@@ -87,6 +87,7 @@ The story is made up. Facts never are. A monster can love history, but history i
 - Someone who is not reading yet sees only what they can use now, and the shared puzzles turn into pictures and sounds.
 - Learning shows in the world: right answers in a subject put stars on its buildings at home. Everything a child makes or grows is seen by friends too.
 - Moving up must be out of reach for a guesser. Work out the odds before changing a goal.
+- Help is as small as it can be: one word before the whole sentence, its sounds before the word. Nobody moves up a level on single words alone.
 - A miss brings help. It never brings a punishment.
 
 ## Measuring the climb

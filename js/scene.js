@@ -237,7 +237,8 @@ const fig = () =>
 // mood: shy, sad (a storm) or glad
 const puff = mood =>
   sprite('puff' + mood, 34, 24, (r, d) => {
-    const c = { shy: '#cfd8ea', sad: '#8490b4', glad: '#ffffff' }[mood];
+    const c = { shy: '#cfd8ea', sad: '#8490b4', glad: '#ffffff', red: '#ff8a80' }[mood],
+      happy = mood === 'glad' || mood === 'red';
     for (const [x, y, s] of [
       [8, 15, 5],
       [25, 15, 5],
@@ -253,7 +254,7 @@ const puff = mood =>
     ])
       d(x, y, s, c);
     for (const x of [12, 19]) {
-      if (mood === 'glad') {
+      if (happy) {
         r(x, 11, 3, 1, INK);
         r(x, 12, 1, 1, INK);
         r(x + 2, 12, 1, 1, INK);
@@ -262,7 +263,7 @@ const puff = mood =>
         r(x, 11, 1, 1, '#fff');
       }
     }
-    if (mood === 'glad') {
+    if (happy) {
       r(15, 14, 4, 2, INK);
       r(16, 15, 2, 1, '#ff8f9d');
     } else r(15, 15, 4, 1, INK);
@@ -273,10 +274,56 @@ const puff = mood =>
 // A small cloud keeps turning up at the edge of things. It is the storm, in plain sight, long before anyone says so.
 let cloudAt = null, // where the cloud is on the map now, if it can be seen
   cloudShy = 0, // it has been tapped, and stays away until then
-  cloudTaps = 0;
+  cloudTaps = 0,
+  trick = null; // { i: which one of CLOUD_DOES, from: when, x, y, size, mood }
+const TRICK_READ = 1.3, // seconds to read the word before it happens
+  TRICK_LONG = 4.3;
+function startTrick(x, y, size, mood) {
+  if (trick) return;
+  const i = cloudTaps++ % CLOUD_DOES.length;
+  trick = { i, from: Date.now(), x: x - cam.x, y: y - cam.y, size, mood }; // it stays with the screen
+  beep(880, 1175);
+}
+// The word, and then the cloud does what it says.
+function drawTrick() {
+  const k = (Date.now() - trick.from) / 1000,
+    { i, size, mood } = trick,
+    x = trick.x + cam.x,
+    y = trick.y + cam.y,
+    does = CLOUD_DOES[i][0],
+    a = Math.max(0, k - TRICK_READ), // seconds since it began
+    part = Math.min(1, a / (TRICK_LONG - TRICK_READ)),
+    up = Math.sin(part * Math.PI); // there and back again
+  if (k > TRICK_LONG) {
+    trick = null;
+    cloudShy = Date.now() + 1000;
+    return;
+  }
+  ctx.save();
+  ctx.translate(
+    x + (does === 'run' ? Math.sin(a * 30) * (a && !calm ? 1 : 0) + up * 60 : 0),
+    y - (does === 'hop' && a && !calm ? Math.abs(Math.sin(a * 6)) * 12 : 0),
+  );
+  if (does === 'spin' && !calm) {
+    ctx.translate(0, -12);
+    ctx.rotate(part * Math.PI * 4);
+    ctx.translate(0, 12);
+  }
+  ctx.scale(size * (does === 'big' ? 1 + up * 1.2 : 1), size * (does === 'big' ? 1 + up * 1.2 : 1));
+  put(puff(a && does === 'red' ? 'red' : a && does === 'wet' ? 'sad' : mood), 0, 0);
+  ctx.restore();
+  if (a && does === 'wet') {
+    ctx.fillStyle = '#7cc0ec';
+    for (let n = 0; n < 14; n++) ctx.fillRect(x - 13 + ((n * 7) % 27), y + ((n * 11 + (calm ? 0 : a * 50)) % 14), 1, 4);
+  }
+  if (a && does === 'nap') label('z z z', x + 10, y - 26 - up * 4, 7, '#d5f0ff');
+  label(CLOUD_DOES[i][Math.min(1, letterBand())], x, y + 16, Math.max(9, (16 * VIEW_W) / $('map').clientWidth), '#fff6da');
+}
 function drawCloud(t) {
   cloudAt = null;
-  if (inRoom() || Date.now() < cloudShy) return;
+  if (inRoom()) return;
+  if (trick) return; // it is drawn on top now (js/draw.js)
+  if (Date.now() < cloudShy) return;
   const wide = VIEW_W / zoom,
     go = calm ? 0 : t;
   if (metPuff()) {
@@ -291,12 +338,17 @@ function putCloud(mood, x, y) {
   cloudAt = [x, y];
   put(puff(mood), x, y);
 }
-// Tap it, and it says a line and ducks away. There is nothing to win, so nobody stops reading to hunt for it.
+// Tap it, and a word comes up, and it does what the word says. Now and then it says a line and ducks away instead.
+// There is nothing to win, so nobody stops reading to hunt for it.
 function tapCloud(px, py) {
   if (!cloudAt || Math.abs(px - cloudAt[0]) > 24 || Math.abs(py + 10 - cloudAt[1]) > 22) return false;
-  const lines = CLOUD_SAYS[metPuff() ? 1 : 0];
-  toast(`☁️ ${lines[cloudTaps++ % lines.length][Math.min(1, letterBand())]}`);
   burst(cloudAt[0], cloudAt[1] - 6, 12, ['#8fd0ff', '#d5f0ff']);
+  if (cloudTaps % 4) {
+    startTrick(Math.min(cloudAt[0], cam.x + VIEW_W - 44), cloudAt[1] + 16, 1, metPuff() ? 'glad' : 'shy');
+    return true;
+  }
+  const lines = CLOUD_SAYS[metPuff() ? 1 : 0];
+  toast(`☁️ ${lines[(cloudTaps++ / 4) % lines.length][Math.min(1, letterBand())]}`);
   beep(1175, 1568, 1319);
   cloudShy = Date.now() + 6000;
   return true;
@@ -341,7 +393,11 @@ function addStorytellers(list, p, t) {
       },
     ]);
   if (read >= 10 && metPuff())
-    list.push([997, () => mini(puff('glad'), px - 34 + Math.sin(go * 0.6) * 9, py - 34 + Math.sin(go * 1.5) * 3, 0.8)]);
+    list.push([
+      997,
+      () =>
+        trick && !miniature ? drawTrick() : mini(puff('glad'), px - 34 + Math.sin(go * 0.6) * 9, py - 34 + Math.sin(go * 1.5) * 3, 0.8),
+    ]);
 }
 // Tapping one of them. Pip opens the book.
 function tapStoryteller(px, py) {
@@ -351,7 +407,7 @@ function tapStoryteller(px, py) {
       speak(t);
       return true;
     };
-  if (metPuff() && near([PIP_AT[0] - 34, PIP_AT[1] - 32], 20, 24)) return say('☁️', 'Again! Again!');
+  if (metPuff() && near([PIP_AT[0] - 34, PIP_AT[1] - 32], 20, 24)) return (startTrick(PIP_AT[0] - 34, PIP_AT[1] - 34, 0.8, 'glad'), true);
   if (near(PIP_AT, 20, 50)) {
     openNotebook();
     return true;

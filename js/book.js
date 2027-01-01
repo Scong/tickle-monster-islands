@@ -207,6 +207,16 @@ const CLOUD_SAYS = [
     ['I am up on top! I can nod at you!', 'I am up on top. I can spot all of my friends!'],
   ],
 ];
+// What the little cloud does when it is tapped. The word comes up first, and then it does it: [new readers, everybody else].
+const CLOUD_DOES = [
+  ['hop', 'bounce'],
+  ['big', 'enormous'],
+  ['red', 'crimson'],
+  ['wet', 'drizzle'],
+  ['nap', 'snooze'],
+  ['spin', 'twirl'],
+  ['run', 'vanish'],
+];
 // What the chest on each island holds until its page is read: [easy, middle, full].
 const CHEST = [
   [

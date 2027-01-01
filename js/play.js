@@ -4,7 +4,9 @@
 let shownAt = 0, // when this question was there to read: shown, or the last step walked since
   firstTry = 0, // tenths of a second until the first answer
   firstPlace = 0, // which button that was, from 1
-  firstWrong = ''; // what was picked by mistake first
+  firstWrong = '', // what was picked by mistake first
+  tapped = '', // every button that was tapped, in order
+  voiced = 0; // how many times the voice was asked for
 const tried = () => (firstTry = firstTry || Math.max(1, Math.round((performance.now() - shownAt) / 100)));
 document.addEventListener('visibilitychange', () => (shownAt = performance.now())); // time away is not reading time
 // Tapping anything, fast, must not beat trying. A quick wrong tap makes the next answers sleep until there was time to listen or read,
@@ -27,7 +29,7 @@ function pauseAnswers(ms, listen) {
     for (const x of open) x.disabled = !!x.wrong;
     if (!misses) {
       shownAt = performance.now();
-      $('say').textContent = '';
+      $('say').textContent = canTap() ? '👆 Stuck on a word? Tap it!' : '';
     }
   };
   setTimeout(wake, 100);
@@ -76,11 +78,13 @@ function ask() {
   paused = false;
   shownAt = performance.now();
   firstTry = firstPlace = 0;
-  firstWrong = '';
+  firstWrong = tapped = '';
+  voiced = 0;
   gold = !q.mystery && Math.random() < (hasPower('gold') ? 0.24 : 0.12);
   $('card').classList.toggle('gold', gold);
   $('ask').textContent = (gold ? '✨ Gold question! ' : q.comeback ? '💪 You can get this one now! ' : '') + q.ask;
-  $('prompt').textContent = q.prompt;
+  canTap() ? layWords(q.prompt) : ($('prompt').textContent = q.prompt);
+  if (!canTap()) askedFor = [];
   $('prompt').className = { big: 'big', sentence: 'sentence', long: 'word', story: 'story' }[q.style] || '';
   if (q.tale && q.talk && !q.chat) {
     // the words are there to look at, but they do not push the answers off the screen
@@ -91,7 +95,7 @@ function ask() {
   if (q.question) $('prompt').append(Object.assign(document.createElement('b'), { textContent: q.question }));
   if (!q.prompt.includes(' ') && q.prompt.length > 9) $('prompt').className = 'tiny'; // long words stay on one line
   $('opts').className = q.tiles ? 'tiles' : ['pics', 'long', 'story'].includes(q.style) ? q.style : '';
-  $('say').textContent = '';
+  $('say').textContent = canTap() ? '👆 Stuck on a word? Tap it!' : '';
   if (q.opts)
     $('opts').replaceChildren(
       ...q.opts.map(o => {
@@ -253,13 +257,17 @@ function showLevel() {
       Object.assign(document.createElement('i'), { className: last[i] ? 'yes' : i in last ? 'try' : '' }),
     ),
   );
-  $('climb').setAttribute('aria-label', `${last.filter(Boolean).length} right first time. ${goal.right} of ${goal.of} moves you up.`);
-  $('climbsay').textContent = n < L.length ? `⬆️ ${last.filter(Boolean).length} of ${goal.right} green to go up` : '';
+  $('climb').setAttribute('aria-label', `${rightNow(q.subject)} right first time. ${goal.right} of ${goal.of} moves you up.`);
+  $('climbsay').textContent = n < L.length ? `⬆️ ${Math.min(goal.right, rightNow(q.subject))} of ${goal.right} green to go up` : '';
+  if (q.subject === 'read' && !more && last.length >= 5 && rightNow('read') >= Math.min(goal.right, 5) && !readAlone())
+    $('climbsay').textContent = `📖 Read ${ALONE_GOAL} sentences by yourself to go up`;
   $('easier').disabled = n === 1 && !(q.subject === 'read' && rung);
   $('harder').disabled = n === L.length && !more;
   $('harder').textContent = !more && n < L.length && n >= unlocked[q.subject] ? '🔒' : '+';
 }
-// What it takes to move up from here.
+// What it takes to move up from here, and how many are right so far.
+const rightNow = (sub, goal = goalNow(sub)) =>
+  sub === 'read' && inPart() ? greens(hist.read || [], goal.of) : (hist[sub] || []).slice(-goal.of).filter(Boolean).length;
 const goalNow = sub => (sub === 'read' && inPart() ? PART_GOAL : goalFor(unlocked[sub] > levels[sub]));
 function setRung(n) {
   rung = n;
@@ -306,6 +314,7 @@ $('harder').onclick = () => {
 };
 $('speak').onclick = () => {
   if (!q) return;
+  if (!q.done) voiced++;
   if (starter) {
     const { show, say } = starter;
     $('say').textContent = `👄 ${show}`;
@@ -353,7 +362,8 @@ function choose(o, b) {
     q.answer = q.after = o.word; // what you think is never wrong
     notes = [...notes.filter(n => !VOTES.includes(n)), VOTES[q.vote.indexOf(o.word)]];
   }
-  firstPlace ||= [...$('opts').children].indexOf(b) + 1;
+  tapped += [...$('opts').children].indexOf(b) + 1;
+  firstPlace ||= Number(tapped[0]);
   if (o.word === q.answer) {
     b.classList.add('right');
     return correct();
@@ -379,6 +389,7 @@ function choose(o, b) {
 function tile(c, b) {
   if (q.done) return;
   if (c !== q.answer[q.got]) {
+    firstWrong ||= q.answer.slice(0, q.got) + c; // how far it went, and the wrong letter
     miss('Not that one yet. Listen for the next sound.', b);
     return pauseAnswers(600 + 800 * rush, rush);
   }
@@ -405,6 +416,7 @@ function pop(e) {
 }
 // The first words are still too hard: nothing is lost, and the sounds come first. First words leads back to reading by itself.
 function backToBlending() {
+  logMove('down', 'read', 'Sounds');
   hist.read = [];
   hist.sounds = [];
   levels.sounds = marks.sounds = BLEND;
@@ -416,11 +428,17 @@ function backToBlending() {
   speak('Push the sounds together!');
   sync();
 }
+// Words alone do not open the next level: some whole sentences have to go well too, with no voice reading them.
+const readAlone = () => !sentencesDue(levels.read, rung, 0);
+// Why the level changed, for the learning curve. Before the change, so the row is in the old step.
+const logMove = (way, sub, to) =>
+  logRow(way, sub, levels[sub], 0, 0, '', `to ${to}, ${(hist[sub] || []).filter(Boolean).length} of ${(hist[sub] || []).length} right`);
 // Up, down or on to the next subject, after the last few answers. at: where to throw confetti.
 function moveLevel(sub, at) {
   const L = SUBJECTS[sub].levels,
     by = sub === 'read' && inPart() ? partMove(hist.read) : 0;
   if (by > 0) {
+    logMove('up', sub, `part ${rung + 2}`);
     setRung(rung + 1);
     toast(`👣 Next part! ${partName(levels.read, rung)}`);
     if (at) burst(at.x, at.y - 10, 30, PARTY);
@@ -432,9 +450,11 @@ function moveLevel(sub, at) {
       ? Math.max(1, levels.read + by)
       : nextLevel(levels[sub], hist[sub], L.length, !slipped[sub], unlocked[sub] > levels[sub]);
   if (sub === 'read' && rung && (by < 0 || next < levels.read)) {
+    logMove('down', sub, `part ${rung}`);
     setRung(rung - 1);
     return toast(`💪 Let's practice a bit more. ${partName(levels.read, rung)}`);
   }
+  if (next > levels[sub] && sub === 'read' && !readAlone()) return; // the next questions are sentences
   if (next > levels[sub]) {
     if (next > unlocked[sub]) addGems(10); // only the first time, so going down and up again earns nothing
     unlocked[sub] = Math.max(unlocked[sub], next);
@@ -453,6 +473,7 @@ function moveLevel(sub, at) {
     beep(523, 659, 784, 1047, 1319);
     sync();
   }
+  if (next !== levels[sub]) logMove(next > levels[sub] ? 'up' : 'down', sub, `level ${next}`);
   if (next > levels[sub]) climbTo(sub, next);
   if (next < levels[sub]) marks[sub] = next;
   if (next !== levels[sub]) setLevel(sub, next);
@@ -471,27 +492,42 @@ function correct() {
       q.level || levels[sub],
       firstTry,
       misses,
-      (listened ? 'l' : '') + (helped ? 'h' : '') + (begun ? 's' : '') + (q.back ? 'b' : '') + (q.comeback ? 'c' : ''),
-      misses && !q.own ? [q.key, q.answer, firstWrong].map(x => String(x).slice(0, 40)).join(' > ') : '',
+      (listened ? 'l' : '') +
+        (helped ? 'h' : '') +
+        (begun ? 's' : '') +
+        (q.back ? 'b' : '') +
+        (q.comeback ? 'c' : '') +
+        (q.same ? 'r' : '') +
+        (q.teach ? 't' : '') +
+        (askedFor.length ? 'w' : ''),
+      q.own
+        ? ''
+        : misses
+          ? [q.drill || q.key, q.answer, firstWrong].map(x => String(x).slice(0, 40)).join(' > ')
+          : String(q.drill || q.key).slice(0, 60),
       q.opts?.length || (q.tiles || q.input ? 9 : 0), // spelling can hardly be guessed
       firstPlace,
+      misses ? tapped : '',
+      Math.min(9, voiced),
+      askedFor.join(' '),
     );
   for (const x of $('opts').querySelectorAll('button')) x.disabled = true;
   // A question that was read aloud is not a sign of reading, so it doesn't move the level up or down.
-  const heard = listened || helped;
-  const counts = !q.own && !q.tale && !q.back && !heard && q.level === levels[sub]; // says something about this level
-  if (counts) hist[sub] = [...(hist[sub] || []), clean]; // a grown-up's words can be any difficulty, so they never move the level
+  const heard = listened || helped || mostlyHeard();
+  const counts = !q.teach && !q.own && !q.tale && !q.back && !heard && q.level === levels[sub]; // says something about this level
+  if (counts) hist[sub] = [...(hist[sub] || []), clean && begun && sub === 'read' ? SAID : clean]; // a grown-up's words can be any difficulty, so they never move the level
   record(sub, q.own || q.tale || heard ? 0 : q.level, clean);
   const grew = countStreak(sub, clean, misses);
   review = review.filter(r => r.key !== q.key);
-  if ((sub === 'read' || q.fact) && !q.story) {
+  if ((sub === 'read' || q.fact) && !q.story && !q.teach) {
     const [list, learned] = practice(tricky, q, misses, clean && !listened, today());
     tricky = list;
     if (learned) toast(`💪 You learned it! No more practice for "${q.key}"`);
   }
-  if (!clean && !q.story) {
-    const { done: _, got, ...keep } = q;
-    review = [...review, keep].slice(-6);
+  // A missed word comes again in a while. A missed first sentence waits for another day, and its word comes first.
+  if (!clean && !q.story && !(sub === 'read' && q.level <= 3 && q.style === 'sentence')) {
+    const { done: _, got, comeback, ...keep } = q;
+    review = [...review, { ...keep, same: true }].slice(-6);
   }
   const leftover = misses && q.opts?.length === 2; // only one button was left
   const run = grew ? streak : 0,

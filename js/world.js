@@ -293,7 +293,7 @@ function shrinkBoss() {
 }
 function climbNow() {
   const goal = goalNow(subject);
-  return Math.floor((8 * (hist[subject] || []).slice(-goal.of).filter(Boolean).length) / goal.right);
+  return Math.min(8, Math.floor((8 * rightNow(subject, goal)) / goal.right));
 }
 function sync() {
   me = {

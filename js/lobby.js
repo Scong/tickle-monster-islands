@@ -45,7 +45,9 @@ function ready() {
   me = { ...me, name, streak, lvl: 1, right: 0, firsts: 0, ...cleanTop(last?.bestRun), loot: owned.length };
   steps = Math.max(START_STEPS, int(last?.steps, 1e5)); // these go on from last time as well
   tools = TOOLS.map((_, i) => Math.max(1, int(last?.tools?.[i], 9)));
-  hist = Object.fromEntries(SUBS.map(k => [k, Array.isArray(saves[name]?.hist?.[k]) ? saves[name].hist[k].slice(-20).map(Boolean) : []]));
+  hist = Object.fromEntries(
+    SUBS.map(k => [k, Array.isArray(saves[name]?.hist?.[k]) ? saves[name].hist[k].slice(-20).map(x => (x === SAID ? x : !!x)) : []]),
+  );
   review = [];
   subject = chosen;
   voice = $('voice').value;
@@ -86,13 +88,13 @@ const canWear = (k, i) =>
         : k === 'cape'
           ? i === 0
           : ['glow', 'extra'].includes(k)
-            ? i === 0 || hasGift(k, i)
+            ? i === 0 || PARTS[k][i] === 'twin' || hasGift(k, i)
             : true);
 function drawParts() {
   $('parts').replaceChildren(
     ...Object.entries(PART_NAMES)
       .filter(([k]) => !k.startsWith('hair') || PARTS.kind[me.look.kind] === 'kid')
-      .filter(([k]) => PARTS[k].some((_, i) => i && canWear(k, i))) // no empty rows for things not found yet
+      .filter(([k]) => PARTS[k === 'extra' ? 'pet' : k].some((_, i) => i && canWear(k === 'extra' ? 'pet' : k, i))) // no empty rows for things not found yet
       .map(([k, title]) => {
         const row = document.createElement('div'),
           mid = document.createElement('span'),
@@ -126,7 +128,7 @@ function drawParts() {
   drawFits();
   $('myHome').textContent = `🏠 My home island${readerName() && hasMail() ? ' 💌' : ''}`;
 }
-// Saved outfits: tap one to wear it.
+// Saved outfits: tap one to wear it, and then it can be removed.
 const MAX_FITS = 8;
 const fitsOf = name =>
   (Object.keys(saves).includes(name) && Array.isArray(saves[name]?.fits) ? saves[name].fits : []).slice(0, MAX_FITS).map(cleanLook);
@@ -134,8 +136,7 @@ const sameLook = (a, b) => Object.keys(PARTS).every(k => a[k] === b[k]);
 function drawFits() {
   const fits = fitsOf(readerName()),
     worn = fits.some(f => sameLook(f, me.look));
-  $('keep').disabled = worn;
-  $('keep').textContent = worn ? '⭐ Outfit saved' : '⭐ Save outfit';
+  $('keep').textContent = worn ? '🗑️ Remove this outfit' : '⭐ Save outfit';
   $('fits').replaceChildren(
     ...fits.map((f, i) => {
       const b = button(
@@ -159,7 +160,10 @@ $('keep').onclick = () => {
   const name = readerName();
   if (!name) return needName();
   $('msg').textContent = '';
-  const fits = [me.look, ...fitsOf(name)].slice(0, MAX_FITS); // a ninth outfit pushes out the oldest
+  // The one being worn can be removed. It stays on, so saving it again brings it back. A ninth outfit pushes out the oldest.
+  const old = fitsOf(name),
+    left = old.filter(f => !sameLook(f, me.look)),
+    fits = left.length < old.length ? left : [me.look, ...old].slice(0, MAX_FITS);
   saves[name] = { ...(Object.keys(saves).includes(name) ? saves[name] : {}), look: me.look, fits };
   persist(name);
   drawFits();

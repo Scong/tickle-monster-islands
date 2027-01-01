@@ -185,7 +185,7 @@ async function main() {
     assert.match(card, /Ann[^]*[1-9]\d* right/);
     await host.run('showScore(null)');
     const kept = await ann.run(
-      "$('level').value = levels.read; const before = hist.read.join(); save(); ready(); return [before, hist.read.join()]",
+      "$('level').value = levels.read; hist.read = [true, false, SAID]; const before = hist.read.join(); save(); ready(); return [before, hist.read.join()]",
     );
     assert(kept[0].length && kept[0] === kept[1], 'progress is kept');
     // Everyone sees what a friend holds, and using a tool puts it in the hand.
@@ -196,11 +196,11 @@ async function main() {
     // Reading goes part by part after a first miss, and the part is saved.
     assert.deepEqual(
       await ann.run(`
-        const was = [levels.read, unlocked.read, rung, slipped.read, hist.read, marks.read], turn = by => { hist.read = by; moveLevel('read'); return [levels.read, rung]; }, yes = Array(20).fill(true), no = Array(10).fill(false);
+        const was = [levels.read, unlocked.read, rung, slipped.read, hist.read, marks.read], log = stats.log; stats.log = ['read:1.5', 'read:1.5'].map(s => [1, s, 'gap', 30, 0, '', '', 3, 1, '', 0, '']); const turn = by => { hist.read = by; moveLevel('read'); return [levels.read, rung]; }, yes = Array(20).fill(true), no = Array(10).fill(false);
         levels.read = 2; unlocked.read = 2; rung = 0; slipped.read = true;
-        const out = [turn(yes.slice(0, 5)), turn(yes.slice(0, 6)), turn(no.slice(0, 5)), turn(no.slice(0, 5)), turn(yes)];
+        const out = [turn(yes.slice(0, 5)), turn(yes.slice(0, 6)), turn(no.slice(0, 6)), turn(no.slice(0, 6)), turn(yes)];
         rung = lastPart(2); out.push(turn(no)); save(); out.push(saves[me.name].rung);
-        [levels.read, unlocked.read, rung, slipped.read, hist.read, marks.read] = was; save(); return out`),
+        [levels.read, unlocked.read, rung, slipped.read, hist.read, marks.read] = was; stats.log = log; save(); return out`),
       [[2, 0], [2, 1], [2, 0], [1, 5], [2, 0], [2, 5], 5],
     );
     // Gems for reading to a grown-up need the grown-up's sum, not just a tap. Two misses put it away.
@@ -244,7 +244,7 @@ async function main() {
     // Missing nearly all of the first reading part leads back to blending, with reading still open.
     assert.deepEqual(
       await ann.run(`
-        const was = [levels, unlocked, rung, hist, marks, subject, chosen]; levels = { ...levels, read: 1, sounds: 4 }; unlocked = { ...unlocked }; marks = { ...marks }; rung = 0; hist = { ...hist, read: Array(5).fill(false) };
+        const was = [levels, unlocked, rung, hist, marks, subject, chosen]; levels = { ...levels, read: 1, sounds: 4 }; unlocked = { ...unlocked }; marks = { ...marks }; rung = 0; hist = { ...hist, read: Array(6).fill(false) };
         moveLevel('read'); const out = [subject, levels.sounds, levels.read, hist.read.length];
         [levels, unlocked, rung, hist, marks, subject] = was; chooseAdventure(was[6]); me = { ...me, lvl: questLevel() }; save(); ask(); return out`),
       ['sounds', 5, 1, 0],

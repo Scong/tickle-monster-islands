@@ -398,4 +398,4 @@ const spotOf = (d, i) =>
         ? PLANTS[i - PLANT_AT].slice(1, 3)
         : [HOME[i][2], HOME[i][3]];
 // A place on the island as one number, never out at sea.
-const placeAt = (x, y) => Math.round(Math.min(246, Math.max(26, x))) + 1000 * Math.round(Math.min(182, Math.max(56, y)));
+const placeAt = (x, y) => Math.round(Math.min(322, Math.max(26, x))) + 1000 * Math.round(Math.min(234, Math.max(56, y)));

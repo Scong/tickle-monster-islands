@@ -160,6 +160,7 @@ function drawPet(draw, look, x, y, t, flip = false) {
     );
   const k = extra === 'big' ? 1.5 : 1;
   draw(k > 1 ? grown(look.pet) : img, x, y, flip);
+  if (extra === 'twin') drawTwin(draw, look, x, y);
   if (extra === 'scarf')
     draw(
       sprite('scarf', 12, 7, r => (r(1, 1, 10, 2, CLOTH), r(8, 3, 2, 3, CLOTH))),
@@ -173,6 +174,26 @@ function drawPet(draw, look, x, y, t, flip = false) {
       y - 6,
     );
   if (EXTRAS[extra]) draw(sprite('extra' + extra, 18, 7, EXTRAS[extra]), x, y - 16 + headOf(look.pet) + 2);
+}
+// A twin wears the hat and the shirt color of its owner.
+function drawTwin(draw, look, x, y) {
+  const top = PARTS.top[look.top] || PARTS.top[0],
+    hat = PARTS.hat[look.hat] || 'none',
+    key = 'twin-' + hat;
+  draw(
+    sprite('vest' + top, 10, 5, r => (r(1, 1, 8, 3, top), r(1, 3, 8, 1, shade(top, -0.25)), r(4, 1, 2, 2, shade(top, 0.5)))),
+    x,
+    y,
+  );
+  if (!cache.has(key)) {
+    const big = sprite('hat-' + hat, 20, 14, HATS[hat]),
+      c = Object.assign(document.createElement('canvas'), { width: 14, height: 10 }),
+      g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.drawImage(big, 0, 0, 14, 10);
+    cache.set(key, c);
+  }
+  draw(cache.get(key), x, y - 9 + headOf(look.pet));
 }
 const grown = i => {
   const key = 'grown' + i;

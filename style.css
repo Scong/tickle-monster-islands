@@ -1227,3 +1227,13 @@ details > button {
   margin: 6px 0;
   white-space: pre-line;
 }
+
+/* words that can be tapped, and the one being said */
+.word-at {
+  cursor: pointer;
+  border-radius: 4px;
+}
+.word-at.now {
+  background: #ffe14d;
+  box-shadow: 0 0 0 3px #ffe14d;
+}

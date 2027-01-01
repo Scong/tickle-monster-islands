@@ -76,6 +76,7 @@ function setDecor(change) {
 function moveTo(x, y) {
   const spots = Array.from({ length: ALL_SPOTS }, (_, i) => decor.spots[i] || 0);
   spots[moving] = placeAt(x, y);
+  spreadFrom = null;
   beep(660);
   setDecor({ spots });
 }
@@ -135,6 +136,33 @@ const rowOf = (...items) => {
   e.append(...items);
   return e;
 };
+// Everything I have, moved apart to fill the island, in the same order as before. Once more puts it back.
+let spreadFrom = null;
+function spreadOut() {
+  const p = myHome(),
+    mine = [...Array(ALL_SPOTS).keys()].filter(i => (i < TOWER_AT ? has(home, i) : i === TOWER_AT ? floors : plantIn(p, i - PLANT_AT))),
+    at = mine.map(i => spotOf(p.decor, i)),
+    // by their place in line, so a crowd in one corner gets room too
+    fit = (k, from, to) => {
+      const line = at.map((_, n) => n).sort((a, b) => at[a][k] - at[b][k]);
+      return at.map((_, n) => from + (line.indexOf(n) / Math.max(1, at.length - 1)) * (to - from));
+    };
+  const spots = Array.from({ length: ALL_SPOTS }, (_, i) => decor.spots[i] || 0);
+  if (!spreadFrom && mine.length > 1) {
+    const xs = fit(0, 48, 298),
+      ys = fit(1, 74, 214);
+    spreadFrom = [...spots];
+    mine.forEach((i, n) => (spots[i] = placeAt(...awayFromPip(xs[n], ys[n]))));
+    setDecor({ spots });
+  } else if (spreadFrom) {
+    const back = spreadFrom;
+    spreadFrom = null;
+    setDecor({ spots: back });
+  }
+}
+// Pip does not move, so things land beside it.
+const awayFromPip = (x, y) =>
+  Math.abs(x - PIP_AT[0]) < 40 && Math.abs(y - PIP_AT[1]) < 24 ? [x < PIP_AT[0] ? PIP_AT[0] - 42 : PIP_AT[0] + 42, y] : [x, y];
 // The page for the island's name and ground, and the notes friends have left.
 function decorRows() {
   const n = Math.max(0, decor.isle - 1),
@@ -143,6 +171,7 @@ function decorRows() {
     turn = (x, y) => () => setDecor({ isle: 1 + (x % ISLE_1.length) * ISLE_2.length + (y % ISLE_2.length) }),
     notes = decor.gifts.map(g => wide(giftText(g)));
   return [
+    button(spreadFrom ? '↩️ Put it all back' : '↔️ Spread it all out', spreadOut),
     text('Name your island:'),
     rowOf(
       button(`${decor.isle ? ISLE_1[a] : '?'} ▶`, turn(decor.isle ? a + 1 : 0, b), 'Change the first word'),
@@ -255,6 +284,7 @@ function closeHome() {
     $('lobby').hidden = false;
     drawParts();
   } else {
+    setZoom(1);
     showNote();
     drawNote();
   }
@@ -631,7 +661,7 @@ const lands = {};
 // Painted once for each name. where: x, y, wide and tall, in pixels
 function landOf(name, [, , , sand, a, dot, detail], where) {
   if (lands[name]) return lands[name];
-  const c = Object.assign(document.createElement('canvas'), { width: VIEW_W, height: VIEW_H }),
+  const c = Object.assign(document.createElement('canvas'), { width: ISLE_W, height: ISLE_H }),
     g = c.getContext('2d'),
     r = (x, y, w, h, col) => {
       g.fillStyle = col;
@@ -642,7 +672,7 @@ function landOf(name, [, , , sand, a, dot, detail], where) {
 }
 function drawIsland(p, t) {
   p = withBeds(p);
-  ctx.drawImage(landOf(p.decor.land, LANDS[p.decor.land], [24, 32, 216, 138]), 0, 0);
+  ctx.drawImage(landOf(p.decor.land, LANDS[p.decor.land], ISLE_LAND), 0, 0);
   drawPaths(p);
   const room = roomOn(p),
     roam = i => strolling(room, i, t);
@@ -705,7 +735,7 @@ function drawIsland(p, t) {
       () => {
         if (!sat) shadow(x, y, 8);
         const up = calm || sat || planned ? 0 : Math.abs(Math.sin(t * 5 + i)) * 2;
-        drawPal(x, y, turn, shout, i, () => drawPet(put, { pet: i, extra: i === p.look.pet ? p.look.extra : 0 }, x, y - up, t));
+        drawPal(x, y, turn, shout, i, () => drawPet(put, { ...p.look, pet: i, extra: i === p.look.pet ? p.look.extra : 0 }, x, y - up, t));
       },
     ]);
   });
@@ -761,7 +791,7 @@ function drawIsland(p, t) {
     },
   ]);
   list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
-  label(p.name || 'You', you.x, you.y + 7, 6.5, '#ffe14d');
+  label(p.name || 'You', you.x, you.y + 7, 8, '#ffe14d');
   if (homeTab === 'plans' && visit === 'me' && !miniature) showStep(p, t); // on top of everything
   if (visit === 'me' && moving >= 0) {
     // a ring under the thing being moved

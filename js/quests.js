@@ -19,6 +19,7 @@ function wrongLetter() {
   toast(`Not "${st.letters[i]}" yet. What comes next in ${st.pic}?`);
 }
 const answerQuest = arg => {
+  onPuzzle.mine++;
   me = { ...me, act: 2, arg, on: world.stage, acts: me.acts + 1 };
   if (isHost) act(me);
   sync();
@@ -148,8 +149,18 @@ function timePuzzle() {
   if (at === onPuzzle.at) return;
   const was = onPuzzle;
   if (was.at && Number(was.at.split('/')[0]) === world.seed)
-    logEvent('puzzle', was.type, Math.round((performance.now() - was.from) / 100), guesses.at === was.at ? guesses.wrong : 0);
-  onPuzzle = { at, type, from: performance.now() };
+    logRow(
+      'puzzle',
+      subject,
+      levels[subject],
+      Math.round((performance.now() - was.from) / 100),
+      guesses.at === was.at ? guesses.wrong : 0,
+      '',
+      was.type,
+      Math.min(9, was.mine),
+      Math.min(9, Object.keys(players).length + 1),
+    );
+  onPuzzle = { at, type, from: performance.now(), mine: 0 };
   if (at) logEvent('open', type);
 }
 function restGuess(b) {

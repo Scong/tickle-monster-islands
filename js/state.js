@@ -67,11 +67,16 @@ function save() {
 // A reload, a closed page or a phone put away: nothing earned is lost, not even the last step.
 for (const e of ['pagehide', 'visibilitychange']) addEventListener(e, () => world && (e === 'pagehide' || document.hidden) && save());
 // Only this reader is written. Everyone else is read again first, as they may be playing in another tab.
+let saveFails = false; // said once, not after every answer
 function persist(name) {
   try {
     if (name) saves = { ...saves, ...JSON.parse(localStorage.tickle || '{}'), [name]: saves[name] };
     localStorage.tickle = JSON.stringify(saves);
-  } catch {}
+    saveFails = false;
+  } catch {
+    if (!saveFails) toast('⚠️ Your game could not be saved. Ask a grown-up: is the disk full?');
+    saveFails = true;
+  }
 }
 // What belongs to this reader but is not saved. Another reader starts with a fresh one.
 const freshSession = () => ({
@@ -173,11 +178,12 @@ function record(sub, level, clean) {
 }
 const stepOf = (sub, level) => `${sub}:${level}${sub === 'read' && level === levels.read && lastPart(level) ? '.' + rung : ''}`;
 // One row for the learning curve (js/metrics.js).
-function logRow(kind, sub, level, tenths = 0, missed = 0, notes = '', what = '', choices = 0, place = 0) {
+function logRow(kind, sub, level, tenths = 0, missed = 0, notes = '', what = '', choices = 0, place = 0, path = '', heard = 0, words = '') {
   const step = stepOf(sub, level);
-  stats.log = [...stats.log, [nowMinute(), step, kind, Math.min(MAX_TENTHS, tenths), missed, notes, tidy(what), choices, place]].slice(
-    -MAX_LOG,
-  );
+  stats.log = [
+    ...stats.log,
+    [nowMinute(), step, kind, Math.min(MAX_TENTHS, tenths), missed, notes, tidy(what), choices, place, path, heard, tidy(words)],
+  ].slice(-MAX_LOG);
 }
 const logEvent = (kind, what, tenths, missed) => logRow(kind, subject, levels[subject], tenths, missed, '', what);
 const nowMinute = () => Math.floor(Date.now() / 60000) - new Date().getTimezoneOffset();
@@ -284,7 +290,7 @@ const today = () => {
 const dueNow = () =>
   Object.entries(tricky)
     .filter(([, t]) => t.due <= today())
-    .map(([key, t]) => ({ key, level: t.level, sub: t.sub || 'read' }));
+    .map(([key, t]) => ({ key, level: t.level, sub: t.sub || 'read', box: t.box }));
 let steps = 0,
   streak = 0,
   review = [],
@@ -353,6 +359,7 @@ let newsVoice = null,
 // The recorded voice says what it can, one clip after another. Anything else, such as a name, is said by the device's own voice.
 const clip = new Audio(); // only ever one, as a phone lets a page start sound by itself only where a tap has started it before
 let saying = 0,
+  onAir = null, // what the recorded voice is saying: { text, pieces, i }
   talking = false; // clips are still to come
 function speak(text, polite = false) {
   const mine = ++saying,
@@ -368,6 +375,7 @@ function speak(text, polite = false) {
   const play = i => {
     if (mine !== saying) return;
     talking = i < files.length;
+    onAir = talking ? { text, pieces, i } : null;
     if (!talking) return;
     clip.src = files[i];
     clip.onended = () => play(i + 1);

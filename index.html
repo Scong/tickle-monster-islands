@@ -9,7 +9,7 @@
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐸</text></svg>"
     />
     <!-- the same number as VERSION below, or browsers keep the old styles -->
-    <link rel="stylesheet" href="style.css?v=84" />
+    <link rel="stylesheet" href="style.css?v=85" />
   </head>
   <body>
     <main id="lobby">
@@ -131,7 +131,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 84;
+      const VERSION = 85;
       let lost = false;
       addEventListener('load', () => {
         try {
@@ -162,6 +162,7 @@
         'js/state',
         'js/start',
         'js/play',
+        'js/reader',
         'js/quests',
         'js/draw',
         'js/goal',

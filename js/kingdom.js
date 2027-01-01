@@ -141,7 +141,7 @@ const SPOTS = [
   [226, 34],
   [136, 28],
 ]; // mine is at the front, in the middle
-const MINI = 0.25;
+const MINI = 0.2;
 let miniature = false; // no name tags inside the little islands
 function castleArt(level) {
   return textured('our-castle-' + level, 112, 88, r => {
@@ -237,7 +237,7 @@ function drawKingdom(t) {
   kin.forEach((p, i) => {
     const [x, y] = SPOTS[i];
     ctx.save();
-    ctx.translate(x - 132 * MINI, y - 100 * MINI);
+    ctx.translate(x - 170 * MINI, y - 127 * MINI);
     ctx.scale(MINI, MINI);
     drawIsland(p, t + i * 7);
     ctx.restore();

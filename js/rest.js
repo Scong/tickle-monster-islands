@@ -29,12 +29,33 @@ function offerRest() {
   session.played = 0;
   offerStop('You read a lot! Time for a rest? It is all saved.');
 }
+// One tap, if they like, to say how it was: for the grown-up page.
+const FELT = { '😀': 'fun', '😐': 'so-so', '😣': 'hard' };
+function howWasIt() {
+  const row = rowOf(
+    ...Object.entries(FELT).map(([face, word]) =>
+      button(
+        face,
+        () => {
+          logEvent('felt', word);
+          save();
+          beep(660, 880);
+          row.replaceChildren(text(`${face} Thank you!`));
+        },
+        word,
+      ),
+    ),
+  );
+  row.prepend(text('How was it?'));
+  return row;
+}
 // Always asks first, so a stray tap never ends a game.
 function offerStop(say) {
   const door = world.door; // the secret door was asking there, and it asks again after this
   $('rest').replaceChildren(
     Object.assign(document.createElement('b'), { textContent: `🌙 ${say}` }),
     ...(isHost && guests.size ? [text('This is your game, so it stops for your friends too.')] : []),
+    howWasIt(),
     button('💾 Save and stop', stopHere),
     button('▶ Play on', () => {
       $('rest').hidden = true;

@@ -80,7 +80,17 @@ const {
   bookQuestion,
   FINALE,
   DISHES,
+  sentencesDue,
+  oftenAsked,
+  wordLists,
+  stuckAfter,
+  wrongPlaces,
+  inShort,
+  SAID,
+  missingWord,
   SONGS,
+  STYLES,
+  VOICES,
   SONG_BARS,
   BAR,
   barOf,
@@ -577,7 +587,7 @@ for (let level = 1; level <= 13; level++)
     const L = levelAt(level, part);
     assert(L.newest([...L.words, ...L.more]).length >= 5, partName(level, part) + ' has new words');
     assert(
-      L.newest(L.fill).length >= 5 && ((level === 1 && !part) || L.newest(L.silly).length >= 5),
+      L.newest(L.fill).length >= 5 && ((level === 1 && part < 3) || L.newest(L.silly).length >= 5),
       partName(level, part) + ' has new sentences',
     );
     for (let i = 0; i < 200; i++) {
@@ -595,11 +605,108 @@ assert.equal(
   43,
 );
 assert.deepEqual(
-  [T(6), T(5), [...T(5), false, true], [...F(2), ...T(5)], F(5), [...F(4), true], F(4), [...F(4), ...T(3)], [...F(3), ...T(4)]].map(
-    partMove,
-  ),
-  [1, 0, 1, 0, -1, -1, 0, -1, 0],
+  [
+    T(6), // six in a row, alone
+    T(5),
+    [...T(5), false, ...T(2)],
+    [...F(2), ...T(5), false, ...T(3)],
+    [false, ...T(4), false, ...T(4)], // eight of ten
+    Array(10).fill(SAID), // the button said the sounds every time
+    [...Array(5).fill(SAID), ...T(5)],
+    F(6),
+    [...F(5), true],
+    F(5),
+    [...F(7), ...T(3)],
+    [...F(6), ...T(4)],
+  ].map(partMove),
+  [1, 0, 0, 1, 1, 0, 1, -1, -1, 0, -1, 0],
 );
+// Heart words: shown first, then asked, and only three new ones at a time. After a miss it is shown again.
+{
+  const row = (word, missed, notes = '') => [29980000, 'read:1.1', 'heart', 20, missed, notes, missed ? `${word} > ${word} > x` : word],
+    hearts = () =>
+      Array.from({ length: 400 }, () => makeQuestion('read', 1, null, [], [], false, [], 1)).filter(q => q.ask.startsWith('❤️'));
+  assert(hearts().every(q => q.teach && q.prompt === q.answer) && new Set(hearts().map(q => q.answer)).size === 3);
+  const [one] = hearts().map(q => q.answer);
+  stats.log = cleanLog([row(one, 0, 't')]);
+  assert(hearts().some(q => q.answer === one) && hearts().every(q => q.answer !== one || !q.teach));
+  stats.log = cleanLog([row(one, 0, 't'), row(one, 1)]);
+  assert(hearts().every(q => q.answer !== one || q.teach));
+  stats.log = cleanLog([row(one, 0, 't'), row(one, 0), row(one, 0)]);
+  assert.equal(new Set(hearts().map(q => q.answer)).size, 4, 'a known one makes room for the next');
+  stats.log = [];
+}
+// A missed sentence comes back as its word, and as itself once that went well. True or silly waits for the later parts.
+{
+  const due = (key, box) => [{ key, level: 1, sub: 'read', box }],
+    back = (d, part = 1) =>
+      Array.from({ length: 300 }, () => makeQuestion('read', 1, null, [], d, false, [], part)).filter(q => q.comeback),
+    { text, word } = LEVELS[0].fill.find(x => missingWord(1, x.text));
+  assert(back(due(text, 0)).every(q => q.key === text && q.drill === word && q.prompt !== text));
+  assert(back(due(text, 1)).length > 50 && back(due(text, 1)).every(q => q.prompt === text));
+  assert.equal(back(due(LEVELS[0].silly[0].text, 1)).length, 0);
+  assert(back(due(LEVELS[0].silly[0].text, 1), 3).length > 50);
+}
+// The next level waits for two sentences read with no voice, in the last step of levels 1 to 5 only.
+{
+  const row = (kind, notes = '', missed = 0, step = 'read:2.6') => [29980000, step, kind, 20, missed, notes, 'x', 3, 1];
+  hist.read = Array(8).fill(true);
+  stats.log = cleanLog([row('hear'), row('gap', 'h'), row('gap', '', 1), row('silly', 'w'), row('gap', '', 0, 'read:2.1')]);
+  assert(sentencesDue(2) && !sentencesDue(2, 3) && !sentencesDue(6));
+  const some = Array.from({ length: 300 }, () => makeQuestion('read', 2, null)).filter(x => ['sentence', 'story'].includes(x.style));
+  assert(some.length > 200, 'so more of them come');
+  stats.log = cleanLog([row('silly', 'w'), row('riddle', 's')]);
+  assert(!sentencesDue(2));
+  hist.read = [];
+  stats.log = [];
+  assert.equal(
+    oftenAsked(
+      cleanLog([
+        [1, 'read:2', 'gap', 9, 0, 'w', '', 3, 1, '', 0, 'rock sat'],
+        [1, 'read:2', 'gap', 9, 0, 'w', '', 3, 1, '', 0, 'rock'],
+      ]),
+    ),
+    'rock 2, sat',
+  );
+}
+// What the report says about words: known after two days, still right later, and where in the word a wrong pick differs.
+{
+  const at = (day, word, missed = 0, notes = '', kind = 'hear') => [
+      20000 * 1440 + day * 1440,
+      'read:1.1',
+      kind,
+      20,
+      missed,
+      notes,
+      missed ? `${word} > ${word} > pen` : word,
+      3,
+      1,
+      missed ? '213' : '',
+      2,
+    ],
+    log = cleanLog([
+      at(0, 'old', 1), // before right answers said their word
+      at(1, 'cat'),
+      at(2, 'cat'),
+      at(2, 'blendhat', 0, 's', 'blend'),
+      at(2, 'hat'),
+      at(2, 'pig', 1),
+      at(2, 'pig', 1),
+      at(3, 'the', 0, 't', 'heart'),
+      at(9, 'cat', 1),
+    ]);
+  assert.deepEqual(wordLists(log.slice(0, -1)), { known: ['cat'], learning: ['hat'], notYet: ['pig'] });
+  assert.deepEqual(
+    [stuckAfter(log, 1), stuckAfter(log, 7)],
+    [
+      [1, 2],
+      [0, 1],
+    ],
+  );
+  assert.deepEqual(wrongPlaces(log), { start: 2, middle: 4, end: 4 }); // old, pig twice and cat, for pen
+  assert(rowLines(log).join('\n').includes('x1 (pig > pig > pen) @2>1>3/3 v2'));
+  assert(numbersText({ log }).includes('Words known, right on two days: 0') && inShort([]).length === 1);
+}
 for (const L of LEVELS.slice(8))
   for (const { word } of L.words) {
     assert(meaning(word), `${word} needs a meaning`);
@@ -749,7 +856,7 @@ for (const a of every)
       ))
         assert(
           leg.long > 0 &&
-            [leg.from, leg.to].every(s => s.walk || s.place !== undefined || (s.x >= 26 && s.x <= 246 && s.y >= 56 && s.y <= 182)),
+            [leg.from, leg.to].every(s => s.walk || s.place !== undefined || (s.x >= 26 && s.x <= 322 && s.y >= 56 && s.y <= 234)),
           `${a} then ${b}`,
         );
 assert.deepEqual(
@@ -845,8 +952,8 @@ for (const sub of ['sounds', 'read', 'math', 'science', 'world'])
   assert.equal(told.length, 3);
   assert(/6 minutes, 1 answers, 0% .*missed 1 of the last 1, left with a puzzle open \(lock\), tapped Stop/.test(told[1]), told[1]);
   assert.deepEqual(puzzleRows(plays), [
-    'order: came up 1, solved 1, about 240 s, wrong picks 2',
-    'lock: came up 1, solved 0, about 0 s, wrong picks 0',
+    'order: came up 1, solved 1, about 240 s, wrong picks 2, own right picks 0',
+    'lock: came up 1, solved 0, about 0 s, wrong picks 0, own right picks 0',
   ]);
   assert(rowLines(plays).join('\n').includes('+2 hear 2s x1 (ship > ship > chip )'));
 }
@@ -875,7 +982,7 @@ for (let i = 0; i < 3000; i++) {
   const r = makeQuestion('read', 1, null, [], [], false, [], i % 3);
   if (!r.ask.includes('rhymes')) continue;
   assert(
-    r.opts.every(o => o.word === r.answer || o.word[0] !== r.prompt[0]) && r.opts.length === 3,
+    r.talk && r.say.includes(r.answer) && r.opts.every(o => o.word === r.answer || o.word[0] !== r.prompt[0]) && r.opts.length === 3,
     `${r.prompt}: ${r.opts.map(o => o.word)}`,
   );
 }
@@ -944,7 +1051,7 @@ assert.equal(makeQuest(['mystery'], makeMap(1, 0, 'maze'), 0)[0].type, 'mystery'
   assert(near(first.filter(x => x.key.startsWith('blend')).length, 0.4), 'it starts with what Sounds ended with');
   const hearts = first.filter(x => x.heart);
   assert(hearts.length < 170 && new Set(hearts.map(x => x.key)).size <= 4, 'a few heart words, and the same ones');
-  const due = [{ key: 'A map can dig.', level: 1 }],
+  const due = [{ key: 'Fig can ___ a pit.', level: 1, box: 1 }],
     back = part =>
       Array.from({ length: 300 }, () => makeQuestion('read', 1, null, [], due, false, [], part)).filter(x => x.comeback).length;
   assert(back(0) === 0 && back(1) > 60, 'missed words wait until the first part is done');
@@ -961,7 +1068,7 @@ assert.equal(makeQuest(['mystery'], makeMap(1, 0, 'maze'), 0)[0].type, 'mystery'
   Object.assign(globalThis, { calm: false, today: () => 50 }); // these live in files that need a page
   for (const t of [0, 30, 100, 977]) {
     const at = Array.from({ length: 18 }, (_, i) => strolling(room, i, t));
-    assert(at.every(([a, b]) => a > 30 && a < 246 && b > 60 && b < 182));
+    assert(at.every(([a, b]) => a > 30 && a < 322 && b > 60 && b < 234));
   }
   assert.equal(pathsOf(town).length, 10, 'ten things and Pip: ten paths');
   assert.equal(pathsOf({ home: 0, floors: 0, decor: { spots: [] } }).length, 0);
@@ -1043,7 +1150,7 @@ assert.deepEqual(
 );
 assert.deepEqual(cleanKitchen({ crops: [9, 99, -1, 'x'], snack: 500 }).crops, [9, 0, 0, 0, 0, 0]);
 // Songs: whole bars of the same length, real steps and chords, no two alike, and every note stays in its bar and can be heard.
-assert(new Set(SONGS.map(s => s.name + s.a + s.b)).size === SONGS.length && SONGS.length === 10);
+assert(new Set(SONGS.map(s => s.name + s.a + s.b)).size === SONGS.length && SONGS.length === 12);
 for (const s of SONGS) {
   const bars = [s.a, s.b].flatMap(([tune, chords]) => {
     assert(/^[1-7]{4}$/.test(chords) && tune.split(' ').length === 4, s.name);
@@ -1054,8 +1161,12 @@ for (const s of SONGS) {
     s.name,
   );
   for (let n = 0; n < SONG_BARS; n++)
-    for (const [when, hz, long] of barOf(s, n))
-      assert(when >= 0 && when + long <= BAR + 0.01 && hz > 60 && hz < 1400, `${s.name} ${n}: ${hz}`);
+    for (const style of STYLES)
+      for (const [when, hz, long, much, voice] of barOf(s, n, style))
+        assert(
+          when >= 0 && when + long <= BAR + 0.01 && hz > 60 && hz < 2800 && much <= 1 && VOICES[voice],
+          `${s.name} ${style.name} ${n}: ${hz}`,
+        );
 }
 assert.equal(Math.round(pitch({ low: 262, scale: 'major' }, 8)), 524, 'step 8 is the first one again, higher');
 // Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.

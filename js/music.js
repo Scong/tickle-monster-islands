@@ -1,15 +1,18 @@
 // Playing the songs. It is off until somebody turns it on, it is soft where there is reading to do, and it waits while a voice is talking.
 
 let song = -1, // the one picked for home, or -1 for no music
+  style = 0, // how it is played, everywhere
   onNow = null, // { n: the song, bar, at: when that bar starts }
   loud = null; // one knob for all of it
 try {
   song = Number(localStorage.tickleSong ?? -1);
   if (!SONGS[song]) song = -1;
+  style = int(Number(localStorage.tickleStyle ?? 0), STYLES.length - 1);
 } catch {}
 // The songs this player has: Pip's from the start, and one from each friend.
 const mySongs = () => [
   PIP_SONG,
+  ...OLD_SONGS,
   ...neighbors(),
   ...(metFig() ? [SHIP_SONG] : []),
   ...(metPuff() ? [CLOUD_SONG] : []),
@@ -34,19 +37,42 @@ const nextSong = () => {
   const mine = mySongs();
   return mine[(mine.indexOf(song) + 1) % mine.length];
 };
-function playNote([when, hz, long, much, wave], from) {
-  const o = audio.createOscillator(),
+function nextStyle() {
+  style = (style + 1) % STYLES.length;
+  try {
+    localStorage.tickleStyle = style;
+  } catch {}
+}
+function playNote([when, hz, long, much, name], from) {
+  const v = VOICES[name],
     g = audio.createGain(),
-    t = from + when;
-  o.type = wave;
-  o.frequency.value = hz;
-  const top = much * (wave === 'square' ? 0.022 : 0.05); // a square wave sounds louder
+    t = from + when,
+    end = t + Math.max(0.14, long),
+    top = much * v.much;
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(top, t + 0.015);
-  g.gain.exponentialRampToValueAtTime(0.0005, t + Math.max(0.12, long * 0.95));
-  o.connect(g).connect(loud);
-  o.start(t);
-  o.stop(t + Math.max(0.14, long));
+  g.gain.linearRampToValueAtTime(top, t + Math.min(v.rise, long / 3));
+  if (v.held) g.gain.setValueAtTime(top, Math.max(t + Math.min(v.rise, long / 3), end - 0.1));
+  g.gain.exponentialRampToValueAtTime(0.0005, end - 0.005);
+  if (v.dull) {
+    const f = Object.assign(audio.createBiquadFilter(), { type: 'lowpass' });
+    f.frequency.value = v.dull;
+    g.connect(f).connect(loud);
+  } else g.connect(loud);
+  for (const [times, part] of v.over
+    ? [
+        [1, 1],
+        [v.over, 0.2],
+      ]
+    : [[1, 1]]) {
+    const o = audio.createOscillator(),
+      soft = audio.createGain();
+    o.type = v.wave;
+    o.frequency.value = hz * times;
+    soft.gain.value = part;
+    o.connect(soft).connect(g);
+    o.start(t);
+    o.stop(end);
+  }
 }
 function playOn() {
   if (!audio || audio.state !== 'running') return;
@@ -66,7 +92,7 @@ function playOn() {
   }
   if (onNow.at < audio.currentTime) onNow.at = audio.currentTime + 0.05; // the page was asleep
   if (onNow.at > audio.currentTime + 0.4) return;
-  for (const x of barOf(SONGS[onNow.n], onNow.bar)) playNote(x, onNow.at);
+  for (const x of barOf(SONGS[onNow.n], onNow.bar, STYLES[style])) playNote(x, onNow.at);
   onNow.at += BAR;
   if (++onNow.bar < SONG_BARS) return;
   // then another one, so nobody hears the same song all day
@@ -86,6 +112,9 @@ function songRow() {
   };
   return rowOf(
     button(song < 0 ? '🎵 Music' : '🔇 Stop music', () => redraw(song < 0 ? mySongs()[0] : -1)),
+    ...(song < 0
+      ? []
+      : [button(`${STYLES[style].icon} ${STYLES[style].name} ▶`, () => (nextStyle(), redraw(song)), 'Another way to play it')]),
     ...(song < 0 || mySongs().length < 2
       ? []
       : [button(`${SONGS[song].icon} ${SONGS[song].name} ▶`, () => redraw(nextSong()), 'Another song')]),

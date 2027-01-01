@@ -9,6 +9,11 @@ const X = cell => ((cell % W) + 1.5) * T,
 let zoom = 1, // 2 with the magnifying glass
   VIEW_W = 17 * T, // how much of the island fits on the screen
   VIEW_H = 12 * T;
+// A home island is bigger than the screen, so it is drawn a little smaller. Its picture is this big.
+const HOME_ZOOM = 0.8,
+  ISLE_W = (17 * T) / HOME_ZOOM,
+  ISLE_H = (12 * T) / HOME_ZOOM,
+  ISLE_LAND = [24, 32, 292, 190]; // x, y, wide and tall
 function setZoom(z) {
   zoom = z;
   VIEW_W = (17 * T) / zoom;
@@ -236,7 +241,9 @@ function frame(now) {
   if (!world && !visit) return drawPreview(t);
   if ($('game').hidden) return;
   if (visit) {
-    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    const fits = visit === 'kingdom' ? 1 : HOME_ZOOM;
+    if (zoom !== fits) setZoom(fits);
+    ctx.setTransform(SCALE * zoom, 0, 0, SCALE * zoom, 0, 0);
     ctx.imageSmoothingEnabled = false;
     return drawHome(t);
   }
@@ -275,6 +282,7 @@ function frame(now) {
   drawLight();
   drawStars(dt);
   drawBits(dt);
+  if (trick) drawTrick();
   if (twistOf(world.island)?.dark) drawNight(t);
 }
 // Night rounds: everyone carries a light, and the monster, the rainbow and the signs glow.

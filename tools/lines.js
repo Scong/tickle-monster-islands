@@ -54,7 +54,17 @@ for (const { opts } of [...G.BOOK[0], ...G.TALES[0].flatMap(x => x.pages), ...G.
 add(G.FIRST_PAGE);
 [...G.DISHES.flatMap(d => d.ways.flatMap(w => w.steps.map(s => s.say))), ...G.TASTES, G.FEAST].forEach(add);
 Object.values(G.FINALE).flat(2).forEach(add);
-add('Again! Again!');
+// Each word of the sentences and stories up to level 5, as any of them can be tapped.
+const wordsIn = text =>
+  (text.replace(/’/g, "'").match(/[a-z]+(?:'[a-z]+)*/gi) || []).map(x => (/^i$/i.test(x) ? 'I' : x.toLowerCase())).forEach(add);
+for (const L of G.LEVELS.slice(0, 5))
+  for (const x of [...L.fill, ...L.silly, ...L.riddles, ...L.stories]) wordsIn([x.text, ...(x.qs || []).map(y => y.ask)].join(' '));
+for (const k of [0, 1]) {
+  for (const p of [...G.BOOK[k], ...G.TALES[k].flatMap(x => x.pages)]) wordsIn(p.text);
+  for (const two of G.TALKS) for (const t of two) t[k].forEach(x => wordsIn(x.text));
+}
+// Every spoken rhyme in reading, as some of them hardly ever come up.
+for (const x of [...G.LEVELS[0].words, ...G.LEVELS[0].more]) if (G.canRhyme(x.word)) add(`Which word rhymes with ${x.word}?`);
 add('I will help you!');
 for (const x of G.SECRETS.flat()) [G.secretText(x), G.secretText(x, 'something'), '/sh/. /ch/. /th/.'].forEach(add);
 for (const band of G.FAKES) Object.keys(band).forEach(add);

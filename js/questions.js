@@ -958,7 +958,9 @@ function sentenceQuestion(kind, i, level) {
   }
 }
 // A word to learn by heart: heard, then tapped or spelled.
-function heartQuestion(i, level, easy = false) {
+function heartQuestion(i, level, teach = false) {
+  const tries = heartTries(stats.log, i.word),
+    easy = level <= 3 && tries.filter(r => !r[4]).length < 2; // look-alikes and spelling only once the word is known a little
   const base = {
     key: i.word,
     answer: i.word,
@@ -970,19 +972,18 @@ function heartQuestion(i, level, easy = false) {
     free: true,
     talk: true,
   };
-  if (!easy && i.word.length > 2 && i.word.length < 7 && Math.random() < 0.35)
-    return { ...base, ask: '❤️ Heart word! Listen. Spell it!', hard: true, tiles: shuffle([...i.word]) };
   const near = [...HEARTS.slice(0, level), LEVELS.slice(0, level).flatMap(l => [...l.words, ...(l.more || [])].map(x => x.word))]
     .flat()
     .filter(x => x !== i.word && !alike(x, i.word))
     .map(x => [looksLike(x, i.word) + Math.random(), x])
-    .sort((a, b) => (easy ? a[0] - b[0] : b[0] - a[0])) // look-alikes only once the word is known a little
+    .sort((a, b) => (easy ? a[0] - b[0] : b[0] - a[0]))
     .slice(0, 5);
-  return {
-    ...base,
-    ask: '❤️ Heart word! Listen. Tap it.',
-    opts: [i.word, ...shuffle(near.map(x => x[1])).slice(0, 2)].map(word => ({ word })),
-  };
+  const opts = [i.word, ...shuffle(near.map(x => x[1])).slice(0, 2)].map(word => ({ word }));
+  if (teach && easy && (!tries.length || tries.at(-1)[4]))
+    return { ...base, ask: '❤️ This is a heart word. Look and listen. Tap it.', prompt: i.word, teach, opts };
+  if (!easy && i.word.length > 2 && i.word.length < 7 && Math.random() < 0.35)
+    return { ...base, ask: '❤️ Heart word! Listen. Spell it!', hard: true, tiles: shuffle([...i.word]) };
+  return { ...base, ask: '❤️ Heart word! Listen. Tap it.', opts };
 }
 // The hard levels: the word is typed.
 function typedQuestion(base, i, mode) {
@@ -1005,10 +1006,23 @@ function typedQuestion(base, i, mode) {
 // part: how much of the level has been taught. All of it, if left out.
 // The very first part of reading comes straight after Sounds, so it starts with what was just learned: a word, its sounds, and pictures.
 const isBridge = (level, part) => level === 1 && part === 0;
-const BRIDGE = 0.4; // how many are like that
+const BRIDGE = [0.4, 0.3, 0.2]; // how many are like that, in the first parts
+// Heart words come three at a time: the ones known by now, and the next three. The first time, and after a miss, the word is shown and said first.
+const HEARTS_AT_ONCE = 3,
+  TEACH_TO = 3; // the last level that works like this
+function heartsNow(list) {
+  const last = i => heartTries(stats.log, i.word),
+    known = i =>
+      last(i).length > 1 &&
+      last(i)
+        .slice(-2)
+        .every(r => !r[4]),
+    fresh = list.filter(i => !known(i)).slice(0, HEARTS_AT_ONCE);
+  return fresh.length && Math.random() < 0.75 ? fresh : list.filter(i => known(i) || fresh.includes(i));
+}
 function readQuestion(level, last, want, boss, part) {
   const bridge = !want && isBridge(level, part);
-  if (bridge && Math.random() < BRIDGE) return blendQuestion(BLEND + 1, last, levelAt(level, part).words);
+  if (!want && level === 1 && Math.random() < BRIDGE[part]) return blendQuestion(BLEND + 1, last, levelAt(level, part).words);
   const L = levelAt(level, want ? undefined : part),
     newer = a => {
       const some = L.newest?.(a) || [];
@@ -1025,7 +1039,7 @@ function readQuestion(level, last, want, boss, part) {
     ? ['fill', 'silly', 'riddles'].find(k => find(L[k])) || 'word'
     : dice < (boss ? 0.3 : 0.12) && L.stories.length > 2
       ? 'stories'
-      : dice < (L.fillRate || 0.45)
+      : dice < (sentencesDue(level, part) ? 0.9 : L.fillRate || 0.45)
         ? shuffle(['fill', 'silly', 'riddles'].filter(k => L[k]?.length > 2))[0]
         : 'word';
   if (kind === 'stories') return storyQuestion(fresh(L.stories));
@@ -1033,7 +1047,7 @@ function readQuestion(level, last, want, boss, part) {
   const known = want && L.heart?.find(x => x.word === want);
   // To begin with there are few heart words, and always the same ones, so they can be learned.
   if (known || (!want && L.heart && Math.random() < (bridge ? 0.15 : 0.3)))
-    return heartQuestion(known || fresh(bridge ? L.heart.slice(0, 4) : L.heart), level, bridge);
+    return heartQuestion(known || (level > TEACH_TO ? fresh(L.heart) : rested(heartsNow(L.heart), x => x.word)), level, !want);
   const all = [...L.words, ...(L.more || [])],
     i = (want && find(all)) || fresh(Math.random() < 0.6 ? L.words : all),
     base = { key: i.word, answer: i.word, say: i.word, after: i.word, means: level >= 9 && !L.mode?.includes('def') && meaning(i.word) };
@@ -1083,6 +1097,8 @@ function wordQuestion(base, i, level, all, L) {
       prompt: i.word,
       answer: p.word,
       after: `${i.word}, ${p.word}`,
+      // Hearing it comes before reading it: in level 1 the voice says all of it, as in Sounds.
+      ...(level === 1 && { talk: true, free: true, names: true, lead: `Which word rhymes with ${i.word}?` }),
       // In level 1 the others neither start nor sound like it: cat goes with hat, next to pig. Look-alikes come after that.
       opts: [
         p,
@@ -1150,6 +1166,12 @@ function wordQuestion(base, i, level, all, L) {
         ]
       : []),
   ])[0];
+}
+// A missed sentence comes back as its missing word first. Once that goes well, the whole sentence comes again on a later day.
+function missingWord(level, text) {
+  const L = LEVELS[level - 1],
+    word = L.fill.find(x => x.text === text)?.word.toLowerCase();
+  return level <= 3 && [...L.words, ...(L.more || []), ...(L.heart || [])].some(x => x.word === word) ? word : '';
 }
 // Turns a question into: is this right? The true one is q.prompt, the false one is lie.
 function yesNo(q, lie) {
@@ -1264,16 +1286,24 @@ function makeQuestion(subject, level, last, review = [], due = [], boss = false,
   // Missed words wait until the first part is done: there can be a lot of them, from when it was all too hard.
   const again =
     !(subject === 'read' && isBridge(level, part)) && Math.random() < 0.4
-      ? shuffle(due.filter(d => (d.sub || 'read') === subject && d.key !== last?.key))[0]
+      ? shuffle(
+          due.filter(
+            d =>
+              (d.sub || 'read') === subject &&
+              d.key !== last?.key &&
+              !(subject === 'read' && sillyWaits(level, part) && LEVELS[0].silly.some(x => x.text === d.key)),
+          ),
+        )[0]
       : null;
   if (again) {
-    const q =
-      subject !== 'read'
-        ? factQuestion(subject, again.level, last, again.key)
-        : own.includes(again.key)
-          ? ownQuestion(again.key, own)
-          : readQuestion(again.level, last, again.key);
-    return { ...q, subject, level: again.level, comeback: true, opts: q.opts && shuffle(q.opts) };
+    const drill = subject === 'read' && !again.box && missingWord(again.level, again.key),
+      q =
+        subject !== 'read'
+          ? factQuestion(subject, again.level, last, again.key)
+          : own.includes(again.key)
+            ? ownQuestion(again.key, own)
+            : readQuestion(again.level, last, drill || again.key);
+    return sayAll({ ...q, key: again.key, drill, subject, level: again.level, comeback: true, opts: q.opts && shuffle(q.opts) });
   }
   const next = () =>
     subject === 'read'

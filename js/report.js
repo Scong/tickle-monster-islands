@@ -81,7 +81,7 @@ function climbPanel(st) {
       el('li', '', [
         el('b', name),
         el('br'),
-        `${r.pct}% right · ${r.n} answers · ${r.secs} s each · help ${r.help}%${note ? ` · ${note}` : ''}`,
+        `${r.pct}% right alone · ${r.first}% with or without help · ${r.n} answers · ${r.secs} s each · help ${r.help}%${note ? ` · ${note}` : ''}`,
       ]);
   if (!st.log.length) {
     p.append(el('p', 'Nothing yet. It fills up from the next game on.'));
@@ -91,9 +91,10 @@ function climbPanel(st) {
     kinds = kindRows(st.log)
       .filter(r => r.n >= 5)
       .slice(0, 5),
-    [fast, wrong] = fastWrong(st.log);
+    [fast, wrong] = fastWrong(st.log),
+    words = wordLists(st.log);
   p.append(
-    el('p', 'The newest steps. “Right” means the first time, with nothing read aloud:'),
+    el('p', 'The newest steps. “Right alone” means the first time, with nothing read aloud:'),
     el(
       'ul',
       '',
@@ -121,6 +122,11 @@ function climbPanel(st) {
           ),
         ]
       : []),
+    ...[
+      ['✅ Words known, right on two days', words.known],
+      ['🌱 Words being learned', words.learning],
+      ['💪 Words not right yet', words.notYet],
+    ].flatMap(([title, list]) => (list.length ? [el('p', `${title} (${list.length}): ${list.slice(-40).join(', ')}`)] : [])),
     el('p', 'The newest plays:'),
     el(
       'ul',

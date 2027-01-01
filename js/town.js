@@ -93,7 +93,7 @@ const builtOn = p => [
 // How badly somebody standing at x, y is hidden by things, or hides them.
 const crowded = (things, x, y) =>
   things.reduce((n, b) => n + (Math.abs(x - b.x) < b.w / 2 + 11 && y > b.y - b.h && y - 24 < b.y ? (b.y > y ? 3 : 2) : 0), 0);
-const PLACES = Array.from({ length: 20 * 14 }, (_, i) => [50 + (i % 20) * 9.8, 70 + Math.floor(i / 20) * 7.6]);
+const PLACES = Array.from({ length: 27 * 20 }, (_, i) => [50 + (i % 27) * 9.8, 70 + Math.floor(i / 27) * 7.6]);
 // Places to stand for you, for Fig, and for n friends: in the open, and as far from each other as can be.
 function findRoom(p, n) {
   const things = builtOn(p),
@@ -133,7 +133,7 @@ function strolling({ friends }, i, t) {
 function pathsOf(p) {
   const left = builtOn(p)
       .filter(b => !b.plant)
-      .map(b => [b.x, Math.min(168, b.y + 2)]),
+      .map(b => [b.x, Math.min(220, b.y + 2)]),
     joined = left.splice(0, 1),
     paths = [];
   while (left.length) {
@@ -153,7 +153,7 @@ function drawPaths(p) {
   const key = [p.home, p.floors, p.decor.land, p.decor.spots].join();
   if (pathArt.size > 30) pathArt.clear();
   if (!pathArt.has(key)) {
-    const c = Object.assign(document.createElement('canvas'), { width: VIEW_W, height: VIEW_H }),
+    const c = Object.assign(document.createElement('canvas'), { width: ISLE_W, height: ISLE_H }),
       g = c.getContext('2d'),
       dirt = LANDS[p.decor.land][2],
       dots = pathsOf(p).flatMap(([[ax, ay], [bx, by]]) => {
@@ -341,7 +341,7 @@ const ALL_SPOTS = PLANT_AT + PLANTS.length;
 function findBed(p) {
   const things = [...builtOn(p), { x: YOU_AT[0], y: YOU_AT[1], w: 30, h: 30 }, { x: FIG_AT[0], y: FIG_AT[1], w: 20, h: 28 }],
     score = ([x, y]) => -60 * crowded(things, x, y) + 0.3 * Math.hypot(x - YOU_AT[0], y - YOU_AT[1]);
-  return PLACES.filter(([x]) => x < 230).reduce((a, b) => (score(b) > score(a) ? b : a));
+  return PLACES.filter(([x]) => x < 304).reduce((a, b) => (score(b) > score(a) ? b : a));
 }
 // The spots on an island, with a place for each plant that has none yet.
 const beds = new Map();
