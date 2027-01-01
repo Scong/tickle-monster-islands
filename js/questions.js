@@ -126,11 +126,11 @@ const LEVELS = [
              The spider is ___ the bed. | under ever other
              The shark swam in the ___ water. | dark dirt dart
              The dragon ate my ___! | dinner thinner sooner
-             It is ___ to pet a horse. | better butter batter
+             I was sick, but now I feel ___. | better butter batter
              The parrot sat on my ___. | shoulder solder colder
              I put a ___ on my letter. | sticker sicker stuck
              The zebra ran ___ than the camel. | faster fester feaster
-             Turn the ___ to open the jar. | cover clover corner
+             Pull the ___ over the bed. | cover clover corner
              The robot is in the ___. | corner born torn`),
     silly: silly(
       '+A tiger has fur.|-A turtle can win a car race.|+A lemon is sour.|-A pencil is a kind of lizard.|+You can climb a ladder.|-A carrot barks at spiders.|+A cactus has sharp parts.|-A hammer is good for brushing hair.|+A rocket can go into space.|-A rabbit has seven ears.',

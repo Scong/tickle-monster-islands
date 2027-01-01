@@ -12,8 +12,8 @@ const LEVEL_PARTS = [
         Dad ran to the ___. | van sad had
         The cat ___ to me. | ran hat jam
         He has jam and ___. | ham had ran
-        The bag was ___. | fat ran hat
-        I can ___ the mat. | tap hat sad
+        The pig was ___. | fat ran hat
+        I can ___ the pan. | tap hat sad
         She had a ___ and a cap. | hat sad ran
         Dad was ___ at the rat. | mad map ham`,
       silly:
@@ -53,7 +53,7 @@ const LEVEL_PARTS = [
     {
       name: 'll and ss, as in bell',
       teaches: /ll|ss|ff|zz/,
-      fill: `Fig fell off the ___. | hill will fill
+      fill: `Fig ran up the ___. | hill will fill
         I ___ get on the bus. | will well hill
         The mud is a big ___. | mess miss mass
         Did you ___ the dog to sit? | tell fell bell
@@ -68,7 +68,7 @@ const LEVEL_PARTS = [
       name: 'ck, as in duck',
       teaches: /ck|qu/,
       fill: `The duck can ___. | quack quick quit
-        Gus has a ___ on his back. | pack pick peck
+        Put the lunch in my ___. | pack pick peck
         The dog will ___ me. | lick luck lock
         The hen can ___ at a bug. | peck pack puck
         He is ___ in bed. | sick sack sock
@@ -164,7 +164,7 @@ const LEVEL_PARTS = [
       fill: `I can ___ a bike. | ride rid side
         The cat will ___ in the box. | hide hid hike
         It is ___ to go to bed. | time Tim tame
-        I ___ cake a lot. | like lick lake
+        I ___ you a lot. | like lime lake
         She has ___ kites and I have six. | nine line lime
         Gus and Fig sat in a ___ to get lunch. | line lime lane
         Take a big ___ of the cake. | bite bit bike`,

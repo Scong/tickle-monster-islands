@@ -133,13 +133,13 @@ const MORE = [
       You tug it on your leg. | sock ship bell
       It can quack. | duck moth fish
       You can get on it and go fishing. | ship shed dish
-      A king has it on, but it is not a hat. | ring bath lock
+      A king had ten of them on. He had to tug to get them off! | ring bath lock
       You get in it to wash. | bath chip bell
       It shuts a box so no one can get in. | lock sock luck
       It is a baby hen. | chick ship rash
       An egg has it. A nut has it. | shell sack neck
       It rings. Ding dong! | bell rock wing
-      You had eggs. Then you get this. | lunch cloth shed
+      Pack it in a bag. Then, yum, yum! | lunch cloth shed
       A duck has it to get up, up, up. | wing chin path`,
     fill: `The moth has a thin ___. | wing wish wick
       Pack a bag for Fig and her ___. | lunch lock much
@@ -173,7 +173,7 @@ const MORE = [
       It is in the sand and can pinch you. | crab plum lamp
       Eggs rest in it. | nest gift truck
       It helps you see when the sun is not up. | lamp drum belt
-      You get it when you are six! | gift pond brick
+      It is in a box, and it is just for you! | gift pond brick
       It has ten legs and can snap. | crab skunk frog`,
     fill: `Do not ___ on the wet step! | slip slap clip
       A bug went up the plant ___. | stem step stamp
@@ -330,7 +330,7 @@ const MORE = [
       '+A snowman can melt.|-A pancake can play football.|+You can unlock a door.|-A useless tool is very helpful.|+A teacher works in a school.|-A fearless cat is afraid of everything.|+You can refill an empty cup.|-You can untie a rainbow.|+A player can be careful.|-A snail is the fastest animal.|+A careless cook can burn dinner.|-The darkness is bright and sunny.|+Popcorn is made from corn.|-You brush your teeth with a keyboard.',
     stories: `Gum Gus is a forgetful baker. He made a cake with no sugar. He remade it with no eggs. At last he reread the recipe slowly, and the cake was wonderful. # What did he forget first? = sugar|eggs|the pan # What helped him? = reading it again|a new oven|a helper
       Moon Munch dropped his star notebook in the bathtub. He hung each page up to dry, like tiny shirts. The next day it was bumpy, but he could reread it all. # What happened to the notebook? = It got wet.|It got lost.|It was too small. # Could he still read it? = Yes, he could.|No, it was useless.
-      Sand Grump was unlucky. The goats untied his tent, the wind unpacked his suitcase, and a duck sat in his mailbox. Then a rainbow came out, and he smiled. He said it was only a sneeze. # What did the goats do? = untied his tent|unlocked the gate|ate his lunch # How did he really feel at the end? = cheerful|hopeless|sleepy
+      Sand Grump was unlucky. The goats untied his tent, the wind unpacked his suitcase, and a duck sat in his mailbox. Then a rainbow came out. He said it was nothing special, but he smiled until it was gone. # What did the goats do? = untied his tent|unlocked the gate|ate his lunch # How did he really feel at the end? = cheerful|hopeless|sleepy
       A fearless ladybug wanted to cross the playground. Frost Chomp kicked a football that nearly squashed her. She hopped on the next one and rode it all the way! # How did she cross? = on a football|in a backpack|on a sailboat # Which word fits her? = brave|careless|unkind
       Frost Chomp made a snowman with a carrot nose. By sunset it was only a puddle. A rabbit hopped off happily with the carrot. The next day, Frost Chomp built a taller one and gave it two noses. # What happened to the first snowman? = It melted.|It ran away.|It was unlocked. # Why might he use two noses? = One is for the rabbit.|He had lost count.|Snowmen are cold.
       Captain Fig mislaid her telescope. She looked under the bedspread, inside the teapot, and behind the bookcase. Then Gum Gus pointed at her armpit. # Where was the telescope? = under her arm|in the teapot|under the bed # What does mislaid mean? = lost for a while|broken in half|cleaned well`,

@@ -76,6 +76,7 @@ The story is made up. Facts never are. A monster can love history, but history i
 - Text for levels 1 and 2 uses short words that can be sounded out, plus the few heart words taught by then. Levels 3 to 5 add blends and pairs of letters. `test/logic.test.js` checks each letter and page.
 - The mystery words (`UNTAUGHT` in `js/progress.js`) may not appear anywhere else. They show whether reading is really growing, so "mushroom" is not in the game: say "toadstool" or "Pip".
 - Practice text at levels 1 to 5 keeps its spelling pattern first. Then it uses the people of the valley. The stories from level 6 up are about the same people, and there the thinking comes first: what is hinted, what is a joke, what must be true. No practice text names the small cloud, tells a page of the Big Book early, or shows Captain Fig reading.
+- A wrong answer is about the same thing as the question. It is wrong because of what it says, never because it is random, so nobody can pick the right one without reading. Nor may a second answer fit.
 - A miss brings help. It never brings a punishment.
 
 ## Measuring the climb
