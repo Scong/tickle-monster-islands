@@ -25,7 +25,7 @@ setInterval(() => {
   if (world && !document.hidden) session.played++;
 }, 60000);
 function offerRest() {
-  if (session.played < REST_AFTER || !world || !portalOpen() || powerOffer().length || asking()) return; // one thing at a time
+  if (session.played < REST_AFTER || !world || !portalOpen() || powerOffer().length || charms.due || asking()) return; // one thing at a time
   session.played = 0;
   offerStop('You read a lot! Time for a rest? It is all saved.');
 }

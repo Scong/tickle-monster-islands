@@ -6,6 +6,7 @@ A co-op pixel-art learning game for 1 to 6 players, made with dyslexic readers i
 - **The story:** Pip keeps the Big Book, and everyone in the valley lives in it. A storm blew it apart. Each monster you make laugh gives back a page, over 11 islands, with a mystery to solve: who made the storm? (Spoilers are in `js/book.js`.)
 - **Friends:** each monster at home writes letters, and they tell its story in five parts. Reading the letter is how you find out what it wants: something from the chest on your next trip, something built, grown, or taught as a plan. Then it writes back. The next letter comes after the next trip.
 - **More rounds:** all 11 win the golden axe. Then the Big Book ends with a night on the rug, somebody says "Again!", and there are more rounds of 11, each with a twist (surprise moods, night, giants, gem rain, tiny monsters, extra puzzles, then two at a time) and a trophy. Each win also gives a power to keep, one of three, and monsters get a little tougher.
+- **Each trip is different:** a friend comes along and has lost something, the monster you befriend gives you a charm to pick for the round, and you read two signs to choose the way to the next island.
 - **Secret rooms:** tap a finished island on the sea map and finish it again to find the escape room under it, with a wet note from someone. Its locks ask about secret messages you have read. With friends, each clue there is for one player to read out loud. Pages, notes, secret messages and solved mysteries are all kept in the Big Book at home.
 - **Home:** gems build an island that grows from a camp to a kingdom, with a tower that never ends. Plants give a crop after each trip, and Fig's Kitchen turns crops into dishes by reading recipes. Move things, name it, pick the ground, and leave gifts on friends' islands.
 - **Play:** one player starts a game. The others type its 3 secret words. Keep the starter's page open, because that browser runs the world.
@@ -59,6 +60,9 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | `js/kitchen.js`                            | Picking crops, cooking, feasts, and what moves on the big buildings                                        |
 | `js/home.js`                               | Home islands: the four pages, spending gems and visiting friends                                           |
 | `js/powers.js`                             | Powers to keep, one for each round won                                                                     |
+| `js/charms.js`                             | Charms: pick one of three after each monster, for this round only                                          |
+| `js/ways.js`                               | Two ways to the next island, and what each gives                                                           |
+| `js/errand.js`                             | A friend from home who lost something on this island: a riddle, and three things                           |
 | `js/streak.js`                             | Streaks, when they grow, and their prizes                                                                  |
 | `js/weather.js`                            | Waves and storms                                                                                           |
 | `js/playhouse.js`                          | Friends playing on what you build                                                                          |

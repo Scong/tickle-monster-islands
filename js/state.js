@@ -46,6 +46,7 @@ function save() {
     floors,
     wins,
     powers,
+    charms,
     gave,
     castleSeen,
     savedPlans,

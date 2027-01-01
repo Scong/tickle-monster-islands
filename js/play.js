@@ -80,7 +80,7 @@ function ask() {
   firstTry = firstPlace = 0;
   firstWrong = tapped = '';
   voiced = 0;
-  gold = !q.mystery && Math.random() < (hasPower('gold') ? 0.24 : 0.12);
+  gold = !q.mystery && Math.random() < (hasPower('gold') ? 0.24 : 0.12) + 0.08 * charm('clover') + (world.way === 'sun' ? 0.2 : 0);
   $('card').classList.toggle('gold', gold);
   $('ask').textContent = (gold ? '✨ Gold question! ' : q.comeback ? '💪 You can get this one now! ' : '') + q.ask;
   canTap() ? layWords(q.prompt) : ($('prompt').textContent = q.prompt);
@@ -532,7 +532,7 @@ function correct() {
   const leftover = misses && q.opts?.length === 2; // only one button was left
   const run = grew ? streak : 0,
     roll = hasPower('fire') && run === 2 ? 3 : run, // the fire power gets there one sooner
-    bonus = clean ? (hasPower('boots') ? 2 : 0) : hasPower('heart') ? 3 : 0;
+    bonus = clean ? (hasPower('boots') ? 2 : 0) + charm('shoes') : hasPower('heart') ? 3 : 0;
   const won = leftover ? 1 : (stepsFor(clean, roll, misses) + (q.hard && misses < 2 ? 3 : 0) + bonus) * (gold ? 2 : 1);
   steps += won;
   if (!leftover) gave++; // a stone for the family castle
@@ -546,7 +546,7 @@ function correct() {
   else if (q.tale) {
     const [next, end] = turnPage(tale, puzzleLevel());
     tale = next;
-    addGems(end ? 10 : 3);
+    addGems((end ? 10 : 3) + 5 * charm('page'));
     $('say').textContent += end ? ' 📖 The end! +10 💎' : ' 📖 +3 💎 Read on after the next monster!';
   }
   if (clean && !listened && listens < MAX_LISTENS && ++toListen >= LISTEN_EVERY) {
@@ -564,14 +564,17 @@ function correct() {
   const at = actors.me;
   if (at) burst(at.x, at.y - 10, 10 + Math.min(streak, 10) * 3, streak >= 8 ? PARTY : ['#ffe14d', '#fff', '#ffa53d']);
   me = { ...me, streak, right: me.right + 1, firsts: me.firsts + clean, loot: owned.length };
-  if (grew && streak % TOOL_EVERY === 0) {
+  if (clean && !listened) layEgg();
+  if (grew && streak % toolEvery() === 0) {
+    addGems(3 * charm('purse'));
     const t = pick([...TOOLS.keys()].filter(i => !endless(i)));
     tools[t] = Math.min(9, tools[t] + 1);
     toast(`🔥 ${streak} in a row! You got ${t ? 'a' : 'an'} ${TOOLS[t].name}! ${TOOLS[t].does}`);
     beep(659, 880, 1047, 1319);
   }
   if (grew) streakPrize(sub);
-  if (bossAwake()) giveTickles(tickles(clean, roll) + (q.hard && !q.chat ? 1 : 0) + (clean && hasPower('tickle') ? 1 : 0));
+  if (bossAwake())
+    giveTickles(tickles(clean, roll) + (q.hard && !q.chat ? 1 : 0) + (clean ? Number(hasPower('tickle')) + charm('giggle') : 0));
   else sync();
   if (!clean && counts && !slipped[sub]) {
     slipped[sub] = true;
@@ -774,6 +777,7 @@ function step(cell) {
   sync();
   hud();
   drawNote();
+  meetErrand();
   return true;
 }
 function nudge() {

@@ -27,19 +27,29 @@ function powerOffer() {
   const left = [...POWERS.keys()].filter(i => !has(powers, i));
   return shuffle(left, rng(spent + 1)).slice(0, 3);
 }
-// It waits above the question, and nothing stops until it is used.
+const spokenPick = (say, all) => [say, ...all.map(x => x.replace('💎', 'gems') + '.')].join(' ');
+// A power, or else a charm, to pick. The question waits until it is picked.
 function drawPowers() {
-  const offer = powerOffer(),
-    key = offer.join();
+  drawCharms();
+  const won = powerOffer(),
+    offer = won.length ? won : charmChoice(charms),
+    [list, take, say, icon] = won.length
+      ? [POWERS, takePower, 'You won! Pick a power to keep:', '🏆']
+      : [CHARMS, takeCharm, CHARM_ASK, '🎁'],
+    key = `${icon}${charms.due}${offer.join()}`,
+    aloud = spokenPick(
+      say,
+      offer.map(i => list[i][2]),
+    );
   $('powers').hidden = !offer.length;
   if ($('powers').dataset.key === key) return; // it is up already, and someone may be tapping it
   $('powers').dataset.key = key;
-  const say = 'You won! Pick a power to keep:';
   $('powers').replaceChildren(
-    Object.assign(document.createElement('b'), { textContent: `🏆 ${say}` }),
-    ...offer.map(i => button(`${POWERS[i][1]} ${POWERS[i][2]}`, () => takePower(i))),
-    button('🔊', () => speak(`${say} ${offer.map(i => POWERS[i][2]).join('. Or: ')}`), 'Hear the powers'),
+    Object.assign(document.createElement('b'), { textContent: `${icon} ${say}` }),
+    ...offer.map(i => button(`${list[i][1]} ${list[i][2]}`, () => take(i))),
+    button('🔊', () => speak(aloud), 'Hear them'),
   );
+  if (offer.length && listening()) speakNews(aloud);
 }
 function takePower(i) {
   powers |= 1 << i;

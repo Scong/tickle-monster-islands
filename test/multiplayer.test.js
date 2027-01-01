@@ -261,6 +261,34 @@ async function main() {
     assert.equal(await ann.run('return tools[1]'), 0);
     await host.run('setWorld(window.was); sync()');
     await sleep(300);
+    // Each sign gives what it says.
+    assert.deepEqual(
+      await ann.run(`
+        const was = [steps, tools, world], out = [], go = way => { world = { ...world, way }; const a = [steps, tools.reduce((x, y) => x + y)]; tools = [...tools]; wayOnIsland(); out.push(steps - a[0], tools.reduce((x, y) => x + y) - a[1]); };
+        tools = [0, 0, 0, 0]; go('sand'); go('flag'); go('sun'); [steps, tools, world] = was; return out`),
+      [8, 0, 0, 1, 0, 0],
+    );
+    // A charm: three to pick from, one box at a time, it adds up, it is saved, and a new round starts without any.
+    assert.deepEqual(
+      await ann.run(`
+        const was = [charms, purse, streak, tools], out = []; charms = { ...newCharms(1), due: 1 }; drawPowers();
+        const all = [...$('powers').querySelectorAll('button')]; out.push(all.length, getComputedStyle($('asking')).display); all[0].click();
+        out.push($('powers').hidden, charms.got.reduce((a, b) => a + b), $('charms').hidden, JSON.parse(localStorage.tickle).Ann.charms.due);
+        charms = { ...newCharms(1), got: CHARMS.map(() => 1), eggs: 4 }; const p = purse; layEgg(); out.push(purse - p, toolEvery());
+        const at = world; world = { ...world, island: 12 }; charmsOnIsland(false); out.push(charm('hen')); world = { ...world, island: 3 }; charms.got[3] = 1; charmsOnIsland(false); out.push(charm('hen')); world = at;
+        [charms, purse, streak, tools] = was; drawPowers(); save(); return out`),
+      [4, 'none', true, 1, false, 0, 3, 3, 0, 1],
+    );
+    // A friend who lost something: a wrong thing costs part of the thanks, the right one ends it, and the report has both.
+    assert.deepEqual(
+      await ann.run(`
+        const was = [errand, purse, me.cell, stats.log]; $('rest').hidden = true; const c = map.free.slice(0, 4), shut = () => $('rest').querySelector('.said').click();
+        errand = { ...makeErrand([{ text: 'It is a pet.', word: 'dog', opts: ['dog', 'cup', 'hat'] }], c), who: 0 }; const out = [], go = cell => { me.cell = cell; meetErrand(); };
+        go(c[errand.words.indexOf('dog') + 1]); out.push(!!errand); go(c[0]); out.push(errand.asked, speaking()); shut();
+        go(errand.cells[errand.words.indexOf('cup')]); out.push(errand.tried.join()); shut(); const p = purse; go(errand.cells[errand.words.indexOf('dog')]); out.push(purse - p, errand, stats.log.at(-1)[2], stats.log.at(-1)[4]); shut();
+        [errand, purse, me.cell, stats.log] = was; save(); sync(); return out`),
+      [true, true, true, 'cup', 4, null, 'errand', 1],
+    );
     // The door is the way out of every page, asks first, and "Play on" goes back to the game.
     assert.deepEqual(
       await ann.run(`
@@ -376,11 +404,23 @@ async function main() {
     ]);
     await Promise.all([host, bo].map(p => p.run('me = { ...me, cell: map.portal }; sync()')));
     await sleep(500);
+    // The host reads two signs and picks the way. Everybody knows what they wait for, and gets what the sign said.
+    assert.deepEqual(await Promise.all(pages.map(p => p.run('return [world.island, world.picks, $("goal").textContent]'))), [
+      [2, true, '🦊 You pick the way!'],
+      [2, true, '🦊 Host picks the way!'],
+      [2, true, '🦊 Host picks the way!'],
+    ]);
+    const way = await host.run(
+      "const two = [...$('rest').querySelectorAll('.way')]; window.signs = two.length; waysNow.two[0] = 'sun'; $('rest').hidden = true; sync(); $('rest').querySelector('.way').click(); return [window.signs, world.way]",
+    );
+    assert.deepEqual(way, [2, 'sun']);
+    await sleep(500);
     assert.deepEqual(await Promise.all(pages.map(p => p.run('return world.island'))), [3, 3, 3], 'everyone leaves together');
     // Three tabs of one browser share the saves, and nobody erases anybody.
     for (const p of pages) await p.run('save()');
     assert.deepEqual(await bo.run('return Object.keys(JSON.parse(localStorage.tickle)).sort()'), ['Ann', 'Bo', 'Host']);
     // News waits behind a quick message, and news that is no longer true is skipped.
+    await bo.run('await new Promise(r => setTimeout(r, TRIP * 1000))'); // the new island says hello first
     assert.deepEqual(
       await bo.run(
         "clearTimeout(toastTimer); $('toast').hidden = true; waiting = []; headline = null; toast('Level up!'); news('old', () => false); news('fresh'); const first = $('toast').textContent; await new Promise(r => setTimeout(r, 3300)); return [first, $('toast').textContent, waiting.some(n => n.text === 'old')]",
@@ -451,7 +491,7 @@ async function main() {
     // After 20 minutes, a new monster friend brings a place to stop. Playing on puts it away.
     assert.deepEqual(
       await ann.run(`
-        const r = $('rest'), won = world; world = { ...world, stage: world.quest.length, hp: 0, done: [], taken: map.items.map((_, i) => i) }; powers = 2 ** POWERS.length - 1; session.played = 19; offerRest(); const early = r.hidden; session.played = 20; offerRest(); const shown = !r.hidden;
+        const r = $('rest'), won = world; charms.due = 0; drawPowers(); world = { ...world, stage: world.quest.length, hp: 0, done: [], taken: map.items.map((_, i) => i) }; powers = 2 ** POWERS.length - 1; session.played = 19; offerRest(); const early = r.hidden; session.played = 20; offerRest(); const shown = !r.hidden;
         [...r.querySelectorAll('button')].find(b => /Play on/.test(b.textContent)).click(); world = won; powers = 0; return [early, shown, r.hidden, session.played]`),
       [true, true, true, 0],
     );

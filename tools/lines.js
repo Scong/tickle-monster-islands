@@ -79,4 +79,20 @@ for (const band of G.UNTAUGHT) for (const x of band) add(x.word);
   'You know your sounds! Now you are ready to read!',
   'Push the sounds together!',
 ].forEach(x => lines.add(x) && add(x));
+// Powers, charms, the two ways, and a friend who lost something.
+add(
+  G.spokenPick(
+    'You won! Pick a power to keep:',
+    G.POWERS.map(p => p[2]),
+  ),
+);
+add(
+  G.spokenPick(
+    G.CHARM_ASK,
+    G.CHARMS.map(c => c[2]),
+  ),
+);
+[G.WAY_ASK, ...G.GOT_IT, ...Object.values(G.WAYS).map(w => w[1])].forEach(add);
+for (const L of G.LEVELS) for (const r of L.riddles || []) G.LOST.forEach((_, n) => add(G.lostIt(r.text, n)));
+for (const n of ['Mud Blob', 'Moon Munch', 'Sand Grump', 'Gum Gus', 'Frost Chomp', 'Lava Lump']) [n, G.lostNews(n)].forEach(add);
 console.log([...lines].sort().join('\n'));

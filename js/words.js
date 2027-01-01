@@ -94,7 +94,6 @@ A machine was going to replace Lava Lump at the lighthouse. / He patiently train
 const MORE = [
   {
     more: 'mat rat sat fat map nap tap lap bag tag rag wag man fan ran pan bad sad mad dad jam ham red wet pet get men ten peg beg fed bit sit fit hit big dig wig fin win pin lid kid hid six mix hot pot dot got hop mop top log fog jog job rob mom rug mug jug run fun gum mud cut hut cub tub',
-    fake: 'vop zib mep jat nup wid teg kib fup zan bim zot yub',
     riddles: `It is a pet. It can dig and beg. | dog hen cup
       You nap in it. | bed cup hat
       It is hot. It is up, up, up! | sun mud rug
@@ -128,7 +127,6 @@ const MORE = [
   },
   {
     more: 'shop shed shut wish rush cash dash mash hush shin shock chop chat chin chip chill rich much such lunch thin thick thing think moth cloth with path math neck back pack sack rack deck peck kick lick pick stick rock dock lock luck tuck wing sing long hang bang rung fell tell well hill will miss mess fuss toss buzz fizz',
-    fake: 'shup chob thig dack thop wesh chuv sheg muth rosh jeck lish bick wuth',
     riddles: `It has fins and it is wet. | fish chick sock
       You tug it on your leg. | sock ship bell
       It can quack. | duck moth fish
@@ -162,7 +160,6 @@ const MORE = [
   },
   {
     more: 'stop step stem spin spot spill skip skin snap snack snug smell smash sled slip slam flat flip flap flop black block blink clap clip club plan plus plum glad glass grab grin grass drop drip dress trip trap trick truck brick bring crash crisp crust jump lamp camp stamp bump sand land wind pond bend send sent went tent best nest rest test just must dust lost cost fast last cast gift left soft milk silk help belt melt felt',
-    fake: 'frop drasp clest snupt grond plind trusk spamp stroft grib flist crund brop',
     riddles: `It can jump, and it is wet. | frog drum lamp
       You rest in it when you camp. | tent truck belt
       You bang it with a stick. | drum dress milk
@@ -196,7 +193,6 @@ const MORE = [
   },
   {
     more: 'make take lake wake shake name same game tame came gate late plate skate face race place space page stage cave wave brave grape shape tape like hike spike time dime lime line mine fine shine ride side hide slide wide ice mice rice slice kite bite white size prize fire wire hope rope slope home dome bone cone stone hole mole pole smoke joke broke woke note vote cube tube cute mute flute tune June rule',
-    fake: 'vake drobe frune glabe shoke plice slole bripe trafe jope drine smabe kude',
     riddles: `It has a bell and you ride it. | bike bone plate
       It slides and has no legs. | snake mole whale
       You bake it, then you slice it. | cake cave cube
@@ -229,7 +225,6 @@ const MORE = [
   },
   {
     more: 'day play stay gray tray paint chain sail mail see feet green sleep street eat read dream clean beach goal coat toast road grow snow yellow night light bright high cook look book wood soon food room zoo cloud loud shout found brown town clown boy toy coin point new chew blue true',
-    fake: 'troat sneep draim ploon greel foap clight snoy braup meach',
     riddles: `It buzzes and makes honey. | bee sheep goat
       It is slow and has its house on its back. | snail train queen
       You use it to clean your hands. | soap toast road
@@ -294,7 +289,6 @@ const MORE = [
   },
   {
     more: 'unhappy unlock untie unpack unfair unkind replay rewrite refill reuse rebuild helpful careful playful thankful hopeful harmless useless fearless careless endless sadness kindness darkness quickly slowly loudly sadly kindly neatly helper painter player builder jumping running sleeping played jumped wanted faster tallest dislike disagree',
-    fake: 'unspoon rehappy chairly fishful milkness',
     riddles: `You put it on your back and fill it with books. | backpack bathtub pancake
       It falls in winter, and no two are the same. | snowflake popcorn notebook
       It is red with black spots. | ladybug rainbow keyboard
@@ -315,7 +309,7 @@ const MORE = [
       Please ___ the door with this key. | unlock unpack untie
       I spelled it wrong, so I will ___ it. | rewrite refill replay
       My cup is empty. Can you ___ it? | refill rewrite rebuild
-      That was fun! Let's ___ the game. | replay refill rebuild
+      That was fun! Let's ___ the game. | replay refill untie
       Thank you! You are so ___. | helpful helpless helper
       She was ___ and spilled the paint. | careless careful carefully
       Walk ___ on the ice. | carefully careful careless

@@ -85,7 +85,7 @@ function storyRows() {
 // Meanwhile the question is out of sight (style.css), so there is one thing to read at a time.
 const speaking = () => !$('rest').hidden && !!$('rest').querySelector('.said'),
   asking = () => !$('rest').hidden && !speaking(); // the box holds a question, not just somebody talking
-function speakUp(who, text, img) {
+function speakUp(who, text, img, quiet = false) {
   if (asking()) return tellNews(text); // a question is open there, and it comes first
   const face = img
     ? Object.assign(new Image(), { src: img.toDataURL(), alt: '', className: 'face' })
@@ -101,7 +101,7 @@ function speakUp(who, text, img) {
       }),
       { className: 'said' },
     ),
-    button('🔊', () => speak(text), 'Hear it'),
+    ...(quiet ? [] : [button('🔊', () => speak(text), 'Hear it')]),
   );
   $('rest').hidden = false;
   if (listening()) speak(text);

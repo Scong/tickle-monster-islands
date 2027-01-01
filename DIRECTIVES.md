@@ -37,6 +37,8 @@ How the story explains the game:
 | The chest on each island               | It holds a clue for the next page (`CHEST` in `js/book.js`)                                                                   |
 | Secret rooms                           | Where the best bits were hidden                                                                                               |
 | Storms                                 | See the story                                                                                                                 |
+| Charms, and the way to go              | A new friend gives you something for the trip, and Captain Fig asks which way to sail. What each gives is only in the words   |
+| A friend who lost something            | The storm blew their things about too. A riddle says what it is                                                               |
 | Fig's Kitchen                          | She is a terrible baker who finds recipes hard to read. You read, she bakes. Crops make food, never gems.                     |
 | Home, letters, building                | Everyone the storm blew away needs a home                                                                                     |
 
@@ -87,6 +89,9 @@ The story is made up. Facts never are. A monster can love history, but history i
 - Someone who is not reading yet sees only what they can use now, and the shared puzzles turn into pictures and sounds.
 - Learning shows in the world: right answers in a subject put stars on its buildings at home. Everything a child makes or grows is seen by friends too.
 - Moving up must be out of reach for a guesser. Work out the odds before changing a goal.
+- Most reading happens on trips, so what is new should be a reason to go on one. Home gives the reason, and the trip is where the reading is.
+- Questions make sense. A silly one is a rare joke, never a filler: about 1 in 20, no made-up words next to real ones, and only one answer can fit.
+- A choice must be read to be made: the picture alone never says enough. Two or three to pick from, never more.
 - Help is as small as it can be: one word before the whole sentence, its sounds before the word. Nobody moves up a level on single words alone.
 - A miss brings help. It never brings a punishment.
 

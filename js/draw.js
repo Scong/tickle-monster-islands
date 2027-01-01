@@ -275,7 +275,7 @@ function frame(now) {
   addScenery(list, th);
   addQuest(list, t, small);
   list.push([-1, () => drawGoal(t, small)]); // on the ground, under everything
-  addItems(list, th, t);
+  addItems(list, th, t, small);
   addBoss(list, th, t, dt, small);
   addPlayers(list, t, dt, small);
   if (world.layout === 'ship') addFig(list, small);
@@ -460,7 +460,8 @@ function addQuest(list, t, small) {
         ]);
     });
 }
-function addItems(list, th, t) {
+function addItems(list, th, t, small) {
+  addErrand(list, t, small);
   const wanted = (clueDue() ? '🔎' : '') + [...new Set(seeking().map(x => x[1]))].join('');
   map.items.forEach((it, i) => {
     if (world.taken.includes(i)) return;
@@ -848,9 +849,9 @@ function hud() {
   const waits = streak > 0 && !atOwnLevel(subject);
   $('fire').replaceChildren(
     `🔥 ${streak}${waits ? ' 💤' : ''}`,
-    ...[...Array(TOOL_EVERY).keys()].map(i => {
+    ...[...Array(toolEvery()).keys()].map(i => {
       const e = document.createElement('i');
-      e.className = streak && i <= (streak - 1) % TOOL_EVERY ? 'on' : '';
+      e.className = streak && i <= (streak - 1) % toolEvery() ? 'on' : '';
       return e;
     }),
     '🧰',
@@ -880,7 +881,9 @@ function hud() {
               ? isHost
                 ? '🗝️ Secret door! Go in?'
                 : `⏳ Waiting for ${players.host?.name || 'your friend'} to pick: secret room or rainbow`
-              : '🌈 Go to the rainbow!'
+              : world.picks
+                ? `🦊 ${isHost ? 'You pick' : `${players.host?.name || 'Your friend'} picks`} the way!`
+                : '🌈 Go to the rainbow!'
       : questGoal();
   if (goal !== goalWas) goalHow = ''; // on to the next thing
   goalWas = goal;

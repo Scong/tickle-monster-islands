@@ -41,6 +41,7 @@ function enterIsland(from, sailed, won) {
   if (won) steps += far;
   else if (!from) steps = Math.max(steps, START_STEPS + far); // enough to begin with, but reloading adds none
   walking++;
+  charmsOnIsland(won);
   turns = 0;
   zaps = [];
   bits = [];
@@ -48,6 +49,7 @@ function enterIsland(from, sailed, won) {
   paintGround();
   save();
   found = new Set();
+  newErrand();
   dial = [1, 1, 1];
   waiting = [];
   headline = null;
@@ -68,12 +70,13 @@ function enterIsland(from, sailed, won) {
     else if (notes.includes(pageId(FIRST_READ)) && !notes.includes(SEEN_END))
       tellNews('🏮 The Big Book has a new end! Tap 🏠, and then Pip.');
     else if (from && hasMail()) tellNews('💌 A letter came! Tap 🏠 to read it.');
+    if (errand) tellNews(`❗ ${lostNews(nameOf(errand.who))}`, () => errand && !errand.asked);
   };
   if (portalOpen()) offerRoom(); // back after a reload
   if (!from || inRoom()) return greet();
   if (won) {
     powersOnIsland();
-    help = (helpOnIsland() + eatSnack()).trim();
+    help = [wayOnIsland(), helpOnIsland() + eatSnack()].join(' ').trim();
   }
   drawTools();
   beep(523, 659, 784, 1047);
@@ -163,7 +166,7 @@ function celebrate(before) {
     logEvent('won', `island ${world.island}, players ${Object.keys(players).length + 1}`);
     burst(b.x, b.y - 20, 70, PARTY, 110);
     beep(523, 659, 784, 1047, 1319);
-    addGems(5 + (twistOf(world.island)?.gems || 0) + (hasPower('coin') ? 5 : 0));
+    addGems(5 + (twistOf(world.island)?.gems || 0) + (hasPower('coin') ? 5 : 0) + (world.way === 'hill' ? 15 : 0));
     taleDue = true; // the next question is a page of the story
     const gift = treasure(
       `💖 ${bossName()} is your friend!${world.island === GUS_SISTER ? ' It is the little sister of Gum Gus! 💞' : ''}`,
@@ -171,6 +174,10 @@ function celebrate(before) {
     tellNews((royal() ? treasure(gift) : gift) + (sailing() ? ' ⛵ Ride the rainbow to set sail!' : ' 🌈 Go to the rainbow!')); // a crowned monster gives two
     if (hasStorm()) tellNews('☀️ The storm is over!');
     if (world.island % ROUND === 0) winRound();
+    else {
+      charms.due++;
+      drawPowers();
+    }
     offerRoom() || offerRest();
   }
 }
@@ -208,7 +215,7 @@ function announceQuest(before) {
 }
 // Shared puzzles use the lowest reading level here, so everyone can join in.
 const sharedLevel = () => Math.min(me.lvl, ...Object.values(players).map(p => p.lvl));
-function newWorld(island, plan = adventure(island)) {
+function newWorld(island, plan = adventure(island), way = '') {
   const n = Object.keys(players).length + 1, // whoever is really here
     max = bossSize(n, island);
   const { layout, stages } = plan,
@@ -217,6 +224,7 @@ function newWorld(island, plan = adventure(island)) {
   const level = sharedLevel();
   return {
     island,
+    way,
     again: island < reached(me.name), // finished before
     seed,
     gems,
@@ -290,7 +298,7 @@ function leaveTogether(here) {
     $('rest').hidden = true;
     setWorld({ ...world, door: false });
   }
-  if (here.every(p => apart(p.cell, map.portal) <= 2) || (world.go && Date.now() >= leaveAt)) return setWorld(newWorld(world.island + 1));
+  if (here.every(p => apart(p.cell, map.portal) <= 2) || (world.go && Date.now() >= leaveAt)) return chooseWay();
   if (world.go) return;
   leaveAt = Date.now() + LEAVE_WAIT;
   setWorld({ ...world, go: true });
@@ -419,6 +427,8 @@ function cleanWorld(w) {
   return {
     seed: int(w.seed, 2 ** 31) || 1, // a map is never finished for half a number
     island: Math.max(1, int(w.island, 1e6)),
+    way: Object.keys(WAYS).includes(w.way) ? w.way : '',
+    picks: w.picks === true,
     again: w.again === true,
     door: w.door === true,
     gems: int(w.gems, 50),

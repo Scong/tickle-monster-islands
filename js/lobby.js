@@ -332,6 +332,7 @@ $('name').oninput = () => {
   floors = int(s?.floors, 1e5);
   wins = int(s?.wins, 1e5);
   powers = int(s?.powers, 2 ** POWERS.length - 1);
+  charms = cleanCharms(s?.charms);
   gave = int(s?.gave, 1e6);
   savedPlans = cleanSaved(s?.savedPlans);
   notes = cleanNotes(s?.notes);

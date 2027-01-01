@@ -19,7 +19,7 @@ const UNTAUGHT = [
   'pretzel:🥨 pumpkin:🎃 muffin:🧁 trumpet:🎺 hamster:🐹 waffle:🧇 bucket:🪣 lipstick:💄 mushroom:🍄 scorpion:🦂 lantern:🏮 mango:🥭 otter:🦦',
 ].map(w);
 const BANDS = ['Short words', 'Blends and pairs', 'Long vowels', 'Two parts'];
-const MYSTERY_EVERY = 12, // questions in between, at the least
+const MYSTERY_EVERY = 40, // questions in between, at the least
   MYSTERY_TOP = 8; // above this reading level the words are too easy to tell us anything
 const bandFor = level => (level < 2 ? 0 : level < 4 ? 1 : level < 6 ? 2 : 3);
 let sinceMystery = 0;

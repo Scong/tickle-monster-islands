@@ -908,7 +908,8 @@ header button {
   text-align: left;
   background: #fff;
 }
-#rest:has(.said, .leave):not([hidden]) ~ :is(#asking, #prompt, #say, #aloud, #gate, #means, #opts) {
+#powers:not([hidden]) ~ :is(#asking, #prompt, #say, #aloud, #gate, #means, #opts),
+#rest:has(.said, .leave, .way):not([hidden]) ~ :is(#asking, #prompt, #say, #aloud, #gate, #means, #opts) {
   display: none; /* one thing to read at a time */
 }
 #gate:not([hidden]) {
@@ -1288,4 +1289,35 @@ details > button {
 .word-at.now {
   background: #ffe14d;
   box-shadow: 0 0 0 3px #ffe14d;
+}
+
+/* charms, ways. One box at a time, but the way out is always there. */
+#powers:not([hidden]) ~ #rest:not(:has(.leave)) {
+  display: none !important;
+}
+#charms {
+  min-height: 32px;
+  padding: 0 8px;
+  border-width: 3px;
+  letter-spacing: 0;
+}
+#powers button:not(:last-child),
+#rest .way {
+  width: 100%;
+  text-align: left;
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  /* all the choices at once on a phone held sideways */
+  :is(#powers, #rest:has(.way)) {
+    padding: 6px;
+  }
+  :is(#powers, #rest:has(.way)) :is(b, button) {
+    margin: 2px 0;
+    padding: 3px 8px;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  #card:has(#powers:not([hidden]), #rest:not([hidden]) .way) > #top {
+    display: none;
+  }
 }

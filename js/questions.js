@@ -266,7 +266,6 @@ MORE.forEach((m, i) => {
     .split(' ')
     .map(word => ({ word }))
     .filter(x => !L.words.some(y => y.word === x.word));
-  L.fake = m.fake ? m.fake.split(' ') : [];
   L.riddles = f(m.riddles);
   L.fill.push(...f(m.fill));
   L.silly.push(...silly(m.silly));
@@ -914,6 +913,8 @@ function storyQuestion(st) {
     undefined,
   );
 }
+// True or silly is a coin toss, and half of them are nonsense, so it is only a joke now and then.
+const SENTENCE_MIX = ['fill', 'fill', 'fill', 'riddles', 'riddles', 'riddles', 'silly'];
 // A sentence with a gap, a riddle, or a sentence that is true or silly.
 function sentenceQuestion(kind, i, level) {
   if (kind === 'fill') {
@@ -1040,7 +1041,7 @@ function readQuestion(level, last, want, boss, part) {
     : dice < (boss ? 0.3 : 0.12) && L.stories.length > 2
       ? 'stories'
       : dice < (sentencesDue(level, part) ? 0.9 : L.fillRate || 0.45)
-        ? shuffle(['fill', 'silly', 'riddles'].filter(k => L[k]?.length > 2))[0]
+        ? pick(SENTENCE_MIX.filter(k => L[k]?.length > 2)) || 'word'
         : 'word';
   if (kind === 'stories') return storyQuestion(fresh(L.stories));
   if (kind !== 'word') return sentenceQuestion(kind, find(L[kind]), level);
@@ -1113,14 +1114,6 @@ function wordQuestion(base, i, level, all, L) {
       })),
     });
   }
-  if (L.fake?.length > 1)
-    games.push({
-      ...base,
-      ask: 'Tap the real word. The rest are made up!',
-      prompt: '🕵️',
-      style: 'big',
-      opts: [i.word, ...shuffle(L.fake).slice(0, 2)].map(word => ({ word })),
-    });
   const spell = {
     ...base,
     ask: i.pic ? 'Spell it! Tap the letters.' : 'Listen. Spell it! Tap the letters.',

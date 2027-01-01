@@ -132,7 +132,7 @@ const LEVEL_PARTS = [
       teaches: /^(br|cr|dr|fr|gr|pr|tr|[st]hr|str|scr|spr)/,
       fill: `The ___ sat in the wet grass. | frog from drip
         Do not ___ the glass! | drop drum grin
-        The ___ has ten bricks on it. | truck trick track
+        The ___ has ten bricks in it. | truck trick track
         The dog did a ___ for me. | trick truck track
         Fig has a red ___. | dress press grass
         I can hit a ___ with a stick. | drum drop drip
@@ -147,7 +147,7 @@ const LEVEL_PARTS = [
       name: 'a and magic e, as in cake',
       teaches: /a[^aeiou]e[ds]?$/,
       fill: `Fig ___ a plum cake. | made mad mat
-        Shut the ___ so the pig can not run off. | gate gap game
+        Shut the ___ so the pig can not run off. | gate late game
         I ___ up at six. | wake wave cake
         We swam in the ___. | lake lack late
         Do not be ___ for the bus. | late lake gate
@@ -352,7 +352,6 @@ function levelAt(level, part = lastPart(level)) {
     words,
     before: words.length < 6 && level > 1 ? LEVELS[level - 2].words : [], // more pictures to choose from
     more: taught(L.more),
-    fake: L.fake.filter(x => partOf(level, x) <= part),
     ...Object.fromEntries(['fill', 'silly', 'riddles', 'stories'].map(k => [k, taught(L[k])])),
     ...(level === 1 && part < FIRST_FILL.length && { fillRate: FIRST_FILL[part] }),
     ...(sillyWaits(level, part) && { silly: [] }),

@@ -80,6 +80,13 @@ const {
   bookQuestion,
   FINALE,
   DISHES,
+  CHARMS,
+  newCharms,
+  cleanCharms,
+  charmChoice,
+  waysFor,
+  wilder,
+  makeErrand,
   sentencesDue,
   oftenAsked,
   wordLists,
@@ -350,7 +357,6 @@ SUBJECTS.read.levels.slice(0, 8).forEach((L, i) => {
   for (const x of L.fill) assert(x.text.includes('___'), x.text);
   for (const s of L.stories)
     assert(s.qs.length === 2 && s.qs.every(q => q.opts.length >= 2 && new Set(q.opts).size === q.opts.length), s.text);
-  for (const x of L.fake) assert(!real.has(x), x);
   for (const [k, list] of [
     ['fill', L.fill],
     ['silly', L.silly],
@@ -668,6 +674,43 @@ assert.deepEqual(
     ),
     'rock 2, sat',
   );
+}
+// Charms: three different ones to pick from, the same three until one is taken, and never a fourth of a kind. Junk is cleaned.
+{
+  const one = { ...newCharms(2), due: 1 };
+  assert.equal(new Set(charmChoice(one)).size, 3);
+  assert.deepEqual(charmChoice(one), charmChoice(one));
+  assert.deepEqual(charmChoice(newCharms(2)), []);
+  assert(!charmChoice({ ...one, got: CHARMS.map((_, i) => (i < 4 ? 3 : 0)) }).some(i => i < 4));
+  assert.deepEqual(cleanCharms({ round: 'x', got: [99, 2], due: -1, eggs: 7 }), {
+    ...newCharms(0),
+    got: CHARMS.map((_, i) => (i === 1 ? 2 : 0)),
+  });
+  // Two different ways, and the hill only when there is room for one more puzzle.
+  for (let n = 1; n <= 40; n++)
+    for (let k = 0; k < 20; k++) {
+      const plan = adventure(n),
+        two = waysFor(plan);
+      assert(two.length === 2 && two[0] !== two[1]);
+      if (!two.includes('hill')) continue;
+      const more = wilder(plan),
+        quest = makeQuest(more.stages, makeMap(k + 1, 0, more.layout), k % 9, 1);
+      assert.equal(more.stages.length, plan.stages.length + 1);
+      assert(new Set(more.stages).size === more.stages.length && quest.every(q => q.cells.length));
+    }
+  // A friend's riddle has one right thing among three, at every level.
+  for (let n = 0; n < LEVELS.length; n++) {
+    const all = LEVELS.slice(0, n + 1).findLast(l => l.riddles?.length).riddles;
+    for (const r of all) {
+      const e = makeErrand([r], [1, 2, 3, 4]);
+      assert(e.words.length === 3 && e.words.includes(e.good) && e.cells.length === 3 && !e.cells.includes(e.at));
+    }
+  }
+}
+// Nonsense stays a rare joke: few true or silly ones, and no made-up words next to real ones.
+for (let n = 1; n <= 8; n++) {
+  const asks = Array.from({ length: 600 }, () => readQuestion(n).ask);
+  assert(asks.filter(x => /silly/.test(x)).length < 60 && !asks.some(x => /made up/.test(x)), `level ${n}`);
 }
 // What the report says about words: known after two days, still right later, and where in the word a wrong pick differs.
 {
