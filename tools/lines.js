@@ -48,6 +48,9 @@ for (const p of G.BOOK.flat()) [p.text, `${p.text} ${p.ask}`, ...p.opts].forEach
 G.WET_NOTES.flat().forEach(add);
 for (const { text, opts } of G.TALKS.flat(3)) [`${text} ${G.WHAT_TO_SAY}`, opts[0]].forEach(add);
 [...G.CHEST, ...G.HAIL_AGAIN, ...G.HAIL].flat(2).forEach(add);
+// The answers of the first band are read out too, for children who are not reading yet.
+for (const { opts } of [...G.BOOK[0], ...G.TALES[0].flatMap(x => x.pages), ...G.TALKS.flatMap(two => two.flatMap(x => x[0]))])
+  add(G.heardStory({ say: '', opts: opts.map(word => ({ word })) }).say);
 add(G.FIRST_PAGE);
 add('Again! Again!');
 add('I will help you!');

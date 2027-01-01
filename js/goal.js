@@ -74,3 +74,7 @@ setInterval(() => {
     pointAtGoal();
   }
 }, 3000);
+// The map gets what the lines above it leave, so its bottom edge and the notes stay on the screen.
+new ResizeObserver(([x]) => document.documentElement.style.setProperty('--top', `${Math.ceil(x.target.offsetHeight) + 32}px`)).observe(
+  document.querySelector('header'),
+);

@@ -438,7 +438,7 @@ function addQuest(list, t, small) {
             ctx.globalAlpha = 1;
           },
         ]);
-        if (!out) list.push([998, () => label(s.name, x, y - 29, small, '#d9ecff')]);
+        if (!out) list.push([2000, () => label(s.name, x, y - 29, small, '#d9ecff')]);
       } else
         list.push([
           y - 2,

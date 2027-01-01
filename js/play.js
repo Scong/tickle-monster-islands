@@ -39,12 +39,12 @@ function slowDown() {
 function ask() {
   const sub = subject;
   if (solved() && world.max && !world.shield && !inRoom() && talkDue(turns, world.hp, world.max, Object.keys(players).length + 1, q?.chat))
-    q = { ...talkQuestion(world.island, turns, letterBand(), bossName()), talk: listening() };
+    q = talkQuestion(world.island, turns, letterBand(), bossName());
   else if (taleDue) {
     // a page of the story comes after each monster
     const n = nextPage(notes, wins);
     if (!n) tale = tale || nextTale(puzzleLevel()); // the Big Book has to wait for the next round, so another story
-    q = { ...(n ? bookQuestion(n, letterBand()) : taleQuestion(tale)), talk: listening() };
+    q = n ? bookQuestion(n, letterBand()) : taleQuestion(tale);
     taleDue = false;
   } else if (mysteryDue()) q = mysteryQuestion(levels.read, stats.asked);
   else {
@@ -56,6 +56,7 @@ function ask() {
   }
   // Science and world questions use words that a new reader has not met yet, so the voice is there from the start.
   if (['science', 'world'].includes(q.subject) && levels.read < 5) q = { ...q, free: true, open: true };
+  if (q.tale && listening()) q = heardStory(q);
   clean = true;
   listened = helped = begun = false;
   misses = 0;
@@ -68,6 +69,12 @@ function ask() {
   $('ask').textContent = (gold ? '✨ Gold question! ' : q.comeback ? '💪 You can get this one now! ' : '') + q.ask;
   $('prompt').textContent = q.prompt;
   $('prompt').className = { big: 'big', sentence: 'sentence', long: 'word', story: 'story' }[q.style] || '';
+  if (q.tale && q.talk && !q.chat) {
+    // the words are there to look at, but they do not push the answers off the screen
+    const words = document.createElement('details');
+    words.append(Object.assign(document.createElement('summary'), { textContent: '📖 See the words' }), para(q.prompt));
+    $('prompt').replaceChildren(words);
+  }
   if (q.question) $('prompt').append(Object.assign(document.createElement('b'), { textContent: q.question }));
   if (!q.prompt.includes(' ') && q.prompt.length > 9) $('prompt').className = 'tiny'; // long words stay on one line
   $('opts').className = q.tiles ? 'tiles' : ['pics', 'long', 'story'].includes(q.style) ? q.style : '';

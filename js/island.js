@@ -715,12 +715,15 @@ const SOUND_STAGES = {
 const IN_SOUNDS = { trail: 'blends', order: 'blends', secret: 'blends', sort: 'same', lock: 'same' };
 // What the voice says for a line of a puzzle. Sounds with dots in between are said one by one.
 const sayLine = text => (/^\S+( · \S+)+$/.test(text) ? saySounds(text.split(' · ')) : text);
+const ROOMY = 40; // enough open places to spread a puzzle over
 // Build each stage in the part of the map players can reach by then.
 function makeQuest(names, map, level, players = 1, notes = []) {
   const seen = new Set();
   return names.map((name, i) => {
     const open = flood(new Map([...map.blocked, ...map.doors.slice(i).map(d => [d, WALL])]), map.start);
-    const cells = map.free.filter(c => open.has(c) && !seen.has(c));
+    const all = map.free.filter(c => open.has(c) && !seen.has(c)),
+      clear = all.filter(c => !map.blocked.has(c + W)), // a tree or a rock in front would hide what stands here
+      cells = clear.length >= ROOMY ? clear : all;
     for (const c of open.keys()) seen.add(c);
     if (!level && IN_SOUNDS[name]) return SOUND_STAGES[IN_SOUNDS[name]](cells);
     return STAGES[name](cells, level || 1, players, notes);

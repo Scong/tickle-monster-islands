@@ -739,8 +739,8 @@ header button {
     grid-column: 1 / -1;
   }
   #screen {
-    max-width: calc((100vh - 130px) * 17 / 12);
-    max-width: calc((100dvh - 130px) * 17 / 12);
+    max-width: calc((100vh - var(--top, 130px)) * 17 / 12);
+    max-width: calc((100dvh - var(--top, 130px)) * 17 / 12);
   }
 }
 @media (orientation: portrait) {

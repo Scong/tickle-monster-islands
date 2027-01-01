@@ -54,16 +54,18 @@ function checkQuest(here) {
 }
 function questGoal() {
   const st = stage(),
+    read = found.size > 2, // all the signs
     d = world.done;
-  if (st.type === 'spell') return `Spell ${st.pic} ${[...st.word].map((c, i) => (i < d.length || listening() ? c : '_')).join(' ')}`;
+  if (st.type === 'spell' && listening()) return `Spell ${st.pic} ${st.word}. Find ${st.word[d.length] || ''}`;
+  if (st.type === 'spell') return `Spell ${st.pic} ${[...st.word].map((c, i) => (i < d.length ? c : '_')).join(' ')}`;
   if (st.type === 'sort') return `${st.pics ? st.pic + ' ' : ''}${st.ask} (${d.length} of ${st.good.length})`;
   if (st.type === 'jobs') return `⭐ Star jobs (${d.length} of ${st.cells.length})`;
   if (st.type === 'order') return `📜 What comes ${['first', 'next', 'next', 'last'][d.length]}?`;
   if (st.type === 'trail') return `🗝️ ${st.texts[d.length]}`;
   if (st.type === 'lock') return `🔒 Open the locks! Look in ${whoseBook()} notebook 📓 (${d.length} of ${st.good.length})`;
-  if (st.type === 'secret') return '🔣 Read the 3 signs, then read the secret message';
-  if (st.type === 'code') return '🔐 Read the 3 signs, then open the lock';
-  return `🔎 Who hid the ${st.thing}? Read the clues!`;
+  if (st.type === 'secret') return read ? '🔣 Now read the secret message!' : '🔣 Read the 3 signs, then read the secret message';
+  if (st.type === 'code') return read ? '🔐 Now open the lock!' : '🔐 Read the 3 signs, then open the lock';
+  return read ? `🔎 Now pick who hid the ${st.thing}!` : `🔎 Who hid the ${st.thing}? Read the clues!`;
 }
 // The note shows what you are standing on: a sign, a lock, a word or a suspect.
 let noteKey = '',
@@ -122,6 +124,7 @@ const notebook = st => [...found].sort().map(n => para('📓 ' + st.texts[n], 'c
 const SIGNED = ['secret', 'code', 'mystery'];
 function signNote(st, i) {
   found.add(i);
+  hud(); // the last sign changes what to do
   beep(494, 587);
   const use = { code: 'Remember it!', secret: 'This helps you read the secret message.', mystery: `Clue ${found.size} of 3.` }[st.type],
     say = SAY[st.type](st, i);

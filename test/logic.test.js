@@ -74,6 +74,7 @@ const {
   HAIL_AGAIN,
   hailFor,
   bookQuestion,
+  heardStory,
   FIRST_PAGE,
   PAGE_TITLES,
   WET_NOTES,
@@ -857,6 +858,17 @@ for (let i = 0; i < 400; i++) {
 }
 assert.equal(sayLine('It is hot.'), 'It is hot.');
 assert.equal(makeQuest(['mystery'], makeMap(1, 0, 'maze'), 0)[0].type, 'mystery');
+// What a puzzle needs is never hidden behind a tree or a rock, and a story that is heard ends with its answers.
+{
+  let hidden = 0;
+  for (let i = 1; i <= 300; i++) {
+    const m = makeMap(i, 0, 'meadow');
+    hidden += makeQuest(['spell'], m, 1)[0].cells.filter(c => m.blocked.has(c + 15)).length;
+  }
+  assert.equal(hidden, 0);
+  const b = heardStory(bookQuestion(10, 0));
+  assert(b.talk && b.free && b.opts.every(o => b.say.includes(o.word)));
+}
 // Blending starts with pictures that sound nothing alike, and gets closer once that goes well.
 {
   const same = () => {
