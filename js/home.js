@@ -158,6 +158,7 @@ function decorRows() {
     ),
     text(notes.length ? '🎁 From your friends:' : '🎁 Friends can leave gifts here when they visit!'),
     ...notes,
+    songRow(),
   ];
 }
 const bitsOf = (kind, list = owned) =>
@@ -179,6 +180,34 @@ const rankOf = p => RANKS.findLast(([n]) => countBits(p.home) + countBits(p.gild
 const TOWER_FROM = 8; // things to build before it opens
 const floorPrice = () => Math.min(50, 20 + 2 * floors);
 const nextRank = () => RANKS.find(([n]) => countBits(home) + countBits(gild) < n);
+// How far along something is, from 0 to 1.
+function meter(part, name) {
+  const fill = document.createElement('i'),
+    bar = Object.assign(document.createElement('div'), { className: 'bar' });
+  fill.style.width = `${Math.round(Math.min(1, part) * 100)}%`;
+  bar.append(fill);
+  bar.setAttribute('role', 'img');
+  bar.setAttribute('aria-label', name);
+  return bar;
+}
+// What your island is now, what comes next, and how it works.
+function rankRows(crowns, next) {
+  const now = rankOf({ home, gild }),
+    from = RANKS.findLast(([n]) => crowns >= n)[0],
+    how = document.createElement('details');
+  how.append(
+    Object.assign(document.createElement('summary'), { textContent: '👑 How do I get crowns?' }),
+    para('🔨 Build a new thing: 👑 +1'),
+    para('✨ Then make it golden: 👑 +1 more'),
+    para(RANKS.map(([n, name]) => `${crowns >= n ? '✅' : '🔒'} ${n} 👑 ${name}`).join('\n')),
+  );
+  how.className = 'how';
+  return [
+    wide(next ? `Your island is a ${now}. ${next[0] - crowns} more 👑 to be a ${next[1]}!` : `Your island is a ${now}. You did it all!`),
+    ...(next ? [meter((crowns - from) / (next[0] - from), `${crowns} of ${next[0]} crowns`)] : []),
+    how,
+  ];
+}
 function addGems(n) {
   if (!n) return;
   purse = Math.min(purse + n, 9999);
@@ -254,7 +283,7 @@ function drawShop() {
         tab(visit === 'me' && hasMail() ? '💌' : '💛', 'Friends', 'friends', 'clues'),
         tab('🔨', 'Build', 'build', 'look'),
         tab('📋', 'Plans', 'plans'),
-        tab('🏰', 'Castle', 'castle'),
+        tab('🏰', 'Family', 'castle'),
         back,
       ),
       { className: 'tabs' },
@@ -262,7 +291,7 @@ function drawShop() {
   const rows = { castle: kingdomRows, '': visitRows, friends: friendRows, plans: planRows, look: decorRows, clues: notebookRows }[page];
   if (rows) return show(tabs, ...rows());
   const next = nextRank(),
-    left = next && next[0] - countBits(home) - countBits(gild),
+    crowns = countBits(home) + countBits(gild),
     isTower = choice === TOWER_AT,
     plant = choice - PLANT_AT,
     shift = button('✋ Move it', () => {
@@ -272,12 +301,13 @@ function drawShop() {
   shift.hidden = plant >= 0 ? !plantIn(myHome(), plant) : isTower ? !floors : !has(home, choice);
   show(
     tabs,
-    wide(`💎\u00a0${purse}   👑 ${rankOf({ home, gild })}` + (next ? `. ${left} more to be a ${next[1]}!` : '. You did it all!')),
+    wide(`💎\u00a0${purse}   👑\u00a0${crowns}`),
+    ...rankRows(crowns, next),
     shelf(),
     wide(capital(thingName(choice))),
     ...(plant >= 0 ? plantRows(plant) : isTower ? towerRows() : itemRows()),
     shift,
-    button('🎨 Name and ground', () => toTab('look')),
+    button('🎨 Name, ground and music', () => toTab('look')),
   );
 }
 const homeArt = name => textured('home-' + name, ...HOME.find(x => x[0] === name).slice(4, 7));
@@ -395,7 +425,7 @@ function itemRows() {
     what =
       { golden: '✨ gold stars around you', big: '🐾 a big pet', jumpy: '🐾 a jumpy pet' }[gift.name] ||
       (gift.slot === 'glow' ? `✨ ${gift.name} around you` : `🐾 ${gift.name} for your pet`),
-    more = `👑 +1 for your kingdom${SEATS[HOME[choice][0]] ? ', 🎈 a place for friends to play' : ''}`;
+    more = `👑 +1${SEATS[HOME[choice][0]] ? ', 🎈 a place for friends to play' : ''}`;
   const buy = button(mine ? `${worn ? 'Take off' : 'Put on'}: ${what}` : `Get it: 💎 ${price}`, () => {
     if (mine) {
       me = { ...me, look: { ...me.look, [gift.slot]: worn ? 0 : gift.n } };
@@ -433,7 +463,7 @@ function itemRows() {
       ? '🌟 Golden! You did it all here.'
       : plate.hidden
         ? ''
-        : `Golden gives: 🌟 a gold shine, 👑 +1 for your kingdom`
+        : `Golden gives: 🌟 a gold shine, 👑 +1`
     : `It gives: ${what}, ${more}${HOME[choice][0] === 'kitchen' ? ', 🍲 a place to cook what you grow' : ''}`;
   if (mine && session.cook && HOME[choice][0] === 'kitchen') return cookRows(); // one thing to read at a time
   return [

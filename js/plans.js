@@ -160,18 +160,9 @@ const myPal = () => {
   const all = palsOf(myHome());
   return all[session.pal % all.length];
 };
-// A tune to dance to. Two notes a second, from the moment the plans start, so every step begins on the beat.
-const TUNE = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1047, 880, 784, 659, 587];
-let music = false,
-  band;
 function restart() {
   planFrom = performance.now() / 1000;
-  clearInterval(band);
-  let beat = 0;
-  const note = () => homeTab === 'plans' && visit === 'me' && !document.hidden && beep(TUNE[beat++ % TUNE.length]);
-  if (!music) return;
-  note();
-  band = setInterval(note, 500);
+  fromTheTop();
 }
 function setPlan(change, whos = [myPal().who], undo = whos.length > 1) {
   session.beforeAll = undo ? decor.plans || [] : null;
@@ -321,15 +312,8 @@ function planRows() {
     ),
     wide(`👆 Tap a friend to pick it. Tap the ground to pick where ${capital(name)} starts.`),
     rowOf(add, less),
-    rowOf(
-      keep,
-      crowd,
-      button(music ? '🔇 Stop music' : '🎵 Music', () => {
-        music = !music;
-        restart();
-        drawShop();
-      }),
-    ),
+    rowOf(keep, crowd),
+    songRow(),
     ...(savedPlans.length ? [wide(`💾 Tap a saved plan to give it to ${capital(name)}:`), ...savedRows()] : []),
   ];
 }

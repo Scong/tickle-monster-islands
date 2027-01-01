@@ -1214,3 +1214,16 @@ details > button {
 #home .wish:disabled {
   opacity: 0.35;
 }
+
+/* how far along the island and the castle are */
+#home > .bar {
+  flex: 1 1 100%;
+  max-width: 420px;
+}
+#home .how {
+  flex-basis: 100%;
+}
+#home .how p {
+  margin: 6px 0;
+  white-space: pre-line;
+}

@@ -52,6 +52,8 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | `js/unlocks.js`                            | What hearts and stars unlock: bigger buildings, help on trips, a friend to come along                      |
 | `js/goal.js`                               | What to do now: the line above the map, and where to go when it is tapped                                  |
 | `js/ending.js`                             | The end of the Big Book: everyone on the rug, a line from each                                             |
+| `js/songs.js`                              | Ten songs, one for each friend, written as steps of a scale                                                |
+| `js/music.js`                              | Playing them: off until turned on, soft on islands, and silent while a voice talks                         |
 | `js/recipes.js`                            | Fig's recipes, at three reading levels, and the rules of the kitchen                                       |
 | `js/kitchen.js`                            | Picking crops, cooking, feasts, and what moves on the big buildings                                        |
 | `js/home.js`                               | Home islands: the four pages, spending gems and visiting friends                                           |

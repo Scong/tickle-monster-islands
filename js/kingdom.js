@@ -110,16 +110,22 @@ setInterval(() => {
 function kingdomRows() {
   const kin = family(),
     given = givenBy(kin),
-    next = OUR_CASTLE[castleLevel(given)],
-    helpers = kin.filter(p => p.gave).map(p => p.name);
+    level = castleLevel(given),
+    next = OUR_CASTLE[level],
+    from = level ? OUR_CASTLE[level - 1][0] : 0,
+    helpers = kin.filter(p => p.gave).sort((a, b) => b.gave - a.gave),
+    names = list => list.map(x => x[1]).join(', ');
   return [
     wide(
       next
-        ? `🏰 Next for our castle: ${next[1]}! ${Math.max(1, next[0] - given)} more right answers!`
+        ? `🏰 Our castle needs ${next[1]}! 🧱 ${Math.min(given, next[0] - 1)} of ${next[0]}`
         : '🏰 Our castle is done! It is the best in the land!',
     ),
-    ...(helpers.length ? [wide(`Built by ${helpers.join(', ')}`)] : []),
-    ...(next ? [text('🧱 The storm broke our castle. Every right answer mends it!')] : []),
+    ...(next ? [meter((given - from) / (next[0] - from), `${given} of ${next[0]} stones`)] : []),
+    wide('We all build it. Each right answer puts in 1 🧱. It costs no 💎.'),
+    ...(helpers.length ? [wide(helpers.map(p => `${p.name} 🧱 ${p.gave}`).join('   '))] : []),
+    ...(level ? [wide(`✅ We have: ${names(OUR_CASTLE.slice(0, level))}`)] : []),
+    ...(level + 1 < OUR_CASTLE.length ? [wide(`🔒 After that: ${names(OUR_CASTLE.slice(level + 1))}`)] : []),
     wide(kin.length > 1 ? '👆 Tap an island to visit it.' : '👆 Tap your island. Friends you play with will be here too!'),
   ];
 }

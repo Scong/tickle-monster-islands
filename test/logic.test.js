@@ -80,6 +80,11 @@ const {
   bookQuestion,
   FINALE,
   DISHES,
+  SONGS,
+  SONG_BARS,
+  BAR,
+  barOf,
+  pitch,
   starsFor,
   isRipe,
   cleanKitchen,
@@ -1037,6 +1042,22 @@ assert.deepEqual(
   'one crop for each trip',
 );
 assert.deepEqual(cleanKitchen({ crops: [9, 99, -1, 'x'], snack: 500 }).crops, [9, 0, 0, 0, 0, 0]);
+// Songs: whole bars of the same length, real steps and chords, no two alike, and every note stays in its bar and can be heard.
+assert(new Set(SONGS.map(s => s.name + s.a + s.b)).size === SONGS.length && SONGS.length === 10);
+for (const s of SONGS) {
+  const bars = [s.a, s.b].flatMap(([tune, chords]) => {
+    assert(/^[1-7]{4}$/.test(chords) && tune.split(' ').length === 4, s.name);
+    return tune.split(' ');
+  });
+  assert(
+    new Set(bars.map(b => b.length)).size === 1 && [4, 6, 8, 12].includes(bars[0].length) && bars.every(b => /^[1-9.-]+$/.test(b)),
+    s.name,
+  );
+  for (let n = 0; n < SONG_BARS; n++)
+    for (const [when, hz, long] of barOf(s, n))
+      assert(when >= 0 && when + long <= BAR + 0.01 && hz > 60 && hz < 1400, `${s.name} ${n}: ${hz}`);
+}
+assert.equal(Math.round(pitch({ low: 262, scale: 'major' }, 8)), 524, 'step 8 is the first one again, higher');
 // Mystery words: taught nowhere, never a real word, one right answer among four, and every made-up one has its clip.
 const taught = ['words', 'sounds', 'passages', 'tales', 'talks', 'questions', 'plans', 'buildings']
   .map(f => require('fs').readFileSync(`${__dirname}/../js/${f}.js`, 'utf8').toLowerCase())

@@ -9,7 +9,7 @@
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐸</text></svg>"
     />
     <!-- the same number as VERSION below, or browsers keep the old styles -->
-    <link rel="stylesheet" href="style.css?v=83" />
+    <link rel="stylesheet" href="style.css?v=84" />
   </head>
   <body>
     <main id="lobby">
@@ -92,6 +92,7 @@
         <div id="mapButtons" hidden>
           <button id="otherRound" hidden></button>
           <button id="goHome" aria-label="Home">🏠 Home</button>
+          <button id="tune">🎵 Music</button>
           <button id="stop">🚪 Stop</button>
         </div>
       </div>
@@ -130,7 +131,7 @@
 
     <script>
       // Raise VERSION with every release. It refreshes cached files, and only players on the same version can meet.
-      const VERSION = 83;
+      const VERSION = 84;
       let lost = false;
       addEventListener('load', () => {
         try {
@@ -155,6 +156,7 @@
         'js/secrets',
         'js/letters',
         'js/recipes',
+        'js/songs',
         'js/island',
         'js/art',
         'js/state',
@@ -176,6 +178,7 @@
         'js/weather',
         'js/town',
         'js/kitchen',
+        'js/music',
         'js/unlocks',
         'js/playhouse',
         'js/plans',
