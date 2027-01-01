@@ -61,9 +61,14 @@ function answerWish(i, right) {
   record('read', 0, right);
   if (!right) {
     session.stuck = i;
+    session.wishMisses++;
+    session.wishWait = performance.now() + 1500; // as in the kitchen: tapping every picture is slower than reading
+    setTimeout(() => visit === 'me' && moving < 0 && homeTab === 'friends' && drawShop(), 1550);
     beep(220);
     toast('🤔 Not that one. Read it again!');
   } else {
+    logEvent('letter', nameOf(i), 0, session.wishMisses);
+    session.wishMisses = 0;
     bonds[i].read = true;
     beep(659, 880);
   }
@@ -168,6 +173,7 @@ function friendRows() {
         b = button(no < 0 ? x : '', () => answerWish(i, x === wish.want), no < 0 ? x : HOME[no][0]);
       if (no >= 0) b.append(thing(no));
       b.className = 'wish';
+      b.disabled = performance.now() < session.wishWait;
       return b;
     }),
     todo = {

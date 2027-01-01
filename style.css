@@ -428,7 +428,7 @@ header button {
 #home:not([hidden]) ~ *, /* one thing at a time: the question waits while a home is open */
 #game.visiting header,
 #game.visiting #card > :not(#home) {
-  display: none;
+  display: none !important;
 }
 #home,
 #goHome {

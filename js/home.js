@@ -204,11 +204,20 @@ const RANKS = [
   [48, 'Kingdom of the Stars'],
 ];
 const countBits = n => HOME.filter((_, i) => has(n, i)).length;
-const rankOf = p => RANKS.findLast(([n]) => countBits(p.home) + countBits(p.gild) >= n)[1];
+// When everything is golden the tower goes on giving crowns, and every few crowns are a star, so there is always a next thing.
+const CROWN_FLOORS = 3,
+  STAR_CROWNS = 4;
+const crownsOf = p => countBits(p.home) + countBits(p.gild) + Math.floor((p.floors || 0) / CROWN_FLOORS);
+function rankAt(crowns) {
+  const [top, name] = RANKS.at(-1),
+    stars = Math.floor((crowns - top) / STAR_CROWNS);
+  return stars > 0 ? [top + stars * STAR_CROWNS, `${name} ⭐${stars}`] : RANKS.findLast(([n]) => crowns >= n);
+}
+const rankOf = p => rankAt(crownsOf(p))[1];
 // The tower never ends: each floor costs a little more, up to a limit.
 const TOWER_FROM = 8; // things to build before it opens
 const floorPrice = () => Math.min(50, 20 + 2 * floors);
-const nextRank = () => RANKS.find(([n]) => countBits(home) + countBits(gild) < n);
+const nextRank = crowns => RANKS.find(([n]) => crowns < n) || rankAt(rankAt(crowns)[0] + STAR_CROWNS);
 // How far along something is, from 0 to 1.
 function meter(part, name) {
   const fill = document.createElement('i'),
@@ -221,19 +230,19 @@ function meter(part, name) {
 }
 // What your island is now, what comes next, and how it works.
 function rankRows(crowns, next) {
-  const now = rankOf({ home, gild }),
-    from = RANKS.findLast(([n]) => crowns >= n)[0],
+  const [from, now] = rankAt(crowns),
     how = document.createElement('details');
   how.append(
     Object.assign(document.createElement('summary'), { textContent: '👑 How do I get crowns?' }),
     para('🔨 Build a new thing: 👑 +1'),
     para('✨ Then make it golden: 👑 +1 more'),
+    para(`🗼 Each ${CROWN_FLOORS} tower floors: 👑 +1, with no end`),
     para(RANKS.map(([n, name]) => `${crowns >= n ? '✅' : '🔒'} ${n} 👑 ${name}`).join('\n')),
   );
   how.className = 'how';
   return [
-    wide(next ? `Your island is a ${now}. ${next[0] - crowns} more 👑 to be a ${next[1]}!` : `Your island is a ${now}. You did it all!`),
-    ...(next ? [meter((crowns - from) / (next[0] - from), `${crowns} of ${next[0]} crowns`)] : []),
+    wide(`Your island is a ${now}. ${next[0] - crowns} more 👑 to be a ${next[1]}!`),
+    meter((crowns - from) / (next[0] - from), `${crowns} of ${next[0]} crowns`),
     how,
   ];
 }
@@ -320,8 +329,8 @@ function drawShop() {
     );
   const rows = { castle: kingdomRows, '': visitRows, friends: friendRows, plans: planRows, look: decorRows, clues: notebookRows }[page];
   if (rows) return show(tabs, ...rows());
-  const next = nextRank(),
-    crowns = countBits(home) + countBits(gild),
+  const crowns = crownsOf(myHome()),
+    next = nextRank(crowns),
     isTower = choice === TOWER_AT,
     plant = choice - PLANT_AT,
     shift = button('✋ Move it', () => {
@@ -416,20 +425,28 @@ function moveRows() {
     }),
   ];
 }
+function grew(was) {
+  const now = rankOf(myHome());
+  if (now === was) return;
+  toast(`🎉 Your ${was} is now a ${now}!`);
+  beep(523, 659, 784, 1047, 1319);
+}
 function towerRows() {
   const cost = floorPrice(),
     built = countBits(home),
     tower = text(built < TOWER_FROM ? `🗼 Build ${TOWER_FROM - built} more to start a tower!` : `🗼 Tower floor ${floors + 1}`),
     more = button(`Build it: 💎 ${cost}`, () => {
+      const was = rankOf(myHome());
       if (!pay(cost)) return;
       floors++;
       beep(440 + (floors % 12) * 40, 660 + (floors % 12) * 40);
       if (floors % 10 === 0) toast(`🗼 ${floors} floors! What a tower!`);
+      grew(was);
       saveHome();
       drawShop();
     });
   more.hidden = built < TOWER_FROM;
-  return [tower, more, wide('It has no top. Each floor makes it taller for all to see!')];
+  return [tower, more, wide(`Each ${CROWN_FLOORS} floors: 👑 +1. It has no top!`)];
 }
 // Spend gems, or say how many are missing.
 function pay(n) {
@@ -444,12 +461,6 @@ function itemRows() {
   const [, price] = HOME[choice],
     mine = has(home, choice),
     fan = neighbors().find(i => moodAt(i) === 'open' && wishOf(i).want === HOME[choice][0]);
-  const grew = was => {
-    const now = rankOf({ home, gild });
-    if (now === was) return;
-    toast(`🎉 Your ${was} is now a ${now}!`);
-    beep(523, 659, 784, 1047, 1319);
-  };
   const gift = giftOf(choice),
     worn = me.look[gift.slot] === gift.n,
     what =
@@ -462,7 +473,7 @@ function itemRows() {
       saveHome();
       return drawShop();
     }
-    const was = rankOf({ home, gild });
+    const was = rankOf(myHome());
     if (!pay(price)) return;
     home |= 1 << choice;
     const two = helpersOf({ decor, home });
@@ -478,7 +489,7 @@ function itemRows() {
     }
   });
   const plate = button(`✨ Make it golden: 💎 ${price * 2}`, () => {
-    const was = rankOf({ home, gild });
+    const was = rankOf(myHome());
     if (!pay(price * 2)) return;
     gild |= 1 << choice;
     beep(659, 784, 988, 1319);

@@ -623,7 +623,13 @@ const TOOLS = [
     can: () => near4(me.cell).some(c => map.blocked.get(c) < WATER),
     why: 'Stand next to a tree or rock first.',
   },
-  { icon: '🧲', name: 'magnet', does: 'It pulls gems to you.', can: () => pulled(me.cell).length > 0, why: 'Use it near a gem.' },
+  {
+    icon: '🧲',
+    name: 'magnet',
+    does: 'It pulls the treasure and all the gems to you!',
+    can: () => loose().length > 0,
+    why: 'You have it all. Save it for the next island!',
+  },
   {
     icon: '🪶',
     name: 'feather',
@@ -646,7 +652,7 @@ const TOOLS = [
   },
 ];
 const near4 = c => [c % W > 0 && c - 1, c % W < W - 1 && c + 1, c >= W && c - W, c < W * (H - 1) && c + W].filter(n => n !== false);
-const pulled = c => map.items.flatMap((t, i) => (t.kind === 'gem' && !world.taken.includes(i) && apart(t.cell, c) <= 5 ? [i] : []));
+const loose = () => [...map.items.keys()].filter(i => !world.taken.includes(i)); // gems and the chest
 function drawTools() {
   $('tools').replaceChildren(
     ...TOOLS.map((t, i) => {
@@ -718,7 +724,7 @@ function act(p) {
   if (p.seed !== world.seed) return;
   if (p.act === 2) return p.on === world.stage && tryAnswer(p.arg); // a late second tap must not answer the next puzzle
   if (p.act === 0) setWorld({ ...world, cut: [...new Set([...world.cut, ...near4(p.cell).filter(c => map.blocked.get(c) < WATER)])] });
-  else setWorld({ ...world, taken: [...world.taken, ...pulled(p.cell)] });
+  else setWorld({ ...world, taken: [...world.taken, ...loose()] });
 }
 function hint() {
   if (q.opts) {

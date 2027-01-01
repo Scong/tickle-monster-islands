@@ -101,6 +101,15 @@ function celebrate(before) {
   for (const i of world.taken)
     if (!before.taken.includes(i) && map.items[i])
       burst(X(map.items[i].cell), Y(map.items[i].cell) - 8, 14, [theme().gem, '#fff', '#ffe14d']);
+  // Nobody stands there, so a magnet pulled it: show it fly.
+  const all = Object.entries({ ...players, me }),
+    puller = all.find(([, p]) => p.seed === world.seed && PARTS.hand[p.look.hand] === 'magnet')?.[0] || 'me';
+  world.taken
+    .filter(i => !before.taken.includes(i) && map.items[i] && !all.some(([, p]) => p.cell === map.items[i].cell))
+    .forEach((i, k) => {
+      const { cell, kind } = map.items[i];
+      zaps.push({ x: X(cell), y: Y(cell), t: -k * 0.1, x0: X(cell), y0: Y(cell), to: puller, kind });
+    });
   announceQuest(before);
   addGems(world.taken.filter(i => !before.taken.includes(i) && map.items[i]?.kind === 'gem').length); // gems are for everyone
   if (world.combo > before.combo) {

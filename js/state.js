@@ -95,6 +95,8 @@ const freshSession = () => ({
   partyEnd: 0,
   feast: '', // what is on the table, when it is not a cake
   cook: null, // what is being cooked
+  wishMisses: 0, // wrong pictures for the letter that is open
+  wishWait: 0, // the pictures rest until then
 });
 let session = freshSession();
 // On the start screen, take in what another tab saved, or this old page would write over it.

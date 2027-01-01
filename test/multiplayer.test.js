@@ -234,6 +234,33 @@ async function main() {
       [1, '120,160'],
     );
     await ann.run('closeHome(); [purse, decor] = was; save(); sync()');
+    // A wrong picture for a letter rests all of them for a moment, and the report says how many tries it took.
+    assert.deepEqual(
+      await ann.run(`
+        const was = [bonds[0], stats.log, decor]; home |= 1; bonds[0] = { n: 0, read: false, got: false, day: 0, trip: 0 }; openHome(); session.friend = 0; homeTab = 'friends'; drawShop();
+        const pics = () => [...$('home').querySelectorAll('.wish')], rests = () => pics().every(b => b.disabled), out = [pics().length > 1, rests()];
+        answerWish(0, false); out.push(rests()); await new Promise(r => setTimeout(r, 1700)); out.push(rests()); answerWish(0, true); const r = stats.log.at(-1); out.push(r[2], r[4], bonds[0].read);
+        closeHome(); [bonds[0], stats.log, decor] = was; save(); return out`),
+      [true, false, true, false, 'letter', 1, true],
+    );
+    // When all is golden the tower still gives crowns, and there is always one more rank.
+    assert.deepEqual(
+      await ann.run(
+        'const all = 2 ** HOME.length - 1, at = floors => rankOf({ home: all, gild: all, floors }); return [at(0), at(11), at(12), at(120), nextRank(48)[0], nextRank(52)[0], nextRank(0)[0]]',
+      ),
+      ['Kingdom of the Stars', 'Kingdom of the Stars', 'Kingdom of the Stars ⭐1', 'Kingdom of the Stars ⭐10', 52, 56, 3],
+    );
+    // A friend's magnet brings the chest from anywhere, on an island with a puzzle too.
+    await host.run(
+      "window.was = world; setWorld({ ...world, taken: [], quest: makeQuest(['sort'], map, 1, 3), stage: 0, done: [] }); sync()",
+    );
+    await sleep(300);
+    await ann.run('tools[1] = 1; useTool(1)');
+    await sleep(400);
+    assert.deepEqual(await host.run('return [loose().length, world.quest.length - world.stage]'), [0, 1]);
+    assert.equal(await ann.run('return tools[1]'), 0);
+    await host.run('setWorld(window.was); sync()');
+    await sleep(300);
     // The door is the way out of every page, asks first, and "Play on" goes back to the game.
     assert.deepEqual(
       await ann.run(`

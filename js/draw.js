@@ -710,6 +710,19 @@ function drawStars(dt) {
     z.t += dt * 1.8;
     if (z.t < 0) continue;
     const k = Math.min(z.t, 1);
+    if (z.to) {
+      // pulled by a magnet
+      const a = actors[z.to] || actors.me;
+      if (!a) continue;
+      z.x = z.x0 + (a.x - z.x0) * k * k;
+      z.y = z.y0 + (a.y - 8 - z.y0) * k * k - Math.sin(k * Math.PI) * 14;
+      put(z.kind === 'gem' ? gem(theme().gem) : chest(), z.x, z.y);
+      if (k === 1) {
+        beep(784 + Math.random() * 200, 1100);
+        burst(a.x, a.y - 12, 10, [theme().gem, '#fff', '#ffe14d']);
+      }
+      continue;
+    }
     z.x = z.x0 + (bossAt.x - z.x0) * k;
     z.y = z.y0 + (bossAt.y - 20 - z.y0) * k - Math.sin(k * Math.PI) * 26;
     ctx.fillStyle = '#ffe14d';
