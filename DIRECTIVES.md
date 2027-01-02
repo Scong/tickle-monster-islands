@@ -59,6 +59,7 @@ How the story explains the game:
 - The mystery plays fair. Every clue is found before it is explained, and readers can work it out.
 - Someone is only in trouble if we had time to like them first.
 - Each page has one thing that is funny and one thing that matters. The easy version tells the same story, not a smaller one.
+- Short words alone do not sound like a story. So for levels 1 to 5 Pip tells it out loud, in real sentences, and the reader has the moment that matters. The question is about what was read, and Pip never gives it away.
 - What a reader thinks is never marked wrong, and somebody remembers it.
 - The ending belongs to the reader. It comes at the end of the first 11 islands, it is made of what they did (`js/ending.js`), and nothing they earned is taken away.
 - Things people say wait to be put away. Reading has no clock.
@@ -94,7 +95,7 @@ The story is made up. Facts never are. A monster can love history, but history i
 - Ask only what the words on the page can answer. Never mark a feeling, or what somebody would say, as wrong.
 - If a grown-up gets a kind of question wrong, the question is broken.
 - A choice must be read to be made: the picture alone never says enough. Two or three to pick from, never more.
-- Help is as small as it can be: one word before the whole sentence, its sounds before the word. Nobody moves up a level on single words alone.
+- Help is as small as it can be: one word before the whole sentence, its sounds before the word, and a longer text one line at a time. Nobody moves up a level on single words alone.
 - A miss brings help. It never brings a punishment.
 
 ## Measuring the climb

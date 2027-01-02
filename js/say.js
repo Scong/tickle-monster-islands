@@ -15,10 +15,18 @@ function codeOf(piece) {
   for (const c of piece) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0;
   return h.toString(36);
 }
+// A text as lines to hear one at a time. Short ones go together: '"Yum!" it said.'
+const LINE = 5; // words
+const linesOf = text =>
+  text.split(/(?<=[.?!…]["”’']?)\s+/).reduce((all, s) => {
+    if (all.length && all.at(-1).split(/\s+/).length < LINE) all.push(`${all.pop()} ${s}`);
+    else all.push(s);
+    return all;
+  }, []);
 // A story for somebody who does not read yet: after the question the voice reads the answers, from the top down.
 const heardStory = q => ({
   ...q,
   talk: true,
   free: true,
-  say: [q.say, ...q.opts.map(o => (/[.?!]["”’']?$/.test(o.word) ? o.word : o.word + '.'))].join(' '),
+  say: [...(q.told ? [q.told] : []), q.say, ...q.opts.map(o => (/[.?!]["”’']?$/.test(o.word) ? o.word : o.word + '.'))].join(' '),
 });

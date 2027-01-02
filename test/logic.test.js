@@ -26,6 +26,8 @@ const {
   fastWrong,
   numbersText,
   UNTAUGHT,
+  PIP_TELLS,
+  linesOf,
   mysteryQuestion,
   piecesOf,
   codeOf,
@@ -575,6 +577,22 @@ assert.deepStrictEqual(
   BOOK.map(b => b.flatMap((p, i) => (p.vote ? [i + 1] : []))),
   [[4], [4], [4]],
 );
+// Pip tells the first two versions, never gives the answer, and keeps the secret and the mystery words.
+assert(PIP_TELLS.length === PAGE_TITLES.length && bookQuestion(1, 1).told && !bookQuestion(1, 2).told);
+PIP_TELLS.forEach((t, i) => {
+  assert(i > 8 || !/puff|cloud/i.test(t), t);
+  for (const x of UNTAUGHT.flat()) assert(!new RegExp(`\\b${x.word}\\b`, 'i').test(t), x.word);
+  for (const b of [0, 1]) assert(!BOOK[b][i].opts.some(o => t.toLowerCase().includes(o.toLowerCase().replace(/[.!]$/, ''))), t);
+});
+// One line at a time: nothing is lost, and nothing is too short to be worth a tap.
+for (const p of BOOK.flat()) {
+  const lines = linesOf(p.text);
+  assert.equal(lines.join(' '), p.text);
+  assert(
+    lines.slice(0, -1).every(x => x.split(' ').length >= 5),
+    p.text,
+  );
+}
 assert(bookQuestion(4, 0).vote.length === 3 && !bookQuestion(5, 0).vote);
 assert.strictEqual(hailFor(5, ['v-1'], 0), HAIL[4][1]);
 assert.strictEqual(hailFor(5, [], 0), HAIL[4][2]);

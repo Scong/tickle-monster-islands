@@ -90,9 +90,14 @@ function ask() {
   if (q.tale && q.talk && !q.chat) {
     // the words are there to look at, but they do not push the answers off the screen
     const words = document.createElement('details');
-    words.append(Object.assign(document.createElement('summary'), { textContent: '📖 See the words' }), para(q.prompt));
+    words.append(
+      Object.assign(document.createElement('summary'), { textContent: '📖 See the words' }),
+      ...(q.told ? [para(q.told)] : []),
+      para(q.prompt),
+    );
     $('prompt').replaceChildren(words);
   }
+  if (q.told && !q.talk) $('prompt').prepend(Object.assign(para(`🔊 ${q.told}`), { className: 'told' }));
   if (q.question) $('prompt').append(Object.assign(document.createElement('b'), { textContent: q.question }));
   if (!q.prompt.includes(' ') && q.prompt.length > 9) $('prompt').className = 'tiny'; // long words stay on one line
   $('opts').className = q.tiles ? 'tiles' : ['pics', 'long', 'story'].includes(q.style) ? q.style : '';
@@ -139,8 +144,13 @@ function ask() {
   showLevel();
   drawTools();
   lockVoice();
-  if (q.talk && !speaking()) speak(q.say, true);
+  if (!speaking()) sayFirst();
   slowDown();
+}
+// What the voice says by itself: a spoken question, or Pip's part of the story.
+function sayFirst() {
+  const first = q.talk ? q.say : q.told;
+  if (first) speak(first, true);
 }
 // The question comes back after somebody has spoken: say it or flash it now, and start its clock.
 function backToAsking() {
@@ -148,7 +158,7 @@ function backToAsking() {
   shownAt = performance.now();
   lockVoice();
   if (q.flash) flash();
-  if (q.talk) speak(q.say, true);
+  sayFirst();
   slowDown();
   if (matchMedia('(pointer: fine)').matches) $('typed')?.focus();
 }
@@ -183,15 +193,18 @@ function lockVoice(stuck = false) {
     sounds = waits && soundsOnly(q); // a word to sound out: the button says its sounds, and the whole word only after a try
   offer = !sounds && listens > 0 && !listened && clean && !q.done && (waits || !q.free);
   starter = sounds ? start : stuck && !offer && !begun && start;
+  const more = linesHere().length > 1;
   $('speak').textContent = offer
     ? `🔊 Free listen (${listens})`
     : sounds
       ? '👄 Say the sounds'
       : starter
         ? '👄 Help me start'
-        : begun && waits
-          ? '🔊 Read it all'
-          : '🔊 Hear it';
+        : more
+          ? `🔊 ${lineAt ? 'Next' : 'Hear a'} line`
+          : begun && waits
+            ? '🔊 Read it all'
+            : '🔊 Hear it';
   $('speak').style.visibility =
     (q.mystery && !q.talk) || (waits && !offer && !sounds && !(stuck && (starter || begun || !start))) ? 'hidden' : ''; // keeps its space, so nothing jumps
   if (waits && !stuck) stuckTimer = setTimeout(() => lockVoice(true), STUCK);
@@ -314,12 +327,13 @@ $('harder').onclick = () => {
   }
 };
 $('speak').onclick = () => {
-  if (!q) return;
+  if (!q || showTaps()) return;
   if (!q.done) voiced++;
   if (starter) {
     const { show, say } = starter;
     $('say').textContent = `👄 ${show}`;
     begun = true;
+    if (linesHere()[0] === say) lineAt = 1;
     lockVoice(true); // next time it reads everything
     return speak(say);
   }
@@ -333,7 +347,9 @@ $('speak').onclick = () => {
     clean = false;
   }
   if (q.flash) flash();
-  speak(q.say);
+  if (linesHere().length < 2) return speak(q.say);
+  sayLineNext();
+  lockVoice(true);
 };
 $('means').onclick = () => {
   if (q.done) return;
@@ -343,7 +359,7 @@ $('means').onclick = () => {
 };
 function miss(text, e) {
   tried();
-  if (clean) rush = firstTry < QUICK || (q.talk && talking) ? Math.min(3, rush + 1) : 0;
+  if (clean) rush = firstTry < QUICK || ((q.talk || q.told) && talking) ? Math.min(3, rush + 1) : 0;
   clean = false;
   misses++;
   lockVoice();
@@ -513,6 +529,7 @@ function correct() {
       askedFor.join(' '),
     );
   for (const x of $('opts').querySelectorAll('button')) x.disabled = true;
+  lockVoice();
   // A question that was read aloud is not a sign of reading, so it doesn't move the level up or down.
   const heard = listened || helped || mostlyHeard();
   const counts = !q.teach && !q.own && !q.tale && !q.back && !heard && q.level === levels[sub]; // says something about this level

@@ -59,7 +59,7 @@ function storyRows() {
   if (!read.length) return [wide('📖 The Big Book'), paper(FIRST_PAGE), button('🔊 Read it to me', () => speak(FIRST_PAGE))];
   const at = Math.min(session.page || read.length, read.length),
     n = read[at - 1],
-    words = BOOK[letterBand()][n - 1].text,
+    { told, prompt } = bookQuestion(n, letterBand()),
     turn = (icon, to, name) => {
       const b = button(icon, () => ((session.page = to), drawShop()), name);
       b.disabled = to < 1 || to > read.length;
@@ -68,8 +68,9 @@ function storyRows() {
   return [
     wide(`📖 The Big Book${mine ? `, by ${myName()}` : ''}`),
     rowOf(turn('◀', at - 1, 'Page before'), text(`${n}. ${PAGE_TITLES[n - 1]}`), turn('▶', at + 1, 'Next page')),
-    paper(words),
-    button('🔊 Read it to me', () => speak(words)),
+    ...(told ? [paper(told)] : []),
+    paper(prompt),
+    button('🔊 Read it to me', () => speak(told ? `${told} ${prompt}` : prompt)),
     ...(mine ? [button('🏮 The night on the rug', openEnding)] : []),
     ...(whole
       ? []

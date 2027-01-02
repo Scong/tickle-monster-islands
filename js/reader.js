@@ -2,6 +2,10 @@
 // One hard word should not mean hearing all of it.
 
 const MAX_ASKED_FOR = 3; // after more words than this, it counts as heard and not as read
+const SHOW_TAPS = 3; // times to show that a word can be tapped
+let lineAt = 0, // the next line to hear
+  lineOn = null, // the one being read: { text, from }, where from is how many words come before it
+  shown = 0; // times the words were pointed at
 let askedFor = [], // words of this question that the voice said
   lastWord = null; // the one tapped last
 const canTap = () => !!q && ['sentence', 'story'].includes(q.style) && !q.mystery && !q.input && !q.talk;
@@ -10,7 +14,8 @@ const tapHint = () => (canTap() && stats.log.filter(r => r[11]).length < 3 ? 'ðŸ
 const mostlyHeard = () => askedFor.length > MAX_ASKED_FOR;
 function layWords(text) {
   askedFor = [];
-  lastWord = null;
+  lastWord = lineOn = null;
+  lineAt = 0;
   $('prompt').replaceChildren(
     ...text
       .split(/(\s+)/)
@@ -23,6 +28,11 @@ const bareWord = text => {
 };
 // First its sounds, when it is one to sound out, and the word itself after one more tap.
 $('prompt').onclick = e => {
+  const told = e.target.closest('.told');
+  if (told) {
+    told.classList.add('open');
+    return speak(q.told);
+  }
   const at = e.target.closest('.word-at'),
     word = at && canTap() && !(paused && talking) && bareWord(at.textContent);
   if (!word) return;
@@ -38,14 +48,33 @@ $('prompt').onclick = e => {
   speak(word);
 };
 // While the whole text is read out, the word being said is lit. Where it is comes from how long each word is, which is close enough.
+const linesHere = () => (canTap() && !q.done ? linesOf(q.say) : []);
+// One line for each tap, and round again after the last.
+function sayLineNext() {
+  const lines = linesHere(),
+    n = lineAt++ % lines.length;
+  lineOn = { text: lines[n], from: lines.slice(0, n).reduce((sum, x) => sum + spokenWords(x).length, 0) };
+  $('say').textContent = '';
+  speak(lineOn.text);
+}
+// Nobody finds out by reading a hint, so the first time the button is used, the words light up and the voice asks for the hard one.
+function showTaps() {
+  if (!canTap() || askedFor.length || shown >= SHOW_TAPS || !tapHint()) return false;
+  if ($('prompt').classList.contains('tapme')) return false; // this question did it already
+  shown++;
+  $('prompt').classList.add('tapme');
+  $('say').textContent = 'ðŸ‘† Which word is hard? Tap it!';
+  speak('Which word is hard? Tap it!');
+  return true;
+}
 const spokenWords = text => text.split(/\s+/).filter(x => /[a-z0-9]/i.test(x));
 let lit = null;
 setInterval(() => {
-  const on = talking && onAir && canTap() && onAir.text === q.say && clip.duration > 0;
+  const on = talking && onAir && canTap() && [q.say, lineOn?.text].includes(onAir.text) && clip.duration > 0;
   let at = null;
   if (on) {
     const mine = spokenWords(onAir.pieces[onAir.i]),
-      before = onAir.pieces.slice(0, onAir.i).reduce((n, p) => n + spokenWords(p).length, 0),
+      before = (onAir.text === q.say ? 0 : lineOn.from) + onAir.pieces.slice(0, onAir.i).reduce((n, p) => n + spokenWords(p).length, 0),
       size = x => x.length + 2,
       all = mine.reduce((n, x) => n + size(x), 0);
     let left = Math.min(1, clip.currentTime / clip.duration) * all,
