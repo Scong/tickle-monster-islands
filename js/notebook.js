@@ -8,7 +8,14 @@ const CLUES = [
   ...LOOT.map(([thing]) => `m-${thing}`),
   ...ADVENTURES.map((_, i) => `r-${i + 1}`),
 ];
-const everyNote = [...PAGE_TITLES.map((_, i) => pageId(i + 1)), ...CHEST.map((_, i) => clueId(i + 1)), ...VOTES, ...CLUES, 'e-0'];
+const everyNote = [
+  ...PAGE_TITLES.map((_, i) => pageId(i + 1)),
+  ...CHEST.map((_, i) => clueId(i + 1)),
+  ...VOTES,
+  ...CLUES,
+  ...VISITS,
+  'e-0',
+];
 const clues = () => notes.filter(n => CLUES.includes(n));
 const cleanNotes = list => (Array.isArray(list) ? everyNote.filter(n => list.includes(n)) : []);
 const chapterOf = id => id.split('-')[0]; // 's0', 'm', 'r', or 'b' for the Big Book
@@ -255,6 +262,7 @@ function notebookRows() {
       : []),
     ...storyRows(),
     ...caseRows(),
+    ...visitorRows(),
     ...wetNoteRows(),
     ...(found.length ? [wide(`📓 Clues: ${found.length} of ${CLUES.length}`)] : []),
     ...(found.length && left > 0

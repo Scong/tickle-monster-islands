@@ -200,15 +200,16 @@ const pip = open =>
     r(8, 52, 6, 8, stem); // the little one next to Pip
     dome(r, 10.5, 46, 6, 7, '#e2a13d');
   });
-const fig = () =>
-  sprite('fig', 26, 32, (r, d) => {
+// step: 0 to stand, 1 or 2 for a foot up. dozing: the hat is down.
+const fig = (step = 0, dozing = false) =>
+  sprite(`fig${step}${dozing}`, 26, 32, (r, d) => {
     const fur = '#e0813a',
       cream = '#fff0d8',
       coat = '#2f4a78';
     d(21, 22, 3.4, fur); // tail
     d(22, 18, 2.4, cream);
-    r(8, 27, 3, 3, INK);
-    r(14, 27, 3, 3, INK);
+    r(8, 27, 3, step === 1 ? 1 : 3, INK);
+    r(14, 27, 3, step === 2 ? 1 : 3, INK);
     r(7, 18, 11, 10, coat);
     r(11, 18, 3, 10, '#d8483f');
     r(12, 20, 1, 1, '#ffd447');
@@ -229,10 +230,11 @@ const fig = () =>
     r(14, 11, 2, 2, INK);
     r(9, 11, 1, 1, '#fff');
     r(14, 11, 1, 1, '#fff');
-    r(4, 6, 17, 3, '#33304a'); // the hat
-    r(7, 3, 11, 4, '#33304a');
-    r(5, 5, 15, 1, '#ffd447');
-    r(11, 3, 3, 2, cream);
+    const down = dozing ? 5 : 0;
+    r(4, 6 + down, 17, 3, '#33304a'); // the hat
+    r(7, 3 + down, 11, 4, '#33304a');
+    r(5, 5 + down, 15, 1, '#ffd447');
+    r(11, 3 + down, 3, 2, cream);
   });
 // mood: shy, sad (a storm) or glad
 const puff = mood =>
@@ -353,18 +355,94 @@ function tapCloud(px, py) {
   cloudShy = Date.now() + 6000;
   return true;
 }
-// The captain, on her own deck.
-function addFig(list, small) {
-  const x = X(map.portal) - 34,
-    y = Y(map.portal) - 38;
+// Captain Fig is never just standing there. She walks to a place, does a job for a while, and goes on to the next one.
+const FIG_TURN = 9, // seconds for each job, with the walk to it
+  FIG_WALK = 2.5,
+  DECK = [
+    // where each job is done on the ship: across, down
+    [9, 7],
+    [11, 9],
+    [15, 4],
+    [13, 7],
+    [12, 4],
+  ];
+const figClock = t => {
+  const n = Math.floor(t / FIG_TURN);
+  return { job: n % FIG_JOBS.length, was: (n + FIG_JOBS.length - 1) % FIG_JOBS.length, at: t - n * FIG_TURN };
+};
+// Fig with what she needs for the job. go: seconds, or 0 when things should keep still.
+function drawFig(x, y, job, go) {
+  const box = (dx, dy, w, h, col) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(Math.round(x + dx), Math.round(y + dy), w, h);
+    },
+    swing = Math.round(Math.sin(go * 5) * 4);
+  if (job === 4) {
+    // sitting down, with her hat over her eyes
+    put(fig(0, true), x, y + 3 + Math.round(Math.sin(go * 1.5)));
+    return label('z'.repeat(1 + (Math.floor(go * 1.5) % 3)), x + 16, y - 26, 7, '#d5f0ff');
+  }
+  if (job === 0) box(-14 + swing, -1, 15, 2, '#bfe6fb'); // a wet patch
+  put(fig(), x, y - (job === 3 ? Math.abs(Math.round(Math.sin(go * 8))) : 0));
+  if (job === 0) {
+    for (let i = 0; i < 20; i++) box(-9 + (swing * i) / 20 - i * 0.2, -21 + i, 2, 1, '#e0a45c');
+    box(-18 + swing, -3, 12, 4, '#f4efe2');
+    box(-18 + swing, 0, 12, 1, '#c9bfa6');
+  } else if (job === 1) {
+    for (let i = 0; i < 14; i++) box(9 + i, -12 - i * 0.6, 2, 1, '#8a5a2b');
+  } else if (job === 2) {
+    const lift = Math.round(Math.sin(go) * 2);
+    box(6, -22 + lift, 7, 3, '#c98d2e');
+    box(13, -23 + lift, 6, 5, '#ffd447');
+  } else {
+    box(-7, -18, 13, 6, INK);
+    box(-6, -17, 11, 4, '#c98d4a');
+    box(-5, -18, 9, 2, '#f0c684');
+    if (Math.sin(go * 8) > 0.6) box(8, -21, 3, 3, '#ffe14d'); // clang
+  }
+}
+// What is on her line hangs over the rail, so it is drawn in front of it: a hat, of course.
+function drawCatch(x, y, go) {
+  const bob = Math.round(Math.sin(go * 3) * 3);
+  ctx.fillStyle = '#e8f1fa';
+  ctx.fillRect(x + 23, y - 20, 1, 42 + bob);
+  ctx.fillStyle = INK;
+  ctx.fillRect(x + 19, y + 20 + bob, 9, 6);
+  ctx.fillRect(x + 16, y + 26 + bob, 15, 3);
+  ctx.fillStyle = '#ffd447';
+  ctx.fillRect(x + 19, y + 24 + bob, 9, 1);
+}
+let figSpot = null, // where she was drawn last on the ship
+  figQuiet = 0;
+function addFig(list, t, small) {
+  const { job, was, at } = figClock(calm ? FIG_WALK : t),
+    place = n => [X(DECK[n][1] * W + DECK[n][0]), Y(DECK[n][1] * W + DECK[n][0])],
+    [ax, ay] = place(was),
+    [bx, by] = place(job),
+    k = Math.min(1, at / FIG_WALK),
+    x = ax + (bx - ax) * k,
+    y = ay + (by - ay) * k;
+  figSpot = [x, y, job];
+  if (job === 1 && k === 1) list.push([y + 3 * T, () => drawCatch(Math.round(x), Math.round(y), calm ? 0 : t)]);
   list.push([
     y,
     () => {
       shadow(x, y - 1, 16);
-      put(fig(), x, y);
-      label('Captain Fig', x, y - 38, small);
+      if (k < 1) put(fig(1 + (Math.floor(t * 6) % 2)), x, y - (Math.floor(t * 6) % 2), bx < ax);
+      else drawFig(x, y, job, calm ? 0 : t);
+      label(k < 1 ? 'Captain Fig' : FIG_JOBS[job][0][Math.min(1, letterBand())], x, y - 36, small, '#ffc58a'); // not white, as a puzzle's words are
     },
   ]);
+}
+// Tap her and she says something about it. It never stops you from walking there.
+function tapFig(px, py) {
+  if (world.layout !== 'ship' || !figSpot || Date.now() < figQuiet) return;
+  const [x, y, job] = figSpot;
+  if (Math.abs(px - x) > 12 || py > y + 3 || py < y - 32) return;
+  const words = FIG_JOBS[job][1][letterBand()];
+  figQuiet = Date.now() + 5000;
+  toast(`🦊 ${words}`);
+  if (listening()) speak(words);
 }
 // Who is at home: Pip from the start, Fig once you have met, and Puff at the end of the first read.
 function addStorytellers(list, p, t) {
@@ -389,7 +467,11 @@ function addStorytellers(list, p, t) {
       fy,
       () => {
         shadow(fx, fy - 1, 14);
-        mini(fig(), fx, fy - Math.abs(Math.sin(go * 1.6)), 0.85);
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.scale(0.85, 0.85);
+        drawFig(0, 0, figClock(go).job, go);
+        ctx.restore();
       },
     ]);
   if (read >= 10 && metPuff())

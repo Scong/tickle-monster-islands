@@ -49,6 +49,7 @@ function enterIsland(from, sailed, won) {
   paintGround();
   save();
   found = new Set();
+  newGuest();
   newErrand();
   dial = [1, 1, 1];
   waiting = [];
@@ -70,6 +71,7 @@ function enterIsland(from, sailed, won) {
     else if (notes.includes(pageId(FIRST_READ)) && !notes.includes(SEEN_END))
       tellNews('🏮 The Big Book has a new end! Tap 🏠, and then Pip.');
     else if (from && hasMail()) tellNews('💌 A letter came! Tap 🏠 to read it.');
+    if (guest) tellNews(`❗ ${newsOf(guest.n)}`, () => !!guest);
     if (errand) tellNews(`❗ ${lostNews(nameOf(errand.who))}`, () => errand && !errand.asked);
   };
   if (portalOpen()) offerRoom(); // back after a reload
@@ -326,6 +328,7 @@ function sync() {
     pets: bitsOf('pet'),
     shine: shineOf(stats.levels),
     plants: plantBits(bonds, trips, decor.beds),
+    met: partsMet(notes),
     titles: bitsOf('cape'),
     sub: SUBS.indexOf(subject),
     at: levels[subject],
@@ -387,6 +390,7 @@ const cleanPlayer = p => ({
   pets: int(p?.pets, 2 ** PARTS.pet.length - 1),
   shine: int(p?.shine, 4 ** LIT.length - 1),
   plants: int(p?.plants, 4 ** LETTERS.length - 1),
+  met: int(p?.met, VISITS.length),
   titles: int(p?.titles, 2 ** PARTS.cape.length - 1),
   acts: int(p?.acts, 1e6),
   on: int(p?.on, 9),

@@ -751,6 +751,7 @@ function drawIsland(p, t) {
     ]);
   });
   addStorytellers(list, p, t);
+  addGuestsAtHome(list, p, t);
   list.push([170, () => drawTrophies(p.wins)]);
   const [towerX, towerY] = spotOf(p.decor, TOWER_AT);
   if (p.floors) list.push([towerY, () => drawTower(p.floors, towerX, towerY, t)]);

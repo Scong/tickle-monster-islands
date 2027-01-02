@@ -48,7 +48,7 @@ G.PIP_TELLS.forEach(add);
 for (const p of G.BOOK.flat()) [p.text, `${p.text} ${p.ask}`, ...p.opts].forEach(add);
 G.WET_NOTES.flat().forEach(add);
 for (const { text, ask, reply } of G.TALKS.flat(3)) (ask ? [`${text} ${ask}`, reply] : [text]).forEach(add);
-[...G.CHEST, ...G.HAIL_AGAIN, ...G.HAIL].flat(2).forEach(add);
+[...G.FIG_JOBS.map(x => x[1]), ...G.CHEST, ...G.HAIL_AGAIN, ...G.HAIL].flat(2).forEach(add);
 // The answers of the first band are read out too, for children who are not reading yet.
 for (const { opts } of [...G.BOOK[0], ...G.TALES[0].flatMap(x => x.pages), ...G.TALKS.flatMap(two => two.flatMap(x => x[0].slice(0, -1)))])
   add(G.heardStory({ say: '', opts: opts.map(word => ({ word })) }).say);
@@ -64,6 +64,17 @@ for (const k of [0, 1]) {
   for (const p of [...G.BOOK[k], ...G.TALES[k].flatMap(x => x.pages)]) wordsIn(p.text);
   for (const two of G.TALKS) for (const t of two) t[k].forEach(x => wordsIn(`${x.text} ${x.ask || ''}`));
 }
+// The visitors.
+for (const v of G.VISITORS) {
+  add(G.movedIn(v));
+  for (const { told, pages } of v.parts) {
+    add(told);
+    for (const p of pages) [`${p.text} ${p.ask}`, p.opts[0]].forEach(add);
+    add(G.heardStory({ say: '', opts: pages[0].opts.map(word => ({ word })) }).say);
+    for (const p of pages.slice(0, 2)) wordsIn(p.text);
+  }
+}
+G.VISITS.forEach((_, n) => add(G.newsOf(n)));
 // Every spoken rhyme in reading, as some of them hardly ever come up.
 for (const x of [...G.LEVELS[0].words, ...G.LEVELS[0].more]) if (G.canRhyme(x.word)) add(`Which word rhymes with ${x.word}?`);
 add('I will help you!');

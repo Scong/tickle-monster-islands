@@ -85,6 +85,7 @@ const builtOn = p => [
   }),
   ...(p.floors ? [{ x: spotOf(p.decor, TOWER_AT)[0], y: spotOf(p.decor, TOWER_AT)[1], w: 18, h: 6 * Math.min(p.floors, 9) + 14 }] : []),
   { x: PIP_AT[0], y: PIP_AT[1], w: 46, h: 58 },
+  ...(livingHere(p) > 1 ? [{ x: GUEST_AT[1][0], y: GUEST_AT[1][1], w: 38, h: 28 }] : []), // the dragon is asleep
   ...PLANTS.flatMap(([, , , w, h], i) => {
     const [x, y] = spotOf(p.decor, PLANT_AT + i);
     return plantIn(p, i) ? [{ x, y, w: w * SMALL, h: h * SMALL, plant: true }] : [];
@@ -111,7 +112,7 @@ function findRoom(p, n) {
 const rooms = new Map(); // it only changes when something is built or moved
 function roomOn(p) {
   const n = petsOf(p).length + monstersOf(p) + 2, // two places stay free, to walk to
-    key = [p.home, p.gild, p.decor.big, p.floors, p.plants, n, p.decor.spots].join();
+    key = [p.home, p.gild, p.decor.big, p.floors, p.plants, n, livingHere(p), p.decor.spots].join();
   if (rooms.size > 60) rooms.clear();
   if (!rooms.has(key)) rooms.set(key, findRoom(p, n));
   return rooms.get(key);

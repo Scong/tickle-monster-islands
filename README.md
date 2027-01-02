@@ -62,6 +62,7 @@ Plain scripts, loaded in the order listed at the bottom of `index.html`. They sh
 | `js/powers.js`                             | Powers to keep, one for each round won                                                                     |
 | `js/charms.js`                             | Charms: pick one of three after each monster, for this round only                                          |
 | `js/ways.js`                               | Two ways to the next island, and what each gives                                                           |
+| `js/visitors.js`                           | Rare visitors: four stories in three parts, read on trips, and where each one lives afterwards             |
 | `js/errand.js`                             | A friend from home who lost something on this island: a riddle, and three things                           |
 | `js/streak.js`                             | Streaks, when they grow, and their prizes                                                                  |
 | `js/weather.js`                            | Waves and storms                                                                                           |

@@ -19,7 +19,7 @@ const MAX_KIN = 30;
 
 // ---------- who is in it ----------
 // What we remember about a friend's island after they leave.
-const kinOf = ({ name, look, home, gild, decor, floors, wins, best, pets, gave, shine, plants }) => ({
+const kinOf = ({ name, look, home, gild, decor, floors, wins, best, pets, gave, shine, plants, met }) => ({
   name,
   look,
   home,
@@ -32,6 +32,7 @@ const kinOf = ({ name, look, home, gild, decor, floors, wins, best, pets, gave, 
   gave,
   shine,
   plants,
+  met,
 });
 const cleanKin = list => (Array.isArray(list) ? list.slice(0, MAX_KIN).map(p => kinOf(cleanPlayer(p))) : []);
 // Called on every save: friends in this game go to the front of the list.
@@ -54,6 +55,7 @@ const myHome = () => ({
   best: Math.max(me.best, reached(myName())),
   pets: bitsOf('pet'),
   shine: shineOf(stats.levels),
+  met: partsMet(notes),
   plants: plantBits(bonds, trips, decor.beds),
   notes,
 });
@@ -72,6 +74,7 @@ function family() {
           best: reached(name),
           pets: bitsOf('pet', Array.isArray(s.owned) ? s.owned : []),
           shine: shineOf(s.stats?.levels),
+          met: partsMet(cleanNotes(s.notes)),
           plants: plantBits(cleanBonds(s.bonds), int(s.trips, 1e6), cleanBeds(s.decor?.beds)),
         }),
         id: 'kin:' + name,

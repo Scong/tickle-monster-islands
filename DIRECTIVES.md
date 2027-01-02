@@ -38,6 +38,7 @@ How the story explains the game:
 | Secret rooms                           | Where the best bits were hidden                                                                                               |
 | Storms                                 | See the story                                                                                                                 |
 | Charms, and the way to go              | A new friend gives you something for the trip, and Captain Fig asks which way to sail. What each gives is only in the words   |
+| Rare visitors                          | The storm swept up more than monsters. Somebody new needs help, a part on each trip, and then lives by your home              |
 | A friend who lost something            | The storm blew their things about too. A riddle says what it is                                                               |
 | Fig's Kitchen                          | She is a terrible baker who finds recipes hard to read. You read, she bakes. Crops make food, never gems.                     |
 | Home, letters, building                | Everyone the storm blew away needs a home                                                                                     |

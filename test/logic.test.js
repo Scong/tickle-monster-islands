@@ -27,6 +27,7 @@ const {
   numbersText,
   UNTAUGHT,
   PIP_TELLS,
+  FIG_JOBS,
   linesOf,
   mysteryQuestion,
   piecesOf,
@@ -536,7 +537,7 @@ BOOK.forEach((pages, band) => {
     for (const p of [
       FIRST_PAGE,
       ...pages.flatMap(x => [x.text, x.ask, ...x.opts]),
-      ...[...WET_NOTES, ...CLOUD_SAYS.flat(), ...CHEST, ...HAILS, ...ends].map(x => x[band]),
+      ...[...FIG_JOBS.map(x => x[1]), ...WET_NOTES, ...CLOUD_SAYS.flat(), ...CHEST, ...HAILS, ...ends].map(x => x[band]),
     ])
       for (const word of p
         .toLowerCase()
@@ -584,6 +585,27 @@ PIP_TELLS.forEach((t, i) => {
   for (const x of UNTAUGHT.flat()) assert(!new RegExp(`\\b${x.word}\\b`, 'i').test(t), x.word);
   for (const b of [0, 1]) assert(!BOOK[b][i].opts.some(o => t.toLowerCase().includes(o.toLowerCase().replace(/[.!]$/, ''))), t);
 });
+// Visitors: three parts each at three levels, in words the reader knows. Pip never gives the answer, and the cloud keeps its secret.
+const G = require('./load.js');
+assert(G.VISITORS.every(v => v.parts.length === G.PARTS_EACH && v.parts.every(p => p.told && p.pages.length === 3)));
+G.VISITS.forEach((id, n) => {
+  const { told, pages } = G.VISITORS.flatMap(v => v.parts)[n];
+  assert(!/puff/i.test(told + JSON.stringify(pages)), id);
+  for (const x of UNTAUGHT.flat()) assert(!new RegExp(`\\b${x.word}\\b`, 'i').test(told + JSON.stringify(pages)), `${x.word} in ${id}`);
+  pages.forEach((p, band) => {
+    const at = G.visitQuestion(n, band);
+    assert(at.visit === n + 1 && !!at.told === band < 2 && new Set(p.opts).size === 3 && p.ask.endsWith('?'), p.text);
+    if (band === 2) return;
+    assert(!told.toLowerCase().includes(p.opts[0].toLowerCase().replace(/[.!]$/, '')), p.ask);
+    for (const word of [p.text, p.ask, ...p.opts]
+      .join(' ')
+      .toLowerCase()
+      .replace(/mud blob/g, '')
+      .match(/[a-z]+/g))
+      assert(STORY_WORDS.includes(word) || EASY[band][0].has(word) || EASY[band][1].test(word), `"${word}" is too hard in: ${p.text}`);
+  });
+});
+assert.deepEqual([G.partsMet([]), G.partsMet(['w-0', 'w-1', 'b-1']), G.newsOf(1)], [0, 2, 'Bub is here! Go and talk.']);
 // One line at a time: nothing is lost, and nothing is too short to be worth a tap.
 for (const p of BOOK.flat()) {
   const lines = linesOf(p.text);

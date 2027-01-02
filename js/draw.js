@@ -278,7 +278,7 @@ function frame(now) {
   addItems(list, th, t, small);
   addBoss(list, th, t, dt, small);
   addPlayers(list, t, dt, small);
-  if (world.layout === 'ship') addFig(list, small);
+  if (world.layout === 'ship') addFig(list, t, small);
   list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
   if (!stormy()) drawAir(inRoom() ? THEMES[5].air : th.air, t);
   drawLight();
@@ -462,6 +462,7 @@ function addQuest(list, t, small) {
 }
 function addItems(list, th, t, small) {
   addErrand(list, t, small);
+  addGuest(list, t, small);
   const wanted = (clueDue() ? '🔎' : '') + [...new Set(seeking().map(x => x[1]))].join('');
   map.items.forEach((it, i) => {
     if (world.taken.includes(i)) return;

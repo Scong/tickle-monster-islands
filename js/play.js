@@ -42,7 +42,17 @@ function slowDown() {
 function ask() {
   const sub = subject;
   endTalk();
-  if (solved() && world.max && !world.shield && !inRoom() && talkDue(turns, world.hp, world.max, Object.keys(players).length + 1, q?.chat))
+  if (guestDue && guest) {
+    // you walked up to somebody, so they come first
+    q = visitQuestion(guest.n, letterBand());
+    guestDue = false;
+  } else if (
+    solved() &&
+    world.max &&
+    !world.shield &&
+    !inRoom() &&
+    talkDue(turns, world.hp, world.max, Object.keys(players).length + 1, q?.chat)
+  )
     q = talkQuestion(world.island, turns, letterBand(), bossName());
   else if (taleDue) {
     // a page of the story comes after each monster
@@ -561,6 +571,7 @@ function correct() {
   if (clean && !listened) addGems(hasPower('star') ? 2 : 1);
   if (q.page) turnBookPage(q.page);
   else if (q.chat) turns++;
+  else if (q.visit) readVisit(q.visit - 1);
   else if (q.tale) {
     const [next, end] = turnPage(tale, puzzleLevel());
     tale = next;
@@ -800,6 +811,7 @@ function step(cell) {
   hud();
   drawNote();
   meetErrand();
+  meetGuest();
   return true;
 }
 function nudge() {
@@ -855,6 +867,7 @@ $('map').onclick = e => {
   if (friend) return showScore(friend);
   showScore(null);
   if (tapCloud(px, py)) return;
+  tapFig(px, py);
   if (apart(to, bossCell()) <= 1 && !portalOpen() && !inRoom()) tapMonster();
   if (solid().has(to)) {
     // tapped a tree or the monster: go beside it

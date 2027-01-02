@@ -298,6 +298,15 @@ async function main() {
         [errand, purse, me.cell, stats.log] = was; save(); sync(); return out`),
       [true, true, true, 'cup', 4, null, 'errand', 1],
     );
+    // A visitor: walk up to it, and its story is the next question. The third part moves it in.
+    assert.deepEqual(
+      await ann.run(`
+        const was = [notes, purse, me.cell, q, steps, streak]; $('rest').hidden = true; notes = [...notes, 'w-0', 'w-1']; guest = { n: 2, at: map.free[0] }; me.cell = map.free[0];
+        meetGuest(); const out = [q.visit, !!q.told === letterBand() < 2, guestDue];
+        correct(); out.push(partsMet(notes), guest, livingHere({ met: partsMet(notes) }), cleanPlayer({ met: 99 }).met); sync(); out.push(me.met);
+        [notes, purse, me.cell, q, steps, streak] = was; ask(); save(); sync(); return out`),
+      [3, true, false, 3, null, 1, 0, 3],
+    );
     // The door is the way out of every page, asks first, and "Play on" goes back to the game.
     assert.deepEqual(
       await ann.run(`

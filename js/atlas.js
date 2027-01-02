@@ -120,7 +120,19 @@ function drawSail(t, k) {
     const px = x - 68 + (i * 92) / Math.max(crew.length - 1, 3);
     mini(hero(p.look), px, y + 2 - (calm ? 0 : Math.abs(Math.sin(t * 3 + i)) * 2), 1);
   });
-  mini(fig(), x - 84, y - 10, 0.9); // the captain, up at the back
+  // the captain, up at the back: a hop now and then, and a wheel that turns
+  const turn = calm ? 0 : Math.sin(t * 1.3) * 1.2;
+  mini(fig(), x - 84 + Math.sin(turn), y - 12 - (calm ? 0 : Math.max(0, Math.sin(t * 2.1) - 0.6) * 12), 0.9);
+  ctx.strokeStyle = '#8a5a2b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x - 73, y - 20, 6, 0, 7);
+  for (let i = 0; i < 4; i++) {
+    const a = turn + (i * Math.PI) / 4;
+    ctx.moveTo(x - 73 - Math.cos(a) * 9, y - 20 - Math.sin(a) * 9);
+    ctx.lineTo(x - 73 + Math.cos(a) * 9, y - 20 + Math.sin(a) * 9);
+  }
+  ctx.stroke();
   // the hull: a high back, a long deck and a pointed front
   box(x - 88, y - 12, 12, 14, '#6b3c18');
   box(x - 90, y - 14, 16, 3, '#ffc93c');

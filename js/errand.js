@@ -23,7 +23,7 @@ let errand = null;
 function newErrand() {
   errand = null;
   const pals = neighbors().filter(i => THEMES[i] !== theme());
-  if (!pals.length || inRoom() || portalOpen() || seeking().length) return; // one errand at a time
+  if (!pals.length || inRoom() || portalOpen() || seeking().length || guest) return; // one errand at a time
   const open = flood(new Map([...map.blocked, ...map.doors.map(d => [d, WALL])]), map.start),
     busy = new Set(world.quest.flatMap(x => x.cells)),
     free = map.free.filter(c => open.has(c) && !busy.has(c) && !map.blocked.has(c + W) && apart(c, map.start) > 1),

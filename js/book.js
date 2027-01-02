@@ -367,6 +367,49 @@ const HAIL = [
     "Puff had eleven buns for breakfast. It can't float above my knees now.",
   ],
 ];
+// What Captain Fig does all day: the word over her head [new readers, everybody else], and what she says when she is tapped.
+const FIG_JOBS = [
+  [
+    ['mop', 'scrub'],
+    [
+      'I mop it, and it is wet again. So I mop it again!',
+      'I mop the deck. Then the wind gets it wet. Then I mop the deck!',
+      'I have scrubbed this deck four thousand times. The sea keeps putting itself back.',
+    ],
+  ],
+  [
+    ['net', 'fish'],
+    [
+      'I got a hat in my net! Yes! It is my hat.',
+      'I got a hat in my net! Then I had to think. It is my hat.',
+      'I caught a boot on Monday, and the other one today. Somebody out there is hopping.',
+    ],
+  ],
+  [
+    ['look', 'spy'],
+    [
+      'I can look at a bug on a log! Hi, bug!',
+      'I can spot a crab on a rock! It can spot me as well. Hi, crab!',
+      'I can see all the way to next week with this. It looks like rain, and buns.',
+    ],
+  ],
+  [
+    ['bun', 'munch'],
+    [
+      'I bit the bun, and the bun bit me!',
+      'I bit this bun, and I think it bit me back!',
+      'I started this bun on Tuesday. So far, the bun is winning.',
+    ],
+  ],
+  [
+    ['nap', 'snooze'],
+    [
+      'Hum, hum! I did not nap! Did I nap?',
+      'HONK! What? I did not nap! Did I nap?',
+      'I was not asleep. I was resting my eyes, and the rest of me joined in.',
+    ],
+  ],
+];
 // And after the first read.
 const HAIL_AGAIN = [
   [
@@ -405,25 +448,29 @@ const nextPage = (notes, rounds) => {
   const n = PAGE_TITLES.findIndex((_, i) => !notes.includes(pageId(i + 1))) + 1;
   return n <= FIRST_READ + rounds ? n : 0;
 };
+// A page to read, as a question. told: what Pip says first, if anything.
+const storyPage = ({ text, ask, opts }, band, told) => ({
+  key: text,
+  told,
+  prompt: text,
+  question: ask,
+  style: 'story',
+  answer: opts[0],
+  opts: shuffle(opts.map(word => ({ word }))),
+  say: `${text} ${ask}`,
+  after: opts[0],
+  subject: 'read',
+  level: [1, 4, 8][band],
+  hard: true,
+  story: true,
+  tale: true,
+});
 function bookQuestion(n, band) {
-  const { text, ask, opts, vote } = BOOK[band][n - 1];
+  const it = BOOK[band][n - 1];
   return {
-    key: text,
+    ...storyPage(it, band, band < 2 && PIP_TELLS[n - 1]),
     ask: `📖 The Big Book, page ${n}: ${PAGE_TITLES[n - 1]}`,
-    told: band < 2 && PIP_TELLS[n - 1],
-    prompt: text,
-    question: ask,
-    style: 'story',
-    answer: opts[0],
-    opts: shuffle(opts.map(word => ({ word }))),
-    say: `${text} ${ask}`,
-    after: opts[0],
-    subject: 'read',
-    level: [1, 4, 8][band],
-    hard: true,
-    story: true,
-    tale: true,
     page: n,
-    vote: vote && opts,
+    vote: it.vote && it.opts,
   };
 }
