@@ -5,7 +5,7 @@
 // What the monster does while it can't be tickled.
 const moodNow = () => moodOf(world.island, world.pops);
 function setWorld(next) {
-  const sailed = world?.layout === 'ship'; // finishing the pirate ship means sailing it to the next island
+  const sailed = world?.layout === 'ship' && (pirateDay(world.seed) ? 'pirate' : 'bakery'); // finishing the boat means sailing it to the next island
   const from = world?.island,
     won = !!world && portalOpen(), // or we came by the sea map
     fresh = next.seed !== world?.seed;
@@ -56,7 +56,11 @@ function enterIsland(from, sailed, won) {
   headline = null;
   $('toast').hidden = true;
   const hello = stage()
-    ? (LAYOUTS[world.layout].hello || '') + QUEST_NEWS[stage().type](stage())
+    ? (world.layout === 'ship'
+        ? pirateDay(world.seed)
+          ? `🏴‍☠️ ${BOAT_HELLO[1]} `
+          : `🥐 ${BOAT_HELLO[0]} `
+        : LAYOUTS[world.layout].hello || '') + QUEST_NEWS[stage().type](stage())
     : from || hasGoldAxe()
       ? `🏝️ Welcome to ${theme().name}!`
       : '🌪️ A storm blew the Big Book apart! Each monster has a page. Talk to it, and make it laugh!';

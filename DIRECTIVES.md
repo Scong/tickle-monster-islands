@@ -14,14 +14,14 @@ The working document for every decision. If a change does not serve one of these
 
 ## The world
 
-A cozy valley of islands. Toadstool cottages, warm light, old trees, pirates who bake.
+A cozy valley of islands. Toadstool cottages, warm light, old trees, a fox who bakes badly.
 
-| Who                                     | What they are for                                                                                        |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| **Pip**, a giant toadstool              | Keeps the Big Book at home. Grows with every page.                                                       |
-| **Captain Fig**, a fox pirate           | Sails you between islands, and talks to you when you land. Everyone thinks she did it. A terrible baker. |
-| **The six monsters and their families** | Blown out of the book. They live with you and write letters.                                             |
-| **A small cloud**                       | Keeps turning up at the edge of things.                                                                  |
+| Who                                       | What they are for                                                                                        |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **Pip**, a giant toadstool                | Keeps the Big Book at home. Grows with every page.                                                       |
+| **Captain Fig**, a fox with a bakery boat | Sails you between islands, and talks to you when you land. Everyone thinks she did it. A terrible baker. |
+| **The six monsters and their families**   | Blown out of the book. They live with you and write letters.                                             |
+| **A small cloud**                         | Keeps turning up at the edge of things.                                                                  |
 
 The whole story, with its twist, is at the top of `js/book.js`. **It is a spoiler. Do not tell the kids.**
 
@@ -90,6 +90,7 @@ The story is made up. Facts never are. A monster can love history, but history i
 - What to do now is the biggest line on the screen, above the map. Tapping it shows where and how, never the answer.
 - Someone who is not reading yet sees only what they can use now, and the shared puzzles turn into pictures and sounds.
 - Learning shows in the world: right answers in a subject put stars on its buildings at home. Everything a child makes or grows is seen by friends too.
+- The voice never says the answer while a child is meant to read it, and never names the pictures next to a word.
 - Moving up must be out of reach for a guesser. Work out the odds before changing a goal.
 - Most reading happens on trips, so what is new should be a reason to go on one. Home gives the reason, and the trip is where the reading is.
 - Questions make sense. A silly one is a rare joke, never a filler: about 1 in 20, no made-up words next to real ones, and only one answer can fit.

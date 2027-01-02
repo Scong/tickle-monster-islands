@@ -34,6 +34,7 @@ const soundsOnly = q => q.level <= 3 && soundsIn(q.say.trim()).length > 0;
 // show: what the page says. say: what the voice says.
 function startOf(q) {
   const same = text => ({ show: text, say: text });
+  if (q.letters) return { show: q.letters[0], say: saySounds([q.letters[0]]) };
   if (/\s/.test(q.say.trim())) {
     // The longest side of a gap. Else the first sentence, or most of it when it is the only one.
     const sides = q.say.split(/,? something, /).filter(x => /\w/.test(x));

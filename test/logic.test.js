@@ -28,6 +28,7 @@ const {
   UNTAUGHT,
   PIP_TELLS,
   FIG_JOBS,
+  CROC_SAYS,
   linesOf,
   mysteryQuestion,
   piecesOf,
@@ -537,7 +538,7 @@ BOOK.forEach((pages, band) => {
     for (const p of [
       FIRST_PAGE,
       ...pages.flatMap(x => [x.text, x.ask, ...x.opts]),
-      ...[...FIG_JOBS.map(x => x[1]), ...WET_NOTES, ...CLOUD_SAYS.flat(), ...CHEST, ...HAILS, ...ends].map(x => x[band]),
+      ...[...FIG_JOBS.map(x => x[1]), ...CROC_SAYS, ...WET_NOTES, ...CLOUD_SAYS.flat(), ...CHEST, ...HAILS, ...ends].map(x => x[band]),
     ])
       for (const word of p
         .toLowerCase()
@@ -1112,6 +1113,19 @@ assert.equal(makeQuest(['mystery'], makeMap(1, 0, 'maze'), 0)[0].type, 'mystery'
   const b = heardStory(bookQuestion(10, 0));
   assert(b.talk && b.free && b.opts.every(o => b.say.includes(o.word)));
 }
+// The voice says the sounds and never the word or a picture, and once it goes well it waits to be asked.
+for (const [hist5, talk] of [
+  [[], true],
+  [[true, true, true, true, true], false],
+]) {
+  hist.sounds = hist5;
+  for (let i = 0; i < 50; i++) {
+    const b = makeQuestion('sounds', 5, null);
+    assert(b.opts.every(o => !piecesOf(b.say).includes(o.word)) && /^(\/\w+\/\. ?){3}$/.test(b.say), b.say);
+    assert.deepEqual([b.talk, b.letters.length, startOf(b).show], [talk, 3, b.letters[0]]);
+  }
+}
+hist.sounds = [];
 // Blending starts with pictures that sound nothing alike, and gets closer once that goes well.
 {
   const same = () => {

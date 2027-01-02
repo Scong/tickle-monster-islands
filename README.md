@@ -1,6 +1,6 @@
 # Tickle Monster Islands
 
-A co-op pixel-art learning game for 1 to 6 players, made with dyslexic readers in mind. Answer questions to earn steps, solve the island's puzzle (gems, giant spelling, word hunts, mixed-up stories, riddle trails, codes, mysteries, big castles and a pirate ship), then talk to the monster: read what is wrong, and say something kind and sensible until it laughs. Nobody is ever beaten. Everyone plays the same island at their own level.
+A co-op pixel-art learning game for 1 to 6 players, made with dyslexic readers in mind. Answer questions to earn steps, solve the island's puzzle (gems, giant spelling, word hunts, mixed-up stories, riddle trails, codes, mysteries, big castles and Fig's bakery boat), then talk to the monster: read what is wrong, and say something kind and sensible until it laughs. Nobody is ever beaten. Everyone plays the same island at their own level.
 
 - **Subjects:** reading and spelling (13 levels, with levels 1 to 6 in 36 small parts), sounds (4), math (12), science (8) and world, with history (8), as separate adventures.
 - **The story:** Pip keeps the Big Book, and everyone in the valley lives in it. A storm blew it apart. Each monster you make laugh gives back a page, over 11 islands, with a mystery to solve: who made the storm? (Spoilers are in `js/book.js`.)

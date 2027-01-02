@@ -2,7 +2,7 @@
 //
 // SPOILERS. Pip keeps a book, and everyone in the valley lives in it. A storm blew the pages away, and the monsters went with them.
 // The ink got wet, so they forgot who they are, and a good laugh brings it back.
-// Fig the fox pirate is blamed for pages 3 to 6. She is wet, the picture pages turn up on her ship, and she is hiding something.
+// Captain Fig, a fox with a bakery boat, is blamed for pages 3 to 6. She is wet, the picture pages turn up on her ship, and she is hiding something.
 // What she hides is that she can hardly read: she held a page upside down, and her lists are drawings.
 // The storm is Puff, a small cloud who can not read either, because the letters will not sit still. Puff only wanted to know the end.
 // Puff saw the upside down page and left Fig the pictures as a present, so the worst clue against her was a kindness.
@@ -104,7 +104,7 @@ Puff went huff, and the book got as big as a shed! "When it is big, it does not 
 "I did some of the book!" said Puff. "I put in locks and traps and a trick with bells. You will get stuck. You will think and think. Then you will jump up and yell, I got it!" "That is the best thing a book can do," said Pip. # What does Puff want you to do? = think until you get it|give up|yell at Pip
 It was blank. "Who is it for?" said Puff. "I do not know yet," said Pip. "A friend who gets stuck, and thinks that no one can get how it is." Puff had to think. Then Puff went to the rug, and put the lamp next to the gap. # Who is the last book for? = a friend who gets stuck|a friend who can read it all|Sand Grump`,
   `Pip is older than the hills and wider than a cottage, and Pip keeps the Big Book. Everyone in the valley lives inside its pages. One night a storm came howling in. Pages tore. Monsters tumbled out into the wind, and Frost Chomp sailed past with one foot in a soup pot, shouting that he was fine. By morning, only the cover was left. "The ink got wet, so they won't know who they are," said Pip. "A good laugh will dry them out. It always has." Then Pip stopped. "The last page is gone too. And nobody has ever read the last page." # What is strange about the missing last page? = Nobody has ever read it.|It had soup on it.|It was the only page left.
-Captain Fig is a fox, a pirate, and the worst baker on the seven seas. Her buns have sunk two boats. "Found this in my net," she said, and held up a soggy page. She studied it for a long time, nodding. "Very interesting." "Captain," I whispered, "it's upside down." "I know that," said Fig, going pink to the tips of her ears. "I was testing you. I'll take you anywhere you like, but you do the reading. Out loud. That's my price." She did not say why. # What might Captain Fig be hiding? = Reading is hard for her.|She stole the page herself.|She cannot really sail.
+Captain Fig is a fox, a sailor, and the worst baker on the seven seas. She sells buns from her own boat. Her buns have sunk two boats. "Found this in my net," she said, and held up a soggy page. She studied it for a long time, nodding. "Very interesting." "Captain," I whispered, "it's upside down." "I know that," said Fig, going pink to the tips of her ears. "I was testing you. I'll take you anywhere you like, but you do the reading. Out loud. That's my price." She did not say why. # What might Captain Fig be hiding? = Reading is hard for her.|She stole the page herself.|She cannot really sail.
 The page was dripping, yet the grass around it was perfectly dry. Pip tasted a drop. "Salty," said Pip. "Rain isn't salty." "What is?" I asked. Pip went quiet, the way old things do when they would like you to get there on your own. But Sand Grump was already pointing. Behind us stood Captain Fig, soaked from hat to boots. "The sea is salty," said Sand Grump. "What?" said Fig. "There's a leak in the ship. I've been plugging it with buns." # Why does the salty drop look bad for Fig? = The sea is salty, and she was soaked in it.|Rain is salty too.|Pip dislikes salt.
 We found them on Fig's own ship, under a blanket: eleven missing pages in a neat stack. The duck. The picnic. The king with too many chins. Every one was a picture. The pages that were only words had been left behind in the mud. "Well," said Sand Grump. "Well, well, well." "I've never seen those before," said Fig. "Then how did they get on your ship?" Fig opened her mouth. She looked at the pages, and she looked at me. Then she shut it again. # *Did Captain Fig do it? What do you think? = Yes, I think she took them.|No, I believe her.|There isn't enough proof yet.
 By morning the whole valley had decided. She had the net. She had the ship. She had the pages. "Those are reasons to wonder," said Pip. "They aren't reasons to be sure. Has anybody asked her?" So I asked. "I didn't take them," said Fig. "But there's something I'm not telling you, and I know how that looks." "Then tell us!" shouted Gum Gus, who for once was not joking. Fig only shook her head. That night the monsters slept on the beach instead of the ship. Fig left the lamp on for them anyway. # Why did Fig leave the lamp on? = She still cared about them.|She wanted to scare them.|She had forgotten about it.
@@ -410,6 +410,24 @@ const FIG_JOBS = [
     ],
   ],
 ];
+// The crocodile in the castle moat.
+const CROC_SAYS = [
+  [
+    'Hi! It is a big tub, and it is fun. Hop in! No? Why not?',
+    'This is the best bath on the land. Hop in! No? Why not?',
+    'Nobody ever stops to chat. They say "crocodile!" and then they run.',
+  ],
+  [
+    'I am not bad! I am a big pal. Can I get a hug?',
+    'I do not snap at friends. I just grin a lot. Look at this grin!',
+    'I only eat salad, actually. The grin is just how my face goes.',
+  ],
+  [
+    'I bit a bun. Yum? No! The bun bit me.',
+    'Fig fed me a bun. CRUNCH! I think that was my chin.',
+    "I once ate one of Captain Fig's buns. I used to have more teeth than this.",
+  ],
+];
 // And after the first read.
 const HAIL_AGAIN = [
   [
@@ -425,7 +443,7 @@ const HAIL_AGAIN = [
   [
     'I can read "bun" and I can read "hat"! Ask me!',
     'I can read "ship" and "shop", and I do not mix them up. Much.',
-    'I read a whole sign yesterday. It said NO PIRATES. I was so proud that I stayed for an hour.',
+    'I read a whole sign yesterday. It said NO FOXES. I was so proud that I stayed for an hour.',
   ],
   [
     'You know the end, and you got in the tub! You are a top pal.',

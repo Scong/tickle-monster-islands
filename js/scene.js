@@ -412,8 +412,9 @@ function drawCatch(x, y, go) {
   ctx.fillStyle = '#ffd447';
   ctx.fillRect(x + 19, y + 24 + bob, 9, 1);
 }
-let figSpot = null, // where she was drawn last on the ship
-  figQuiet = 0;
+// Who can be tapped for a line to read: { x, y, w, icon, words }. Filled in as they are drawn.
+let folk = [],
+  folkQuiet = 0;
 function addFig(list, t, small) {
   const { job, was, at } = figClock(calm ? FIG_WALK : t),
     place = n => [X(DECK[n][1] * W + DECK[n][0]), Y(DECK[n][1] * W + DECK[n][0])],
@@ -422,7 +423,7 @@ function addFig(list, t, small) {
     k = Math.min(1, at / FIG_WALK),
     x = ax + (bx - ax) * k,
     y = ay + (by - ay) * k;
-  figSpot = [x, y, job];
+  folk.push({ x, y, w: 12, icon: '🦊', words: FIG_JOBS[job][1] });
   if (job === 1 && k === 1) list.push([y + 3 * T, () => drawCatch(Math.round(x), Math.round(y), calm ? 0 : t)]);
   list.push([
     y,
@@ -434,15 +435,87 @@ function addFig(list, t, small) {
     },
   ]);
 }
-// Tap her and she says something about it. It never stops you from walking there.
-function tapFig(px, py) {
-  if (world.layout !== 'ship' || !figSpot || Date.now() < figQuiet) return;
-  const [x, y, job] = figSpot;
-  if (Math.abs(px - x) > 12 || py > y + 3 || py < y - 32) return;
-  const words = FIG_JOBS[job][1][letterBand()];
-  figQuiet = Date.now() + 5000;
-  toast(`🦊 ${words}`);
+// Tap somebody and they say something, to read. It never stops you from walking there.
+function tapFolk(px, py) {
+  const who = Date.now() > folkQuiet && folk.find(({ x, y, w }) => Math.abs(px - x) < w && py < y + 3 && py > y - 32);
+  if (!who) return;
+  const words = who.words[letterBand()];
+  folkQuiet = Date.now() + 5000;
+  toast(`${who.icon} ${words}`);
   if (listening()) speak(words);
+}
+// What makes the boat a bakery: crates and sacks up on the rail, smoke from the ovens, and flags and lights between the masts.
+function addBakery(list, t) {
+  const at = (x, y) => [X(y * W + x), Y(y * W + x)],
+    go = calm ? 0 : t;
+  for (const [art, cx] of [
+    [crate(), 11],
+    [sack(), 12],
+    [crate(), 16],
+    [sack(), 8],
+  ]) {
+    const [x, y] = at(cx, SHIP.mid - 4);
+    list.push([y + 1, () => put(art, x, y - 3)]);
+  }
+  for (const cx of [9, 12, 15]) {
+    const [x, y] = at(cx, SHIP.mid + 3);
+    list.push([
+      y + 1,
+      () => {
+        for (let i = 0; i < 3; i++) {
+          const up = (go * 0.5 + i / 3 + cx) % 1;
+          ctx.fillStyle = `rgba(255,255,255,${0.6 * (1 - up)})`;
+          ctx.fillRect(Math.round(x + 5 + Math.sin(up * 5 + i) * 2), Math.round(y - 25 - up * 16), 3 + up * 3, 3 + up * 3);
+        }
+      },
+    ]);
+  }
+  const [ax, ay] = at(10, SHIP.mid - 3),
+    [bx] = at(14, SHIP.mid - 3),
+    [cx] = at(SHIP.inner, SHIP.mid - 3);
+  list.push([
+    ay + 1,
+    () => {
+      for (const [from, to] of [
+        [ax, bx],
+        [bx, cx],
+      ])
+        for (let i = 1; i < 8; i++) {
+          const k = i / 8,
+            x = Math.round(from + (to - from) * k),
+            y = Math.round(ay - 24 + Math.sin(k * Math.PI) * 7);
+          ctx.fillStyle = INK;
+          ctx.fillRect(x - 4, y, 8, 1);
+          ctx.fillStyle = i % 2 ? PARTY[i % PARTY.length] : Math.sin(go * 3 + i) > 0 ? '#ffe98a' : '#ffb53d';
+          ctx.fillRect(x - 2, y + 1, 4, 3);
+          if (i % 2) ctx.fillRect(x - 1, y + 4, 2, 2);
+        }
+    },
+  ]);
+}
+// A crocodile swims along the front of the moat and up one side, then back, and next time up the other side.
+// It stays away from the bridge and the back wall, which would hide it, and it is only smiling.
+const CROC_TIME = 50; // seconds there and back
+function addCroc(list, t, small) {
+  const { left, bottom, gate } = CASTLE,
+    across = gate - 2 - (left - 1),
+    trip = calm ? 0.1 : t / CROC_TIME,
+    flip = Math.floor(trip) % 2 ? -1 : 1, // the right half is the left one in a mirror
+    beat = (trip % 1) * 2,
+    far = (beat < 1 ? beat : 2 - beat) * (across + bottom - 2),
+    side = far < across,
+    x = (gate - flip * (2 + Math.min(far, across)) + 1.5) * T,
+    y = (bottom + 1 - Math.max(0, far - across) + 2) * T - 2 + (calm ? 0 : Math.round(Math.sin(t * 2)));
+  folk.push({ x, y, w: side ? 18 : 10, icon: '🐊', words: CROC_SAYS[Math.floor(t / 8) % CROC_SAYS.length] });
+  list.push([
+    y - T, // behind whoever stands on the bank
+    () => {
+      ctx.fillStyle = '#ffffff60';
+      ctx.fillRect(Math.round(x - (side ? 20 : 9)), Math.round(y - 1), side ? 40 : 18, 1);
+      put(croc(side), x, y, side && flip > 0 === beat < 1);
+    },
+  ]);
+  list.push([2000, () => label(letterBand() ? 'croc' : 'Hi!', x, y - 17, small * 0.9, '#ffc58a')]);
 }
 // Who is at home: Pip from the start, Fig once you have met, and Puff at the end of the first read.
 function addStorytellers(list, p, t) {

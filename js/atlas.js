@@ -1,6 +1,6 @@
 // The sea map: every island, where we are, and what is still ahead. It opens with 🗺️ and while riding a rainbow.
 
-const SAIL = 6; // seconds at sea first, after the pirate ship
+const SAIL = 6; // seconds at sea first, after Fig's boat
 const TRIP = 2.8; // seconds the map stays up on the way to a new island
 let atlas = null; // { from, start, end, sail }, times in seconds. end is Infinity when a player opened it.
 const mapNow = () => performance.now() / 1000;
@@ -113,7 +113,7 @@ function drawSail(t, k) {
   const ease = x => x * x * (3 - 2 * x),
     x = calm ? 136 : -110 + 246 * ease(Math.min(1, k / 0.25)) + 260 * ease(Math.max(0, (k - 0.8) / 0.2)),
     y = 138 + (calm ? 0 : Math.sin(t * 2.4) * 2.5);
-  mini(mast(), x - 6, y, 1.45);
+  mini(mast(atlas.sail === 'pirate'), x - 6, y, 1.45);
   const crew = [me, ...Object.values(players)];
   mini(boss((atlas.from - 1) % THEMES.length, 'happy'), x + 58, y + 2, 0.75);
   crew.forEach((p, i) => {

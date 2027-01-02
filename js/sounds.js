@@ -103,7 +103,8 @@ function soundQuestion(level, last) {
     opts: lettersFor(it.word[at]),
   };
 }
-// Three sounds make a word. First the voice says the sounds and names the pictures. Then only the word is there, and the button says its sounds.
+// Three sounds make a word. First the voice says the sounds, and never the word or the pictures, or an ear could do it without any reading.
+// Once that goes well the voice waits: the child says the sounds, and can tap a letter to hear just that one.
 // Later the wrong pictures share letters with the word, so a look at the first letter is not enough.
 function blendQuestion(level, last, words = LEVELS[0].words) {
   const all = words.filter(x => x.pic).filter(x => soundsIn(x.word).length === 3 && !['egg', 'gem'].includes(x.word)),
@@ -120,12 +121,14 @@ function blendQuestion(level, last, words = LEVELS[0].words) {
     sure = !hear || hist.sounds?.slice(-5).filter(Boolean).length >= 4,
     others = sure ? near.slice(0, 4) : near.filter(x => x.word[0] !== it.word[0]).slice(-6);
   return {
-    talk: hear,
+    talk: hear && !sure,
     free: true,
-    open: true, // the sounds are there from the start. The word never is: putting it together is the reading
+    open: !sure,
+    cue: 'Say each sound. What is it?',
+    letters: soundsIn(it.word),
     style: 'pics',
     key: 'blend' + it.word,
-    ask: hear ? '👂 Push the sounds together! What is it?' : '👀 Say each sound. Tap the picture.',
+    ask: hear && !sure ? '👂 Push the sounds together! What is it?' : '👀 Say each sound. Tap the picture.',
     prompt: hear ? [...it.word].join(' · ') : it.word,
     lead: said,
     names: hear,
@@ -135,7 +138,7 @@ function blendQuestion(level, last, words = LEVELS[0].words) {
   };
 }
 // The voice names the pictures in the order they are shown.
-const sayAll = q => (q.lead ? { ...q, say: q.lead + (q.names ? ` ${q.opts.map(o => o.word).join('. ')}.` : '') } : q);
+const sayAll = q => (q.lead ? { ...q, say: q.lead + (q.names && !q.letters ? ` ${q.opts.map(o => o.word).join('. ')}.` : '') } : q);
 // A star job made from a sound question, for children who are not reading yet. Easier ones go back a level, then drop an answer.
 function soundJob(level, ease = 0) {
   const q = soundQuestion(Math.max(1, level - ease)),

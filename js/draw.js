@@ -278,7 +278,10 @@ function frame(now) {
   addItems(list, th, t, small);
   addBoss(list, th, t, dt, small);
   addPlayers(list, t, dt, small);
+  folk = [];
   if (world.layout === 'ship') addFig(list, t, small);
+  if (world.layout === 'ship' && !pirateDay(world.seed)) addBakery(list, t);
+  if (world.layout === 'castle') addCroc(list, t, small);
   list.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
   if (!stormy()) drawAir(inRoom() ? THEMES[5].air : th.air, t);
   drawLight();
@@ -315,7 +318,7 @@ function drawNight(t) {
   ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
   ctx.drawImage(night, 0, 0);
 }
-// Once its monster is a friend, the pirate ship is ready to sail: the sea rushes past it.
+// Once its monster is a friend, the boat is ready to sail: the sea rushes past it.
 const sailing = () => world.layout === 'ship' && portalOpen();
 const SPLAT = [
   [-6, -3, 12, 6],
@@ -351,8 +354,8 @@ function drawSplats(th) {
 function addScenery(list, th) {
   for (const [c, k] of map.blocked)
     if (k === RAIL) list.push([Y(c), () => put(rail(), X(c), Y(c) + 1)]);
-    else if (k === MAST) list.push([Y(c), () => put(mast(), X(c), Y(c))]);
-    else if (k === CANNON) list.push([Y(c), () => put(cannon(), X(c), Y(c))]);
+    else if (k === MAST) list.push([Y(c), () => put(mast(pirateDay(world.seed)), X(c), Y(c))]);
+    else if (k === OVEN) list.push([Y(c), () => put(pirateDay(world.seed) ? cannon() : oven(), X(c), Y(c))]);
     else if (k === TOWER) list.push([Y(c), () => put(tower(), X(c), Y(c) + 2)]);
     else if (k === WALL)
       list.push([

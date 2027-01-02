@@ -29,7 +29,7 @@ const WATER = 3,
   TOWER = 5,
   RAIL = 6,
   MAST = 7,
-  CANNON = 8;
+  OVEN = 8;
 const xy = c => [c % W, Math.floor(c / W)];
 const apart = (a, b) => Math.abs((a % W) - (b % W)) + Math.abs(Math.floor(a / W) - Math.floor(b / W));
 // The castle: grass, a moat, walls with a tower on each corner, a courtyard, then the throne room.
@@ -42,7 +42,7 @@ function castleAt(x, y, rnd) {
   if ((x === left || x === right) && (y === top || y === bottom)) return TOWER + 1;
   return x === left || x === right || y === top || y === bottom || y === inner ? WALL + 1 : 0;
 }
-// The pirate ship: a beach, a plank to the deck, then the captain's end. The front narrows to a point.
+// Fig's bakery boat: a beach, a plank to the deck, then the captain's end. The front narrows to a point.
 const SHIP = { left: 7, mid: 6, inner: 17 };
 const onShip = (x, y) => x >= SHIP.left && Math.abs(y - SHIP.mid) <= Math.min(4, 4 - (x - 21) * 0.7);
 function shipAt(x, y, rnd) {
@@ -53,11 +53,14 @@ function shipAt(x, y, rnd) {
   if (y === mid && x === inner) return 0;
   if (x === inner || !onShip(x - 1, y) || !onShip(x + 1, y) || !onShip(x, y - 1) || !onShip(x, y + 1)) return RAIL + 1;
   if (y === mid - 3 && (x === 10 || x === 14)) return MAST + 1;
-  return y === mid + 3 && (x === 9 || x === 12 || x === 15) ? CANNON + 1 : 0;
+  return y === mid + 3 && (x === 9 || x === 12 || x === 15) ? OVEN + 1 : 0;
 }
 // A secret room under an island: three chambers in a row, with a door between each.
 const ROOM_W = 22;
 const roomAt = (x, y) => (y === 0 || y === 8 || (x % 7 === 0 && (y !== 4 || x % 21 === 0)) ? WALL + 1 : 0); // y 4 has the doors
+// Most days it is a bakery. Now and then it is pirate day, for fun, and the boat is dressed up. The world's number decides, so all of us see the same.
+const pirateDay = seed => seed % 4 === 0;
+const BOAT_HELLO = ["It is Fig's bakery boat!", 'It is pirate day on the boat!'];
 const LAYOUTS = {
   meadow: { start: 5 * W + 7, min: 95, at: (x, y, rnd) => rnd() < 0.2 },
   lake: {
@@ -104,8 +107,7 @@ const LAYOUTS = {
     at: shipAt,
     doors: [6 * 28 + 7, 6 * 28 + 17],
     bridges: [6 * 28 + 5, 6 * 28 + 6],
-    icon: ' 🏴‍☠️',
-    hello: '🏴‍☠️ Ahoy! A pirate ship! ',
+    icon: ' 🥐',
   },
 };
 // 'at' answers false/0 for open ground, true for a random tree or rock, or a kind + 1.

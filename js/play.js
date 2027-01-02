@@ -95,6 +95,7 @@ function ask() {
   $('card').classList.toggle('gold', gold);
   $('ask').textContent = (gold ? '✨ Gold question! ' : q.comeback ? '💪 You can get this one now! ' : '') + q.ask;
   canTap() ? layWords(q.prompt) : ($('prompt').textContent = q.prompt);
+  if (q.letters) layLetters(q);
   if (!canTap()) askedFor = [];
   $('prompt').className = { big: 'big', sentence: 'sentence', long: 'word', story: 'story' }[q.style] || '';
   if (q.tale && q.talk && !q.chat) {
@@ -158,8 +159,9 @@ function ask() {
   slowDown();
 }
 // What the voice says by itself: a spoken question, or Pip's part of the story.
+let cues = 0; // times a child was told to say the sounds
 function sayFirst() {
-  const first = q.talk ? q.say : q.told;
+  const first = q.talk ? q.say : q.letters ? cues++ < 3 && q.cue : q.told;
   if (first) speak(first, true);
 }
 // The question comes back after somebody has spoken: say it or flash it now, and start its clock.
@@ -867,7 +869,7 @@ $('map').onclick = e => {
   if (friend) return showScore(friend);
   showScore(null);
   if (tapCloud(px, py)) return;
-  tapFig(px, py);
+  tapFolk(px, py);
   if (apart(to, bossCell()) <= 1 && !portalOpen() && !inRoom()) tapMonster();
   if (solid().has(to)) {
     // tapped a tree or the monster: go beside it

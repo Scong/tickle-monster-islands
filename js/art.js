@@ -866,13 +866,23 @@ const rail = () =>
     r(4, 7, 2, 2, '#ffc93c');
     r(12, 7, 2, 2, '#ffc93c');
   });
-const mast = () =>
-  sprite('mast', 52, 72, r => {
+const mast = (pirate = false) =>
+  sprite('mast' + pirate, 52, 72, (r, d) => {
     r(24, 2, 4, 69, '#8a5a34');
     r(3, 8, 46, 3, '#6b3c18');
     r(5, 11, 42, 34, '#fff6da');
     r(5, 41, 42, 4, '#e6d6ab');
     r(8, 45, 36, 2, '#e6d6ab');
+    r(28, 1, 10, 6, '#d1495b');
+    if (!pirate) {
+      // a big bun, with a cross on top
+      d(25.5, 27, 11, '#a8622c');
+      d(25.5, 25, 10.5, '#dd9a4f');
+      d(22, 21, 4, '#f0c080');
+      r(24, 16, 3, 20, '#fff0d8');
+      r(16, 24, 20, 3, '#fff0d8');
+      return;
+    }
     // a friendly skull
     r(19, 17, 14, 12, INK);
     r(22, 29, 8, 5, INK);
@@ -881,7 +891,6 @@ const mast = () =>
     r(22, 30, 2, 2, '#fff6da');
     r(25, 31, 2, 2, '#fff6da');
     r(28, 30, 2, 2, '#fff6da');
-    r(28, 1, 10, 6, '#d1495b');
   });
 const cannon = () =>
   sprite('cannon', 18, 18, (r, d) => {
@@ -890,6 +899,71 @@ const cannon = () =>
     r(3, 11, 12, 4, '#a8622c');
     d(4.5, 14, 2, '#6b3c18');
     d(13.5, 14, 2, '#6b3c18');
+  });
+const oven = () =>
+  sprite('oven', 20, 24, (r, d) => {
+    r(13, 1, 4, 8, '#8b8399'); // chimney
+    r(12, 1, 6, 2, '#b3abc2');
+    d(9.5, 14, 8, '#c4625a');
+    r(2, 14, 16, 8, '#c4625a');
+    for (const [x, y] of [
+      [3, 12],
+      [14, 11],
+      [2, 17],
+      [15, 18],
+      [8, 7],
+    ])
+      r(x, y, 3, 1, '#e08d7c');
+    d(9.5, 16, 4.6, INK);
+    r(5, 16, 10, 5, INK);
+    r(6, 18, 8, 3, '#ff7a3d');
+    r(8, 16, 4, 4, '#ffd447');
+    r(1, 21, 18, 2, '#8b8399');
+  });
+const crate = () =>
+  sprite('crate', 20, 16, (r, d) => {
+    for (const x of [5, 10, 15]) d(x, 5, 3, '#c98d4a');
+    for (const x of [4, 9, 14]) r(x, 3, 2, 1, '#f0c684');
+    r(1, 6, 18, 9, '#a8713d');
+    r(1, 9, 18, 1, '#6b3c18');
+    r(1, 12, 18, 1, '#6b3c18');
+  });
+const sack = () =>
+  sprite('sack', 16, 18, (r, d) => {
+    d(7.5, 11, 6.5, '#f4ead2');
+    r(2, 11, 12, 6, '#f4ead2');
+    r(5, 2, 6, 4, '#e0d2ae');
+    r(4, 5, 8, 1, '#a8713d');
+    r(5, 10, 6, 4, '#c98d4a');
+  });
+const croc = side =>
+  sprite('croc' + side, side ? 36 : 16, 15, (r, d) => {
+    const c = '#5fa34a',
+      dark = shade(c, -0.25);
+    if (!side) {
+      // coming or going: just the top of its head
+      r(3, 4, 10, 9, c);
+      r(4, 10, 8, 4, shade(c, 0.15));
+      for (const x of [2, 10]) {
+        r(x, 1, 4, 4, c);
+        r(x + 1, 2, 2, 2, '#fff');
+        r(x + 1, 3, 1, 1, INK);
+      }
+      r(5, 12, 1, 1, INK);
+      r(10, 12, 1, 1, INK);
+      return;
+    }
+    r(1, 9, 8, 3, c); // tail
+    r(8, 7, 15, 6, c);
+    for (let x = 4; x < 22; x += 4) r(x, 5 + (x < 8) * 2, 2, 2, dark);
+    r(21, 6, 14, 5, c); // the long grin
+    r(22, 11, 12, 1, '#fff');
+    for (let x = 23; x < 34; x += 3) r(x, 10, 1, 1, '#fff');
+    r(21, 12, 13, 2, shade(c, 0.15));
+    r(20, 2, 5, 5, c);
+    r(22, 3, 2, 2, '#fff');
+    r(23, 4, 1, 1, INK);
+    r(33, 5, 1, 1, INK);
   });
 const tower = () =>
   sprite('tower', 28, 58, r => {

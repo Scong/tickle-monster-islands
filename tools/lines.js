@@ -48,7 +48,7 @@ G.PIP_TELLS.forEach(add);
 for (const p of G.BOOK.flat()) [p.text, `${p.text} ${p.ask}`, ...p.opts].forEach(add);
 G.WET_NOTES.flat().forEach(add);
 for (const { text, ask, reply } of G.TALKS.flat(3)) (ask ? [`${text} ${ask}`, reply] : [text]).forEach(add);
-[...G.FIG_JOBS.map(x => x[1]), ...G.CHEST, ...G.HAIL_AGAIN, ...G.HAIL].flat(2).forEach(add);
+[...G.FIG_JOBS.map(x => x[1]), ...G.CROC_SAYS, G.BOAT_HELLO, ...G.CHEST, ...G.HAIL_AGAIN, ...G.HAIL].flat(2).forEach(add);
 // The answers of the first band are read out too, for children who are not reading yet.
 for (const { opts } of [...G.BOOK[0], ...G.TALES[0].flatMap(x => x.pages), ...G.TALKS.flatMap(two => two.flatMap(x => x[0].slice(0, -1)))])
   add(G.heardStory({ say: '', opts: opts.map(word => ({ word })) }).say);
@@ -91,6 +91,7 @@ for (const band of G.UNTAUGHT) for (const x of band) add(x.word);
   'You know your sounds! Now you are ready to read!',
   'Push the sounds together!',
   'Which word is hard? Tap it!',
+  'Say each sound. What is it?',
 ].forEach(x => lines.add(x) && add(x));
 // Powers, charms, the two ways, and a friend who lost something.
 add(

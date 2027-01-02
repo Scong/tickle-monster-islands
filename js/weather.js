@@ -7,7 +7,7 @@ function crest(x, y, w, h, color) {
     ctx.fillRect(Math.round(x) + n * 2, Math.round(y) - n, w - n * 4, 1);
   }
 }
-// The pirate ship always starts in a storm, and about half of the islands with blue water do. The world's number decides, so all of us see the same.
+// Fig's boat always starts in a storm, and about half of the islands with blue water do. The world's number decides, so all of us see the same.
 const snowy = () => theme() === THEMES[2];
 const hasStorm = () => world.layout === 'ship' || (!inRoom() && world.island > 1 && THEMES.indexOf(theme()) < 3 && world.seed % 2 === 0);
 const stormy = () => hasStorm() && !portalOpen();
@@ -34,7 +34,7 @@ function drawWaves(th, t) {
     if (k === WATER)
       crest(X(cell) - 5 + (calm ? 0 : Math.sin(t * 1.5 + cell) * 2), (Math.floor(cell / W) + 1) * T + 11, 10, wild ? 3 : 2, color); // ponds and moats
 }
-// The open sea around the pirate ship. It rushes past when the ship is ready to sail.
+// The open sea around Fig's boat. It rushes past when the ship is ready to sail.
 function drawShipSea(th, t) {
   const sea = (W - 5) * T,
     speed = sailing() ? 70 : stormy() ? 30 : 10,

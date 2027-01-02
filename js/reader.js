@@ -22,12 +22,28 @@ function layWords(text) {
       .map(x => (/[a-z0-9_]/i.test(x) ? Object.assign(document.createElement('span'), { textContent: x, className: 'word-at' }) : x)),
   );
 }
+// A short word as letters to tap, one for each sound.
+function layLetters({ letters, prompt }) {
+  const gap = prompt.includes(' · ') ? ' · ' : '';
+  $('prompt').replaceChildren(
+    ...letters.flatMap((x, i) => [
+      ...(i ? [gap] : []),
+      Object.assign(document.createElement('span'), { textContent: x, className: 'word-at' }),
+    ]),
+  );
+}
 const bareWord = text => {
   const word = (text.replace(/’/g, "'").match(/[a-z]+(?:'[a-z]+)*/i)?.[0] || '').toLowerCase();
   return word === 'i' ? 'I' : word;
 };
 // First its sounds, when it is one to sound out, and the word itself after one more tap.
 $('prompt').onclick = e => {
+  const letter = q?.letters && !q.done && e.target.closest('.word-at');
+  if (letter) {
+    for (const x of $('prompt').querySelectorAll('.now')) x.classList.remove('now');
+    letter.classList.add('now');
+    return speak(saySounds([letter.textContent]));
+  }
   const told = e.target.closest('.told');
   if (told) {
     told.classList.add('open');
@@ -72,7 +88,8 @@ let lit = null;
 setInterval(() => {
   const on = talking && onAir && canTap() && [q.say, lineOn?.text].includes(onAir.text) && clip.duration > 0;
   let at = null;
-  if (on) {
+  if (talking && onAir?.text === q?.say && q?.letters && !q.done) at = $('prompt').querySelectorAll('.word-at')[onAir.i];
+  else if (on) {
     const mine = spokenWords(onAir.pieces[onAir.i]),
       before = (onAir.text === q.say ? 0 : lineOn.from) + onAir.pieces.slice(0, onAir.i).reduce((n, p) => n + spokenWords(p).length, 0),
       size = x => x.length + 2,
